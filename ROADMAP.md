@@ -54,6 +54,12 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] +10 % à chaque stat par retraite, cumulable et au-delà de 100, affiché partout où il compte
 
+## Jalon 2 septies : un titre par génération
+
+- [x] Le pays pour le premier boxeur, puis une ceinture plus haute à chaque prestige, jusqu'au règne mondial du sixième
+- [x] Champions du même niveau dans tous les pays
+- [x] Générations de plus en plus rapides, 35 à 40 h jusqu'au règne mondial
+
 ## Jalon 3 : l'ambiance (en attente)
 
 - [ ] Musique et sons originaux

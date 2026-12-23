@@ -58,8 +58,9 @@ func _ready() -> void:
 	if notice != "":
 		form.add_child(Poster.text(notice, 17, true))
 	if prestige > 0:
+		var lines: Array = Data._load("phrases").heirs
 		form.add_child(Poster.title("Prestige %d : %s à chaque stat" % [prestige, Career.prestige_text(prestige)], 26, colors.main))
-		form.add_child(Poster.text("Ton ancien boxeur l'entraîne : il apprend aussi plus vite.", 17, true))
+		form.add_child(Poster.text("Ton ancien boxeur l'entraîne. Rythme %s : moins d'attente partout. %s" % [Career.tempo_text(prestige), lines[mini(prestige, lines.size()) - 1]], 17, true))
 	_name = LineEdit.new()
 	_name.placeholder_text = "Nom du boxeur"
 	_name.max_length = 24
@@ -146,7 +147,7 @@ func _refresh() -> void:
 		Data.stat_labels[ids.find(style.stats[0])].to_lower(), Data.stat_labels[ids.find(style.stats[1])].to_lower(), beaten]
 	var country: Dictionary = Data.countries[identity.country]
 	var continent: Dictionary = Data.continents[Data.continent_of[identity.country]]
-	var crowd: String = "Concurrence rude" if country.weight >= 60 else ("Concurrence sérieuse" if country.weight >= 32 else "Petit pays, place à prendre")
+	var crowd: String = "Grande nation de boxe" if country.weight >= 60 else ("Nation de boxe" if country.weight >= 32 else "Petite nation de boxe")
 	_country_text.text = "%s. Titres visés : champion %s, puis champion %s." % [crowd, country.of, continent.of]
 
 

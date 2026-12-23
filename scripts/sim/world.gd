@@ -48,8 +48,7 @@ func setup(world_seed: int) -> void:
 		var pick: int = rng.randi_range(i, bands.size() - 1)
 		var band: float = bands[pick]
 		bands[pick] = bands[i]
-		var country: int = _pick_country(band) if i >= Data.countries.size() * int(_c.min_per_country) \
-			else i % Data.countries.size()
+		var country: int = _home(band)
 		var boxer: Boxer = _create_boxer(country, band)
 		var years: float = rng.randf_range(0.0, 15.0)
 		boxer.birth_week -= int(years * _year)
@@ -92,6 +91,48 @@ func _deal_bands(count: int) -> PackedFloat32Array:
 	return bands
 
 
+## Portée où une fourchette est répartie à égalité, vide pour les autres : chaque pays a
+## ses boxeurs de niveau national, chaque continent les siens. Aucun titre n'est plus facile.
+func _shared_by(band: float) -> String:
+	for entry: Array in _c.stat_bands:
+		if entry[0] == band and entry.size() > 2:
+			return entry[2]
+	return ""
+
+
+## Pays d'un nouveau venu : là où sa fourchette manque le plus si elle est partagée, sinon
+## dans un pays trop peu peuplé, sinon au hasard des nations de boxe.
+func _home(band: float) -> int:
+	var scope: String = _shared_by(band)
+	var everywhere: Array = range(Data.countries.size())
+	if scope == "":
+		var crowd: PackedInt32Array = _count_by(everywhere.size(), func(b: Boxer) -> int: return b.country)
+		var least: int = Array(crowd).min()
+		return crowd.find(least) if least < int(_c.min_per_country) else _pick_country(band)
+	var peers: Callable = func(b: Boxer) -> bool: return not b.is_player and b.low(0) == band
+	if scope == "nation":
+		return _rarest(_count_by(everywhere.size(), func(b: Boxer) -> int: return b.country if peers.call(b) else -1))
+	var continent: int = _rarest(_count_by(Data.continents.size(), func(b: Boxer) -> int: return Data.continent_of[b.country] if peers.call(b) else -1))
+	return _pick_country(band, continent)
+
+
+func _count_by(size: int, key: Callable) -> PackedInt32Array:
+	var counts: PackedInt32Array = []
+	counts.resize(size)
+	for boxer in boxers:
+		var k: int = key.call(boxer)
+		if k >= 0:
+			counts[k] += 1
+	return counts
+
+
+## Une des cases les moins remplies, au hasard.
+func _rarest(counts: PackedInt32Array) -> int:
+	var least: int = Array(counts).min()
+	var open: Array = range(counts.size()).filter(func(i: int) -> bool: return counts[i] == least)
+	return open[rng.randi() % open.size()]
+
+
 ## Combien de boxeurs du monde dans chaque fourchette, dans l'ordre de stat_bands.
 func count_bands(list: Array) -> PackedInt32Array:
 	var counts: PackedInt32Array = []
@@ -118,12 +159,34 @@ func _redeal_bands() -> void:
 	order.sort_custom(func(a: Boxer, b: Boxer) -> bool:
 		return a.level() < b.level() if a.level() != b.level() else a.id < b.id)
 	var bands: PackedFloat32Array = _deal_bands(order.size())
-	for n in order.size():
-		var boxer: Boxer = order[n]
+	var dealt: Dictionary = {}
+	# Du plus fort au plus faible, en gardant les parts de chaque pays et continent.
+	for n in range(bands.size() - 1, -1, -1):
+		var scope: String = _shared_by(bands[n])
+		var pick: int = order.size() - 1
+		var fewest: int = 9999
+		if scope != "":
+			for i in range(order.size() - 1, -1, -1):
+				var count: int = dealt.get([bands[n], _region(order[i], scope)], 0)
+				if count < fewest:
+					fewest = count
+					pick = i
+		var boxer: Boxer = order.pop_at(pick)
+		var region: Array = [bands[n], _region(boxer, scope)]
+		dealt[region] = dealt.get(region, 0) + 1
 		for i in Boxer.STAT_COUNT:
 			var form: float = clampf((boxer.stats[i] - boxer.low(i)) / _c.stat_range, 0.0, 1.0)
 			boxer.caps[i] = bands[n] + _c.stat_range
 			boxer.stats[i] = bands[n] + form * _c.stat_range
+	# Un tenant devenu trop fort pour sa ceinture la rend.
+	for index in belts.size():
+		var holder: Boxer = by_id.get(belts[index].holder)
+		if holder != null and _too_big(holder, index):
+			vacate(index)
+
+
+func _region(boxer: Boxer, scope: String) -> int:
+	return boxer.country if scope == "nation" else Data.continent_of[boxer.country]
 
 
 func _run_regular_fights() -> void:
@@ -231,10 +294,20 @@ func _run_titles() -> void:
 			add_news("title", "%s n'a pas défendu à temps : le titre %s est vacant." % [holder.full_name(), belt.of], holder)
 			vacate(index)
 		else:
-			var list: Array[Boxer] = contenders(index, int(_t.contender_rank))
-			if not list.is_empty():
-				var weights: PackedFloat32Array = PackedFloat32Array(_t.contender_weights).slice(0, list.size())
-				_title_bout(index, holder, list[rng.rand_weighted(weights)])
+			var challenger: Boxer = challenger_for(index)
+			if challenger != null:
+				_title_bout(index, holder, challenger)
+
+
+## Dernier rang parmi les prétendants qui donne droit au titre.
+func contender_rank(index: int) -> int:
+	return int(_t.contender_rank[belts[index].scope])
+
+
+## Prétendant tiré au sort, plus souvent parmi les mieux classés. Joueur et monde pareils.
+func challenger_for(index: int) -> Boxer:
+	var list: Array[Boxer] = contenders(index, contender_rank(index))
+	return list[rng.rand_weighted(PackedFloat32Array(_t.contender_weights).slice(0, list.size()))] if not list.is_empty() else null
 
 
 ## Meilleurs prétendants à une ceinture, sans le joueur ni les tenants de titres
@@ -249,8 +322,34 @@ func contenders(index: int, count: int) -> Array[Boxer]:
 	return result
 
 
+## Les meilleurs du monde visent plus haut : ils laissent les petites ceintures aux autres.
 func can_challenge(boxer: Boxer, index: int) -> bool:
-	return boxer.belt < 0 or belt_tier(boxer.belt) < belt_tier(index)
+	return (boxer.belt < 0 or belt_tier(boxer.belt) < belt_tier(index)) and not _too_big(boxer, index)
+
+
+func _too_big(boxer: Boxer, index: int) -> bool:
+	return not boxer.is_player and boxer.low(0) > _t.top_band[belts[index].scope]
+
+
+## Place d'un boxeur parmi ceux qui se disputent une ceinture, à partir de 1.
+func title_rank(boxer: Boxer, index: int) -> int:
+	var rank: int = 1
+	for other: Boxer in scope_ranking(index):
+		if other == boxer:
+			break
+		rank += int(other.belt == index or can_challenge(other, index))
+	return rank
+
+
+## Nombre de lignes du classement jusqu'au dernier prétendant.
+func title_cut(index: int) -> int:
+	var left: int = contender_rank(index)
+	var list: Array = scope_ranking(index)
+	for i in list.size():
+		left -= int(list[i].belt == index or can_challenge(list[i], index))
+		if left == 0:
+			return i + 1
+	return list.size()
 
 
 func belt_tier(index: int) -> int:
@@ -374,17 +473,18 @@ func retire(boxer: Boxer) -> void:
 	if boxer == player:
 		player = null
 		return
-	var needy: bool = nation_ranking[boxer.country].size() <= int(_c.min_per_country)
-	_create_boxer(boxer.country if needy else _pick_country(boxer.low(0)), boxer.low(0))
+	_create_boxer(_home(boxer.low(0)), boxer.low(0))
 
 
 ## Les grandes nations de boxe donnent plus de forts, les autres plus de faibles.
-func _pick_country(band: float) -> int:
+func _pick_country(band: float, continent: int = -1) -> int:
 	var lean: float = (band - _c.stat_bands[_c.stat_bands.size() / 2][0]) / _c.country_level_scale
 	var weights: PackedFloat32Array = []
 	var total: float = 0.0
-	for country: Dictionary in Data.countries:
-		weights.append(country.weight * exp(country.level * lean))
+	for i in Data.countries.size():
+		var country: Dictionary = Data.countries[i]
+		var open: bool = continent < 0 or Data.continent_of[i] == continent
+		weights.append(country.weight * exp(country.level * lean) if open else 0.0)
 		total += weights[-1]
 	var roll: float = rng.randf() * total
 	for i in weights.size():

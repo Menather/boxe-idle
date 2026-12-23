@@ -10,7 +10,7 @@ static func run(world_seed: int, years: int) -> Dictionary:
 	for i in int(Data.balance.world.burn_in_years) * year:
 		world.tick()
 	var data: Dictionary = {"champion_level": [], "champion_age": [], "top10_level": [], "top10_age": [],
-		"mean_level": [], "nation_level": [], "continent_level": [], "fights": 0, "worst_week_ms": 0.0,
+		"mean_level": [], "nation_level": [], "by_belt": {}, "continent_level": [], "fights": 0, "worst_week_ms": 0.0,
 		"countries": {}, "reigns": [], "defenses": [], "crowned_age": [], "vacant_weeks": 0}
 	world.title_changed.connect(func(belt: Dictionary, winner: Boxer, _loser: Boxer) -> void:
 		if belt.scope == "world":
@@ -36,6 +36,7 @@ static func run(world_seed: int, years: int) -> Dictionary:
 			var holder: Boxer = world.by_id.get(belt.holder)
 			if holder != null and belt.scope != "world":
 				data[belt.scope + "_level"].append(holder.level())
+				data.by_belt.get_or_add(belt.of, []).append(holder.level())
 		for boxer: Boxer in world.ranking.slice(0, 10):
 			data.top10_level.append(boxer.level())
 			data.top10_age.append(boxer.age(world.week))
@@ -84,6 +85,7 @@ static func describe(d: Dictionary) -> String:
 		"Top 10 mondial, âge : %s" % spread.call(d.top10_age),
 		"Champions continentaux, niveau : %s" % spread.call(d.continent_level),
 		"Champions nationaux, niveau : %s" % spread.call(d.nation_level),
+		"Niveau médian du champion, par ceinture : %s" % [d.by_belt.keys().map(func(of: String) -> String: return "%s %.0f" % [of, quantile(d.by_belt[of], 0.5)])],
 		"Niveau moyen de la population : %s" % spread.call(d.mean_level),
 		"Boxeurs par fourchette, de 10-20 à 90-100 : %s" % [d.world.count_bands(d.world.boxers)],
 		"Règnes mondiaux : %d, durée en années : %s, défenses max %d" % [d.reigns.size(), spread.call(d.reigns), d.defenses.max() if d.defenses else 0],

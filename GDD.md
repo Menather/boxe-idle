@@ -22,19 +22,19 @@ L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, 
 
 ## Personnage
 
-- Nom, apparence, pays, style de départ. Le pays fixe les titres national et continental accessibles, donc la difficulté.
+- Nom, apparence, pays, style de départ. Le pays fixe les titres national et continental accessibles, aussi durs partout : on choisit son drapeau, pas sa difficulté.
 - Six stats de 0 à 100 : force, vitesse, endurance, défense, technique, encaissement. Seul le prestige permet de dépasser 100.
 - Quatre styles en cycle : cogneur gêne fonceur, qui gêne styliste, qui gêne contreur, qui gêne cogneur. Un style favorise deux stats.
 
 ## Entraînement
 
-Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds : 30, 50, 65, 80, 90, 100. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`. Chacun a son affiche animée, avec son gag : la poule garde la corde au stade, le reflet a une meilleure garde que toi, le plombier déjeune sur ton gainage.
+Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds sans prestige : 25, 40, 51, 62, 69, 75. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`. Chacun a son affiche animée, avec son gag : la poule garde la corde au stade, le reflet a une meilleure garde que toi, le plombier déjeune sur ton gainage.
 
 Le joueur choisit la stat à travailler. Arrivé à son plafond, l'entraînement enchaîne seul sur la stat la plus faible qui a de la marge, jeu ouvert ou fermé. Une stat au plafond reste toujours sélectionnable : elle garde l'affiche et son animation, et les progrès vont à la plus faible. Rien n'est perdu à regarder l'entraînement qu'on aime.
 
 Combattre ou travailler laisse sur l'onglet Combats, pour enchaîner.
 
-Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à 4 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
+Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 1 à 3 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
 
 ## Combats
 
@@ -91,10 +91,12 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 5 % | 6 % | 8 % | 12 % | 50 % | 8 % | 6 % | 3 % | 2 % |
 
+- Les titres sont aussi durs partout. Chaque pays reçoit sa part égale des 60-70 et des 70-80, chaque continent sa part des 80-90, et un retraité y est remplacé sur place. Seuls les 90-100 naissent plutôt dans les grandes nations.
+- Les plus forts visent plus haut : un boxeur au-dessus de 80 ne dispute plus le titre national, au-dessus de 90 plus le continental. Un champion national vaut donc environ 78, un champion continental 88, un champion du monde 98.
 - Un débutant doué est déjà fort, mais inconnu : il part du bas du classement et grimpe à sa vraie place en quelques années. Seul le joueur progresse vraiment.
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
-- L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait du top 8 qui sépare les prétendants, et le palmarès de tous les règnes.
-- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue au top 8 et s'annonce par une affiche de face-à-face, ceinture au milieu.
+- L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
+- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 4 au continent, 8 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
 - Fil d'actualité, où ressortent le joueur et ses rivaux.
 - Le champion du monde doit atteindre 95+ par la simulation seule.
 
@@ -111,10 +113,11 @@ Deux horloges :
 
 Demandé par le directeur créatif : chaque retraite ajoute +10 % à chaque stat du boxeur suivant, sans limite de nombre (+10 %, +20 %, +30 %...).
 
-- Le bonus multiplie tout ce que donne le matériel : départ, plafonds et rythme. Au dernier matériel, la stat vaut 110, puis 120 : il ne se perd jamais au plafond.
+- Le bonus multiplie tout ce que donne le matériel : départ, plafonds et rythme. Au dernier matériel, les stats valent 75, puis 82, 90, 97, 105 et 112 : il ne se perd jamais au plafond, et dépasse 100 au cinquième boxeur.
 - Il se lit dans le bandeau, à côté de chaque stat, à la création et à la retraite. Le bouton « Raccrocher les gants » annonce celui du suivant.
 - Pas de raccourci : il faut une vraie carrière, la retraite n'ouvre qu'à 34 ans.
-- L'élève apprend aussi plus vite, est un peu connu grâce à son entraîneur, et une longue lignée lègue un peu de matériel. L'ancienne remise sur le matériel a disparu : avec le prestige, le deuxième boxeur gagnait tout sans effort.
+- Chaque génération va plus vite : entraînement, récupération et travail prennent moins de temps réel (×1,35, ×1,7, ×2,05...). Le calendrier, lui, ne change pas.
+- L'élève apprend aussi un peu plus vite grâce à l'expérience de l'entraîneur, est un peu connu grâce à son entraîneur, et une longue lignée lègue un peu de matériel. L'ancienne remise sur le matériel a disparu : avec le prestige, le deuxième boxeur gagnait tout sans effort.
 
 ## Mesures du monde
 
@@ -122,44 +125,69 @@ Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
 
 | Mesure | Graine 1 | Graine 2 |
 | --- | --- | --- |
-| Niveau médian du champion du monde | 98,8 | 98,8 |
-| Temps passé avec un champion à 95+ | 100 % | 98 % |
-| Niveau médian du top 10 | 98,1 | 98,2 |
-| Âge médian du champion | 31,2 ans | 31,5 ans |
-| Règne mondial médian | 1,0 an | 1,0 an |
-| Record de défenses | 8 | 8 |
-| Pays ayant eu un champion du monde | 18 | 12 |
+| Niveau médian du champion du monde | 98,9 | 98,6 |
+| Temps passé avec un champion à 95+ | 100 % | 99 % |
+| Niveau médian des champions continentaux | 87,8 | 87,9 |
+| Niveau médian des champions nationaux | 77,7 | 77,7 |
+| Du pays le plus facile au plus dur (médiane du champion) | 77 à 78 | 77 à 78 |
+| Âge médian du champion du monde | 30,2 ans | 30,3 ans |
+| Règne mondial médian | 1,2 an | 1,3 an |
+| Record de défenses | 7 | 8 |
+| Pays ayant eu un champion du monde | 13 | 13 |
 
-## Difficulté
+## Difficulté : un titre par génération
 
-Cible, tranchée par le directeur créatif : un très bon joueur peut devenir champion du monde dès sa première carrière. Pour les autres, c'est l'affaire de plusieurs générations.
+Demandé par le directeur créatif le 23 décembre 2026. Cela remplace le titre mondial possible en première carrière.
 
-Ce qui fait le très bon joueur : se préparer jusqu'au plafond avant chaque combat, prendre les combats qui rapportent le plus par semaine, choisir un petit pays, et décrocher tôt une ceinture, dont les défenses paient bien (bourse ×4, ×6 et ×8).
-
-Première carrière à six stats (`tools/sim_careers.gd`) :
-
-| Joueur automatique | Carrières | Combats | Missions | Niveau de pointe | National | Continental | Mondial |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Moyen (au flair, sans se préparer) | 8 | 84 | 37 | 58 | 0 | 0 | 0 |
-| Moyen (au flair, bien préparé) | 8 | 82 | 33 | 96 | 8 | 4 | 0 |
-| Farm, bien préparé | 8 | 134 | 0 | 79 | 3 | 0 | 0 |
-| Équilibre, bien préparé | 16 | 96 | 6 | 100 | 16 | 12 | 8 |
-| Risque, bien préparé | 8 | 97 | 0 | 100 | 7 | 3 | 1 |
-| Travail jusqu'à 26 ans, puis équilibre | 8 | 64 | 42 | 91 | 4 | 3 | 0 |
-| Expert | 16 | 95 | 8 | 100 | 16 | 11 | 3 |
-
-Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Équilibre et expert comptent aussi la valeur d'une montée au classement, qui fait la popularité, donc les bourses. Ne prendre que des combats sûrs ne suffit plus : il faut battre mieux classé que soi. Une carrière préparée dure 12 à 14 h réelles.
-
-Générations suivantes, avec le prestige (8 graines, 8 lignées de quatre boxeurs, champions du monde sur 8 et âge médian au titre) :
-
-| Boxeur | Bonus | Moyen, bien préparé | Expert |
+| Boxeur | Pays | Continent | Monde |
 | --- | --- | --- | --- |
-| 1er | aucun | 0 | 2 (33,8 ans) |
-| 2e | +10 % | 8 (30,4 ans) | 6 (26,3 ans) |
-| 3e | +20 % | 8 (27,8 ans) | 7 (27,3 ans) |
-| 4e | +30 % | 8 (25,4 ans) | 8 (24,2 ans) |
+| 1er | un peu dur | hors d'atteinte | hors d'atteinte |
+| 2e | facile à prendre, roulette russe à garder | quasi impossible | hors d'atteinte |
+| 3e | très facile | à portée, roulette russe à prendre et garder | quasi impossible |
+| 4e | acquis | très facile | à portée, roulette russe |
+| 5e | acquis | acquis | facile |
+| 6e | acquis | acquis | très très facile à garder |
 
-Le monde, lui, reste sous 100 : à partir du deuxième boxeur, le titre mondial est presque acquis, et la question devient à quel âge.
+Trois réglages le font : le dernier matériel mène à 75, le prestige ajoute 10 %, et les champions restent vers 78, 88 et 98.
+
+Mesures (`tools/sim_careers.gd`, 8 lignées de six boxeurs par type de joueur). « Bon joueur » réunit `equilibre` et `expert`, 16 carrières par ligne ; « moyen » choisit ses combats au flair. Carrières ayant gagné le titre au moins une fois :
+
+| Boxeur | Pays, bon | Pays, moyen | Continent, bon | Continent, moyen | Monde, bon | Monde, moyen |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1er | 8 sur 16 | 1 sur 8 | 0 | 0 | 0 | 0 |
+| 2e | 16 | 3 | 3 | 0 | 0 | 0 |
+| 3e | 16 | 8 | 16 | 7 | 0 | 0 |
+| 4e | 16 | 8 | 16 | 8 | 15 | 6 |
+| 5e | 16 | 8 | 16 | 8 | 16 | 8 |
+| 6e | 16 | 8 | 16 | 8 | 16 | 8 |
+
+Championnats et défenses réellement disputés par le bon joueur, part gagnée. La ceinture visée par chaque génération est en gras :
+
+| Boxeur | Pays : prendre, garder | Continent : prendre, garder | Monde : prendre, garder |
+| --- | --- | --- | --- |
+| 1er | **21 %, 79 %** | - | - |
+| 2e | **39 %, 90 %** | 3 sur 8, 10 sur 13 | - |
+| 3e | 44 %, 94 % | **46 %, 86 %** | - |
+| 4e | 53 %, 97 % | 64 %, 95 % | **51 %, 62 %** |
+| 5e | 54 %, 98 % | 75 %, 91 % | **61 %, 88 %** |
+| 6e | 59 %, 100 % | 80 %, 93 % | **64 %, 96 %** |
+
+« Prendre » compte les essais tentés trop tôt, encore mal équipé. Entre 26 et 33 ans, le 6e a 95 % de chances de prendre le titre mondial et 99 % de le garder à chaque défense.
+
+Durée réelle d'une carrière : 13 h, puis 9,8, 7,8, 6,5, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
+
+Première carrière selon la façon de jouer, 8 carrières chacune :
+
+| Joueur automatique | Combats | Missions | Niveau de pointe | Titre national |
+| --- | --- | --- | --- | --- |
+| Farm (combats sûrs) | 137 | 0 | 59 | 1 |
+| Risque | 99 | 0 | 70 | 1 |
+| Travail jusqu'à 26 ans, puis équilibre | 54 | 50 | 63 | 1 |
+| Moyen (au flair) | 79 | 38 | 68 | 1 |
+| Équilibre | 82 | 20 | 74 | 2 |
+| Expert | 86 | 20 | 75 | 6 |
+
+Aucune voie unique ne suffit : il faut mêler travail, combats risqués et montée au classement.
 
 ## Pas maintenant
 

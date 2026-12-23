@@ -280,9 +280,9 @@ func _goal_text() -> String:
 	var place: String = {"nation": country.of, "continent": Data.continents[Data.continent_of[career.player.country]].of}.get(goal.scope, "mondial")
 	if goal.scope == "":
 		return "Champion du monde ! Reste à le rester. N° %d mondial." % goal.rank
-	if goal.rank <= goal.target:
+	if goal.places == 0:
 		return "N° %d %s. Objectif : %s, il est à ta portée." % [goal.rank, place, title]
-	return "N° %d %s. Objectif : %s, ouvert au top %d." % [goal.rank, place, title, goal.target]
+	return "N° %d %s. Objectif : %s, encore %d place%s à gagner." % [goal.rank, place, title, goal.places, "s" if goal.places > 1 else ""]
 
 
 ## Une stat par ligne : à gauche, la travailler ; à droite, acheter le matériel suivant.
