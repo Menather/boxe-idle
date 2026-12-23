@@ -112,7 +112,7 @@
     "style_training_bonus": 0.12,
     "start_money": 250,
     "training_while_recovering": 0.8,
-    "gear_cost": {"base": 14.5, "growth": 0.082, "new_tier_factor": 2},
+    "gear_cost": {"base": 14.5, "growth": 0.077, "new_tier_factor": 2},
     "offer_chances": [0.74, 0.56, 0.38, 0.22],
     "fair_offer_min_chance": 0.55,
     "fair_level_offset": -3,

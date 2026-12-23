@@ -39,12 +39,18 @@ func play_step() -> void:
 ## Achète toujours le niveau suivant le moins cher, ou le plus rentable pour l'expert.
 func _buy() -> void:
 	while true:
-		var best: int = -1
-		for i in career.trainable:
-			if career.upgrade_cost(i) >= 0.0 and (best < 0 or _price(i) < _price(best)):
-				best = i
+		var best: int = _next_buy()
 		if best < 0 or not career.buy(best):
 			return
+
+
+## Stat à équiper ensuite, -1 quand tout est au maximum.
+func _next_buy() -> int:
+	var best: int = -1
+	for i in career.trainable:
+		if career.upgrade_cost(i) >= 0.0 and (best < 0 or _price(i) < _price(best)):
+			best = i
+	return best
 
 
 func _price(stat: int) -> float:
@@ -82,6 +88,9 @@ func _choose_offer() -> Dictionary:
 			score = career.world.rng.randf()
 		"travail":
 			score = 1e8 if career.age() < WORK_UNTIL_AGE else career.wage() / Data.balance.career.work.weeks
+	# Matériel au complet : l'argent ne sert plus à rien, seul le rang compte.
+	if strategy != "moyen" and score > 0.0 and _next_buy() < 0:
+		score = -INF
 	for offer in career.offers:
 		var value: float = (offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)) / offer.weeks
 		if strategy == "expert":
