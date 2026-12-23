@@ -131,6 +131,69 @@ func test_monde() -> void:
 	_check(sound, "chaque ceinture et son tenant sont d'accord")
 
 
+func test_reputation() -> void:
+	var world: World = _world(12, 260)
+	var mean: Callable = func(from: int, to: int) -> float:
+		return world.ranking.slice(from, to).reduce(func(sum: float, b: Boxer) -> float: return sum + b.reputation, 0.0) / (to - from)
+	_check(mean.call(0, 10) > 85.0, "le top 10 mondial est célèbre : %.0f" % mean.call(0, 10))
+	_check(mean.call(700, 1000) < 25.0, "le bas du classement est inconnu : %.0f" % mean.call(700, 1000))
+	var old: Dictionary = world.to_dict()
+	old.boxers = old.boxers.map(func(a: Array) -> Array: return a.slice(0, 21))
+	var back: World = World.from_dict(old)
+	_check(back.ranking[0].reputation > 85.0 and back.ranking[999].reputation < 25.0, "une sauvegarde sans réputation en retrouve une")
+	var career: Career = Career.start(world, _identity(), true)
+	_check(career.player.reputation == 0.0, "le joueur débute inconnu")
+	var foe: Boxer = world.ranking[500]
+	var known: float = foe.reputation
+	world.record_result(career.player, foe, true)
+	_check(career.player.reputation > 0.0 and foe.reputation < known, "battre plus connu que soi fait parler")
+
+
+func _view(a: float, b: float) -> FightView:
+	var view: FightView = FightView.new()
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = 6
+	for i in 2:
+		var boxer: Boxer = Boxer.new()
+		boxer.first_name = "Essai"
+		boxer.stats.fill(40)
+		view.fighters.append(boxer)
+		view.looks.append({"hair": 0, "face": 0, "shorts": 0, "color": i, "skin": i})
+	view.colors = Poster.palette(1)
+	view.fame = [a, b]
+	view.result = FightEngine.simulate(view.fighters[0], view.fighters[1], 6, rng)
+	view.size = Vector2(1280, 720)
+	return view
+
+
+func test_salle_et_blessures() -> void:
+	var voices: Array = []
+	for pair: Array in [[0, 0], [0, 80], [95, 95]]:
+		var view: FightView = _view(pair[0], pair[1])
+		root.add_child(view)
+		var heard: PackedInt32Array = [0, 0]
+		var worse: bool = true
+		while not view._done:
+			var before: float = view._wounds[0].face
+			var latest: float = view._bubbles[-1].at if not view._bubbles.is_empty() else -9.0
+			view._process(0.05)
+			for bubble: Dictionary in view._bubbles:
+				if bubble.at > latest:
+					heard[bubble.side] += 1
+			worse = worse and view._wounds[0].face >= before
+		_check(worse and view._wounds[0].face > 0.0, "les blessures suivent les PV sans jamais guérir")
+		voices.append({"hall": view.attendance(), "heard": heard})
+		var skipped: FightView = _view(pair[0], pair[1])
+		skipped.skip()
+		_check(skipped._wounds == view._wounds, "passer le combat laisse les mêmes blessures")
+		skipped.free()
+		view.free()
+	print("  ", voices)
+	_check(voices[0].hall < 0.15 and voices[2].hall > 0.9, "salle vide pour deux inconnus, pleine pour deux vedettes")
+	_check(voices[1].heard[1] > voices[1].heard[0] * 2, "la vedette est plus encouragée que l'inconnu")
+	_check(voices[0].heard[0] + voices[0].heard[1] < voices[2].heard[0] + voices[2].heard[1], "deux inconnus sont peu encouragés")
+
+
 func test_realisme() -> void:
 	var d: Dictionary = WorldReport.run(2, 25)
 	_check(WorldReport.quantile(d.champion_level, 0.5) >= 95, "champion du monde médian à 95+ : %.1f" % WorldReport.quantile(d.champion_level, 0.5))

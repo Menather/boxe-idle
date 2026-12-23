@@ -14,6 +14,11 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Calendrier par combats, argent limitant, difficulté revue
 - [x] Nouveau style visuel : affiche lithographiée, sur tous les écrans
 
+## Jalon 1 ter : deuxième retour du directeur créatif
+
+- [x] Blessures visibles selon les PV
+- [x] Réputation cachée, public et bulles d'encouragement
+
 ## Jalon 2 : la carrière complète (proposition)
 
 - [ ] Six stats travaillables, six paliers (retirer les limites `prototype` de `balance.json`)
