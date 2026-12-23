@@ -41,6 +41,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 ## Jalon 2 quater : des adversaires au niveau stable
 
 - [x] Chaque boxeur garde son niveau toute sa carrière, dans une fourchette de 10 points par stat
+- [x] Paie du travail plafonnée à 5 000 € au dernier grade
 
 ## Jalon 3 : l'ambiance (en attente)
 

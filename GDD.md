@@ -18,7 +18,7 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 
 Les seules décisions sont l'adversaire ou le travail, la stat et le matériel.
 
-L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, sûr et mal payé mais bon pour le rang ; le travail, payé à coup sûr mais sans gloire ; un combat difficile, très bien payé, avec une défaite presque gratuite pour l'organisateur et parfois un K.-O. qui coûte des mois. Aucune voie ne doit dominer les autres, et chacune consomme de la jeunesse.
+L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, sûr et mal payé mais bon pour le rang ; le travail, payé à coup sûr mais sans gloire, et qui ne vaut plus le coup une fois connu ; un combat difficile, très bien payé, avec une défaite presque gratuite pour l'organisateur et parfois un K.-O. qui coûte des mois. Aucune voie ne doit dominer les autres, et chacune consomme de la jeunesse.
 
 ## Personnage
 
@@ -76,7 +76,8 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 
 - Chez Déménagements Lapoigne, une mission prend la place d'un combat : 10 semaines au calendrier, puis un temps de travail réel (1 min 30 à 2 min 40) au lieu de la récupération. L'entraînement continue à moitié vitesse. La paie tombe à la fin, jeu ouvert ou fermé.
 - Huit grades, du porteur de cartons à la légende qui porte la voiture du client, atteints après 1, 3, 6, 10, 15, 21 et 28 missions. Chacun paie mieux que le précédent.
-- La paie se cale entre la bourse d'un combat facile (74 % de chances) et celle d'un combat à 50 %, à la popularité du joueur (les clients paient plus pour se faire livrer par une vedette), de plus en plus près du second avec le grade. Un combat à moins de 50 % paie donc toujours plus, un combat facile toujours moins.
+- La paie se cale entre la bourse d'un combat facile (74 % de chances) et celle d'un combat à 50 %, à la popularité du joueur (les clients paient plus pour se faire livrer par une vedette), de plus en plus près du second avec le grade. Un combat à moins de 50 % paie donc toujours plus.
+- Chaque grade a un maximum, de 2 200 € pour le porteur de cartons à 5 000 € pour la légende (`data/work.json`), demandé par le directeur créatif. À partir d'espoir national, même un combat facile paie mieux que le travail : le déménagement lance une carrière, il n'enrichit pas une vedette.
 - Travailler ne rapporte ni rang, ni titre, ni popularité : seul le grade fait monter la paie, et une ceinture non défendue se perd.
 
 ## Monde vivant
@@ -124,17 +125,17 @@ Première carrière à six stats (`tools/sim_careers.gd`) :
 
 | Joueur automatique | Carrières | Combats | Missions | Niveau de pointe | National | Continental | Mondial |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Moyen (au flair, sans se préparer) | 8 | 90 | 23 | 63 | 0 | 0 | 0 |
-| Moyen (au flair, bien préparé) | 16 | 85 | 27 | 100 | 14 | 10 | 2 |
+| Moyen (au flair, sans se préparer) | 8 | 91 | 23 | 62 | 0 | 0 | 0 |
+| Moyen (au flair, bien préparé) | 18 | 85 | 26 | 98 | 16 | 11 | 2 |
 | Farm, bien préparé | 8 | 119 | 0 | 95 | 5 | 3 | 1 |
-| Équilibre, bien préparé | 8 | 97 | 0 | 95 | 6 | 4 | 1 |
+| Équilibre, bien préparé | 8 | 102 | 0 | 100 | 7 | 6 | 1 |
 | Risque, bien préparé | 8 | 101 | 0 | 100 | 7 | 6 | 2 |
-| Travail jusqu'à 26 ans, puis équilibre | 8 | 55 | 52 | 78 | 3 | 0 | 0 |
-| Expert | 24 | 98 | 3 | 100 | 22 | 11 | 4 |
+| Travail jusqu'à 26 ans, puis équilibre | 8 | 64 | 42 | 78 | 3 | 0 | 0 |
+| Expert | 24 | 101 | 0 | 100 | 23 | 11 | 3 |
 
 Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Le combat sûr fait grimper lentement mais sûrement, le risque paie plus tôt. Une carrière préparée dure 12 à 14 h réelles.
 
-Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé est champion du monde une fois sur trois aux deux premières générations, deux fois sur trois aux deux suivantes. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
+Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé est champion du monde une fois sur trois à la première génération, deux fois sur trois à la deuxième et toujours ensuite. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
 
 ## Pas maintenant
 

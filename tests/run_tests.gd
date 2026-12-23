@@ -378,6 +378,12 @@ func test_travail() -> void:
 		rising = rising and career.job() == job and career.wage() > last
 		last = career.wage()
 	_check(rising and career.shifts_to_promotion() == 0, "chaque grade paie mieux que le précédent")
+	career.player.reputation = 100.0
+	_check(career.wage() == 5000.0, "une star mondiale au dernier grade touche 5 000 € au plus")
+	career.shifts = 0
+	_check(career.wage() < 5000.0, "et moins au premier grade")
+	career.player.reputation = 0.0
+	career.shifts = int(Data.work.jobs[-1].shifts)
 	var old: Dictionary = career.to_dict()
 	for key: String in ["shift", "shift_length", "shift_pay", "shifts"]:
 		old.erase(key)
@@ -398,10 +404,11 @@ func test_travail() -> void:
 		bot.play_step()
 		for offer in bot.career.offers:
 			if offer.belt < 0 and offer.chance >= 0.74:
-				easy.append(offer.purse < bot.career.wage())
+				if bot.career.wage() < bot.career.job().max:
+					easy.append(offer.purse < bot.career.wage())
 			elif offer.belt < 0 and not offer.fair and offer.chance < 0.5:
 				hard.append(offer.purse > bot.career.wage())
-	_check(easy.count(true) == easy.size(), "le travail paie mieux qu'un combat facile : %d fois sur %d" % [easy.count(true), easy.size()])
+	_check(not easy.is_empty() and easy.count(true) == easy.size(), "sous son maximum, le travail paie mieux qu'un combat facile : %d fois sur %d" % [easy.count(true), easy.size()])
 	_check(hard.count(true) == hard.size(), "et moins qu'un combat difficile : %d fois sur %d" % [hard.count(true), hard.size()])
 
 

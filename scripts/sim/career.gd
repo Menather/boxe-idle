@@ -616,9 +616,11 @@ func shifts_to_promotion() -> int:
 
 
 ## Paie d'une mission : entre la bourse d'un combat facile et celle d'un combat difficile
-## à sa popularité, de plus en plus près du second avec le grade.
+## à sa popularité, de plus en plus près du second avec le grade, sans dépasser le maximum
+## du grade : une vedette gagne sa vie sur le ring.
 func wage() -> float:
-	return roundf(lerpf(_typical_purse(_c.work.easy_chance), _typical_purse(_c.work.hard_chance), job().share))
+	var pay: float = lerpf(_typical_purse(_c.work.easy_chance), _typical_purse(_c.work.hard_chance), job().share)
+	return roundf(minf(pay, job().max))
 
 
 ## Bourse d'un combat classé que le joueur aurait ces chances de gagner.
