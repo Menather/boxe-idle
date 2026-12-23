@@ -67,7 +67,7 @@
     "title_rounds": 12,
     "exchanges": 72,
     "form_deviation": 5,
-    "holder_form": 4,
+    "holder_form": 5.8,
     "duration_seconds": 56,
     "count_seconds": 3,
     "initiative_scale": 85,
@@ -101,7 +101,7 @@
     "style_start_bonus": 4,
     "style_training_bonus": 0.12,
     "start_money": 60,
-    "training_while_recovering": 0.35,
+    "training_while_recovering": 0.8,
     "offer_refresh_weeks": 4,
     "offer_chances": [0.82, 0.62, 0.42, 0.22],
     "fair_offer_min_chance": 0.55,
@@ -123,8 +123,8 @@
     "heritage": {
       "points": {"nation": 1, "continent": 2, "world": 4},
       "points_per_level": 0.03,
-      "training_per_point": 0.04,
-      "training_max": 0.6,
+      "training_per_point": 0.02,
+      "training_max": 0.4,
       "stat_per_point": 1.0,
       "stat_max": 14,
       "money_per_point": 150
@@ -134,7 +134,7 @@
     "stats": ["force", "vitesse"],
     "max_tier": 2,
     "nation_only": true,
-    "goal_nation_rank": 10,
+    "goal_nation_share": 0.5,
     "speeds": [1, 10, 60, 300]
   }
 }

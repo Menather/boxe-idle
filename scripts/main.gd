@@ -1,25 +1,219 @@
 extends Control
-## Écran de test de la chaîne de build. Sera remplacé par le jeu.
+## Enchaîne les écrans, fait avancer le temps et sauvegarde.
 
-var clicks: int = 0
+## Au-delà de ce trou entre deux images, le jeu était en veille : règle du hors ligne.
+const SLEEP_GAP: float = 5.0
+const WARMUP_BUDGET_USEC: int = 12000
+## Une fois la création validée, plus rien à garder fluide.
+const WARMUP_BUDGET_WAITING_USEC: int = 60000
 
-@onready var version_label: Label = %VersionLabel
-@onready var counter_label: Label = %CounterLabel
-@onready var test_button: Button = %TestButton
+var career: Career
+var screen: Control
+var colors: Poster = Poster.palette(1)
+
+var _background: ColorRect
+var _speed: float = 1.0
+var _tab: int = 0
+var _last_seen: float = 0.0
+var _since_save: float = 0.0
+## Monde en préparation pour la prochaine carrière.
+var _world: World
+var _warmup_left: int = 0
+var _coach: float = 0.0
+var _lineage: Array = []
 
 
 func _ready() -> void:
-	version_label.text = "Godot %s" % Engine.get_version_info().string
-	test_button.pressed.connect(_on_test_button_pressed)
-	_refresh()
+	_background = ColorRect.new()
+	_background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_background)
+	var layer: CanvasLayer = CanvasLayer.new()
+	var grain: ColorRect = ColorRect.new()
+	grain.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	grain.mouse_filter = MOUSE_FILTER_IGNORE
+	grain.material = ShaderMaterial.new()
+	grain.material.shader = preload("res://assets/grain.gdshader")
+	layer.add_child(grain)
+	add_child(layer)
+	_apply_palette(1)
+	show_title()
 	print("BOOT_OK")
 
 
-func _on_test_button_pressed() -> void:
-	clicks += 1
-	_refresh()
-	print("CLICKS=%d" % clicks)
+func _apply_palette(tier: int) -> void:
+	colors = Poster.palette(tier)
+	theme = colors.theme()
+	_background.color = colors.paper
 
 
-func _refresh() -> void:
-	counter_label.text = "Clics : %d" % clicks
+func _show(next: Control) -> void:
+	if screen != null:
+		screen.queue_free()
+	screen = next
+	add_child(screen)
+	print("SCREEN ", next.get_script().get_global_name())
+
+
+# --- Écrans ------------------------------------------------------------------
+
+func show_title() -> void:
+	var title: TitleScreen = TitleScreen.new()
+	title.colors = colors
+	title.can_continue = SaveGame.exists()
+	print("SAVE ", title.can_continue)
+	title.continue_requested.connect(load_career)
+	title.new_requested.connect(func() -> void:
+		_coach = 0.0
+		_lineage = []
+		_prepare_world()
+		show_create())
+	_show(title)
+
+
+func _prepare_world() -> void:
+	_world = World.new()
+	_world.setup(randi())
+	_warmup_left = int(Data.balance.world.burn_in_years * Data.balance.time.weeks_per_year)
+
+
+func show_create() -> void:
+	var create: CreateScreen = CreateScreen.new()
+	create.colors = colors
+	create.coach = _coach
+	create.confirmed.connect(start_career)
+	_show(create)
+
+
+func start_career(identity: Dictionary) -> void:
+	career = Career.start(_world, identity, true, _coach, _lineage)
+	_world = null
+	_tab = 0
+	show_camp()
+	save()
+
+
+func load_career() -> void:
+	var data: Dictionary = SaveGame.read()
+	if data.is_empty():
+		_prepare_world()
+		show_create()
+		return
+	career = data.career
+	show_camp(_catch_up(data.away))
+
+
+func show_camp(notice: String = "") -> void:
+	_last_seen = Time.get_unix_time_from_system()
+	_apply_palette(career.tiers[career.training])
+	var camp: CampScreen = CampScreen.new()
+	camp.career = career
+	camp.colors = colors
+	camp.speed = _speed
+	camp.tab = _tab
+	camp.notice = notice
+	camp.fight_requested.connect(start_fight)
+	camp.retire_requested.connect(retire)
+	camp.palette_changed.connect(func(tier: int) -> void:
+		if tier != colors.tier:
+			_apply_palette(tier)
+			camp.rebuild(colors))
+	_show(camp)
+
+
+func start_fight(offer: Dictionary) -> void:
+	if not career.can_fight() or not screen is CampScreen:
+		return
+	_remember_camp()
+	var fight: FightScreen = FightScreen.new()
+	fight.colors = colors
+	fight.career = career
+	fight.foe_look = Poster.look_of(offer.boxer)
+	# Les deux boxeurs portent des couleurs opposées.
+	fight.foe_look.color = 1 - int(career.look.get("color", 0))
+	fight.outcome = career.fight(offer)
+	fight.closed.connect(func() -> void:
+		_tab = 0
+		show_camp())
+	save()
+	_show(fight)
+
+
+func retire() -> void:
+	save()
+	var look: Dictionary = career.look
+	var end: Dictionary = career.retire()
+	_coach = end.coach
+	_lineage = end.lineage
+	_world = career.world
+	_warmup_left = 0
+	career = null
+	var farewell: RetireScreen = RetireScreen.new()
+	farewell.colors = colors
+	farewell.look = look
+	farewell.summary = end
+	farewell.next_requested.connect(func() -> void:
+		_apply_palette(1)
+		show_create())
+	_show(farewell)
+
+
+func _remember_camp() -> void:
+	_speed = screen.speed
+	_tab = screen.tab
+
+
+# --- Temps -------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if screen is CreateScreen:
+		_warm_up()
+		return
+	if career == null:
+		return
+	_since_save += delta
+	if _since_save > Data.balance.time.autosave_seconds:
+		save()
+	if not screen is CampScreen:
+		_last_seen = Time.get_unix_time_from_system()
+		return
+	var now: float = Time.get_unix_time_from_system()
+	var gap: float = now - _last_seen
+	_last_seen = now
+	if gap > SLEEP_GAP:
+		_remember_camp()
+		show_camp(_catch_up(gap))
+		return
+	career.advance(delta * screen.effective_speed() / Data.balance.time.seconds_per_week)
+	if career.is_finished():
+		retire()
+
+
+## Prépare le monde par tranches courtes, sans figer l'écran de création.
+func _warm_up() -> void:
+	var total: float = Data.balance.world.burn_in_years * Data.balance.time.weeks_per_year
+	var start: int = Time.get_ticks_usec()
+	var budget: int = WARMUP_BUDGET_WAITING_USEC if screen.is_waiting() else WARMUP_BUDGET_USEC
+	while _warmup_left > 0 and Time.get_ticks_usec() - start < budget:
+		_world.tick()
+		_warmup_left -= 1
+	screen.progress = 1.0 - _warmup_left / total
+
+
+func _catch_up(seconds: float) -> String:
+	var before: float = career.player.stats[career.training]
+	career.advance_offline(seconds)
+	if seconds < 60.0:
+		return ""
+	return "Pendant ton absence : +%d en %s" % [int(career.player.stats[career.training] - before),
+		Data.stat_labels[career.training].to_lower()]
+
+
+func save() -> void:
+	_since_save = 0.0
+	if career != null:
+		SaveGame.write(career)
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		save()

@@ -1,0 +1,10 @@
+# Crédits
+
+| Élément | Source | Licence |
+| --- | --- | --- |
+| `assets/fonts/affiche.ttf` | Créée pour le jeu par `tools/make_font.py` | Projet |
+| `assets/grain.gdshader` | Créé pour le jeu | Projet |
+| Personnages, décors, animations | Dessinés par code dans `scripts/ui/` | Projet |
+| Noms, surnoms, textes | Écrits pour le jeu | Projet |
+
+Le texte courant utilise la police par défaut de Godot, fournie avec le moteur. Godot Engine est sous licence MIT (godotengine.org/license).

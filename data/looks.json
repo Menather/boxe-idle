@@ -1,0 +1,6 @@
+{
+  "hair": ["Rasé", "Banane", "Afro", "Crête", "Queue de cheval", "Bandeau"],
+  "face": ["Aucune", "Moustache", "Barbe", "Bouc"],
+  "shorts": ["Unis", "Bande latérale", "Ceinture large", "Rayés"],
+  "colors": ["Rouge d'affiche", "Seconde encre"]
+}

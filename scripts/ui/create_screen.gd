@@ -1,0 +1,167 @@
+class_name CreateScreen
+extends Control
+## Création du boxeur. Le monde se simule en arrière-plan pendant ce temps.
+
+signal confirmed(identity: Dictionary)
+
+var colors: Poster
+var coach: float = 0.0
+## Avancement de la préparation du monde, de 0 à 1.
+var progress: float = 0.0
+
+var identity: Dictionary = {"first_name": "", "last_name": "", "country": 0, "style": 0,
+	"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0}}
+
+var _name: LineEdit
+var _poster: Portrait
+var _poster_name: Label
+var _style_text: Label
+var _country_text: Label
+var _start: Button
+var _waiting: bool = false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_poster = Portrait.create(colors, identity.look, true)
+	_poster.position = Vector2(36, 36)
+	_poster.anchor_right = 0.42
+	_poster.anchor_bottom = 1.0
+	_poster.offset_left = 32
+	_poster.offset_top = 32
+	_poster.offset_bottom = -132
+	add_child(_poster)
+	_poster_name = Poster.title("", 54)
+	_poster_name.anchor_top = 1.0
+	_poster_name.anchor_bottom = 1.0
+	_poster_name.anchor_right = 0.42
+	_poster_name.offset_left = 32
+	_poster_name.offset_top = -122
+	_poster_name.offset_bottom = -30
+	_poster_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_poster_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_poster_name.clip_text = true
+	add_child(_poster_name)
+
+	var form: VBoxContainer = VBoxContainer.new()
+	form.anchor_left = 0.47
+	form.anchor_right = 0.965
+	form.anchor_bottom = 1.0
+	form.offset_top = 20
+	form.offset_bottom = -20
+	form.alignment = BoxContainer.ALIGNMENT_CENTER
+	form.add_theme_constant_override("separation", 9)
+	add_child(form)
+	form.add_child(Poster.title("Qui monte sur le ring ?", 46))
+	if coach > 0.0:
+		form.add_child(Poster.text("Ton ancien boxeur l'entraîne : il apprend plus vite et part de plus haut.", 17, true))
+	_name = LineEdit.new()
+	_name.placeholder_text = "Nom du boxeur"
+	_name.max_length = 24
+	_name.text = _random_name()
+	_name.text_changed.connect(func(_t: String) -> void: _refresh())
+	var dice: Button = Poster.button("Au hasard", func() -> void:
+		_name.text = _random_name()
+		_refresh())
+	_row(form, "Nom", [_name, dice])
+	var countries: OptionButton = OptionButton.new()
+	for country: Dictionary in Data.countries:
+		countries.add_item(country.name)
+	countries.get_popup().max_size.y = 420
+	countries.item_selected.connect(func(i: int) -> void:
+		identity.country = i
+		_refresh())
+	_row(form, "Pays", [countries])
+	_country_text = Poster.text("", 15, true)
+	form.add_child(_country_text)
+	var styles: HBoxContainer = HBoxContainer.new()
+	styles.size_flags_horizontal = SIZE_EXPAND_FILL
+	var group: ButtonGroup = ButtonGroup.new()
+	for i in Data.styles.size():
+		var b: Button = Poster.button(Data.styles[i].name, func() -> void:
+			identity.style = i
+			_refresh())
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = i == 0
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		styles.add_child(b)
+	_row(form, "Style", [styles])
+	_style_text = Poster.text("", 15, true)
+	_style_text.custom_minimum_size.y = 44
+	form.add_child(_style_text)
+	_cycler(form, "Cheveux", "hair", Poster.looks.hair)
+	_cycler(form, "Visage", "face", Poster.looks.face)
+	_cycler(form, "Short", "shorts", Poster.looks.shorts)
+	_cycler(form, "Couleur", "color", Poster.looks.colors)
+	_start = Poster.button("Monter sur le ring", _on_start, true)
+	_start.custom_minimum_size.y = 62
+	form.add_child(_start)
+	_refresh()
+
+
+func _row(form: VBoxContainer, label: String, controls: Array) -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var l: Label = Poster.title(label, 24)
+	l.custom_minimum_size.x = 110
+	row.add_child(l)
+	for c: Control in controls:
+		if c is LineEdit or c is OptionButton:
+			c.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(c)
+	form.add_child(row)
+
+
+func _cycler(form: VBoxContainer, label: String, key: String, options: Array) -> void:
+	var value: Label = Poster.title(options[identity.look[key]], 24)
+	value.size_flags_horizontal = SIZE_EXPAND_FILL
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var move: Callable = func(step: int) -> void:
+		identity.look[key] = posmod(identity.look[key] + step, options.size())
+		value.text = options[identity.look[key]]
+	var before: Button = Poster.button("«", move.bind(-1))
+	var after: Button = Poster.button("»", move.bind(1))
+	before.custom_minimum_size.x = 56
+	after.custom_minimum_size.x = 56
+	_row(form, label, [before, value, after])
+
+
+func _random_name() -> String:
+	var pool: Dictionary = Data.names.pools[Data.countries[identity.country].names]
+	return "%s %s" % [pool.first.pick_random(), pool.last.pick_random()]
+
+
+func _refresh() -> void:
+	_poster_name.text = _name.text if _name.text.strip_edges() != "" else "Inconnu au bataillon"
+	var style: Dictionary = Data.styles[identity.style]
+	var ids: Array = Data.stat_ids
+	var beaten: String = Data.styles[Data.style_beats[identity.style]].name.to_lower()
+	_style_text.text = "%s Départ en avance et progrès plus rapides en %s et %s. Gêne les %ss." % [style.text,
+		Data.stat_labels[ids.find(style.stats[0])].to_lower(), Data.stat_labels[ids.find(style.stats[1])].to_lower(), beaten]
+	var country: Dictionary = Data.countries[identity.country]
+	var continent: Dictionary = Data.continents[Data.continent_of[identity.country]]
+	var crowd: String = "Concurrence rude" if country.weight >= 60 else ("Concurrence sérieuse" if country.weight >= 32 else "Petit pays, place à prendre")
+	_country_text.text = "%s. Titres visés : champion %s, puis champion %s." % [crowd, country.of, continent.of]
+
+
+func is_waiting() -> bool:
+	return _waiting
+
+
+func _on_start() -> void:
+	_waiting = true
+	_start.disabled = true
+
+
+func _process(_delta: float) -> void:
+	if not _waiting:
+		return
+	if progress < 1.0:
+		_start.text = "Mille boxeurs s'échauffent... %d %%" % int(progress * 100)
+		return
+	_waiting = false
+	var parts: PackedStringArray = _poster_name.text.strip_edges().split(" ", false, 1)
+	identity.first_name = parts[0]
+	identity.last_name = parts[1] if parts.size() > 1 else ""
+	confirmed.emit(identity)

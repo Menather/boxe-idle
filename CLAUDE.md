@@ -7,15 +7,23 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - L'export web reste sans threads : GitHub Pages n'envoie pas les en-têtes COOP/COEP.
 - Commiter les fichiers `.uid` générés par Godot.
 
+- `data/*.json` porte tout l'équilibrage et les textes de contenu : aucune valeur de jeu dans le code.
+- `scripts/sim/` ne connaît pas l'interface. L'interface et le joueur automatique n'agissent que par les fonctions publiques de `Career`.
+- Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
+- Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
+- Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
+
 ## Commandes
 
 ```sh
 godot --headless --path . --import                                   # une fois après un clone
-godot --headless --path . --script res://tests/run_tests.gd          # tests
+godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
+godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
+godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 attention=1   # joueur automatique ; proto pour le prototype
 mkdir -p build/web build/windows
 godot --headless --path . --export-release Web build/web/index.html
 godot --headless --path . --export-release Windows build/windows/boxe-idle.exe
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium
 ```
 
-Capture native : `xvfb-run -a godot --path . --write-movie build/shot.png --fixed-fps 10 --quit-after 5`
+Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`
