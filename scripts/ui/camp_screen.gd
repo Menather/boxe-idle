@@ -244,6 +244,7 @@ func _deal_card() -> void:
 		_card.queue_free()
 		_card = null)
 	add_child(_card)
+	Sound.play("trophee" if career.cards[0].trophy else "evenement")
 
 
 ## Ce qui, en changeant, oblige à reconstruire l'onglet.

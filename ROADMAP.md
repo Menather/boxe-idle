@@ -62,7 +62,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 ## Jalon 3 : l'ambiance
 
-- [ ] Musique et sons originaux
+- [x] Musique et sons originaux, avec réglages de volume
 - [x] Actualités plus variées, événements de carrière
 - [x] Lignée des boxeurs et salle des trophées
 

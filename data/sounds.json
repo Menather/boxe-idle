@@ -85,7 +85,7 @@
 		"defaite": {"db": 0, "gap": 3, "bus": "music", "pitch": 0},
 		"ceinture": {"db": 0, "gap": 3, "bus": "music", "pitch": 0},
 		"promotion": {"db": 0, "gap": 6, "bus": "music", "pitch": 0},
-		"trophee": {"db": 0, "gap": 3, "bus": "music", "pitch": 0}
+		"trophee": {"db": 0, "gap": 6, "bus": "music", "pitch": 0}
 	},
 	"training": {
 		"force": [

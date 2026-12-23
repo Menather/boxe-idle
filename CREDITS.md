@@ -5,6 +5,7 @@
 | `assets/fonts/affiche.ttf` | Créée pour le jeu par `tools/make_font.py` | Projet |
 | `assets/impression.gdshader`, `assets/trame.gdshader` | Créé pour le jeu | Projet |
 | Personnages, décors, animations | Dessinés par code dans `scripts/ui/` | Projet |
+| Musiques et bruitages (`assets/audio/`) | Composés et synthétisés pour le jeu par `tools/make_audio.py`, sans aucun échantillon extérieur | Projet |
 | Noms, surnoms, textes | Écrits pour le jeu | Projet |
 
 Le texte courant utilise la police par défaut de Godot, fournie avec le moteur. Godot Engine est sous licence MIT (godotengine.org/license).
