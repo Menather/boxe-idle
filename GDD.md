@@ -119,11 +119,11 @@ Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle,
 Demandé par le directeur créatif pour que la lignée finisse par se gérer presque seule.
 
 - Débloqué après deux retraites : un bouton « Lancer l'auto » sous l'affiche du camp, sur tous les onglets, et une roue crantée pour les réglages. Avant, les deux sont grisés et leur info-bulle dit pourquoi. Une annonce fête le déblocage, une seule fois.
-- Le joueur fixe les chances minimales, de 20 à 95 %. L'auto prend un titre d'abord, sinon la plus grosse bourse parmi les affiches qui passent la barre. Si aucune ne passe, il attend et le dit.
+- Le joueur fixe les chances minimales, de 20 à 95 %. L'auto prend un titre d'abord, sinon la plus grosse bourse parmi les affiches qui passent la barre. Si aucune ne passe, il part en mission chez Lapoigne, demandé par le directeur créatif : le jeu avance toujours sans le joueur.
 - Entre deux combats : 15 vraies secondes au moins, et le temps de récupérer. Le résumé du combat se referme seul au bout de 8 secondes.
 - « S'entraîner d'abord » fait attendre que toutes les stats soient au plafond. Sans cela, l'auto combat dès qu'il a récupéré et la carrière plafonne : c'est le vrai choix du mode.
 - Après quatre retraites, il peut aussi acheter le matériel, toujours le moins cher.
-- Il ne travaille jamais à la place du joueur, et ne combat que jeu ouvert. Les réglages passent d'un boxeur au suivant.
+- Il ne lance combats et missions que jeu ouvert. Les réglages passent d'un boxeur au suivant.
 
 Mesures (`sim_careers.gd` avec `auto=`, `equilibre`, 2 lignées), titres mondiaux gagnés par les 4e, 5e et 6e boxeurs, sur 6 carrières :
 
@@ -134,6 +134,8 @@ Mesures (`sim_careers.gd` avec `auto=`, `equilibre`, 2 lignées), titres mondiau
 | 80 % | 4 | 0 |
 
 À la main, le même joueur en gagne 6 sur 6 : l'auto repose, il ne remplace pas un bon joueur.
+
+Une barre haute sans entraînement mène surtout aux déménagements : à 80 %, de 26 à 98 missions par carrière, contre 4 à 51 en s'entraînant d'abord.
 
 ## Travail
 

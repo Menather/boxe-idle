@@ -908,7 +908,14 @@ func test_mode_auto() -> void:
 	_check(auto.next_fight(third, 60.0).is_empty(), "patient, il finit l'entraînement d'abord")
 	auto.patient = false
 	auto.chance = 95
-	_check(auto.next_fight(third, 60.0).is_empty(), "aucune affiche au-dessus de la barre : il attend")
+	_check(auto.next_fight(third, 60.0).is_empty(), "aucune affiche au-dessus de la barre : pas de combat")
+	_check(auto.should_work(third), "il va plutôt travailler")
+	auto.chance = 60
+	_check(not auto.should_work(third), "mais jamais quand un combat convient")
+	auto.chance = 95
+	auto.pause()
+	_check(not auto.should_work(third), "ni en pause")
+	auto.launch()
 	auto.shift_chance(1)
 	var top: int = auto.chance
 	auto.shift_chance(-100)
@@ -975,6 +982,14 @@ func test_ecrans_auto() -> void:
 	await create_timer(0.3).timeout
 	_check(main.screen is CampScreen and career.recovery > 0.0, "le résumé se referme seul")
 	_check(not main._has_modal(), "le déblocage ne s'annonce qu'une fois")
+	career.recovery = 0.0
+	career.auto.chance = 95
+	career.auto.wait = 0.0
+	for offer in career.offers:
+		offer.chance = 0.5
+	await process_frame
+	await process_frame
+	_check(career.shift > 0.0 and main.screen is CampScreen, "sans combat à son goût, l'auto part travailler")
 	career.cards.clear()
 	for i in 3:
 		Life._show(career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})

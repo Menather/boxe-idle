@@ -116,7 +116,7 @@ func _count_offers() -> void:
 	var count: int = career.offers.filter(career.auto.accepts).size()
 	var total: int = career.offers.size()
 	if count == 0:
-		_count.text = "Aucune des %d affiches du moment ne passe la barre : l'auto attendra." % total
+		_count.text = "Aucune des %d affiches du moment ne passe la barre : l'auto ira travailler." % total
 	else:
 		_count.text = "%d affiche%s sur %d passe%s la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée." % [
 			count, "s" if count > 1 else "", total, "nt" if count > 1 else ""]

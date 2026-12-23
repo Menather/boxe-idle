@@ -320,6 +320,8 @@ func _play_auto(delta: float) -> void:
 	var offer: Dictionary = career.auto.next_fight(career, delta)
 	if not offer.is_empty():
 		start_fight(offer)
+	elif career.auto.should_work(career):
+		start_work()
 
 
 ## Prépare le monde par tranches courtes, sans figer l'écran de création.
