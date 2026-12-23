@@ -1,6 +1,14 @@
 {
   "base_cap": 10,
   "levels_per_tier": 5,
+  "signs": {
+    "gravity": ["Lune", "Terre", "Saturne", "Jupiter", "Lundi"],
+    "impact": ["Pichenette", "Ballon", "Mobylette", "Camion", "8 h 12"],
+    "coach": ["Plus vite !", "La garde !", "Encore !", "Pas mal..."],
+    "tape": "Lecture",
+    "refuel": "Terre : 225 000 000 km",
+    "stay": "Hôtel du Yack"
+  },
   "tiers": [
     {"cap": 30, "gain_per_minute": 2.6, "label": "Système D"},
     {"cap": 50, "gain_per_minute": 2.0, "label": "Quartier"},

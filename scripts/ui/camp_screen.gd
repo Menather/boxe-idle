@@ -212,6 +212,10 @@ func _process(delta: float) -> void:
 	_money.text = Poster.money(career.money)
 	_header.text = player.full_name() + (", champion %s" % career.world.belts[player.belt].of if player.belt >= 0 else "")
 	_speed.text = "Vitesse ×%d" % int(speed)
+	# L'entraînement enchaîne seul les stats : l'encre suit, sans déranger un autre onglet.
+	if tab == 0 and career.tier(career.training) != colors.tier:
+		palette_changed.emit(career.tier(career.training))
+		return
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
 	var capped: bool = career.is_capped(career.training)
@@ -234,7 +238,7 @@ func _process(delta: float) -> void:
 		_status.text = "Récupération : %s. %s" % [Poster.duration(career.recovery), _recovering_lines[player.fights() % _recovering_lines.size()]]
 	else:
 		_recovery_bar.max_value = 100.0
-		_status.text = _capped_text() if capped else "En pleine forme. Un combat t'attend."
+		_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille." if capped else "En pleine forme. Un combat t'attend."
 	_throttle -= delta
 	if _throttle <= 0.0:
 		_throttle = 0.4
@@ -244,116 +248,126 @@ func _process(delta: float) -> void:
 		update.call()
 
 
-func _capped_text() -> String:
-	for stat in career.trainable:
-		if not career.is_capped(stat):
-			return "Plafond atteint. Il reste à travailler : %s." % Data.stat_labels[stat].to_lower()
-	return "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
-
-
 func _cycle_speed() -> void:
-	var speeds: Array = Data.balance.prototype.speeds
+	var speeds: Array = Data.balance.test_speeds
 	speed = speeds[(speeds.find(speed) + 1) % speeds.size()]
 
 
 # --- Onglet camp -------------------------------------------------------------
 
 func _build_camp() -> void:
-	for stat in career.trainable:
-		_body.add_child(_stat_card(stat))
-	var rest: PanelContainer = PanelContainer.new()
-	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	rest.add_child(grid)
+	_body.add_theme_constant_override("separation", 6)
 	for stat in Boxer.STAT_COUNT:
-		if stat in career.trainable:
-			continue
-		var row: HBoxContainer = HBoxContainer.new()
-		row.size_flags_horizontal = SIZE_EXPAND_FILL
-		var name_: Label = Poster.text(Data.stat_labels[stat], 16)
-		name_.size_flags_horizontal = SIZE_EXPAND_FILL
-		row.add_child(name_)
-		var value: Label = Poster.title("", 22)
-		row.add_child(value)
-		grid.add_child(row)
-		_live.append(func() -> void: value.text = str(int(career.player.stats[stat])))
-	_body.add_child(rest)
-	_body.add_child(Poster.text("Ces quatre stats suivent la moyenne des deux autres dans ce prototype.", 14, true))
-	var goal: PanelContainer = PanelContainer.new()
-	goal.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
-	var label: Label = Poster.title("", 24)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goal.add_child(label)
-	_body.add_child(goal)
-	_live.append(func() -> void:
-		var rank: int = career.world.rank_nation(career.player)
-		var target: int = career.goal_rank()
-		label.text = "N° %d %s. %s" % [rank, Data.countries[career.player.country].of,
-			"Objectif atteint ! Le titre attend les paliers suivants." if career.best_nation_rank <= target else "Objectif : le top %d." % target])
-	if career.can_retire():
-		_body.add_child(Poster.button("Raccrocher les gants", func() -> void: retire_requested.emit()))
-
-
-func _stat_card(stat: int) -> PanelContainer:
-	var active: bool = career.training == stat
+		_body.add_child(_stat_row(stat))
+	var foot: HBoxContainer = HBoxContainer.new()
+	_body.add_child(foot)
 	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
+	panel.size_flags_horizontal = SIZE_EXPAND_FILL
+	foot.add_child(panel)
+	var label: Label = Poster.title("", 21)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panel.add_child(label)
+	_live.append(func() -> void: label.text = _goal_text())
+	_body.add_child(Poster.text("Touche une stat pour la travailler. Au plafond, une autre prend le relais.", 14, true))
+	if career.can_retire():
+		foot.add_child(Poster.button("Raccrocher les gants", func() -> void: retire_requested.emit()))
+
+
+func _goal_text() -> String:
+	var goal: Dictionary = career.goal()
+	var country: Dictionary = Data.countries[career.player.country]
+	var title: String = {"nation": "le titre national", "continent": "le titre continental", "world": "le titre mondial", "": ""}[goal.scope]
+	var place: String = {"nation": country.of, "continent": Data.continents[Data.continent_of[career.player.country]].of}.get(goal.scope, "mondial")
+	if goal.scope == "":
+		return "Champion du monde ! Reste à le rester. N° %d mondial." % goal.rank
+	if goal.rank <= goal.target:
+		return "N° %d %s. Objectif : %s, il est à ta portée." % [goal.rank, place, title]
+	return "N° %d %s. Objectif : %s, ouvert au top %d." % [goal.rank, place, title, goal.target]
+
+
+## Une stat par ligne : à gauche, la travailler ; à droite, acheter le matériel suivant.
+func _stat_row(stat: int) -> HBoxContainer:
+	var active: bool = career.training == stat
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	var train: Button = Poster.button("", func() -> void:
+		career.train(stat)
+		_after_choice())
+	train.custom_minimum_size = Vector2(0, 74)
+	train.size_flags_horizontal = SIZE_EXPAND_FILL
+	train.tooltip_text = career.gear_name(stat)
 	if active:
-		panel.add_theme_stylebox_override("panel", colors.active_box())
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			train.add_theme_stylebox_override(state, colors.active_box())
+	row.add_child(train)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
-	panel.add_child(column)
+	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	column.offset_left = 22 if active else 13
+	column.offset_right = -13
+	column.offset_top = 7
+	column.offset_bottom = -10
+	column.add_theme_constant_override("separation", 4)
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	train.add_child(column)
 	var top: HBoxContainer = HBoxContainer.new()
+	top.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_child(top)
-	var name_: Label = Poster.title(Data.stat_labels[stat], 34)
+	var name_: Label = Poster.title(Data.stat_labels[stat], 27)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
+	name_.clip_text = true
 	top.add_child(name_)
-	var value: Label = Poster.title("", 34, colors.main)
+	var value: Label = Poster.title("", 27, colors.main)
 	top.add_child(value)
-	var cap: Label = Poster.title(" / %s" % ("%.1f" % career.stat_cap(stat)).trim_suffix(".0").replace(".", ","), 24)
+	var cap: Label = Poster.title("/ %s" % ("%.1f" % career.stat_cap(stat)).trim_suffix(".0").replace(".", ","), 20)
 	cap.size_flags_vertical = SIZE_SHRINK_END
 	top.add_child(cap)
 	var gauge: ProgressBar = ProgressBar.new()
 	gauge.show_percentage = false
 	gauge.max_value = career.stat_cap(stat)
 	gauge.step = 0.0
-	gauge.custom_minimum_size.y = 20
+	gauge.custom_minimum_size.y = 16
+	gauge.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_END
+	gauge.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_child(gauge)
-	var level: String = "%s, niveau %d sur %d" % [career.gear_name(stat),
-		career.tier_level(stat), int(Data.equipment.levels_per_tier)]
-	if career.age_loss(stat) >= 0.5:
-		level += ". L'âge te coûte %d point%s" % [roundi(career.age_loss(stat)), "s" if roundi(career.age_loss(stat)) > 1 else ""]
-	column.add_child(Poster.text(level, 15))
-	var buttons: HBoxContainer = HBoxContainer.new()
-	column.add_child(buttons)
-	var train: Button = Poster.button("En cours" if active else "S'entraîner", func() -> void:
-		career.train(stat)
-		_after_choice(), not active)
-	train.disabled = active
-	train.size_flags_horizontal = SIZE_EXPAND_FILL
-	train.size_flags_stretch_ratio = 0.6
-	buttons.add_child(train)
 	var cost: float = career.upgrade_cost(stat)
 	var buy: Button = Poster.button("", func() -> void:
 		if career.buy(stat):
 			career.train(stat)
 			_after_choice())
-	buy.size_flags_horizontal = SIZE_EXPAND_FILL
-	buttons.add_child(buy)
+	buy.custom_minimum_size = Vector2(238, 74)
+	row.add_child(buy)
 	if cost < 0.0:
-		buy.text = "Suite au prochain jalon"
+		buy.text = "Rien de mieux n'existe"
+		buy.add_theme_font_size_override("font_size", 18)
 		buy.disabled = true
 	else:
 		var next_level: int = career.gear[stat] + 1
-		var next: Dictionary = Data.equipment["items"][Data.stat_ids[stat]][next_level / int(Data.equipment.levels_per_tier)]
-		buy.text = "%s : %s" % [career.gear_name(stat, next_level), Poster.money(cost)]
-		buy.tooltip_text = next.text
+		buy.tooltip_text = Data.equipment["items"][Data.stat_ids[stat]][next_level / int(Data.equipment.levels_per_tier)].text
+		var lines: VBoxContainer = VBoxContainer.new()
+		lines.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		lines.offset_left = 8
+		lines.offset_right = -8
+		lines.alignment = BoxContainer.ALIGNMENT_CENTER
+		lines.add_theme_constant_override("separation", -1)
+		lines.mouse_filter = MOUSE_FILTER_IGNORE
+		buy.add_child(lines)
+		var item: Label = Poster.title(career.gear_name(stat, next_level), 17)
+		item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		item.add_theme_constant_override("line_spacing", -1)
+		lines.add_child(item)
+		var price: Label = Poster.title(Poster.money(cost), 23, colors.main)
+		lines.add_child(price)
+		for label: Label in [item, price]:
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_live.append(func() -> void:
+			buy.disabled = career.money < cost
+			lines.modulate.a = 0.5 if buy.disabled else 1.0)
 	_live.append(func() -> void:
 		value.text = ("%.1f" % career.player.stats[stat]).replace(".", ",")
 		gauge.value = career.player.stats[stat]
-		if cost >= 0.0:
-			buy.disabled = career.money < cost)
-	return panel
+		train.disabled = active or career.is_capped(stat))
+	return row
 
 
 func _after_choice() -> void:

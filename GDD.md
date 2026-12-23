@@ -28,7 +28,9 @@ L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, 
 
 ## Entraînement
 
-Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds : 30, 50, 65, 80, 90, 100. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`.
+Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds : 30, 50, 65, 80, 90, 100. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`. Chacun a son affiche animée, avec son gag : la poule garde la corde au stade, le reflet a une meilleure garde que toi, le plombier déjeune sur ton gainage.
+
+Le joueur choisit la stat à travailler. Arrivé à son plafond, l'entraînement enchaîne seul sur la stat la plus faible qui a de la marge, jeu ouvert ou fermé.
 
 Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à 4 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
 
@@ -86,7 +88,7 @@ Deux horloges :
 - À partir de 33 ans, l'âge abaisse les plafonds : attendre ne rajeunit pas.
 - À la retraite, le boxeur devient entraîneur. Le suivant, dans le même monde, apprend plus vite, hérite de vieux matériel et paie le reste moins cher.
 
-## Mesures du premier jalon
+## Mesures du monde
 
 Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
 
@@ -111,16 +113,17 @@ Première carrière à six stats (`tools/sim_careers.gd`) :
 
 | Joueur automatique | Carrières | Combats | Missions | Niveau de pointe | National | Continental | Mondial |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Moyen (au flair, sans se préparer) | 12 | 85 | 29 | 61 | 0 | 0 | 0 |
-| Farm, bien préparé | 6 | 123 | 0 | 81 | 1 | 0 | 0 |
-| Équilibre, bien préparé | 6 | 94 | 4 | 98 | 6 | 3 | 1 |
-| Risque, bien préparé | 6 | 100 | 0 | 98 | 6 | 3 | 0 |
-| Travail jusqu'à 26 ans, puis équilibre | 6 | 45 | 66 | 100 | 5 | 1 | 0 |
-| Expert | 24 | 85 | 15 | 99 | 22 | 17 | 5 |
+| Moyen (au flair, sans se préparer) | 8 | 85 | 29 | 61 | 0 | 0 | 0 |
+| Moyen (au flair, bien préparé) | 8 | 87 | 24 | 94 | 8 | 1 | 0 |
+| Farm, bien préparé | 8 | 121 | 0 | 84 | 5 | 0 | 0 |
+| Équilibre, bien préparé | 8 | 94 | 2 | 97 | 8 | 4 | 2 |
+| Risque, bien préparé | 8 | 101 | 0 | 94 | 8 | 3 | 1 |
+| Travail jusqu'à 26 ans, puis équilibre | 8 | 41 | 68 | 100 | 7 | 2 | 0 |
+| Expert | 24 | 86 | 13 | 99 | 24 | 16 | 5 |
 
 Travailler toute sa jeunesse donne un boxeur aussi fort mais sans classement, qui n'a plus le temps de monter jusqu'aux grandes ceintures. Une carrière préparée dure 12 à 14 h réelles.
 
-Prototype (deux stats, deux paliers, prix ×4), 12 carrières : objectif de la moitié haute du classement national atteint 10 fois sur 12, après 47 combats et 3 h 30 en moyenne. Matériel au complet en 2 h 15. Le titre national est hors de portée avec un plafond de 50.
+Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé n'est jamais champion du monde à la première génération, et l'est presque toujours à partir de la troisième. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
 
 ## Pas maintenant
 

@@ -141,7 +141,7 @@ func test_reputation() -> void:
 	old.boxers = old.boxers.map(func(a: Array) -> Array: return a.slice(0, 21))
 	var back: World = World.from_dict(old)
 	_check(back.ranking[0].reputation > 85.0 and back.ranking[999].reputation < 25.0, "une sauvegarde sans réputation en retrouve une")
-	var career: Career = Career.start(world, _identity(), true)
+	var career: Career = Career.start(world, _identity())
 	_check(career.player.reputation == 0.0, "le joueur débute inconnu")
 	var foe: Boxer = world.ranking[500]
 	var known: float = foe.reputation
@@ -207,7 +207,7 @@ func test_realisme() -> void:
 
 func test_carriere() -> void:
 	var world: World = _world(21, 104)
-	var career: Career = Career.start(world, _identity(), true)
+	var career: Career = Career.start(world, _identity())
 	_check(world.boxers.size() == 1001 and world.player == career.player, "le joueur entre dans le monde")
 	_check(career.offers.size() >= 3 and career.offers.size() <= 5, "%d adversaires proposés" % career.offers.size())
 	var before: float = career.player.stats[0]
@@ -217,6 +217,7 @@ func test_carriere() -> void:
 	career.live(3600.0)
 	_check(world.week == week, "s'entraîner ne fait pas avancer le calendrier")
 	_check(is_equal_approx(career.player.stats[0], career.stat_cap(0)), "elle s'arrête au plafond du matériel")
+	_check(career.all_capped(), "puis l'entraînement enchaîne les autres stats jusqu'à leur plafond")
 	_check(not career.buy(0) or career.money >= 0, "pas d'achat à crédit")
 	var cap: float = career.stat_cap(0)
 	career.money = 0
@@ -225,7 +226,7 @@ func test_carriere() -> void:
 	_check(career.buy(0) and career.stat_cap(0) == cap + 4.0, "le matériel relève le plafond")
 	while career.buy(0):
 		pass
-	_check(career.stat_cap(0) == 50 and career.tier(0) == 2, "le prototype s'arrête à la fin du palier 2")
+	_check(career.stat_cap(0) == 100 and career.tier(0) == 6 and career.upgrade_cost(0) < 0.0, "le matériel s'arrête à la fin du palier 6")
 	career.train(1)
 	career.player.stats[1] = 10
 	career.recovery = 120.0
@@ -251,7 +252,7 @@ func test_carriere() -> void:
 
 
 func test_travail() -> void:
-	var career: Career = Career.start(_world(23, 104), _identity(), true)
+	var career: Career = Career.start(_world(23, 104), _identity())
 	var week: int = career.world.week
 	var money: float = career.money
 	var pay: float = career.wage()
@@ -280,10 +281,16 @@ func test_travail() -> void:
 	for key: String in ["shift", "shift_length", "shift_pay", "shifts"]:
 		old.erase(key)
 	var before_work: Career = Career.from_dict(bytes_to_var(var_to_bytes(old)))
+	old.merge({"prototype": true, "gear": PackedInt32Array([9, 4, 0, 0, 0, 0]), "money": 8000.0}, true)
+	var opened: Career = Career.from_dict(bytes_to_var(var_to_bytes(old)))
+	var fits: bool = opened.money == 2000.0 and opened.gear[0] == 9
+	for i in Boxer.STAT_COUNT:
+		fits = fits and Career.gear_cap(opened.gear[i]) >= opened.player.stats[i]
+	_check(fits, "une sauvegarde du prototype s'ouvre aux six stats")
 	_check(before_work != null and before_work.shifts == 0 and before_work.can_fight(), "une sauvegarde d'avant le travail reste lisible")
 	# La règle du directeur créatif, vérifiée sur les affiches d'une carrière entière.
 	var bot: Bot = Bot.new()
-	bot.career = Career.start(_world(24, 104), _identity(5), false)
+	bot.career = Career.start(_world(24, 104), _identity(5))
 	var easy: Array = []
 	var hard: Array = []
 	while not bot.career.is_finished():
@@ -298,7 +305,7 @@ func test_travail() -> void:
 
 
 func test_age() -> void:
-	var career: Career = Career.start(_world(22, 10), _identity(), false)
+	var career: Career = Career.start(_world(22, 10), _identity())
 	career.gear.fill(20)
 	career.player.birth_week = career.world.week - 36 * 52
 	_check(career.stat_cap(0) < Career.gear_cap(20) - 5.0, "l'âge abaisse le plafond du matériel")
@@ -314,7 +321,7 @@ func test_difficulte() -> void:
 			var bot: Bot = Bot.new()
 			bot.strategy = strategy
 			bot.patient = strategy == "expert"
-			var m: Dictionary = bot.play_career(Career.start(_world(50 + n, 104), _identity(n * 5, n), false))
+			var m: Dictionary = bot.play_career(Career.start(_world(50 + n, 104), _identity(n * 5, n)))
 			peaks[strategy].append(m.peak)
 			_check(m.stall < 12, "%s : jamais plus de %d combats sans progrès" % [strategy, m.stall])
 			_check(strategy == "expert" or not m.titles.has("world"), "%s : titres %s" % [strategy, m.titles.keys()])
@@ -324,7 +331,7 @@ func test_difficulte() -> void:
 
 func test_carriere_perdue() -> void:
 	# Un joueur qui perd tout ne doit jamais se retrouver sans combat jouable.
-	var career: Career = Career.start(_world(31, 52), _identity(3), true)
+	var career: Career = Career.start(_world(31, 52), _identity(3))
 	var blocked: int = 0
 	for i in 60:
 		career.recovery = 0.0
@@ -339,7 +346,7 @@ func test_carriere_perdue() -> void:
 
 
 func test_titres() -> void:
-	var career: Career = Career.start(_world(61, 260), _identity(), true)
+	var career: Career = Career.start(_world(61, 260), _identity())
 	var world: World = career.world
 	var belts: PackedInt32Array = world.belts_for(career.player)
 	_check(career.defense_weeks_left() == -1, "sans ceinture, rien à défendre")
@@ -350,6 +357,8 @@ func test_titres() -> void:
 		var index: int = belts[i]
 		var offer: Dictionary = {}
 		var beaten: Dictionary = {}
+		# Une ceinture non défendue peut tomber pendant les essais manqués.
+		var held: int = -1
 		for n in 12:
 			career.recovery = 0.0
 			world.refresh()
@@ -358,12 +367,13 @@ func test_titres() -> void:
 				foe = world.contenders(index, 1)[0]
 			offer = {"boxer": foe, "chance": 0.9, "belt": index, "holder": 1 if foe.belt == index else -1, "fair": false,
 				"purse": 1.0, "purse_loss": 1.0, "weeks": 10, "risk": 0, "rival": false}
+			held = career.player.belt
 			beaten = career.fight(offer, false)
 			if beaten.won:
 				break
 		_check(beaten.title == "won" and career.player.belt == index, "ceinture gagnée : %s" % world.belts[index].name)
 		_check(beaten.bill.begins_with("Championnat"), "affiche : %s" % beaten.bill)
-		_check((beaten.given_up != "") == (i > 0), "une ceinture supérieure libère l'ancienne")
+		_check((beaten.given_up != "") == (held >= 0), "une ceinture supérieure libère l'ancienne")
 		_check(world.reigns(index)[0].player and world.reigns(index)[0].to < 0, "le règne en cours ouvre le palmarès")
 	_check(world.reigns(belts[0]).any(func(r: Dictionary) -> bool: return r.player), "l'ancien règne reste au palmarès")
 	_check(career.defense_weeks_left() > 0, "%d semaines pour défendre" % career.defense_weeks_left())
@@ -377,7 +387,7 @@ func test_titres() -> void:
 
 
 func test_rivaux() -> void:
-	var career: Career = Career.start(_world(62, 104), _identity(), true)
+	var career: Career = Career.start(_world(62, 104), _identity())
 	var foe: Boxer = career.world.nation_ranking[0][3]
 	_check(career.taunt(foe.id) == "" and career.rivals().is_empty(), "un inconnu n'est pas un rival")
 	var offer: Dictionary = {"boxer": foe, "belt": -1, "holder": -1, "fair": false}
@@ -403,15 +413,15 @@ func test_rivaux() -> void:
 
 
 func test_partie_simulee() -> void:
-	var career: Career = Career.start(_world(41, 104), _identity(), true)
+	var career: Career = Career.start(_world(41, 104), _identity())
 	var bot: Bot = Bot.new()
 	var m: Dictionary = bot.play_career(career)
-	_check(career.is_finished() and m.fights > 50, "carrière entière au prototype : %d combats" % m.fights)
-	_check(not m.goal.is_empty() and m.goal[1] > 10, "objectif national atteint en [âge, combats, heures] : %s" % [m.goal])
+	_check(career.is_finished() and m.fights > 50, "carrière entière : %d combats" % m.fights)
+	_check(not m.goal.is_empty() and m.goal[1] > 10, "porte du titre national atteinte en [âge, combats, heures] : %s" % [m.goal])
 	var end: Dictionary = career.retire()
 	_check(career.world.boxers.size() == 1000 and career.world.player == null, "la retraite libère la place")
-	var heir: Career = Career.start(career.world, _identity(), true, end.coach, end.lineage)
-	_check(heir.upgrade_cost(0) < Career.start(_world(42), _identity(), true).upgrade_cost(0) or heir.gear[0] > 0, "l'élève profite de l'héritage")
+	var heir: Career = Career.start(career.world, _identity(), end.coach, end.lineage)
+	_check(heir.upgrade_cost(0) < Career.start(_world(42), _identity()).upgrade_cost(0) or heir.gear[0] > 0, "l'élève profite de l'héritage")
 
 
 func test_ecrans() -> void:

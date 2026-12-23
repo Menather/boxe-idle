@@ -78,6 +78,17 @@ func _run() -> void:
 	for i in 4:
 		await _wait(0.27)
 		await _shot("vitesse2_%d" % i)
+	# Un palier par stat, pour voir le camp dans toutes ses encres.
+	career.money = 1e6
+	for stat in range(2, 6):
+		while career.tier(stat) < stat + 1:
+			career.buy(stat)
+		career.player.stats[stat] = career.stat_cap(stat) - 1.5
+		career.train(stat)
+		main.show_camp()
+		await _wait(0.5)
+		await _shot("camp_%s_palier%d" % [Data.stat_ids[stat], stat + 1])
+	career.money = 12500
 	career.recovery = 95.0
 	main.screen.show_tab(2)
 	await _wait(0.3)

@@ -15,6 +15,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
 - Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
+- Entraînements : une classe par stat dans `scripts/ui/training/`, outils et lieux partagés dans `scene.gd`. Enseignes et répliques dans `signs` de `data/equipment.json`.
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
 - La réputation (`Boxer.reputation`) ne s'affiche jamais en chiffre : elle se lit dans la salle (`FightView.attendance`). Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
@@ -27,13 +28,14 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 godot --headless --path . --import                                   # une fois après un clone
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
-godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, proto
+godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse
 mkdir -p build/web build/windows
 godot --headless --path . --export-release Web build/web/index.html
 godot --headless --path . --export-release Windows build/windows/boxe-idle.exe
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium
 ```
 
+Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_training.gd -- build/shots [stat] [palier]`
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

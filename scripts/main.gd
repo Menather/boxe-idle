@@ -89,7 +89,7 @@ func show_create(notice: String = "") -> void:
 
 
 func start_career(identity: Dictionary) -> void:
-	career = Career.start(_world, identity, true, _coach, _lineage)
+	career = Career.start(_world, identity, _coach, _lineage)
 	_world = null
 	_tab = 0
 	show_camp()
@@ -218,14 +218,22 @@ func _warm_up() -> void:
 
 
 func _catch_up(seconds: float) -> String:
-	var before: float = career.player.stats[career.training]
+	var before: PackedFloat32Array = career.player.stats.duplicate()
 	var money: float = career.money
 	career.live_offline(seconds)
 	var pay: float = career.money - money
 	if seconds < 60.0:
 		return "Paie : +%s" % Poster.money(pay) if pay > 0.0 else ""
-	return "Pendant ton absence : +%d en %s%s" % [int(career.player.stats[career.training] - before),
-		Data.stat_labels[career.training].to_lower(), " et %s de paie" % Poster.money(pay) if pay > 0.0 else ""]
+	var gains: PackedStringArray = []
+	var total: float = 0.0
+	for i in Boxer.STAT_COUNT:
+		var gain: float = career.player.stats[i] - before[i]
+		total += gain
+		if gain >= 1.0:
+			gains.append("+%d en %s" % [int(gain), Data.stat_labels[i].to_lower()])
+	# Au-delà de deux stats, le détail ne tient plus dans le bandeau.
+	var trained: String = ", ".join(gains) if gains.size() in [1, 2] else "+%d points d'entraînement" % int(total)
+	return "Pendant ton absence : %s%s" % [trained, " et %s de paie" % Poster.money(pay) if pay > 0.0 else ""]
 
 
 func save() -> void:
