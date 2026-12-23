@@ -18,6 +18,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
 - La réputation (`Boxer.reputation`) ne s'affiche jamais en chiffre : elle se lit dans la salle (`FightView.attendance`). Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
+- Rivaux : le bilan est dans `Career.met`, les seuils et les répliques dans `data/rivals.json`. `World.followed` ne sert qu'à la gazette.
+- Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
 
 ## Commandes
 
@@ -33,4 +35,5 @@ node tools/check_web.js build/web build/web.png                      # essai de 
 ```
 
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
+Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

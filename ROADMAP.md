@@ -24,8 +24,8 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [ ] Six stats travaillables, six paliers (retirer les limites `prototype` de `balance.json`)
 - [ ] Décors et animations des 32 équipements restants
-- [ ] Classements continental et mondial, ceintures et historique à l'écran
-- [ ] Rivaux mis en scène
+- [x] Classements continental et mondial, ceintures et historique à l'écran
+- [x] Rivaux mis en scène
 
 ## Jalon 3 : l'ambiance (proposition)
 

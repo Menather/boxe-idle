@@ -32,6 +32,8 @@ var _notice: Label
 ## Mises à jour légères de l'onglet affiché, appelées à chaque image.
 var _live: Array[Callable] = []
 var _seen: Variant = null
+## Ce que montrait l'onglet Classement, pour le retrouver tel quel.
+var _ranking_view: Dictionary = {}
 var _throttle: float = 0.0
 var _recovering_lines: Array = Data._load("phrases").recovering
 
@@ -40,6 +42,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build()
 	career.shift_ended.connect(_on_shift_ended)
+	career.title_expired.connect(func(of: String) -> void: announce("Ceinture %s perdue : pas défendue à temps" % of))
 
 
 ## Reconstruit tout, après un changement de palette par exemple.
@@ -184,9 +187,13 @@ func show_tab(index: int) -> void:
 	_seen = _signature()
 	match tab:
 		0: _build_camp()
-		1: _build_fights()
-		2: _build_ranking()
-		3: _build_news()
+		1:
+			var fights: FightsTab = FightsTab.create(career, colors)
+			fights.fight_requested.connect(func(offer: Dictionary) -> void: fight_requested.emit(offer))
+			fights.work_requested.connect(func() -> void: work_requested.emit())
+			_body.add_child(fights)
+		2: _body.add_child(RankingTab.create(career, colors, _ranking_view))
+		3: _body.add_child(NewsTab.create(career.world, colors))
 
 
 ## Ce qui, en changeant, oblige à reconstruire l'onglet.
@@ -203,6 +210,7 @@ func _process(delta: float) -> void:
 	var player: Boxer = career.player
 	_date.text = "%d ans · %s" % [int(career.age()), "semaine %d" % (week % 52 + 1)]
 	_money.text = Poster.money(career.money)
+	_header.text = player.full_name() + (", champion %s" % career.world.belts[player.belt].of if player.belt >= 0 else "")
 	_speed.text = "Vitesse ×%d" % int(speed)
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
@@ -351,183 +359,3 @@ func _stat_card(stat: int) -> PanelContainer:
 func _after_choice() -> void:
 	palette_changed.emit(career.tier(career.training))
 	show_tab(0)
-
-
-# --- Onglet combats ----------------------------------------------------------
-
-func _build_fights() -> void:
-	var ready_: bool = career.can_fight()
-	var info: Label = Poster.text("", 16, true)
-	_body.add_child(info)
-	_live.append(func() -> void:
-		if ready_:
-			info.text = "Seuls combats et travail font passer les semaines. Prépare-toi."
-		else:
-			info.text = "%s encore %s. Tu peux déjà étudier les affiches." % ["Tu travailles" if career.shift > 0.0 else "Tu récupères",
-				Poster.duration(maxf(career.shift, career.recovery))])
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(scroll)
-	var list: VBoxContainer = VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
-	for offer in career.offers:
-		list.add_child(_offer_card(offer, ready_))
-	_body.add_child(_work_card(ready_))
-
-
-## Le travail, toujours visible sous les affiches : payé à coup sûr, sans gloire.
-func _work_card(ready_: bool) -> PanelContainer:
-	var job: Dictionary = career.job()
-	var panel: PanelContainer = PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", colors.active_box())
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-	var icon: Loads = Loads.create(colors, job.load)
-	icon.custom_minimum_size = Vector2(96, 88)
-	row.add_child(icon)
-	var middle: VBoxContainer = VBoxContainer.new()
-	middle.size_flags_horizontal = SIZE_EXPAND_FILL
-	middle.add_theme_constant_override("separation", 1)
-	row.add_child(middle)
-	var name_: Label = Poster.title(job.name, 25)
-	name_.clip_text = true
-	middle.add_child(name_)
-	var left: int = career.shifts_to_promotion()
-	for line: String in ["Ni gloire, ni bleus",
-			"Promotion dans %d mission%s" % [left, "s" if left > 1 else ""] if left > 0 else "Au sommet du métier",
-			"%d semaines, %s de travail" % [int(Data.balance.career.work.weeks), Poster.duration(job.seconds)]]:
-		var label: Label = Poster.text(line, 14)
-		label.clip_text = true
-		middle.add_child(label)
-	var right: VBoxContainer = VBoxContainer.new()
-	right.custom_minimum_size.x = 140
-	right.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_child(right)
-	var pay: Label = Poster.title("", 24, colors.main)
-	_live.append(func() -> void: pay.text = Poster.money(career.wage()))
-	pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned("Paie sûre", pay))
-	var go: Button = Poster.button("Travailler", func() -> void: work_requested.emit(), true)
-	go.disabled = not ready_
-	right.add_child(go)
-	return panel
-
-
-func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
-	var b: Boxer = offer.boxer
-	var panel: PanelContainer = PanelContainer.new()
-	if offer.belt >= 0:
-		panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	panel.add_child(row)
-	var face: Portrait = Portrait.create(colors, Poster.look_of(b), false, -1.0)
-	face.custom_minimum_size = Vector2(74, 88)
-	row.add_child(face)
-	var middle: VBoxContainer = VBoxContainer.new()
-	middle.size_flags_horizontal = SIZE_EXPAND_FILL
-	middle.add_theme_constant_override("separation", 1)
-	row.add_child(middle)
-	var name_: Label = Poster.title(b.full_name() if not offer.fair else "%s, %s" % [b.first_name, b.nickname], 25)
-	name_.clip_text = true
-	middle.add_child(name_)
-	var tag: String = "Kermesse, hors classement"
-	if offer.belt >= 0:
-		tag = ("Défense du titre %s" if offer.holder == 0 else "Pour le titre %s") % career.world.belts[offer.belt].of
-	elif offer.rival:
-		tag = "Rival : vous avez un compte à régler"
-	elif not offer.fair:
-		tag = "« %s », n° %d %s" % [b.nickname, career.world.rank_nation(b), Data.countries[b.country].of]
-	var tag_label: Label = Poster.text(tag, 14)
-	tag_label.clip_text = true
-	middle.add_child(tag_label)
-	middle.add_child(Poster.text("%s, %d ans, %s" % [Data.styles[b.style].name, int(b.age(career.world.week)),
-		b.record() if not offer.fair else "palmarès inconnu"], 14))
-	middle.add_child(Poster.text("Risque %s, %d semaines" % [["faible", "moyen", "élevé"][offer.risk], offer.weeks], 14))
-	var right: VBoxContainer = VBoxContainer.new()
-	right.custom_minimum_size.x = 140
-	right.add_theme_constant_override("separation", 0)
-	row.add_child(right)
-	var odds: Label = Poster.title("", 32, colors.main if offer.belt < 0 else colors.ink)
-	_live.append(func() -> void: odds.text = "%d %%" % roundi(offer.chance * 100))
-	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned("Chances", odds))
-	var purse: Label = Poster.title(Poster.money(offer.purse), 21)
-	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned("Bourse", purse))
-	right.add_child(_captioned("Si défaite", Poster.text(Poster.money(offer.purse_loss), 14)))
-	var go: Button = Poster.button("Combattre", func() -> void: fight_requested.emit(offer), true)
-	go.disabled = not ready_
-	right.add_child(go)
-	return panel
-
-
-func _captioned(caption: String, value: Label) -> HBoxContainer:
-	var line: HBoxContainer = HBoxContainer.new()
-	var name_: Label = Poster.text(caption, 13)
-	name_.size_flags_horizontal = SIZE_EXPAND_FILL
-	line.add_child(name_)
-	line.add_child(value)
-	return line
-
-
-# --- Onglets classement et actus ---------------------------------------------
-
-func _build_ranking() -> void:
-	var world: World = career.world
-	var country: Dictionary = Data.countries[career.player.country]
-	var index: int = world.belts_for(career.player)[0]
-	_body.add_child(Poster.title("Classement %s" % country.of, 32))
-	var holder: Boxer = world.by_id.get(world.belts[index].holder)
-	_body.add_child(Poster.text("Titre vacant : les deux premiers vont se le disputer." if holder == null
-		else "Champion : %s, avec %d défense%s." % [holder.full_name(), world.belts[index].defenses, "s" if world.belts[index].defenses > 1 else ""], 16, true))
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(scroll)
-	var list: RankingList = RankingList.new()
-	list.colors = colors
-	list.world = world
-	list.belt = index
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.show_ranking(world.nation_ranking[career.player.country])
-	scroll.add_child(list)
-	var rank: int = world.rank_nation(career.player)
-	var kept: float = get_meta("ranking_scroll", maxf(0.0, (rank - 7) * RankingList.ROW))
-	scroll.set_deferred("scroll_vertical", int(kept))
-	# Rétablit la position après la mise en page, puis suit les gestes du joueur.
-	await get_tree().process_frame
-	if is_instance_valid(scroll):
-		scroll.scroll_vertical = int(kept)
-		scroll.get_v_scroll_bar().value_changed.connect(func(v: float) -> void: set_meta("ranking_scroll", v))
-
-
-func _build_news() -> void:
-	_body.add_child(Poster.title("La gazette du ring", 32))
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_body.add_child(scroll)
-	var list: VBoxContainer = VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 7)
-	scroll.add_child(list)
-	var news: Array[Dictionary] = career.world.news
-	for i in range(news.size() - 1, maxi(-1, news.size() - 31), -1):
-		var item: Dictionary = news[i]
-		var row: HBoxContainer = HBoxContainer.new()
-		var ago: int = career.world.week - item.week
-		var when: Label = Poster.title("Cette sem." if ago == 0 else "Il y a %d sem." % ago, 17, colors.main)
-		when.custom_minimum_size.x = 112
-		row.add_child(when)
-		var line: Label = Poster.text(item.text, 16, true)
-		if item.player:
-			line.add_theme_stylebox_override("normal", Poster.box(colors.second, Color.TRANSPARENT, 0, 6))
-		row.add_child(line)
-		list.add_child(row)
-	if news.is_empty():
-		list.add_child(Poster.text("Rien à signaler. Le rédacteur est à la pêche.", 16))

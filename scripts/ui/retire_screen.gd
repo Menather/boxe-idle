@@ -32,12 +32,33 @@ func _ready() -> void:
 	column.add_child(name_)
 	column.add_child(Poster.text("Il raccroche les gants à %d ans." % entry.age, 20))
 	column.add_child(Poster.title(entry.record, 30))
-	column.add_child(Poster.title("Meilleur rang national : n° %d" % entry.best_nation, 30))
-	column.add_child(Poster.title("Titres nationaux gagnés : %d" % entry.titles.nation, 30))
+	column.add_child(Poster.title("Au mieux n° %d de son pays, n° %d mondial" % [entry.best_nation, entry.best_world], 26))
+	column.add_child(_cabinet(entry.titles))
+	var foe: Dictionary = entry.nemesis
+	if not foe.is_empty():
+		column.add_child(Poster.text("Son grand rival : %s. Bilan : %d à %d." % [foe.name, foe.fights - foe.losses, foe.losses], 18, true))
 	column.add_child(Poster.text("Il devient entraîneur. Son élève apprendra plus vite, héritera de vieux matériel et paiera le reste au prix des copains.", 18, true))
 	var next: Button = Poster.button("Former le suivant", func() -> void: next_requested.emit(), true)
 	next.custom_minimum_size.y = 64
 	column.add_child(next)
+
+
+## Les ceintures gagnées, ou l'étagère vide.
+func _cabinet(titles: Dictionary) -> Control:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 22)
+	for scope: String in ["nation", "continent", "world"]:
+		if titles[scope] == 0:
+			continue
+		var cell: VBoxContainer = VBoxContainer.new()
+		cell.add_child(BeltArt.create(colors, scope, Vector2(180, 70)))
+		var label: Label = Poster.title("%s × %d" % [{"nation": "National", "continent": "Continental", "world": "Mondial"}[scope], titles[scope]], 20)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(label)
+		row.add_child(cell)
+	if row.get_child_count() == 0:
+		row.add_child(Poster.text("Pas de ceinture. Son pantalon a toujours tenu quand même.", 18))
+	return row
 
 
 ## Zone illustrée, où l'impression est usée.

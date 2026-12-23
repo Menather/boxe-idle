@@ -135,6 +135,19 @@ static func duration(seconds: float) -> String:
 	return "%d min %02d" % [total / 60, total % 60]
 
 
+## Durée au calendrier : des semaines, puis des années.
+static func span(weeks: int, short: bool = false) -> String:
+	if weeks < 52 and short:
+		return "%d sem." % weeks
+	if weeks < 52:
+		return "%d semaine%s" % [weeks, "s" if weeks > 1 else ""]
+	return "%d an%s" % [weeks / 52, "s" if weeks >= 104 else ""]
+
+
+static func defenses(count: int) -> String:
+	return "aucune défense" if count == 0 else "%d défense%s" % [count, "s" if count > 1 else ""]
+
+
 static func money(value: float) -> String:
 	var digits: String = str(int(value))
 	var out: String = ""

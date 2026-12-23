@@ -21,6 +21,8 @@ var news: Array[Dictionary] = []
 ## Le joueur, s'il existe : ses combats sont décidés par Career.
 var player: Boxer = null
 var fights_last_week: int = 0
+## Rivaux du joueur : la gazette suit leurs combats. Rempli par Career, jamais sauvegardé.
+var followed: Dictionary[int, bool] = {}
 
 var _c: Dictionary = Data.balance.world
 var _r: Dictionary = Data.balance.ranking
@@ -107,7 +109,16 @@ func _run_regular_fights() -> void:
 			pick = pick - 1 if pick > 0 else pick + 1
 		var b: Boxer = ready[pick]
 		ready.remove_at(pick)
-		quick_fight(a, b)
+		var winner: Boxer = quick_fight(a, b)
+		_follow_rival(winner, b if winner == a else a)
+
+
+## Ce que devient un rival entre deux retrouvailles.
+func _follow_rival(winner: Boxer, loser: Boxer) -> void:
+	if followed.has(winner.id):
+		add_news("rival", "Ton rival %s bat %s et compte %d victoires." % [winner.full_name(), loser.full_name(), winner.wins], winner, loser)
+	elif followed.has(loser.id):
+		add_news("rival", "Ton rival %s s'incline face à %s. Tu n'y es pour rien." % [loser.full_name(), winner.full_name()], loser, winner)
 
 
 ## Combat entre deux boxeurs du monde par la formule rapide. Renvoie le vainqueur.
@@ -228,7 +239,7 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 	var wait: Array = _t.defense_weeks
 	if belt.holder == winner.id:
 		belt.defenses += 1
-		if belt.scope != "nation" or winner.is_player:
+		if belt.scope != "nation" or winner.is_player or followed.has(winner.id):
 			add_news("title", "%s conserve le titre %s face à %s (%s défense)." % [winner.full_name(), belt.of,
 				loser.full_name(), ordinal(belt.defenses)], winner, loser)
 	else:
@@ -245,6 +256,20 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 		title_changed.emit(belt, winner, loser)
 	winner.reputation = maxf(winner.reputation, lerpf(winner.reputation, 100.0, _f.title_share[belt.scope]))
 	belt.next = week + (int(_t.player_defense_deadline) if winner.is_player else rng.randi_range(wait[0], wait[1]))
+
+
+## Règnes d'une ceinture, du plus récent au plus ancien, celui en cours compris.
+func reigns(index: int) -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	var belt: Dictionary = belts[index]
+	var holder: Boxer = by_id.get(belt.holder)
+	if holder != null:
+		list.append({"belt": index, "id": holder.id, "name": holder.full_name(), "country": holder.country,
+			"from": belt.since, "to": -1, "defenses": belt.defenses, "player": holder.is_player})
+	for i in range(history.size() - 1, -1, -1):
+		if history[i].belt == index:
+			list.append(history[i])
+	return list
 
 
 static func ordinal(n: int) -> String:
@@ -295,7 +320,7 @@ func _run_retirements() -> void:
 ## Retire un boxeur et fait entrer un débutant à sa place.
 func retire(boxer: Boxer) -> void:
 	var rank: int = rank_world(boxer)
-	if boxer.is_player or boxer.belt >= 0 or rank in range(1, 16):
+	if boxer.is_player or boxer.belt >= 0 or rank in range(1, 16) or followed.has(boxer.id):
 		add_news("retire", "%s raccroche les gants à %d ans : %s." % [boxer.full_name(), int(boxer.age(week)), boxer.record()], boxer)
 	if boxer.belt >= 0:
 		vacate(boxer.belt)
@@ -406,7 +431,8 @@ func rank_nation(b: Boxer) -> int:
 func add_news(kind: String, text: String, a: Boxer = null, b: Boxer = null) -> void:
 	news.append({"week": week, "kind": kind, "text": text,
 		"country": a.country if a != null else -1,
-		"player": (a != null and a.is_player) or (b != null and b.is_player)})
+		"player": (a != null and a.is_player) or (b != null and b.is_player),
+		"rival": (a != null and followed.has(a.id)) or (b != null and followed.has(b.id))})
 	if news.size() > int(_c.news_kept):
 		news.remove_at(0)
 

@@ -7,6 +7,8 @@ var look: Dictionary = {}
 var full: bool = false
 var facing: float = 1.0
 var pose_name: String = ""
+## Portée de la ceinture portée à la taille, en pied seulement.
+var belt: String = ""
 
 var _boxer: Control
 
@@ -58,7 +60,9 @@ func _draw_boxer() -> void:
 		p.hip += Vector2(0, sin(beat) * 4.0)
 		p.gf += Vector2(0, cos(beat) * 4.0)
 		var s: float = minf((size.y - 60) / (375.0 if pose_name == "win" else 318.0), size.x / 235.0)
-		Figure.draw(_boxer, Vector2(size.x * 0.5 - 6 * facing, size.y - 28), s, facing, p, look, colors)
+		var points: Dictionary = Figure.draw(_boxer, Vector2(size.x * 0.5 - 6 * facing, size.y - 28), s, facing, p, look, colors)
+		if belt != "":
+			BeltArt.paint(_boxer, belt, Transform2D(0.0, Vector2.ONE * s * 0.5, 0.0, points.waist), colors, 62.0)
 	else:
 		var s: float = size.y / 124.0
 		p.merge({"gf": Vector2(70, -150), "gb": Vector2(30, -140)}, true)
