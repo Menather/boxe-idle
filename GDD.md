@@ -160,6 +160,7 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 - Les titres sont aussi durs partout. Chaque pays reçoit sa part égale des 60-70 et des 70-80, chaque continent sa part des 80-90, et un retraité y est remplacé sur place. Seuls les 90-100 naissent plutôt dans les grandes nations.
 - Les plus forts visent plus haut : un boxeur au-dessus de 80 ne dispute plus le titre national, au-dessus de 90 plus le continental. Un champion national vaut donc environ 78, un champion continental 88, un champion du monde 98.
 - Un débutant doué est déjà fort, mais inconnu : il part du bas du classement et grimpe à sa vraie place en quelques années. Seul le joueur progresse vraiment.
+- Sept invités, clins d'œil aux amis du directeur créatif, portent un nom fixe (`guests` de `data/names.json`) : stats, style et place sont tirés au hasard comme pour les autres. Quand l'un se retire, un débutant de son pays reprend son nom. Ils entrent aussi dans les parties déjà commencées.
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
 - Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 4 au continent, 8 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.

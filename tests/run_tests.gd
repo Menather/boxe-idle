@@ -65,7 +65,7 @@ func test_donnees() -> void:
 			if not Poster.FONT.has_char(c.unicode_at(0)):
 				missing += c
 	for pool: Dictionary in Data.names.pools.values():
-		for word: String in pool.first + pool.last:
+		for word: String in pool.first + pool.last + Data.names.guests.map(func(g: Dictionary) -> String: return g.first + g.last):
 			for c: String in word:
 				if not Poster.FONT.has_char(c.unicode_at(0)):
 					missing += c
@@ -161,6 +161,47 @@ func test_monde() -> void:
 		var holder: int = one.belts[i].holder
 		sound = sound and (holder < 0 or (one.by_id.has(holder) and one.by_id[holder].belt == i))
 	_check(sound, "chaque ceinture et son tenant sont d'accord")
+
+
+func _guests_in(world: World) -> Array:
+	return Data.names.guests.map(func(g: Dictionary) -> int:
+		return world.boxers.filter(func(b: Boxer) -> bool:
+			return b.full_name() == "%s %s" % [g.first, g.last] and Data.countries[b.country].id == g.country).size())
+
+
+## Les clins d'œil du directeur créatif : des noms, sans aucun avantage.
+func test_invites() -> void:
+	var everyone: Array = Data.names.guests.map(func(_g: Dictionary) -> int: return 1)
+	var world: World = _world(21)
+	_check(_guests_in(world) == everyone, "les sept invités sont dans un monde neuf, une fois chacun %s" % [_guests_in(world)])
+	var weeks_away: int = 0
+	var twice: bool = false
+	for week in 2080:
+		world.tick()
+		var there: Array = _guests_in(world) if week % 13 == 0 else everyone
+		weeks_away += 13 * there.count(0)
+		twice = twice or there.any(func(n: int) -> bool: return n > 1)
+	_check(not twice and weeks_away < 2080 * 7 * 0.1, "en 40 ans, chacun revient vite après sa retraite : absent %.1f %% du temps" % (weeks_away / 145.6))
+	var career: Career = Career.start(_world(22, 520), _identity())
+	var old: Dictionary = career.to_dict()
+	old.world.erase("guests")
+	# Un monde d'avant : personne ne porte encore ces noms.
+	for a: Array in old.world.boxers:
+		if Data.names.guests.any(func(g: Dictionary) -> bool: return g.last == a[2]):
+			a[1] = "Yvon"
+			a[2] = "Poulain"
+	old = bytes_to_var(var_to_bytes(old))
+	var young: Array = old.world.boxers.filter(func(a: Array) -> bool: return Data.countries[a[4]].id == "FRA" and not a[20])
+	young.sort_custom(func(a: Array, b: Array) -> bool: return a[6] > b[6])
+	old.met = {young[0][0]: Career._new_tally("Yvon Poulain")}
+	var known_name: String = young[0][1]
+	var known_id: int = young[0][0]
+	var back: Career = Career.from_dict(old)
+	_check(_guests_in(back.world) == everyone, "ils entrent dans une partie déjà commencée")
+	_check(back.world.by_id[known_id].first_name == known_name, "sans rebaptiser quelqu'un que le joueur connaît")
+	_check(var_to_str(back.world.boxers.map(func(b: Boxer) -> PackedFloat32Array: return b.stats))
+		== var_to_str(old.world.boxers.map(func(a: Array) -> PackedFloat32Array: return a[7])), "les stats de personne ne bougent")
+	_check(not World.from_dict(bytes_to_var(var_to_bytes(back.world.to_dict()))).guests_changed, "une seule fois")
 
 
 ## Demandé par le directeur créatif : un nul reste nul, un excellent reste excellent.

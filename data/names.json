@@ -770,6 +770,15 @@
   "Barnabé, bûcheron",
   "Norbert, vigile de supermarché"
  ],
+ "guests": [
+  {"first": "Darko", "last": "Malechad", "country": "CAN"},
+  {"first": "Faychad", "last": "Al zebi", "country": "CAN"},
+  {"first": "Cheikh", "last": "Ehlégars", "country": "CAN"},
+  {"first": "Jean-Christophe", "last": "Pucixin", "country": "CAN"},
+  {"first": "Chadouard", "last": "Da Silva", "country": "CAN"},
+  {"first": "Adrien", "last": "Fonzissou", "country": "FRA"},
+  {"first": "Léon \"Sauron\"", "last": "Sanchez", "country": "CAN", "nickname": "Sauron"}
+ ],
  "forbidden": [
   "Tyson",
   "Ali",
