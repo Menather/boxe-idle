@@ -14,13 +14,35 @@ const CUES: Array = [["lamp", 0.1, "ampoule"], ["lamp", 1.5, "ampoule"], ["chew"
 	["jab", 0.35, "esquive"], ["show", 0.3, "cles"], ["throw", 0.3, "esquive"], ["throw", 0.8, "coup_moyen"], ["throw", 0.85, "cles"],
 	["place", 0.7, "cles"], ["give", 0.3, "esquive"], ["give", 0.8, "cles"], ["leak", 0.1, "drap"]]
 
+## La balle de Rocco : durée d'un rebond, et rebonds par réplique. Un geste à deux mains
+## attend qu'il l'ait rattrapée.
+const BOUNCE: float = 0.62
+const BOUNCES: int = 4
+const BOUNCES_BEFORE: int = 2
+const TWO_HANDS: Array[String] = ["jab", "carry", "guard"]
+
 var _view: StoryView:
 	get: return v
 var _bigger: float:
 	get: return 1.1 if _view.scene == "world" else 1.0
 
 
+func delay(gesture: String) -> float:
+	return BOUNCE * BOUNCES_BEFORE if _view.scene == "intro" and gesture in TWO_HANDS else 0.0
+
+
+## Rebonds écoulés depuis le début de la réplique, négatif quand la balle est en main.
+func _bounce(now: float) -> float:
+	if _view.scene != "intro" or _view.speaker != "coach":
+		return -1.0
+	var t: float = (now - _view.spoke) / BOUNCE
+	return t if t < (BOUNCES_BEFORE if _view.gesture in TWO_HANDS else BOUNCES) else -1.0
+
+
 func sounds(before: float) -> void:
+	var ball: float = _bounce(clock)
+	if ball >= 0.0 and floorf(ball + 0.5) > floorf(maxf(_bounce(before), 0.0) + 0.5):
+		Sound.play("rebond")
 	for cue: Array in CUES:
 		var now: float = _view.since(cue[0])
 		if now >= cue[1] and _view.since(cue[0], before) < cue[1]:
@@ -280,10 +302,21 @@ func _coach() -> Dictionary:
 				p.hip.y += maxf(0.0, sin(c)) * 16.0
 				p.lean = 0.08 + maxf(0.0, sin(c)) * 0.16
 	p = _gesture(p)
+	var ball: float = _bounce(clock)
+	# Hauteur de la balle, de 0 au sol à 1 dans la main.
+	var high: float = 1.0 - pow(1.0 - absf(fposmod(ball, 1.0) * 2.0 - 1.0), 2.0) if ball >= 0.0 else 1.0
+	if ball >= 0.0:
+		p.gb = Vector2(110, -138 + (high - 0.6) * -30.0)
 	shadow(at, 72 * _bigger)
 	var f: Dictionary = person(at, p, s, -1.0, _view.coach)
 	var q: Dictionary = f.points
 	match scene:
+		"intro":
+			# Quand il boxe ou lance les clés, la balle est dans sa poche.
+			if ball >= 0.0:
+				_ball(q.hand_b, ball, high)
+			elif _view.speaker != "coach" and (_view.since("throw") < 0.0 or _view.since("throw") > 1.1):
+				_ball(q.hand_f, ball, high)
 		"none":
 			_flea_belt(q.waist, s)
 		"continent":
@@ -320,6 +353,18 @@ func _gesture(p: Dictionary) -> Dictionary:
 		if t >= 0.0 and t < 1.1:
 			p = Figure.blend(p, Figure.pose("cross"), smoothstep(0.05, 0.3, t) - smoothstep(0.6, 1.1, t))
 	return p
+
+
+## La balle en caoutchouc : au creux de la main, ou entre la main et le plancher.
+func _ball(hand: Vector2, ball: float, high: float) -> void:
+	var at: Vector2 = hand + Vector2(-12, 4)
+	var flat: float = 0.0
+	if ball >= 0.0:
+		var foot: float = g + 4
+		at = Vector2(hand.x - 4, lerpf(foot, hand.y + 20, high))
+		flat = maxf(0.0, 1.0 - high * 8.0) * 0.3
+		shadow(Vector2(at.x, foot + 14), 9 + 9 * (1.0 - high))
+	form(Press.ellipse(at, 18 * (1.0 + flat), 18 * (1.0 - flat)), colors.main, 0.4)
 
 
 ## La ceinture de brocante : du carton doré, et le prix encore dessus.

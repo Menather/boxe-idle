@@ -24,7 +24,7 @@ func _run(folder: String, only: String) -> void:
 		main.screen._switch(scene)
 		for i in StoryScreen.data.scenes[scene].size():
 			# Deux instants pour les gestes, un seul pour le reste.
-			for wait: float in ([0.95, 1.1] if main.screen.line().has("act") else [0.5]):
+			for wait: float in ([0.95, 1.1] if main.screen.line().has("act") else [0.31]):
 				await create_timer(wait).timeout
 				if wait != 0.95:
 					main.screen._shown = 999.0

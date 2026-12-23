@@ -2,7 +2,7 @@
 	"letters_per_second": 55,
 	"rocco": {
 		"name": "Rocco",
-		"look": {"hair": 0, "face": 1, "shorts": 0, "color": 0, "skin": 1, "outfit": {"top": "paper", "legs": "ink", "hat": "main", "old": true, "belly": 1.0}}
+		"look": {"hair": 0, "face": 1, "shorts": 0, "color": 0, "skin": 1, "outfit": {"top": "ink", "legs": "paper", "jacket": "main", "hat": "ink", "old": true, "belly": 0.9}}
 	},
 	"retired_outfit": {"top": "main", "legs": "ink", "old": true, "belly": 0.75},
 	"scenes": {
