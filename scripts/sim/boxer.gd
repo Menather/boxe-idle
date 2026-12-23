@@ -1,0 +1,81 @@
+class_name Boxer
+extends RefCounted
+## Un boxeur, joueur compris. Les stats suivent l'ordre de balance.json > stats > ids.
+
+const STAT_COUNT: int = 6
+
+var id: int = 0
+var first_name: String = ""
+var last_name: String = ""
+var nickname: String = ""
+var country: int = 0
+var style: int = 0
+var birth_week: int = 0
+var stats: PackedFloat32Array = [0, 0, 0, 0, 0, 0]
+## Plafonds naturels, inutilisés pour le joueur (son plafond vient du matériel).
+var caps: PackedFloat32Array = [0, 0, 0, 0, 0, 0]
+var potential: float = 0.0
+var growth: float = 0.0
+var retire_age: float = 0.0
+var points: float = 0.0
+var wins: int = 0
+var losses: int = 0
+var kos: int = 0
+## Positif : victoires d'affilée. Négatif : défaites d'affilée.
+var streak: int = 0
+var next_fight: int = 0
+var last_opponent: int = -1
+## Index de la ceinture détenue dans World.belts, ou -1.
+var belt: int = -1
+var is_player: bool = false
+
+
+func full_name() -> String:
+	return ("%s %s" % [first_name, last_name]).strip_edges()
+
+
+func level() -> float:
+	return (stats[0] + stats[1] + stats[2] + stats[3] + stats[4] + stats[5]) / 6.0
+
+
+func age(week: int) -> float:
+	return (week - birth_week) / float(Data.balance.time.weeks_per_year)
+
+
+func fights() -> int:
+	return wins + losses
+
+
+func record() -> String:
+	return "%d V - %d D (%d KO)" % [wins, losses, kos]
+
+
+func to_array() -> Array:
+	return [id, first_name, last_name, nickname, country, style, birth_week, stats, caps, potential,
+		growth, retire_age, points, wins, losses, kos, streak, next_fight, last_opponent, belt, is_player]
+
+
+static func from_array(a: Array) -> Boxer:
+	var b: Boxer = Boxer.new()
+	b.id = a[0]
+	b.first_name = a[1]
+	b.last_name = a[2]
+	b.nickname = a[3]
+	b.country = a[4]
+	b.style = a[5]
+	b.birth_week = a[6]
+	b.stats = a[7]
+	b.caps = a[8]
+	b.potential = a[9]
+	b.growth = a[10]
+	b.retire_age = a[11]
+	b.points = a[12]
+	b.wins = a[13]
+	b.losses = a[14]
+	b.kos = a[15]
+	b.streak = a[16]
+	b.next_fight = a[17]
+	b.last_opponent = a[18]
+	b.belt = a[19]
+	b.is_player = a[20]
+	return b

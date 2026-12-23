@@ -1,0 +1,38 @@
+{
+  "continents": [
+    {"id": "europe", "name": "Europe", "of": "d'Europe"},
+    {"id": "ameriques", "name": "Amériques", "of": "des Amériques"},
+    {"id": "afrique", "name": "Afrique", "of": "d'Afrique"},
+    {"id": "asie", "name": "Asie", "of": "d'Asie"},
+    {"id": "oceanie", "name": "Océanie", "of": "d'Océanie"}
+  ],
+  "countries": [
+    {"id": "FRA", "name": "France", "of": "de France", "continent": "europe", "weight": 60, "level": 0, "names": "fr"},
+    {"id": "GBR", "name": "Royaume-Uni", "of": "du Royaume-Uni", "continent": "europe", "weight": 70, "level": 2, "names": "en"},
+    {"id": "ITA", "name": "Italie", "of": "d'Italie", "continent": "europe", "weight": 40, "level": -1, "names": "it"},
+    {"id": "ESP", "name": "Espagne", "of": "d'Espagne", "continent": "europe", "weight": 34, "level": -2, "names": "es"},
+    {"id": "DEU", "name": "Allemagne", "of": "d'Allemagne", "continent": "europe", "weight": 42, "level": 0, "names": "de"},
+    {"id": "POL", "name": "Pologne", "of": "de Pologne", "continent": "europe", "weight": 32, "level": 0, "names": "pl"},
+    {"id": "UKR", "name": "Ukraine", "of": "d'Ukraine", "continent": "europe", "weight": 36, "level": 3, "names": "uk"},
+    {"id": "BEL", "name": "Belgique", "of": "de Belgique", "continent": "europe", "weight": 20, "level": -5, "names": "fr"},
+    {"id": "USA", "name": "États-Unis", "of": "des États-Unis", "continent": "ameriques", "weight": 100, "level": 2, "names": "en"},
+    {"id": "MEX", "name": "Mexique", "of": "du Mexique", "continent": "ameriques", "weight": 85, "level": 2, "names": "es"},
+    {"id": "CUB", "name": "Cuba", "of": "de Cuba", "continent": "ameriques", "weight": 38, "level": 4, "names": "es"},
+    {"id": "BRA", "name": "Brésil", "of": "du Brésil", "continent": "ameriques", "weight": 44, "level": 0, "names": "pt"},
+    {"id": "ARG", "name": "Argentine", "of": "d'Argentine", "continent": "ameriques", "weight": 40, "level": 0, "names": "es"},
+    {"id": "CAN", "name": "Canada", "of": "du Canada", "continent": "ameriques", "weight": 28, "level": -3, "names": "fr"},
+    {"id": "SEN", "name": "Sénégal", "of": "du Sénégal", "continent": "afrique", "weight": 26, "level": 0, "names": "wa"},
+    {"id": "NGA", "name": "Nigeria", "of": "du Nigeria", "continent": "afrique", "weight": 40, "level": 2, "names": "ng"},
+    {"id": "MAR", "name": "Maroc", "of": "du Maroc", "continent": "afrique", "weight": 30, "level": -1, "names": "ma"},
+    {"id": "GHA", "name": "Ghana", "of": "du Ghana", "continent": "afrique", "weight": 30, "level": 1, "names": "ng"},
+    {"id": "ZAF", "name": "Afrique du Sud", "of": "d'Afrique du Sud", "continent": "afrique", "weight": 34, "level": 0, "names": "za"},
+    {"id": "JPN", "name": "Japon", "of": "du Japon", "continent": "asie", "weight": 60, "level": 2, "names": "ja"},
+    {"id": "PHL", "name": "Philippines", "of": "des Philippines", "continent": "asie", "weight": 50, "level": 2, "names": "ph"},
+    {"id": "THA", "name": "Thaïlande", "of": "de Thaïlande", "continent": "asie", "weight": 44, "level": 0, "names": "th"},
+    {"id": "KAZ", "name": "Kazakhstan", "of": "du Kazakhstan", "continent": "asie", "weight": 30, "level": 3, "names": "kz"},
+    {"id": "KOR", "name": "Corée du Sud", "of": "de Corée du Sud", "continent": "asie", "weight": 28, "level": -1, "names": "ko"},
+    {"id": "AUS", "name": "Australie", "of": "d'Australie", "continent": "oceanie", "weight": 34, "level": 0, "names": "en"},
+    {"id": "NZL", "name": "Nouvelle-Zélande", "of": "de Nouvelle-Zélande", "continent": "oceanie", "weight": 20, "level": -4, "names": "oc"},
+    {"id": "WSM", "name": "Samoa", "of": "des Samoa", "continent": "oceanie", "weight": 18, "level": -3, "names": "oc"}
+  ]
+}

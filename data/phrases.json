@@ -1,0 +1,9 @@
+{
+  "impact": ["PAF !", "BIM !", "VLAN !", "TCHAC !", "BOUM !", "AÏE !"],
+  "round": ["Les mâchoires se serrent.", "Le public tape du pied.", "Le soigneur a perdu l'éponge.", "Quelqu'un a crié « Vas-y Roger ». Personne ne s'appelle Roger.", "L'arbitre remonte son pantalon."],
+  "hit": ["{nom} place un gros {coup} !", "Quel {coup} ! {nom} y a mis toute sa semaine."],
+  "miss": ["{nom} frappe dans le vide. Le vide encaisse bien.", "{nom} salue un moustique d'un grand geste."],
+  "down": ["{nom} est au tapis !", "{nom} visite le tapis. Il a l'air confortable."],
+  "up": ["{nom} se relève, vexé.", "{nom} se relève et demande quel jour on est."],
+  "recovering": ["Poche de glace et soupe à l'oignon.", "On compte les dents : elles sont presque toutes là.", "Entraînement au ralenti, orgueil en convalescence."]
+}

@@ -1,0 +1,422 @@
+class_name World
+extends RefCounted
+## Le monde de la boxe : population, combats hebdomadaires, classements, ceintures,
+## actualités. Avance d'une semaine par tick(), sans rien savoir de l'interface.
+
+signal title_changed(belt: Dictionary, winner: Boxer, loser: Boxer)
+
+var week: int = 0
+var boxers: Array[Boxer] = []
+var by_id: Dictionary[int, Boxer] = {}
+var next_id: int = 1
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Classements par points décroissants, reconstruits chaque semaine.
+var ranking: Array[Boxer] = []
+var nation_ranking: Array[Array] = []
+var continent_ranking: Array[Array] = []
+## Ceintures : 0 = monde, puis continents, puis pays.
+var belts: Array[Dictionary] = []
+var history: Array[Dictionary] = []
+var news: Array[Dictionary] = []
+## Le joueur, s'il existe : ses combats sont décidés par Career.
+var player: Boxer = null
+var fights_last_week: int = 0
+
+var _c: Dictionary = Data.balance.world
+var _r: Dictionary = Data.balance.ranking
+var _t: Dictionary = Data.balance.titles
+var _year: int = int(Data.balance.time.weeks_per_year)
+var _weight_total: float = 0.0
+
+
+func setup(world_seed: int) -> void:
+	rng.seed = world_seed
+	belts.append(_new_belt("world", 0, "du monde"))
+	for i in Data.continents.size():
+		belts.append(_new_belt("continent", i, Data.continents[i].of))
+	for i in Data.countries.size():
+		belts.append(_new_belt("nation", i, Data.countries[i].of))
+	_index()
+	# Population de départ proportionnelle aux poids des pays, à tous les âges.
+	for i in int(_c.population):
+		var country: int = _pick_country() if i >= Data.countries.size() * int(_c.min_per_country) \
+			else i % Data.countries.size()
+		var boxer: Boxer = _create_boxer(country)
+		var years: float = rng.randf_range(0.0, 15.0)
+		boxer.birth_week -= int(years * _year)
+		for period in int(years * _year / _c.progress_every_weeks):
+			_progress(boxer, boxer.birth_week + (19 * _year) + period * int(_c.progress_every_weeks))
+		boxer.points = _starting_points(boxer)
+		boxer.next_fight = rng.randi_range(0, int(_c.rest_weeks[1]))
+	_rebuild_rankings()
+
+
+func _index() -> void:
+	_weight_total = 0.0
+	for country: Dictionary in Data.countries:
+		_weight_total += country.weight
+
+
+func _new_belt(scope: String, key: int, of: String) -> Dictionary:
+	return {"scope": scope, "key": key, "name": "Champion %s" % of, "of": of, "holder": -1, "since": 0,
+		"defenses": 0, "next": 0}
+
+
+# --- Semaine -----------------------------------------------------------------
+
+func tick() -> void:
+	week += 1
+	fights_last_week = 0
+	var every: int = int(_c.progress_every_weeks)
+	for boxer in boxers:
+		if (boxer.id + week) % every == 0 and not boxer.is_player:
+			_progress(boxer, week)
+	_run_titles()
+	_run_regular_fights()
+	_run_retirements()
+	_rebuild_rankings()
+
+
+## Progression ou déclin sur une période de progress_every_weeks semaines.
+func _progress(boxer: Boxer, at_week: int) -> void:
+	var span: float = float(_c.progress_every_weeks) / _year
+	var age: float = (at_week - boxer.birth_week) / float(_year)
+	var rate: float = boxer.growth * span * (1.0 + (_c.growth_win_bonus if boxer.streak > 0 else 0.0))
+	var declines: Array = _c.decline_age
+	for i in Boxer.STAT_COUNT:
+		var over: float = age - declines[i]
+		if over < 0.0:
+			boxer.stats[i] += (boxer.caps[i] - boxer.stats[i]) * rate
+		else:
+			boxer.stats[i] = maxf(1.0, boxer.stats[i] - (_c.decline_per_year + over * _c.decline_acceleration) * span)
+
+
+func _run_regular_fights() -> void:
+	var ready: Array[Boxer] = []
+	for boxer in ranking:
+		if boxer.next_fight <= week and boxer.belt < 0 and not boxer.is_player:
+			ready.append(boxer)
+	var window: int = int(_c.pairing_window)
+	while ready.size() >= 2:
+		var a: Boxer = ready.pop_back()
+		var from: int = ready.size() - 1
+		var pick: int = maxi(0, from - rng.randi_range(0, window - 1))
+		if ready[pick].id == a.last_opponent and ready.size() > 1:
+			pick = pick - 1 if pick > 0 else pick + 1
+		var b: Boxer = ready[pick]
+		ready.remove_at(pick)
+		quick_fight(a, b)
+
+
+## Combat entre deux boxeurs du monde par la formule rapide. Renvoie le vainqueur.
+func quick_fight(a: Boxer, b: Boxer, holder: int = -1) -> Boxer:
+	var a_wins: bool = rng.randf() < FightFormula.win_chance(a, b, holder)
+	var winner: Boxer = a if a_wins else b
+	var loser: Boxer = b if a_wins else a
+	var ko: bool = rng.randf() < FightFormula.ko_chance(winner, loser)
+	record_result(winner, loser, ko)
+	return winner
+
+
+## Palmarès, points et repos. Sert aussi aux combats du joueur.
+func record_result(winner: Boxer, loser: Boxer, ko: bool) -> void:
+	fights_last_week += 1
+	var expected: float = 1.0 / (1.0 + pow(10.0, (loser.points - winner.points) / _r.scale))
+	var upset: bool = expected < 0.2 and loser.points > 0 and week > 0
+	winner.points += _k(winner) * (1.0 - expected)
+	loser.points = maxf(0.0, loser.points - _k(loser) * (1.0 - expected))
+	winner.wins += 1
+	winner.kos += int(ko)
+	winner.streak = maxi(1, winner.streak + 1)
+	loser.losses += 1
+	loser.streak = mini(-1, loser.streak - 1)
+	winner.last_opponent = loser.id
+	loser.last_opponent = winner.id
+	var rest: Array = _c.rest_weeks
+	winner.next_fight = week + rng.randi_range(rest[0], rest[1])
+	loser.next_fight = week + rng.randi_range(rest[0], rest[1]) + (int(_c.rest_after_ko) if ko else 0)
+	if upset and rank_world(loser) in range(1, 31):
+		add_news("upset", "Surprise ! %s fait tomber %s, pourtant n° %d mondial." % [
+			winner.full_name(), loser.full_name(), rank_world(loser)], winner, loser)
+
+
+func _k(boxer: Boxer) -> float:
+	return _r.k_new if boxer.fights() < _r.settled_after_fights else _r.k_settled
+
+
+# --- Ceintures ---------------------------------------------------------------
+
+func _run_titles() -> void:
+	for index in belts.size():
+		var belt: Dictionary = belts[index]
+		if week < belt.next:
+			continue
+		var holder: Boxer = by_id.get(belt.holder)
+		if holder == null:
+			var pair: Array[Boxer] = contenders(index, 2)
+			if pair.size() == 2:
+				_title_bout(index, pair[0], pair[1])
+		elif holder.is_player:
+			add_news("title", "%s n'a pas défendu à temps : le titre %s est vacant." % [holder.full_name(), belt.of], holder)
+			vacate(index)
+		else:
+			var list: Array[Boxer] = contenders(index, int(_t.contender_rank))
+			if not list.is_empty():
+				var weights: PackedFloat32Array = PackedFloat32Array(_t.contender_weights).slice(0, list.size())
+				_title_bout(index, holder, list[rng.rand_weighted(weights)])
+
+
+## Meilleurs prétendants à une ceinture, sans le joueur ni les tenants de titres
+## supérieurs ou égaux.
+func contenders(index: int, count: int) -> Array[Boxer]:
+	var result: Array[Boxer] = []
+	for boxer: Boxer in scope_ranking(index):
+		if not boxer.is_player and can_challenge(boxer, index):
+			result.append(boxer)
+			if result.size() == count:
+				break
+	return result
+
+
+func can_challenge(boxer: Boxer, index: int) -> bool:
+	return boxer.belt < 0 or belt_tier(boxer.belt) < belt_tier(index)
+
+
+func belt_tier(index: int) -> int:
+	return {"nation": 0, "continent": 1, "world": 2}[belts[index].scope]
+
+
+func scope_ranking(index: int) -> Array:
+	var belt: Dictionary = belts[index]
+	match belt.scope:
+		"world":
+			return ranking
+		"continent":
+			return continent_ranking[belt.key]
+	return nation_ranking[belt.key]
+
+
+## Ceintures accessibles à un boxeur : [nation, continent, monde].
+func belts_for(boxer: Boxer) -> PackedInt32Array:
+	return [1 + Data.continents.size() + boxer.country, 1 + Data.continent_of[boxer.country], 0]
+
+
+func _title_bout(index: int, a: Boxer, b: Boxer) -> void:
+	var winner: Boxer = quick_fight(a, b, 0 if belts[index].holder == a.id else -1)
+	settle_title(index, winner, b if winner == a else a)
+
+
+## Applique le résultat d'un combat pour une ceinture.
+func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
+	var belt: Dictionary = belts[index]
+	var wait: Array = _t.defense_weeks
+	if belt.holder == winner.id:
+		belt.defenses += 1
+		if belt.scope != "nation" or winner.is_player:
+			add_news("title", "%s conserve le titre %s face à %s (%s défense)." % [winner.full_name(), belt.of,
+				loser.full_name(), ordinal(belt.defenses)], winner, loser)
+	else:
+		if belt.holder >= 0:
+			vacate(index)
+		if winner.belt >= 0:
+			vacate(winner.belt)
+		belt.holder = winner.id
+		belt.since = week
+		belt.defenses = 0
+		winner.belt = index
+		add_news("title", "%s bat %s et devient champion %s." % [winner.full_name(), loser.full_name(), belt.of],
+			winner, loser)
+		title_changed.emit(belt, winner, loser)
+	belt.next = week + (int(_t.player_defense_deadline) if winner.is_player else rng.randi_range(wait[0], wait[1]))
+
+
+static func ordinal(n: int) -> String:
+	return "1re" if n == 1 else "%de" % n
+
+
+## Clôt le règne en cours et l'inscrit dans l'historique.
+func vacate(index: int) -> void:
+	var belt: Dictionary = belts[index]
+	var holder: Boxer = by_id.get(belt.holder)
+	if holder != null:
+		holder.belt = -1
+		history.append({"belt": index, "id": holder.id, "name": holder.full_name(), "country": holder.country,
+			"from": belt.since, "to": week, "defenses": belt.defenses, "player": holder.is_player})
+		_trim_history(index)
+	belt.holder = -1
+	belt.defenses = 0
+	belt.next = week + int(_t.vacancy_weeks)
+
+
+## La ceinture mondiale garde tout son historique, les autres les règnes récents.
+func _trim_history(index: int) -> void:
+	if belts[index].scope == "world":
+		return
+	var count: int = 0
+	var oldest: int = -1
+	for i in history.size():
+		if history[i].belt == index:
+			count += 1
+			if oldest < 0 and not history[i].player:
+				oldest = i
+	if count > int(_c.history_kept_per_belt) and oldest >= 0:
+		history.remove_at(oldest)
+
+
+# --- Population --------------------------------------------------------------
+
+func _run_retirements() -> void:
+	for i in range(boxers.size() - 1, -1, -1):
+		var boxer: Boxer = boxers[i]
+		if boxer.is_player or (boxer.id + week) % 13 != 0:
+			continue
+		var age: float = boxer.age(week)
+		if age >= boxer.retire_age or (age >= _c.retire_loss_streak_age and boxer.streak <= -int(_c.retire_loss_streak)):
+			retire(boxer)
+
+
+## Retire un boxeur et fait entrer un débutant à sa place.
+func retire(boxer: Boxer) -> void:
+	var rank: int = rank_world(boxer)
+	if boxer.is_player or boxer.belt >= 0 or rank in range(1, 16):
+		add_news("retire", "%s raccroche les gants à %d ans : %s." % [boxer.full_name(), int(boxer.age(week)), boxer.record()], boxer)
+	if boxer.belt >= 0:
+		vacate(boxer.belt)
+	boxers.erase(boxer)
+	by_id.erase(boxer.id)
+	if boxer == player:
+		player = null
+		return
+	var needy: bool = nation_ranking[boxer.country].size() <= int(_c.min_per_country)
+	_create_boxer(boxer.country if needy else _pick_country())
+
+
+func _pick_country() -> int:
+	var roll: float = rng.randf() * _weight_total
+	for i in Data.countries.size():
+		roll -= Data.countries[i].weight
+		if roll < 0.0:
+			return i
+	return Data.countries.size() - 1
+
+
+func _create_boxer(country: int) -> Boxer:
+	var b: Boxer = generate(country)
+	var ages: Array = _c.newcomer_age
+	b.birth_week = week - int(rng.randf_range(ages[0], ages[1]) * _year)
+	b.next_fight = week + rng.randi_range(1, 8)
+	add_boxer(b)
+	return b
+
+
+func add_boxer(b: Boxer) -> void:
+	b.id = next_id
+	next_id += 1
+	boxers.append(b)
+	by_id[b.id] = b
+	if b.is_player:
+		player = b
+
+
+## Fabrique un débutant, sans l'inscrire au classement.
+func generate(country: int) -> Boxer:
+	var b: Boxer = Boxer.new()
+	var pool: Dictionary = Data.names.pools[Data.countries[country].names]
+	b.country = country
+	b.first_name = pool.first[rng.randi() % pool.first.size()]
+	b.last_name = pool.last[rng.randi() % pool.last.size()]
+	b.nickname = Data.names.nicknames[rng.randi() % Data.names.nicknames.size()]
+	b.style = rng.randi() % Data.styles.size()
+	b.potential = clampf(rng.randfn(_c.potential_mean + Data.countries[country].level, _c.potential_deviation),
+		_c.potential_min, _c.potential_max)
+	b.growth = rng.randf_range(_c.growth_per_year[0], _c.growth_per_year[1])
+	b.retire_age = rng.randf_range(_c.retire_age[0], _c.retire_age[1])
+	var favored: Array = Data.styles[b.style].stats
+	var start: Array = _c.newcomer_level
+	var ratio: float = rng.randf_range(start[0], start[1])
+	for i in Boxer.STAT_COUNT:
+		var bonus: float = _c.style_cap_bonus * (1.0 if Data.stat_ids[i] in favored else -0.5)
+		b.caps[i] = clampf(b.potential + bonus + rng.randfn(0.0, _c.stat_cap_deviation), 5.0, 100.0)
+		b.stats[i] = b.caps[i] * ratio
+	b.points = _starting_points(b)
+	return b
+
+
+func _starting_points(b: Boxer) -> float:
+	return maxf(0.0, _r.start_points + (b.level() - _r.start_level) * _r.points_per_level)
+
+
+# --- Classements -------------------------------------------------------------
+
+func _rebuild_rankings() -> void:
+	# Tri natif sur des entiers (points puis index), bien plus rapide que sort_custom.
+	var keys: PackedInt64Array = []
+	keys.resize(boxers.size())
+	for i in boxers.size():
+		keys[i] = (int(boxers[i].points * 100.0) << 16) | i
+	keys.sort()
+	ranking.clear()
+	nation_ranking.clear()
+	continent_ranking.clear()
+	for i in Data.countries.size():
+		nation_ranking.append([])
+	for i in Data.continents.size():
+		continent_ranking.append([])
+	for i in range(keys.size() - 1, -1, -1):
+		var boxer: Boxer = boxers[keys[i] & 0xFFFF]
+		ranking.append(boxer)
+		nation_ranking[boxer.country].append(boxer)
+		continent_ranking[Data.continent_of[boxer.country]].append(boxer)
+
+
+func refresh() -> void:
+	_rebuild_rankings()
+
+
+## Rangs à partir de 1 ; 0 si absent.
+func rank_world(b: Boxer) -> int:
+	return ranking.find(b) + 1
+
+
+func rank_continent(b: Boxer) -> int:
+	return continent_ranking[Data.continent_of[b.country]].find(b) + 1
+
+
+func rank_nation(b: Boxer) -> int:
+	return nation_ranking[b.country].find(b) + 1
+
+
+func add_news(kind: String, text: String, a: Boxer = null, b: Boxer = null) -> void:
+	news.append({"week": week, "kind": kind, "text": text,
+		"country": a.country if a != null else -1,
+		"player": (a != null and a.is_player) or (b != null and b.is_player)})
+	if news.size() > int(_c.news_kept):
+		news.remove_at(0)
+
+
+# --- Sauvegarde --------------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	return {"week": week, "next_id": next_id, "seed": rng.seed, "state": rng.state,
+		"boxers": boxers.map(func(b: Boxer) -> Array: return b.to_array()),
+		"belts": belts, "history": history, "news": news}
+
+
+static func from_dict(d: Dictionary) -> World:
+	var w: World = World.new()
+	w.week = d.week
+	w.next_id = d.next_id
+	w.rng.seed = d.seed
+	w.rng.state = d.state
+	for a: Array in d.boxers:
+		var b: Boxer = Boxer.from_array(a)
+		w.boxers.append(b)
+		w.by_id[b.id] = b
+		if b.is_player:
+			w.player = b
+	w.belts.assign(d.belts)
+	w.history.assign(d.history)
+	w.news.assign(d.news)
+	w._index()
+	w._rebuild_rankings()
+	return w

@@ -37,11 +37,42 @@ const server = http.createServer((req, res) => {
     await waitLog('BOOT_OK');
     await page.waitForTimeout(500);
     const box = await page.locator('canvas').boundingBox();
-    // Le bouton de test se trouve sous le centre de l'écran.
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.64, { delay: 100 });
-    await waitLog('CLICKS=1');
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: shot });
+    // Coordonnées dans la fenêtre de référence 1280 × 720.
+    const click = async (x, y) => {
+      await page.mouse.click(box.x + x * box.width / 1280, box.y + y * box.height / 720, { delay: 100 });
+      await page.waitForTimeout(400);
+    };
+    const snap = (name) => page.screenshot({ path: shot.replace(/\.png$/, `_${name}.png`) });
+    await click(927, 482); // Nouvelle carrière
+    await waitLog('SCREEN CreateScreen');
+    const start = Date.now();
+    await click(917, 592); // Monter sur le ring
+    await waitLog('SCREEN CampScreen');
+    console.log(`Monde prêt en ${Date.now() - start} ms`);
+    for (let i = 0; i < 3; i++) await click(1172, 33); // Vitesse ×300
+    const fps = await page.evaluate(() => new Promise((ok) => {
+      let n = 0; const t0 = performance.now();
+      const tick = () => { n++; performance.now() - t0 > 4000 ? ok(n / 4) : requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }));
+    console.log(`${fps.toFixed(0)} images par seconde en ×300 (rendu logiciel)`);
+    await snap('camp');
+    await click(933, 101); // Onglet Combats
+    await click(1183, 275); // Combattre
+    await waitLog('SCREEN FightScreen');
+    await page.waitForTimeout(4000);
+    await snap('combat');
+    await click(1200, 684); // Passer
+    await page.waitForTimeout(500);
+    await snap('resume');
+    // La sauvegarde doit survivre à un rechargement de la page.
+    await page.waitForTimeout(1500);
+    logs.length = 0;
+    await page.reload();
+    await waitLog('BOOT_OK');
+    if (!logs.some((l) => l.includes('SAVE true'))) throw new Error('Sauvegarde perdue au rechargement');
+    await page.waitForTimeout(500);
+    await snap('reprise');
     code = errors.length ? 1 : 0;
   } catch (e) {
     errors.push(String(e));

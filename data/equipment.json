@@ -1,0 +1,60 @@
+{
+  "tiers": [
+    {"cap": 30, "gain_per_week": 3.4, "cost": 0, "label": "Système D"},
+    {"cap": 50, "gain_per_week": 2.3, "cost": 450, "label": "Quartier"},
+    {"cap": 66, "gain_per_week": 1.45, "cost": 6000, "label": "Club"},
+    {"cap": 80, "gain_per_week": 0.95, "cost": 38000, "label": "Professionnel"},
+    {"cap": 91, "gain_per_week": 0.62, "cost": 220000, "label": "Laboratoire"},
+    {"cap": 100, "gain_per_week": 0.42, "cost": 900000, "label": "Science-fiction"}
+  ],
+  "items": {
+    "force": [
+      {"name": "Sacs de patates", "text": "Le maraîcher paie en soupe. Les épaules suivent."},
+      {"name": "Hache et bûches", "text": "Le voisin a du bois pour trois hivers."},
+      {"name": "Haltères en fonte", "text": "Un kilo de rouille offert par paire."},
+      {"name": "Salle de musculation", "text": "Avec miroirs, hélas."},
+      {"name": "Presse isocinétique", "text": "Elle pousse aussi fort que toi, et elle ne mange pas."},
+      {"name": "Exosquelette à gravité variable", "text": "Réglé sur Jupiter les jours de semaine."}
+    ],
+    "vitesse": [
+      {"name": "Course après les poules", "text": "Les poules mènent toujours aux points."},
+      {"name": "Corde à sauter", "text": "Empruntée à la cour de l'école."},
+      {"name": "Piste d'athlétisme", "text": "Enfin un sol plat."},
+      {"name": "Poire de vitesse électronique", "text": "Elle compte les coups et soupire."},
+      {"name": "Soufflerie à capteurs", "text": "Courir contre le vent, version facture d'électricité."},
+      {"name": "Tapis de course MkV piloté par IA", "text": "Il sait quand tu triches."}
+    ],
+    "endurance": [
+      {"name": "Courses de la voisine", "text": "Sixième étage, sans ascenseur, avec les packs d'eau."},
+      {"name": "Vélo du facteur", "text": "Une vitesse, douze chiens."},
+      {"name": "Piscine municipale", "text": "Bonnet de bain obligatoire."},
+      {"name": "Stage en altitude", "text": "L'air est rare, le fromage non."},
+      {"name": "Caisson hypoxique", "text": "La sieste la plus fatigante du monde."},
+      {"name": "Simulateur de marathon martien", "text": "42 kilomètres, aucun ravitaillement."}
+    ],
+    "defense": [
+      {"name": "Esquive du linge qui sèche", "text": "Un drap mouillé ne pardonne pas."},
+      {"name": "Balle au bout d'un élastique", "text": "Elle revient toujours. Toujours."},
+      {"name": "Sac à double attache", "text": "Le premier adversaire qui rend les coups."},
+      {"name": "Sparring-partners", "text": "Payés pour viser le nez."},
+      {"name": "Lanceur de balles robotisé", "text": "Mode débutant absent de la notice."},
+      {"name": "Essaim de drones gantés", "text": "Douze directs, douze directions."}
+    ],
+    "technique": [
+      {"name": "Miroir fêlé du garage", "text": "Ton reflet a une meilleure garde que toi."},
+      {"name": "Cassettes vidéo usées", "text": "Il manque la fin de tous les combats."},
+      {"name": "Pattes d'ours et vieil entraîneur", "text": "Il crie, donc il t'aime bien."},
+      {"name": "Analyse vidéo", "text": "Chaque erreur en haute définition."},
+      {"name": "Capture de mouvement", "text": "La combinaison moulante est obligatoire."},
+      {"name": "Maître d'armes holographique", "text": "Dix mille combats, zéro bleu."}
+    ],
+    "encaissement": [
+      {"name": "Petit frère énervé", "text": "Il vise le ventre et il a de la rancune."},
+      {"name": "Médecine-ball", "text": "Reçu dans les abdos, rendu avec le sourire."},
+      {"name": "Gainage lesté", "text": "La planche, avec le plombier assis dessus."},
+      {"name": "Préparateur cou et abdominaux", "text": "Il appelle ça des caresses."},
+      {"name": "Gilet à impacts programmables", "text": "Programme numéro 7 : camion."},
+      {"name": "Champ de force réglable", "text": "On le baisse un peu chaque jour."}
+    ]
+  }
+}

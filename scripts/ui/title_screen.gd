@@ -1,0 +1,53 @@
+class_name TitleScreen
+extends Control
+
+signal continue_requested
+signal new_requested
+
+var colors: Poster
+var can_continue: bool = false
+var _new: Button
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var hero: Portrait = Portrait.create(colors, {"hair": 1, "face": 0, "shorts": 1, "color": 0}, true)
+	hero.pose_name = "win"
+	hero.anchor_right = 0.46
+	hero.anchor_bottom = 1.0
+	add_child(hero)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.anchor_left = 0.5
+	column.anchor_right = 0.95
+	column.anchor_bottom = 1.0
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 14)
+	add_child(column)
+	column.add_child(Poster.title("Ce soir, au gymnase municipal", 28, colors.main))
+	column.add_child(Poster.title("Boxe idle", 150))
+	column.add_child(Poster.text("Un outsider, des poules, un sac de patates et vingt ans pour devenir champion.", 20, true))
+	column.add_child(_gap(24))
+	if can_continue:
+		var resume: Button = Poster.button("Reprendre la carrière", func() -> void: continue_requested.emit(), true)
+		resume.custom_minimum_size.y = 64
+		column.add_child(resume)
+	_new = Poster.button("Nouvelle carrière", _on_new, not can_continue)
+	_new.custom_minimum_size.y = 64
+	column.add_child(_new)
+	column.add_child(_gap(10))
+	column.add_child(Poster.text("Prototype du premier jalon : deux stats, deux paliers de matériel, classement national.", 15, true))
+
+
+## Une carrière existante ne s'efface qu'au second clic.
+func _on_new() -> void:
+	if can_continue and not _new.has_meta("sure"):
+		_new.set_meta("sure", true)
+		_new.text = "Effacer l'ancienne carrière ?"
+		return
+	new_requested.emit()
+
+
+func _gap(height: float) -> Control:
+	var c: Control = Control.new()
+	c.custom_minimum_size.y = height
+	return c
