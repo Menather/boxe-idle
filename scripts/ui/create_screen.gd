@@ -7,6 +7,8 @@ signal confirmed(identity: Dictionary)
 var colors: Poster
 ## Boxeurs déjà partis à la retraite dans la lignée.
 var prestige: int = 0
+## L'ancien boxeur, qui passe dans le coin.
+var mentor: String = ""
 var notice: String = ""
 ## Avancement de la préparation du monde, de 0 à 1.
 var progress: float = 0.0
@@ -60,7 +62,7 @@ func _ready() -> void:
 	if prestige > 0:
 		var lines: Array = Data._load("phrases").heirs
 		form.add_child(Poster.title("Prestige %d : %s à chaque stat" % [prestige, Career.prestige_text(prestige)], 26, colors.main))
-		form.add_child(Poster.text("Ton ancien boxeur l'entraîne. Rythme %s : moins d'attente partout. %s" % [Career.tempo_text(prestige), lines[mini(prestige, lines.size()) - 1]], 17, true))
+		form.add_child(Poster.text("%s l'entraîne. Rythme %s : moins d'attente partout. %s" % [mentor, Career.tempo_text(prestige), lines[mini(prestige, lines.size()) - 1]], 17, true))
 	_name = LineEdit.new()
 	_name.placeholder_text = "Nom du boxeur"
 	_name.max_length = 24

@@ -60,11 +60,11 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Champions du même niveau dans tous les pays
 - [x] Générations de plus en plus rapides, 35 à 40 h jusqu'au règne mondial
 
-## Jalon 3 : l'ambiance (en attente)
+## Jalon 3 : l'ambiance
 
 - [ ] Musique et sons originaux
-- [ ] Actualités plus variées, événements de carrière
-- [ ] Lignée des boxeurs et salle des trophées
+- [x] Actualités plus variées, événements de carrière
+- [x] Lignée des boxeurs et salle des trophées
 
 ## Écarté pour l'instant
 

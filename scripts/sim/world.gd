@@ -18,12 +18,16 @@ var continent_ranking: Array[Array] = []
 var belts: Array[Dictionary] = []
 var history: Array[Dictionary] = []
 var news: Array[Dictionary] = []
+## Boxeurs de l'année, du plus ancien au plus récent : week, id, name, player.
+var awards: Array[Dictionary] = []
 ## Le joueur, s'il existe : ses combats sont décidés par Career.
 var player: Boxer = null
 var fights_last_week: int = 0
 ## Rivaux du joueur : la gazette suit leurs combats. Rempli par Career, jamais sauvegardé.
 var followed: Dictionary[int, bool] = {}
 
+## Premier mondial de la semaine passée, pour annoncer un changement. Jamais sauvegardé.
+var _leader: int = -1
 ## Vrai quand la sauvegarde lue suivait une autre courbe des niveaux. Jamais sauvegardé.
 var redealt: bool = false
 
@@ -77,6 +81,7 @@ func tick() -> void:
 	_run_regular_fights()
 	_run_retirements()
 	_rebuild_rankings()
+	_run_gazette()
 
 
 ## Bas de fourchette de chaque boxeur, du plus faible au plus fort, selon la courbe stat_bands
@@ -210,9 +215,9 @@ func _run_regular_fights() -> void:
 ## Ce que devient un rival entre deux retrouvailles.
 func _follow_rival(winner: Boxer, loser: Boxer) -> void:
 	if followed.has(winner.id):
-		add_news("rival", "Ton rival %s bat %s et compte %d victoires." % [winner.full_name(), loser.full_name(), winner.wins], winner, loser)
+		report("rival_win", winner, loser, {"n": winner.wins})
 	elif followed.has(loser.id):
-		add_news("rival", "Ton rival %s s'incline face à %s. Tu n'y es pour rien." % [loser.full_name(), winner.full_name()], loser, winner)
+		report("rival_loss", loser, winner)
 
 
 ## Combat entre deux boxeurs du monde par la formule rapide. Renvoie le vainqueur.
@@ -245,8 +250,9 @@ func record_result(winner: Boxer, loser: Boxer, ko: bool) -> void:
 	winner.next_fight = week + rng.randi_range(rest[0], rest[1])
 	loser.next_fight = week + rng.randi_range(rest[0], rest[1]) + (int(_c.rest_after_ko) if ko else 0)
 	if upset and rank_world(loser) in range(1, 31):
-		add_news("upset", "Surprise ! %s fait tomber %s, pourtant n° %d mondial." % [
-			winner.full_name(), loser.full_name(), rank_world(loser)], winner, loser)
+		report("upset", winner, loser, {"n": rank_world(loser)})
+	elif not winner.is_player and not loser.is_player:
+		_report_form(winner, loser)
 
 
 ## La popularité rattrape la place au classement, victoire après victoire, plus vite par
@@ -291,7 +297,7 @@ func _run_titles() -> void:
 			if pair.size() == 2:
 				_title_bout(index, pair[0], pair[1])
 		elif holder.is_player:
-			add_news("title", "%s n'a pas défendu à temps : le titre %s est vacant." % [holder.full_name(), belt.of], holder)
+			report("title_vacant", holder, null, {"of": belt.of})
 			vacate(index)
 		else:
 			var challenger: Boxer = challenger_for(index)
@@ -383,9 +389,11 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 	if belt.holder == winner.id:
 		belt.defenses += 1
 		if belt.scope != "nation" or winner.is_player or followed.has(winner.id):
-			add_news("title", "%s conserve le titre %s face à %s (%s défense)." % [winner.full_name(), belt.of,
-				loser.full_name(), ordinal(belt.defenses)], winner, loser)
+			report("title_keep_player" if winner.is_player else "title_keep", winner, loser, {"of": belt.of, "n": ordinal(belt.defenses)})
 	else:
+		var key: String = "title_win_player" if winner.is_player else "title_win_%s" % belt.scope
+		if loser.is_player and belt.holder == loser.id:
+			key = "title_lost_player"
 		if belt.holder >= 0:
 			vacate(index)
 		if winner.belt >= 0:
@@ -394,8 +402,9 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 		belt.since = week
 		belt.defenses = 0
 		winner.belt = index
-		add_news("title", "%s bat %s et devient champion %s." % [winner.full_name(), loser.full_name(), belt.of],
-			winner, loser)
+		# Les ceintures des pays lointains rempliraient la gazette à elles seules.
+		if belt.scope != "nation" or player == null or belt.key == player.country or followed.has(winner.id):
+			report(key, winner, loser, {"of": belt.of})
 		title_changed.emit(belt, winner, loser)
 	winner.reputation = maxf(winner.reputation, _f.title_floor[belt.scope])
 	belt.next = week + (int(_t.player_defense_deadline) if winner.is_player else rng.randi_range(wait[0], wait[1]))
@@ -464,8 +473,8 @@ func _run_retirements() -> void:
 ## ne bouge jamais.
 func retire(boxer: Boxer) -> void:
 	var rank: int = rank_world(boxer)
-	if boxer.is_player or boxer.belt >= 0 or rank in range(1, 16) or followed.has(boxer.id):
-		add_news("retire", "%s raccroche les gants à %d ans : %s." % [boxer.full_name(), int(boxer.age(week)), boxer.record()], boxer)
+	if boxer.is_player or rank in range(1, 16) or followed.has(boxer.id) or (boxer.belt >= 0 and belts[boxer.belt].scope != "nation"):
+		report("retire_player" if boxer.is_player else "retire", boxer, null, {"n": int(boxer.age(week)), "record": boxer.record()})
 	if boxer.belt >= 0:
 		vacate(boxer.belt)
 	boxers.erase(boxer)
@@ -575,13 +584,65 @@ func rank_nation(b: Boxer) -> int:
 	return nation_ranking[b.country].find(b) + 1
 
 
-func add_news(kind: String, text: String, a: Boxer = null, b: Boxer = null) -> void:
-	news.append({"week": week, "kind": kind, "text": text,
+# --- Gazette -----------------------------------------------------------------
+
+## Publie une nouvelle. key : son modèle dans data/news.json. words : mots en plus des noms.
+## La phrase ne touche pas au hasard du monde : lire la gazette ne change pas l'histoire.
+func report(key: String, a: Boxer = null, b: Boxer = null, words: Dictionary = {}) -> void:
+	var all: Dictionary = {"a": a.full_name() if a != null else "", "b": b.full_name() if b != null else ""}
+	all.merge(words, true)
+	var pick: int = hash([key, week, a.id if a != null else 0])
+	news.append(Gazette.article(key, pick, all).merged({"week": week, "kind": key,
+		"who": a.id if a != null else -1,
 		"country": a.country if a != null else -1,
 		"player": (a != null and a.is_player) or (b != null and b.is_player),
-		"rival": (a != null and followed.has(a.id)) or (b != null and followed.has(b.id))})
+		"rival": (a != null and followed.has(a.id)) or (b != null and followed.has(b.id))}))
 	if news.size() > int(_c.news_kept):
 		news.remove_at(0)
+
+
+## Séries, prodiges et vétérans parmi les boxeurs du monde.
+func _report_form(winner: Boxer, loser: Boxer) -> void:
+	var n: Dictionary = Data.news
+	var age_: float = winner.age(week)
+	if float(winner.streak) in n.streaks and rank_world(winner) <= int(n.streak_rank):
+		report("streak", winner, loser, {"n": winner.streak})
+	elif winner.losses == 0 and winner.wins == int(n.prodigy.fights) and age_ < n.prodigy.age:
+		report("prodigy", winner, loser, {"n": int(age_)})
+	elif age_ >= n.veteran.age and rank_world(winner) <= int(n.veteran.rank):
+		report("veteran", winner, loser, {"n": int(age_)})
+	elif loser.streak == -int(n.skid) and player != null and loser.country == player.country:
+		report("skid", loser, winner, {"n": -loser.streak})
+
+
+func _run_gazette() -> void:
+	var first: Boxer = ranking[0]
+	if first.id != _leader and _leader >= 0 and not news.any(func(item: Dictionary) -> bool:
+			return item.kind == "number_one" and item.who == first.id):
+		report("number_one", first)
+	_leader = first.id
+	if week % _year == 0:
+		_elect()
+	if week % int(Data.news.every_weeks) == 0:
+		# Chaque écho passe une fois avant que la liste recommence.
+		var turn: int = week / int(Data.news.every_weeks)
+		var a: Boxer = ranking[hash(week) % 200]
+		var b: Boxer = ranking[(hash(week) + 7) % 200]
+		if a.is_player or b.is_player:
+			return
+		report("echo", a, b, {"line": turn * 7})
+
+
+## Boxeur de l'année : la plus longue série en cours parmi les premiers mondiaux.
+func _elect() -> void:
+	var best: Boxer = null
+	for boxer in ranking.slice(0, int(Data.news.award_rank)):
+		if boxer.streak > (best.streak if best != null else 1):
+			best = boxer
+	if best == null:
+		return
+	awards.append({"week": week, "id": best.id, "name": best.full_name(), "player": best.is_player})
+	report("award_player" if best.is_player else "award", best, null, {"n": best.streak})
 
 
 # --- Sauvegarde --------------------------------------------------------------
@@ -589,7 +650,7 @@ func add_news(kind: String, text: String, a: Boxer = null, b: Boxer = null) -> v
 func to_dict() -> Dictionary:
 	return {"week": week, "next_id": next_id, "seed": rng.seed, "state": rng.state,
 		"boxers": boxers.map(func(b: Boxer) -> Array: return b.to_array()),
-		"belts": belts, "history": history, "news": news, "stat_bands": _c.stat_bands}
+		"belts": belts, "history": history, "news": news, "awards": awards, "stat_bands": _c.stat_bands}
 
 
 static func from_dict(d: Dictionary) -> World:
@@ -609,6 +670,7 @@ static func from_dict(d: Dictionary) -> World:
 	w.belts.assign(d.belts)
 	w.history.assign(d.history)
 	w.news.assign(d.news)
+	w.awards.assign(d.get("awards", []))
 	if d.get("stat_bands") != w._c.stat_bands:
 		w._redeal_bands()
 		w.redealt = true

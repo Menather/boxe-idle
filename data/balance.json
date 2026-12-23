@@ -121,6 +121,7 @@
     "fair_offer_min_chance": 0.55,
     "fair_level_offset": -3,
     "fair_purse_factor": 0.5,
+    "upset_chance": 0.3,
     "purse_unknown": 180,
     "purse_star": 58000,
     "purse_fame_power": 0.45,

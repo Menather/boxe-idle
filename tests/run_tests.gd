@@ -486,7 +486,7 @@ func test_difficulte() -> void:
 	var world: World = _world(52, 260)
 	var odds: Array = []
 	for generation in 6:
-		var career: Career = Career.start(world, _identity(), 0.0, range(generation))
+		var career: Career = Career.start(world, _identity(), 0.0, range(generation).map(func(_i: int) -> Dictionary: return _ancestor()))
 		career.player.stats.fill(Data.equipment.tiers[-1].cap * career.prestige_factor())
 		var bot: Bot = Bot.new()
 		bot.career = career
@@ -649,6 +649,101 @@ func test_prestige() -> void:
 	_check(is_equal_approx(Career.from_dict(old).player.level(), 14.0), "un élève d'avant le prestige reçoit son bonus")
 
 
+## Un ancien d'avant la salle des trophées : son bilan n'est qu'écrit.
+func _ancestor() -> Dictionary:
+	return {"name": "Émile Ancien", "record": "40 V - 12 D (21 KO)", "age": 35, "best_nation": 3, "best_world": 90,
+		"titles": {"nation": 1, "continent": 0, "world": 0}, "nemesis": {}}
+
+
+func test_gazette() -> void:
+	var words: Dictionary = {"a": "Antoine", "b": "Bruno", "of": "de France", "n": 3, "record": "1 V"}
+	var broken: Array = []
+	for key: String in Data.news.kinds:
+		var kind: Dictionary = Data.news.kinds[key]
+		for i in kind.lines.size() * kind.heads.size() * 7:
+			var item: Dictionary = Gazette.article(key, i, words)
+			if (item.head + item.text).contains("{"):
+				broken.append(item)
+	_check(broken.is_empty(), "aucune phrase à trous %s" % [broken])
+	_check(Gazette.fill("Débuts de {a}, élève de {b}", words) == "Débuts d'Antoine, élève de Bruno", "élision devant une voyelle")
+	var career: Career = Career.start(_world(71, 104), _identity())
+	_check(career.world.news[-1].kind == "debut_player", "la gazette annonce les débuts")
+	_check(Gazette.front(career.world.news, career.world.week).kind == "debut_player", "et les met à la une")
+	var random: int = career.world.rng.state
+	career.world.report("echo", career.player, career.player)
+	_check(career.world.rng.state == random, "écrire une nouvelle ne change pas l'histoire du monde")
+	for i in 260:
+		career.world.tick()
+	var kinds: Dictionary = {}
+	for item in career.world.news:
+		kinds[item.kind] = true
+	_check(kinds.size() >= 6, "la gazette varie : %s" % [kinds.keys()])
+	_check(career.world.awards.size() >= 4, "un boxeur de l'année par an")
+	var texts: Array = career.world.news.filter(func(n: Dictionary) -> bool: return n.kind == "echo").slice(-10).map(func(n: Dictionary) -> String: return n.text)
+	_check(texts.size() == 10 and texts.all(func(t: String) -> bool: return texts.count(t) == 1), "dix échos de suite sans répétition")
+
+
+func test_vie() -> void:
+	var career: Career = Career.start(_world(72, 104), _identity())
+	var known: Dictionary = Life.facts(career)
+	var life: Dictionary = Data.life
+	var unknown: Array = []
+	var missing: String = ""
+	for entry: Dictionary in life.milestones + life.events + life.trophies + life.farewells:
+		for key: String in entry.get("when", {}):
+			if not known.has(key):
+				unknown.append(key)
+		for c: String in entry.get("title", entry.get("name", "")):
+			if c not in "{}" and not Poster.FONT.has_char(c.unicode_at(0)):
+				missing += c
+	for kind: Dictionary in Data.news.kinds.values():
+		for head: String in kind.heads:
+			for c: String in head:
+				if c not in "{}" and not Poster.FONT.has_char(c.unicode_at(0)):
+					missing += c
+	_check(unknown.is_empty(), "toutes les conditions portent sur un fait connu %s" % [unknown])
+	_check(missing == "", "la police d'affiche couvre tous les titres %s" % missing)
+	var sum: float = life.events.reduce(func(t: float, e: Dictionary) -> float: return t + e.get("money", 0.0), 0.0)
+	_check(absf(sum) < 0.5, "les imprévus ne rapportent rien en moyenne : %.2f paie" % sum)
+	_check(life.events.all(func(e: Dictionary) -> bool: return absf(e.get("money", 0.0)) <= 0.3), "ni ne ruinent personne")
+	var steps: Callable = func(context: Dictionary) -> Array:
+		career.cards.clear()
+		Life.step(career, context)
+		return career.cards.map(func(c: Dictionary) -> String: return c.id)
+	career.player.wins = 1
+	_check(steps.call({"fight": 1, "won": 1}) == ["victoire", "victoire"], "première victoire : une étape et un trophée")
+	_check("victoire" not in steps.call({"fight": 1, "won": 1}), "une seule fois")
+	life.chance = 1.0
+	career.money = 0.0
+	var ids: Dictionary = {}
+	var free: Array = life.events.filter(func(e: Dictionary) -> bool: return Life.holds(e, Life.facts(career, {"fight": 1})))
+	for i in free.size():
+		steps.call({"fight": 1})
+		ids[career.cards[-1].id] = true
+	_check(ids.size() == free.size(), "%d imprévus vus une fois chacun avant de revenir" % ids.size())
+	_check(career.money >= 0.0, "jamais de dette")
+	for i in 80:
+		steps.call({"work": 1})
+	_check(career.journal.size() <= int(life.journal_kept), "le carnet reste court")
+	life.chance = 0.0
+	var loaded: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	_check(loaded.journal == career.journal and loaded.trophies == career.trophies and loaded.told == career.told, "carnet et trophées sont sauvegardés")
+	# Une carrière d'avant : le passé est rangé sans bruit.
+	var old: Dictionary = bytes_to_var(var_to_bytes(career.to_dict()))
+	for key: String in ["cards", "journal", "told", "trophies", "steps"]:
+		old.erase(key)
+	loaded = Career.from_dict(old)
+	_check(loaded.cards.is_empty() and Life.room(loaded).has("victoire") and loaded.told.has("victoire"), "une ancienne sauvegarde retrouve ses trophées sans défilé")
+	_check(Life.tally(_ancestor()) == PackedInt32Array([40, 12, 21]), "le bilan écrit d'un ancien se relit")
+	var end: Dictionary = career.retire()
+	_check(end.entry.journal == career.journal and end.entry.farewell != "", "l'ancien garde son carnet")
+	var heir: Career = Career.start(career.world, _identity(), end.coach, [_ancestor()] + end.lineage)
+	var room: Dictionary = Life.room(heir)
+	_check(room.victoire.name == "Jean Essai" and room.has("relais") and room.has("nation"), "l'élève hérite de la salle : %s" % [room.keys()])
+	_check(heir.trophies.all(func(t: Dictionary) -> bool: return t.id != "victoire"), "sans regagner les mêmes trophées")
+	life.chance = 0.34
+
+
 func test_ecrans() -> void:
 	if SaveGame.exists():
 		DirAccess.remove_absolute(SaveGame.path)
@@ -664,9 +759,23 @@ func test_ecrans() -> void:
 			break
 		await process_frame
 	_check(main.screen is CampScreen, "création puis camp")
-	for i in 4:
+	for i in main.screen.TABS.size():
 		main.screen.show_tab(i)
 		await process_frame
+	for page in 3:
+		main.screen._body.get_child(0).select(page)
+		await process_frame
+	Life._show(main.career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})
+	await process_frame
+	_check(main.screen._card == null, "dans la salle des trophées, les cartes attendent")
+	main.screen.show_tab(3)
+	for rubric: String in NewsTab.RUBRICS:
+		main.screen._body.get_child(0).select(rubric)
+		await process_frame
+	_check(main.screen._card != null, "une carte se pose sur l'affiche")
+	main.screen._card.closed.emit()
+	await process_frame
+	_check(main.career.cards.is_empty() and main.screen._card == null, "et se range")
 	main.screen.show_tab(2)
 	for scope in 4:
 		for history in 2:
