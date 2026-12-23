@@ -167,21 +167,53 @@ func test_fourchettes() -> void:
 			widest = maxf(widest, high[id][i] - low[id][i])
 	_check(widest <= width + 0.01 and widest > width * 0.8, "en 15 ans, aucune stat ne sort de sa fourchette : %.1f points au plus" % widest)
 	_check(ups > 10 and downs > 10, "les stats montent et descendent : %d hausses, %d baisses" % [ups, downs])
-	var levels: Array = first.values()
-	_check(levels.filter(func(l: float) -> bool: return l < 30.0).size() > levels.size() * 0.1
-		and levels.filter(func(l: float) -> bool: return l > 75.0).size() > levels.size() * 0.04, "il y a des nuls et des excellents dès les débuts")
+	var wanted: Array = Data.balance.world.stat_bands.map(func(b: Array) -> int: return int(b[1]) * 10)
+	_check(Array(world.count_bands(world.boxers)) == wanted, "après 15 ans, la courbe des niveaux n'a pas bougé : %s" % [world.count_bands(world.boxers)])
+	_check(world.boxers.all(func(b: Boxer) -> bool:
+		return range(Boxer.STAT_COUNT).all(func(i: int) -> bool: return b.stats[i] >= b.low(i) and b.stats[i] <= b.caps[i] and int(b.caps[i]) % 10 == 0)),
+		"toutes les stats sont dans leur dizaine")
+	# Une sauvegarde d'avant la courbe : fourchettes quelconques, autour de 70.
 	var old: Dictionary = bytes_to_var(var_to_bytes(world.to_dict()))
-	old.erase("stat_range")
+	old.erase("stat_bands")
 	for a: Array in old.boxers:
-		a[8].fill(100.0)
+		for i in Boxer.STAT_COUNT:
+			a[7][i] = a[7][i] * 0.5 + 30.0
+			a[8][i] = a[7][i] + 5.0
 	var back: World = World.from_dict(old)
-	for i in 104:
-		back.tick()
-	var moved: float = 0.0
-	for boxer in world.boxers:
-		if back.by_id.has(boxer.id):
-			moved = maxf(moved, absf(back.by_id[boxer.id].level() - boxer.level()))
-	_check(moved <= width, "une ancienne sauvegarde fige chacun à son niveau : %.1f points d'écart au plus" % moved)
+	_check(back.redealt and Array(back.count_bands(back.boxers)) == wanted, "une ancienne sauvegarde passe à la nouvelle courbe")
+	var strongest: Boxer = world.boxers.reduce(func(a: Boxer, b: Boxer) -> Boxer: return a if a.level() > b.level() else b)
+	_check(back.by_id[strongest.id].low(0) == 90.0, "et le plus fort y reste parmi les plus forts")
+	_check(not World.from_dict(bytes_to_var(var_to_bytes(back.to_dict()))).redealt, "une seule fois")
+
+
+func test_affiches() -> void:
+	# Demandé par le directeur créatif : les adversaires suivent le classement, pas les stats.
+	var career: Career = Career.start(_world(15, 260), _identity())
+	var world: World = career.world
+	career.player.points = world.nation_ranking[0][25].points + 0.5
+	world.refresh()
+	var ids: Array = []
+	for level: float in [5.0, 55.0, 100.0]:
+		career.player.stats.fill(level)
+		world.rng.seed = 9
+		career.refresh_offers()
+		ids.append(career.offers.filter(func(o: Dictionary) -> bool: return not o.fair).map(func(o: Dictionary) -> int: return o.boxer.id))
+		ids[-1].sort()
+		var far: int = 0
+		for o in career.offers:
+			if not o.fair:
+				far = maxi(far, absi(world.rank_nation(o.boxer) - world.rank_nation(career.player)))
+		_check(ids[-1].size() == 4 and far <= 14, "au niveau %d, quatre voisins au classement, à %d places au plus" % [level, far])
+		_check(career.offers.any(func(o: Dictionary) -> bool: return o.chance >= 0.5), "et toujours un combat jouable")
+	_check(ids[0] == ids[1] and ids[1] == ids[2], "les mêmes adversaires, quelles que soient les stats")
+	for rank: int in [0, world.nation_ranking[0].size() - 1]:
+		career.player.points = 9000.0 if rank == 0 else 0.0
+		world.refresh()
+		career.refresh_offers()
+		_check(career.offers.size() >= 3, "au rang %d aussi, %d affiches" % [rank + 1, career.offers.size()])
+	var money: float = career.money
+	career.add_test_money()
+	_check(career.money == money + Data.balance.test.money, "le bouton de test donne de l'argent")
 
 
 func test_reputation() -> void:
@@ -589,6 +621,10 @@ func test_ecrans() -> void:
 		for history in 2:
 			main.screen._body.get_child(0).select(scope, history == 1)
 			await process_frame
+	main.screen._body.get_child(0).kept.stats = true
+	for scope in 3:
+		main.screen._body.get_child(0).select(scope)
+		await process_frame
 	main.career._note_meeting(main.career.offers[0].boxer, false, true, false)
 	main.screen.show_tab(1)
 	main.start_fight(main.career.offers[0])

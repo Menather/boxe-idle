@@ -46,6 +46,9 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] Chaque boxeur garde son niveau toute sa carrière, dans une fourchette de 10 points par stat
 - [x] Paie du travail plafonnée à 5 000 € au dernier grade
+- [x] Courbe des niveaux par dizaines, de 10-20 à 90-100
+- [x] Adversaires proposés selon le classement seul
+- [x] Outils de test : stats et fourchettes au classement, bouton d'argent (à retirer avant la sortie)
 
 ## Jalon 2 sexies : prestige
 

@@ -71,9 +71,10 @@ func _scroll() -> ScrollContainer:
 func _build_belt(index: int) -> void:
 	var world: World = career.world
 	var belt: Dictionary = world.belts[index]
-	add_child(_champion_card(index))
 	var history: bool = kept.get("history", false)
+	var detailed: bool = kept.get("stats", false) and not history and Data.balance.test.enabled
 	var ranked: Array = world.scope_ranking(index)
+	add_child(_curve_card(ranked) if detailed else _champion_card(index))
 	var rank: int = ranked.find(career.player) + 1
 	var line: HBoxContainer = HBoxContainer.new()
 	line.add_theme_constant_override("separation", 12)
@@ -86,6 +87,15 @@ func _build_belt(index: int) -> void:
 	flip.custom_minimum_size.x = 130
 	flip.size_flags_vertical = SIZE_SHRINK_CENTER
 	line.add_child(flip)
+	if Data.balance.test.enabled and not history:
+		var stats: Button = _toggle("Stats", detailed, func() -> void:
+			kept.stats = not detailed
+			_build())
+		stats.custom_minimum_size.x = 80
+		stats.size_flags_vertical = SIZE_SHRINK_CENTER
+		line.add_child(stats)
+	if detailed:
+		add_child(_stats_header())
 	var list: RankingList = ReignList.new() if history else RankingList.new()
 	list.colors = colors
 	list.world = world
@@ -95,6 +105,7 @@ func _build_belt(index: int) -> void:
 	if history:
 		list.show_ranking(reigns)
 	else:
+		list.detailed = detailed
 		list.cut = int(Data.balance.titles.contender_rank)
 		for rival in career.rivals():
 			list.rivals[rival.id] = true
@@ -137,6 +148,40 @@ func _champion_card(index: int) -> PanelContainer:
 		middle.add_child(_clipped("Depuis %s, %s" % [Poster.span(world.week - belt.since, true), Poster.defenses(belt.defenses)]))
 	row.add_child(BeltArt.create(colors, belt.scope, Vector2(176, 88)))
 	return panel
+
+
+## Outil de test : combien de boxeurs dans chaque fourchette, sur le classement affiché.
+func _curve_card(ranked: Array) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 8))
+	var chart: Control = Control.new()
+	chart.custom_minimum_size.y = 96
+	panel.add_child(chart)
+	var counts: PackedInt32Array = career.world.count_bands(ranked)
+	var most: int = maxi(1, Array(counts).max())
+	chart.draw.connect(func() -> void:
+		var font: Font = ThemeDB.fallback_font
+		var step: float = chart.size.x / counts.size()
+		for i in counts.size():
+			var low: int = int(Data.balance.world.stat_bands[i][0])
+			var tall: float = 58.0 * counts[i] / most
+			chart.draw_rect(Rect2(i * step + 5, 78 - tall, step - 10, tall), colors.main)
+			chart.draw_string(font, Vector2(i * step, 74 - tall), str(counts[i]), HORIZONTAL_ALIGNMENT_CENTER, step, 14, colors.ink)
+			chart.draw_string(font, Vector2(i * step, 94), "%d-%d" % [low, low + int(Data.balance.world.stat_range)], HORIZONTAL_ALIGNMENT_CENTER, step, 13, colors.ink))
+	return panel
+
+
+func _stats_header() -> Control:
+	var header: Control = Control.new()
+	header.custom_minimum_size.y = 16
+	header.draw.connect(func() -> void:
+		var font: Font = ThemeDB.fallback_font
+		# La liste, au-dessous, laisse la place de la barre de défilement.
+		var width: float = header.size.x - 8.0
+		for i in Boxer.STAT_COUNT + 1:
+			var label: String = Data.balance.stats.labels[i].left(3) if i < Boxer.STAT_COUNT else "Min-max"
+			header.draw_string(font, Vector2(RankingList.column(width, i) - 70.0, 13), label, HORIZONTAL_ALIGNMENT_RIGHT, 70, 13, colors.ink))
+	return header
 
 
 func _standing(index: int, rank: int) -> String:

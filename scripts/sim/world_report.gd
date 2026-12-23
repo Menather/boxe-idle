@@ -85,6 +85,7 @@ static func describe(d: Dictionary) -> String:
 		"Champions continentaux, niveau : %s" % spread.call(d.continent_level),
 		"Champions nationaux, niveau : %s" % spread.call(d.nation_level),
 		"Niveau moyen de la population : %s" % spread.call(d.mean_level),
+		"Boxeurs par fourchette, de 10-20 à 90-100 : %s" % [d.world.count_bands(d.world.boxers)],
 		"Règnes mondiaux : %d, durée en années : %s, défenses max %d" % [d.reigns.size(), spread.call(d.reigns), d.defenses.max() if d.defenses else 0],
 		"Titre mondial vacant : %d semaines" % d.vacant_weeks,
 		"Sacres mondiaux par pays : %s" % d.countries,
