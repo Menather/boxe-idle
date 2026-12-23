@@ -41,7 +41,9 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	var before: float = clock
 	clock += delta * tempo
+	Sound.training(stat, Sound.training_id(stat, tier), before, clock)
 	_since += delta
 	var now: String = "%s%d" % [stat, tier]
 	if now != _shown:
