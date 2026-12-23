@@ -8,6 +8,9 @@ var scene: String = "intro"
 var coach: Dictionary = {}
 ## Qui parle : « coach », « hero » ou vide pour le narrateur.
 var speaker: String = ""
+## Instant où la réplique a commencé, et son geste.
+var spoke: float = 0.0
+var gesture: String = ""
 
 ## Geste -> instant où il a commencé.
 var _acts: Dictionary = {}
@@ -32,13 +35,17 @@ func _process(delta: float) -> void:
 		_actors.queue_redraw()
 
 
-func act(name_: String) -> void:
-	_acts[name_] = clock
+func say(line: Dictionary) -> void:
+	speaker = line.who
+	gesture = line.get("act", "")
+	spoke = clock
+	if gesture != "":
+		_acts[gesture] = clock + _story.delay(gesture)
 
 
 ## Secondes depuis le début du geste, négatif s'il n'a pas eu lieu.
 func since(name_: String, now: float = clock) -> float:
-	return now - _acts[name_] if _acts.has(name_) else -1.0
+	return maxf(now - _acts[name_], -1.0) if _acts.has(name_) else -1.0
 
 
 ## Où pointe la bulle de celui qui parle.
