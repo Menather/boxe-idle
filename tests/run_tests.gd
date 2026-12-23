@@ -171,6 +171,7 @@ func test_salle_et_blessures() -> void:
 	for pair: Array in [[0, 0], [0, 80], [95, 95]]:
 		var view: FightView = _view(pair[0], pair[1])
 		root.add_child(view)
+		var flashes: int = 0
 		var heard: PackedInt32Array = [0, 0]
 		var worse: bool = true
 		while not view._done:
@@ -180,9 +181,10 @@ func test_salle_et_blessures() -> void:
 			for bubble: Dictionary in view._bubbles:
 				if bubble.at > latest:
 					heard[bubble.side] += 1
+			flashes = maxi(flashes, view._flashes.size())
 			worse = worse and view._wounds[0].face >= before
 		_check(worse and view._wounds[0].face > 0.0, "les blessures suivent les PV sans jamais guérir")
-		voices.append({"hall": view.attendance(), "heard": heard})
+		voices.append({"hall": view.attendance(), "heard": heard, "people": view._people.size(), "flashes": flashes})
 		var skipped: FightView = _view(pair[0], pair[1])
 		skipped.skip()
 		_check(skipped._wounds == view._wounds, "passer le combat laisse les mêmes blessures")
@@ -190,6 +192,8 @@ func test_salle_et_blessures() -> void:
 		view.free()
 	print("  ", voices)
 	_check(voices[0].hall < 0.15 and voices[2].hall > 0.9, "salle vide pour deux inconnus, pleine pour deux vedettes")
+	_check(voices[0].people == 2 and voices[0].flashes == 0, "deux inconnus : deux spectateurs, aucun flash")
+	_check(voices[2].people > 200 and voices[2].flashes > 2, "deux superstars : %d spectateurs et des flashs" % voices[2].people)
 	_check(voices[1].heard[1] > voices[1].heard[0] * 2, "la vedette est plus encouragée que l'inconnu")
 	_check(voices[0].heard[0] + voices[0].heard[1] < voices[2].heard[0] + voices[2].heard[1], "deux inconnus sont peu encouragés")
 

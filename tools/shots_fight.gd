@@ -5,7 +5,7 @@ extends SceneTree
 
 const STEPS: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.55, 0.7, 0.85, 1.0]
 ## Réputations des deux boxeurs, puis palier de palette.
-const HALLS: Array[Array] = [[0, 0, 1], [30, 25, 1], [55, 10, 2], [8, 85, 1], [100, 95, 4]]
+const HALLS: Array[Array] = [[0, 0, 1], [8, 5, 1], [30, 25, 1], [55, 10, 2], [8, 85, 3], [100, 95, 4], [100, 95, 6]]
 
 var folder: String = "build/shots"
 

@@ -6,6 +6,12 @@ extends RefCounted
 const TRAME: Shader = preload("res://assets/trame.gdshader")
 
 
+static var _gathering: bool = false
+static var _points: PackedVector2Array = []
+static var _inks: PackedColorArray = []
+static var _index: PackedInt32Array = []
+
+
 ## Matière à poser sur tout élément qui imprime des trames.
 static func material() -> ShaderMaterial:
 	var m: ShaderMaterial = ShaderMaterial.new()
@@ -73,13 +79,57 @@ static func noise(i: int) -> float:
 
 # --- Impression --------------------------------------------------------------
 
+## Retient les formes suivantes pour les imprimer d'un bloc : indispensable quand un
+## calque en compte des centaines. Ne concerne que ce qui passe par `fill` et `outline`.
+static func gather() -> void:
+	_gathering = true
+	_points = []
+	_inks = []
+	_index = []
+
+
+static func release(ci: CanvasItem) -> void:
+	_gathering = false
+	if not _index.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _index, _points, _inks)
+
+
+## Trait fermé à bord lissé, en triangles.
+static func _ribbon(poly: PackedVector2Array, color: Color, width: float) -> void:
+	var n: int = poly.size()
+	var base: int = _points.size()
+	var half: float = maxf(0.0, width * 0.5 - 0.5)
+	for i in n:
+		var a: Vector2 = (poly[i] - poly[i - 1]).normalized().orthogonal()
+		var b: Vector2 = (poly[(i + 1) % n] - poly[i]).normalized().orthogonal()
+		var side: Vector2 = (a + b).normalized()
+		side *= minf(2.0, 1.0 / maxf(0.1, side.dot(b)))
+		for k: float in [-half - 1.0, -half, half, half + 1.0]:
+			_points.append(poly[i] + side * k)
+			_inks.append(color if absf(k) <= half else Color(color, 0.0))
+		for k in 3:
+			var p: int = base + i * 4 + k
+			var q: int = base + (i + 1) % n * 4 + k
+			_index.append_array([p, p + 1, q, q, p + 1, q + 1])
+
+
 static func fill(ci: CanvasItem, poly: PackedVector2Array, color: Color) -> void:
 	var index: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
-	if not index.is_empty():
+	if _gathering:
+		var base: int = _points.size()
+		for i: int in index:
+			_index.append(base + i)
+		_points.append_array(poly)
+		for i in poly.size():
+			_inks.append(color)
+	elif not index.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), index, poly, [color])
 
 
 static func outline(ci: CanvasItem, poly: PackedVector2Array, color: Color, width: float) -> void:
+	if _gathering:
+		_ribbon(poly, color, width)
+		return
 	var loop: PackedVector2Array = poly.duplicate()
 	loop.append(poly[0])
 	loop.append(poly[1])
