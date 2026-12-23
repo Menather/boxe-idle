@@ -66,6 +66,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Actualités plus variées, événements de carrière
 - [x] Lignée des boxeurs et salle des trophées
 
+## Jalon 3 bis : retour du directeur créatif
+
+- [x] Titres fêtés en images : drapeau du pays, ceinture continentale, ceinture mondiale
+
 ## Écarté pour l'instant
 
 Catégories de poids, multijoueur, 3D, gestion de salle.

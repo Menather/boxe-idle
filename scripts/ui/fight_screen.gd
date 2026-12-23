@@ -102,7 +102,7 @@ func _show_summary() -> void:
 	var picture: Portrait = Portrait.create(colors, _view.battered(0), true)
 	picture.pose_name = "win" if won else "tired"
 	if outcome.title in ["won", "kept"]:
-		picture.belt = career.world.belts[outcome.offer.belt].scope
+		picture.celebrate(career.world.belts[outcome.offer.belt].scope, Data.countries[career.player.country].id)
 	picture.custom_minimum_size = Vector2(270, 430)
 	row.add_child(picture)
 	var column: VBoxContainer = VBoxContainer.new()
@@ -129,6 +129,9 @@ func _show_summary() -> void:
 	if not outcome.offer.fair:
 		rank += ", mondial : n° %d" % outcome.world_after
 	column.add_child(Poster.title(rank, 24))
+	var doubt: String = _rank_note()
+	if doubt != "":
+		column.add_child(Poster.text(doubt, 16, true))
 	column.add_child(Poster.title("Bourse : %s" % Poster.money(outcome.purse), 24))
 	column.add_child(Poster.title("%d semaines ont passé" % outcome.weeks, 24))
 	column.add_child(Poster.text("Récupération : %s. Tu as %d ans." % [Poster.duration(career.recovery), int(career.age())], 17, true))
@@ -147,6 +150,19 @@ func _verdict() -> Label:
 	while fit > 30 and Poster.FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > 505:
 		fit -= 2
 	return Poster.title(words, fit, colors.main)
+
+
+## Champion sans être premier : le rang se compte aux points, pas à la ceinture.
+func _rank_note() -> String:
+	if not outcome.title in ["won", "kept"]:
+		return ""
+	var world: World = career.world
+	var index: int = outcome.offer.belt
+	var place: int = {"nation": outcome.rank_after, "world": outcome.world_after}.get(world.belts[index].scope, world.scope_ranking(index).find(career.player) + 1)
+	if place <= 1:
+		return ""
+	return "Champion sans être n° 1 : le rang se compte aux points. %s" % ("Ceux de devant visent plus haut que cette ceinture."
+		if world.title_rank(career.player, index) == 1 else "Défends ta ceinture pour monter encore.")
 
 
 ## Ceintures et rivaux : ce que le combat a changé.
