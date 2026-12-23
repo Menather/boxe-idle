@@ -54,7 +54,7 @@ Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à
 Deux horloges :
 
 - **Le calendrier n'avance qu'en combattant** : 5 semaines pour une kermesse, 7 pour un combat classé, 10 pour un titre, plus la convalescence. Une carrière de 18 à 38 ans compte donc 100 à 125 combats. Retraite possible dès 34 ans.
-- **L'entraînement et la récupération suivent le temps réel**, jeu ouvert ou fermé (12 h au plus). Attendre ne coûte pas d'âge mais ne rapporte pas d'argent. Hypothèse du studio, à confirmer par le directeur créatif.
+- **L'entraînement et la récupération suivent le temps réel**, jeu ouvert ou fermé (12 h au plus). Attendre ne coûte pas d'âge mais ne rapporte pas d'argent. Validé par le directeur créatif.
 - À partir de 33 ans, l'âge abaisse les plafonds : attendre ne rajeunit pas.
 - À la retraite, le boxeur devient entraîneur. Le suivant, dans le même monde, apprend plus vite, hérite de vieux matériel et paie le reste moins cher.
 
@@ -75,30 +75,23 @@ Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
 
 ## Difficulté
 
-Cible : une première carrière laisse espérer le titre national. Le titre mondial se gagne en lignée. C'est une hypothèse du studio, tirée du retour « beaucoup trop facile ».
+Cible, tranchée par le directeur créatif : un très bon joueur peut devenir champion du monde dès sa première carrière. Pour les autres, c'est l'affaire de plusieurs générations.
 
-Joueur automatique patient, six stats, 12 lignées de 6 carrières (`tools/sim_careers.gd`) :
+Ce qui fait le très bon joueur : se préparer jusqu'au plafond avant chaque combat, prendre les combats qui rapportent le plus par semaine, choisir un petit pays, et décrocher tôt une ceinture, dont les défenses paient bien (bourse ×4, ×6 et ×8).
 
-| Génération | Niveau de pointe | Titre national | Continental | Mondial |
-| --- | --- | --- | --- | --- |
-| 1 | 84 | 2 sur 12 | 1 | 0 |
-| 2 | 88 | 8 | 1 | 0 |
-| 3 | 92 | 11 | 5 | 2 |
-| 4 | 100 | 12 | 8 | 6 |
-| 5 | 100 | 12 | 11 | 12 |
-| 6 | 100 | 12 | 10 | 7 |
+Première carrière à six stats (`tools/sim_careers.gd`) :
 
-Le titre national en première carrière varie beaucoup selon le pays et la graine : de 2 à 5 sur 12 selon les séries. Une carrière dure environ 10 h réelles, contre 35 h auparavant.
+| Joueur automatique | Carrières | Combats | Niveau de pointe | National | Continental | Mondial |
+| --- | --- | --- | --- | --- | --- | --- |
+| Moyen (au flair, sans se préparer) | 24 | 120 | 67 | 1 | 0 | 0 |
+| Farm, bien préparé | 12 | 120 | 83 | 9 | 2 | 0 |
+| Équilibre, bien préparé | 12 | 98 | 89 | 11 | 0 | 0 |
+| Risque, bien préparé | 12 | 100 | 90 | 11 | 3 | 1 |
+| Expert | 24 | 99 | 98 | 23 | 20 | 6 |
 
-Stratégies en première carrière, 12 mondes chacune :
+Le joueur moyen progresse à chaque génération, mais lentement : niveau de pointe 66 à la première, 72 à la cinquième. Une carrière préparée dure 10 à 12 h réelles.
 
-| | Combats | Victoires | Niveau de pointe | Titre national |
-| --- | --- | --- | --- | --- |
-| Farmer les combats sûrs | 123 | 92 | 75 | 1 |
-| Équilibre | 108 | 49 | 81 | 4 |
-| Tout risquer | 104 | 37 | 79 | 4 |
-
-Prototype (deux stats, deux paliers, prix ×4), 12 carrières : objectif de la moitié haute du classement national atteint 11 fois sur 12, vers 27 ans, après 48 combats et 3 h. Matériel au complet en 2 h 20. Le titre national est hors de portée avec un plafond de 50.
+Prototype (deux stats, deux paliers, prix ×4), 12 carrières : objectif de la moitié haute du classement national atteint 10 fois sur 12, après 55 combats et 3 h 20. Matériel au complet en 2 h. Le titre national est hors de portée avec un plafond de 50.
 
 ## Pas maintenant
 
