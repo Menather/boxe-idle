@@ -41,6 +41,8 @@
 		"achat": {"db": -12, "gap": 0.1, "pitch": 0},
 		"paie": {"db": -11, "gap": 1.5},
 		"evenement": {"db": -11, "gap": 1, "pitch": 0},
+		"ampoule": {"db": -20, "gap": 0.8},
+		"cles": {"db": -13, "gap": 0.3},
 		"pret": {"file": "cloche", "db": -14, "gap": 20, "pitch": 0},
 		"effort": {"db": -12, "gap": 0.1, "bus": "training"},
 		"sac": {"db": -12, "gap": 0.1, "bus": "training"},

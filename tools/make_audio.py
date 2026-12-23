@@ -856,6 +856,9 @@ SFX = {
     "croque": lambda: mix(*[(step(1500, 6500, 95, 0.1, 40 + i), d, 0.8) for i, d in enumerate((0, 0.05, 0.09, 0.21, 0.27))]),
     "caisse": lambda: mix((thump(66, 50, 18, 0.5, 2200, 0.32, 36), 0, 1), (step(300, 1600, 40, 0.5, 11), 0.09, 0.5)),
     "piano": cluster,
+    # Dialogues d'arrivée
+    "ampoule": lambda: mix(*[(zap(118, 100, 0.09 + 0.05 * (i % 3), 50), d, 0.7) for i, d in enumerate((0, 0.12, 0.31, 0.38, 0.62))], *[(step(3000, 9000, 150, 0, 50 + i), d, 0.6) for i, d in enumerate((0, 0.12, 0.38))]),
+    "cles": lambda: mix(*[(ping(((2650 + 310 * (i % 3), 1, 24), (4100 + 270 * (i % 2), 0.7, 30), (6900, 0.3, 40)), 0.25), d, 0.8 - 0.1 * i) for i, d in enumerate((0, 0.05, 0.11, 0.19, 0.3))]),
 }
 
 

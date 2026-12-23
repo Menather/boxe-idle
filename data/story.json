@@ -1,0 +1,52 @@
+{
+	"letters_per_second": 55,
+	"rocco": {
+		"name": "Rocco",
+		"look": {"hair": 0, "face": 1, "shorts": 0, "color": 0, "skin": 1, "outfit": {"top": "paper", "legs": "ink", "hat": "main", "old": true, "belly": 1.0}}
+	},
+	"retired_outfit": {"top": "main", "legs": "ink", "old": true, "belly": 0.75},
+	"scenes": {
+		"intro": [
+			{"who": "", "act": "lamp", "text": "Une salle vide, le soir. Une ampoule grésille."},
+			{"who": "coach", "text": "Hé. T'es le nouveau ? Je t'imaginais plus grand. Et plus large. Et plus... enfin bon."},
+			{"who": "hero", "text": "On m'a dit que vous cherchiez un champion."},
+			{"who": "coach", "act": "seat", "text": "Non, je cherchais un plombier. Mais assieds-toi. Pas là, c'est la place de Gisèle."},
+			{"who": "", "act": "chew", "text": "Gisèle, une tortue, mâche une feuille de salade."},
+			{"who": "coach", "text": "Moi, j'ai pris 4 000 coups dans la tête. J'en ai retenu trois leçons. J'en avais quatre, mais y a eu le dernier combat."},
+			{"who": "coach", "act": "jab", "text": "Un : entraîne-toi. Le sac ne rend pas les coups. Profites-en, c'est le seul."},
+			{"who": "coach", "act": "carry", "text": "Deux : faut des sous. Du bon matériel, ça se paie. Alors tu boxes, ou tu portes des frigos. Le frigo cogne moins, mais il paie moins."},
+			{"who": "coach", "act": "guard", "text": "Trois : choisis bien tes combats. Un facile, tu manges. Un difficile, tu deviens quelqu'un. Ou tu manges de la soupe."},
+			{"who": "hero", "text": "Et si je deviens trop vieux avant d'être champion ?"},
+			{"who": "coach", "act": "show", "text": "Tu fais comme moi. Tu trouves un gamin plus costaud que toi, et tu lui donnes ça."},
+			{"who": "", "act": "throw", "text": "Il te lance un trousseau de clés. Tu le prends en pleine figure."},
+			{"who": "coach", "text": "... On travaillera l'esquive. Allez, petit. Un round à la fois."}
+		],
+		"none": [
+			{"who": "", "act": "place", "text": "Le retraité pose les clés sur le comptoir. Il porte une vieille ceinture achetée dans une brocante."},
+			{"who": "coach", "text": "J'ai jamais gagné de titre. Mais j'ai perdu avec panache. Enfin, surtout perdu."},
+			{"who": "coach", "act": "give", "text": "Cette salle est à toi maintenant. Essaie de faire mieux que mes statistiques."},
+			{"who": "coach", "act": "carry", "text": "Et méfie-toi des déménageurs. Certains frappent plus fort que les boxeurs."}
+		],
+		"nation": [
+			{"who": "", "act": "place", "text": "Le retraité pose fièrement sa ceinture nationale sur le comptoir. Elle est légèrement trop petite."},
+			{"who": "coach", "text": "Champion du pays ! Enfin, champion de notre pays. Ça sonne quand même bien."},
+			{"who": "coach", "text": "J'ai mis des années à décrocher cette ceinture. À toi de viser plus haut."},
+			{"who": "coach", "act": "give", "text": "Les clés sont à toi. Et garde la ceinture, elle tient très bien une porte."}
+		],
+		"continent": [
+			{"who": "", "act": "enter", "text": "Le retraité entre avec sa ceinture continentale sur l'épaule. Il boite légèrement, mais refuse de l'admettre."},
+			{"who": "coach", "text": "Champion continental. Pas mal pour quelqu'un qui a commencé devant deux spectateurs."},
+			{"who": "coach", "text": "J'ai fait voyager cette salle jusqu'au sommet. Maintenant, c'est ton tour."},
+			{"who": "coach", "act": "give", "text": "Prends les clés. Et si tu croises mon ancien rival, dis‑lui que je suis encore dangereux."}
+		],
+		"world": [
+			{"who": "", "act": "enter", "text": "Le retraité entre avec sa ceinture mondiale. La vieille salle semble soudain beaucoup trop petite."},
+			{"who": "coach", "text": "Champion du monde... Tu te rends compte ? Nous sommes partis de rien."},
+			{"who": "coach", "text": "J'ai eu ma gloire. Maintenant, c'est à toi d'écrire la suite."},
+			{"who": "coach", "act": "give", "text": "Prends les clés. Et n'oublie jamais d'où vient cette salle."},
+			{"who": "", "act": "leak", "text": "Il regarde le vieux sac de frappe. Une couture lâche et le sac perd un peu de rembourrage."},
+			{"who": "coach", "text": "Bon... commence peut-être par acheter un nouveau sac."}
+		]
+	},
+	"scene_names": {"intro": "Intro", "none": "Sans titre", "nation": "National", "continent": "Continental", "world": "Mondial"}
+}

@@ -88,8 +88,13 @@ const server = http.createServer((req, res) => {
     await waitLog('SCREEN CreateScreen');
     const start = Date.now();
     await click(917, 592); // Monter sur le ring
-    await waitLog('SCREEN CampScreen');
+    await waitLog('SCREEN StoryScreen');
     console.log(`Monde prêt en ${Date.now() - start} ms`);
+    await page.waitForTimeout(1500);
+    await snap('histoire');
+    await click(640, 400); // La réplique suivante
+    await click(1027, 684); // Passer
+    await waitLog('SCREEN CampScreen');
     for (let i = 0; i < 3; i++) await click(1020, 33); // Vitesse ×300
     await click(1157, 33); // Argent de test
     const fps = await page.evaluate(() => new Promise((ok) => {

@@ -27,6 +27,7 @@ func _run() -> void:
 	main._warmup_left = 0
 	main.start_career({"first_name": "Gaspard", "last_name": "Poulain", "country": 0, "style": 0,
 		"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0}})
+	main.screen.close()
 	var career: Career = main.career
 	main.screen.show_tab(2)
 	await _tab(3)

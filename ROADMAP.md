@@ -71,6 +71,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Mode auto des combats après deux retraites, achats automatiques après quatre
 - [x] « Tout passer » quand plusieurs cartes attendent
 - [x] Titres fêtés en images : drapeau du pays, ceinture continentale, ceinture mondiale
+- [x] Dialogue d'introduction avec Rocco et Gisèle, et passage des clés à chaque retraite selon le plus haut titre
 - [x] Nom définitif, One Round at a Time, et son slogan
 
 ## Écarté pour l'instant

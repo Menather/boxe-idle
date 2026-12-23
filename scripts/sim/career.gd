@@ -50,6 +50,8 @@ var told: Dictionary = {}
 var trophies: Array = []
 ## Combats et missions terminés.
 var steps: int = 0
+## Le dialogue d'arrivée (Rocco, ou l'ancien boxeur) reste à voir.
+var arrival: bool = false
 ## Mode auto, transmis au boxeur suivant avec ses réglages.
 var auto: AutoMode = AutoMode.new()
 
@@ -80,6 +82,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	b.reputation = minf(coach * career._c.heritage.fame_per_point, career._c.heritage.fame_max)
 	career.player = b
 	career.look = identity.get("look", {})
+	career.arrival = true
 	career.money = career._c.start_money + coach * career._c.heritage.money_per_point
 	new_world.add_boxer(b)
 	new_world.followed.clear()
@@ -764,7 +767,7 @@ func to_dict() -> Dictionary:
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "offers": offers.map(_pack_offer),
-		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict()}
+		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival}
 
 
 ## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
@@ -833,6 +836,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.journal = d.get("journal", [])
 	career.trophies = d.get("trophies", [])
 	career.steps = d.get("steps", 0)
+	career.arrival = d.get("arrival", false)
 	career.auto = AutoMode.from_dict(d.get("auto", {}))
 	if d.has("told"):
 		career.told = d.told

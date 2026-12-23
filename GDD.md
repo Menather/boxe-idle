@@ -98,6 +98,15 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 - Quatorze étapes marquent chaque carrière : première victoire, premier K.-O. subi, premier autographe, trente ans, titres.
 - Tout est écrit dans le carnet du boxeur, qu'on peut relire, même après sa retraite.
 
+## Les clés de la salle
+
+Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle, le soir, juste après la création du boxeur. Un clic fait défiler, « Passer » saute tout.
+
+- Premier boxeur : Rocco, ancien boxeur en bonnet, cherchait un plombier. Il explique le jeu en trois leçons (s'entraîner, gagner des sous, choisir ses combats) et lance les clés, que le nouveau prend en pleine figure. Rocco est une parodie : il ne ressemble à aucun acteur.
+- Boxeurs suivants : l'ancien, cheveux blancs et survêtement, passe les clés. Quatre scènes selon son plus haut titre : aucun, national, continental, mondial. Cette fois, le nouveau attrape les clés.
+- Gisèle, la tortue, est de toutes les générations. La fuite d'eau aussi.
+- « Revoir l'introduction » sur l'accueil rejoue la scène sans toucher à la partie. Avec les outils de test, les cinq scènes y sont accessibles.
+
 ## Lignée et salle des trophées
 
 - L'onglet Trophées remplace l'affiche du camp par la salle : les portraits de la lignée au mur, les trois ceintures, et 21 trophées en vitrine. Ce qui manque est une ombre tramée.

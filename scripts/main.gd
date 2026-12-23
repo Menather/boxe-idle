@@ -68,6 +68,7 @@ func show_title() -> void:
 	title.can_continue = SaveGame.exists()
 	print("SAVE ", title.can_continue)
 	title.continue_requested.connect(load_career)
+	title.intro_requested.connect(replay_intro)
 	title.new_requested.connect(func() -> void:
 		_coach = 0.0
 		_lineage = []
@@ -97,7 +98,7 @@ func start_career(identity: Dictionary) -> void:
 	career = Career.start(_world, identity, _coach, _lineage, _auto)
 	_world = null
 	_tab = 0
-	show_camp()
+	show_arrival()
 	save()
 
 
@@ -111,7 +112,41 @@ func load_career() -> void:
 		show_create("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais.")
 		return
 	career = data.career
+	if career.arrival:
+		show_arrival()
+		return
 	show_camp(_catch_up(data.away))
+
+
+## Premier jour à la salle : Rocco pour le premier boxeur, l'ancien pour les suivants.
+func show_arrival() -> void:
+	_last_seen = Time.get_unix_time_from_system()
+	var story: StoryScreen = StoryScreen.new()
+	story.colors = colors
+	story.hero = career.look
+	story.hero_name = career.player.full_name()
+	if not career.lineage.is_empty():
+		# Par family : les plus anciennes lignées n'ont pas gardé d'apparence.
+		story.follow(TrophyTab.family(career)[-2])
+	story.closed.connect(func() -> void:
+		career.arrival = false
+		show_camp()
+		save(), CONNECT_ONE_SHOT)
+	_show(story)
+
+
+## L'introduction revue depuis l'accueil, avec le premier boxeur de la partie en cours.
+func replay_intro() -> void:
+	var story: StoryScreen = StoryScreen.new()
+	story.colors = colors
+	story.replay = true
+	var saved: Dictionary = SaveGame.read()
+	if not saved.is_empty():
+		var first: Dictionary = TrophyTab.family(saved.career)[0]
+		story.hero = first.look
+		story.hero_name = first.name
+	story.closed.connect(show_title, CONNECT_ONE_SHOT)
+	_show(story)
 
 
 func show_camp(notice: String = "") -> void:
@@ -256,6 +291,8 @@ func _process(delta: float) -> void:
 	var now: float = Time.get_unix_time_from_system()
 	var gap: float = now - _last_seen
 	_last_seen = now
+	if screen is StoryScreen:
+		return
 	if not screen is CampScreen:
 		# En auto, on s'absente aussi pendant un combat : rien ne doit être perdu.
 		if gap > SLEEP_GAP:

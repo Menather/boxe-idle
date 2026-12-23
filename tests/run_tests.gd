@@ -781,10 +781,22 @@ func test_ecrans() -> void:
 	await process_frame
 	main.screen._on_start()
 	for i in 2000:
-		if main.screen is CampScreen:
+		if main.screen is StoryScreen:
 			break
 		await process_frame
-	_check(main.screen is CampScreen, "création puis camp")
+	_check(main.screen is StoryScreen and main.screen.scene == "intro", "création puis Rocco")
+	main.load_career()
+	await process_frame
+	_check(main.screen is StoryScreen, "quitter pendant le dialogue ne le fait pas perdre")
+	var lines: int = 0
+	while main.screen is StoryScreen and lines < 99:
+		# Un clic finit la réplique, le suivant passe à la prochaine.
+		main.screen.advance()
+		main.screen.advance()
+		lines += 1
+		await process_frame
+	_check(lines == StoryScreen.data.scenes.intro.size() and main.screen is CampScreen, "au bout des répliques, le camp")
+	_check(not SaveGame.read().career.arrival, "l'introduction ne se joue qu'une fois")
 	for i in main.screen.TABS.size():
 		main.screen.show_tab(i)
 		await process_frame
@@ -840,6 +852,20 @@ func test_ecrans() -> void:
 	main.screen.next_requested.emit()
 	await process_frame
 	_check(main.screen is CreateScreen and main._coach > 0.0, "passage de flambeau")
+	main._lineage = [_ancestor(), _ancestor().merged({"name": "Jean Ancien", "titles": {"nation": 2, "continent": 1, "world": 0}}, true)]
+	main.start_career(_identity())
+	await process_frame
+	_check(main.screen is StoryScreen and main.screen.scene == "continent" and main.screen.coach_name == "Jean Ancien", "l'ancien passe les clés selon son plus haut titre")
+	_check(not main._has_modal(), "l'annonce du mode auto attend la fin du dialogue")
+	main.screen.close()
+	await process_frame
+	_check(main.screen is CampScreen and main._has_modal(), "puis elle s'affiche au camp")
+	main.replay_intro()
+	await process_frame
+	_check(main.screen is StoryScreen and main.screen.scene == "intro" and main.screen.hero_name == "Émile Ancien", "l'introduction se revoit depuis l'accueil")
+	main.screen.close()
+	await process_frame
+	_check(main.screen is TitleScreen and SaveGame.exists(), "sans toucher à la partie")
 	var old: FileAccess = FileAccess.open(SaveGame.path, FileAccess.WRITE)
 	old.store_var({"version": 1, "saved_at": 0.0})
 	old.close()
@@ -1055,3 +1081,19 @@ func test_sons() -> void:
 	await process_frame
 	_check(Sound.node() == null, "le nœud parti, tout se tait")
 	DirAccess.remove_absolute(Sound.path)
+
+
+func test_histoire() -> void:
+	var d: Dictionary = StoryScreen.data
+	var cued: Array = StoryScene.CUES.map(func(c: Array) -> String: return c[0])
+	var known: Array = cued + ["seat", "carry", "guard", "enter"]
+	var wrong: Array = []
+	for scene: String in d.scenes:
+		for line: Dictionary in d.scenes[scene]:
+			if not line.who in ["", "coach", "hero"] or (line.has("act") and not line.act in known) or line.text == "":
+				wrong.append(line)
+	_check(wrong.is_empty(), "chaque réplique a une voix et un geste connus %s" % [wrong])
+	_check(StoryScene.CUES.all(func(c: Array) -> bool: return Sound.data.sounds.has(c[2])), "chaque geste a son bruit")
+	_check(d.scenes.keys() == d.scene_names.keys(), "cinq scènes, toutes accessibles en relecture")
+	_check(StoryScreen.scene_of({}) == "none" and StoryScreen.scene_of({"nation": 3, "continent": 0, "world": 0}) == "nation"
+		and StoryScreen.scene_of({"nation": 1, "continent": 1, "world": 1}) == "world", "la scène suit le plus haut titre")

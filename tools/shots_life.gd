@@ -28,6 +28,7 @@ func _run() -> void:
 	main._warmup_left = 0
 	main.start_career({"first_name": "Gaspard-Emmanuel", "last_name": "Vandenbroucke", "country": 0, "style": 0,
 		"look": {"hair": 1, "face": 1, "shorts": 1, "color": 0}})
+	main.screen.close()
 	main.screen.show_tab(3)
 	await _shot("gazette_debut")
 	await _trophies("debut")
@@ -40,6 +41,7 @@ func _run() -> void:
 		await _shot("creation_%s" % heir[0].to_lower())
 		main.start_career({"first_name": heir[0], "last_name": heir[1], "country": 0, "style": 1,
 			"look": {"hair": heir[2], "face": 2, "shorts": 0, "color": 0}})
+		main.screen.close()
 		await _shot("camp_%s" % heir[0].to_lower())
 	_live(30.0)
 	var career: Career = main.career
