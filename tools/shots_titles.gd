@@ -73,8 +73,9 @@ func _run() -> void:
 	await _shot("resume_rival")
 	for i in 3:
 		var index: int = career.world.belts_for(career.player)[i]
-		career.player.stats.fill(100)
-		career.player.points = 9000
+		# Assez fort pour gagner à coup sûr, mais pas encore n° 1 de son pays au premier titre.
+		career.player.stats.fill(150)
+		career.player.points = 9000.0 if i > 0 else career.world.nation_ranking[0][4].points
 		career.world.refresh()
 		var holder: Boxer = career.world.by_id.get(career.world.belts[index].holder)
 		if holder == null:

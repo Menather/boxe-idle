@@ -7,7 +7,7 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 - L'outsider qui part de rien, façon montage d'entraînement des années 80, avec de l'humour.
 - Univers original : aucun nom, personnage ou musique de film existant, aucun vrai boxeur. `data/names.json` contient une liste de noms interdits, vérifiée par les tests.
 - Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros est imprimé couleur papier, ses adversaires dans la seconde encre. L'humour passe par les poses, les décors et les textes.
-- Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets.
+- Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets. Seule exception, les drapeaux, qui gardent leurs vraies couleurs pour être reconnus.
 
 ## Musique et sons
 
@@ -150,6 +150,8 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
 - Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 4 au continent, 8 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
+- Un titre gagné ou défendu se fête en image : le champion de son pays brandit son drapeau, le champion continental soulève sa ceinture, le champion du monde en soulève une bien plus belle, sous les confettis.
+- Le rang se compte aux points, pas à la ceinture : un champion peut être n° 2, et le résumé du combat le dit.
 - La gazette du ring, voir plus bas.
 - Le champion du monde doit atteindre 95+ par la simulation seule.
 

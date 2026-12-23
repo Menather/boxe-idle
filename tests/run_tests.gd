@@ -78,6 +78,22 @@ func test_palette() -> void:
 		_check(color.h < 0.17, "encre chaude, entre rouge et jaune : %s" % color.to_html(false))
 
 
+func test_drapeaux() -> void:
+	var missing: Array = Data.countries.filter(func(c: Dictionary) -> bool: return not FlagArt.book.flags.has(c.id))
+	_check(missing.is_empty(), "un drapeau par pays")
+	var broken: Array = []
+	for country: Dictionary in Data.countries:
+		for s: Array in FlagArt.shapes(country.id):
+			if Geometry2D.triangulate_polygon(s[0]).is_empty():
+				broken.append(country.id)
+	_check(broken.is_empty(), "chaque forme s'imprime %s" % [broken])
+	for scope: String in BeltArt.TIERS:
+		var picture: Portrait = Portrait.create(Poster.palette(), {}, true)
+		picture.celebrate(scope, "FRA")
+		_check(picture.pose_name == ("flag" if scope == "nation" else "lift") and Figure.POSES.has(picture.pose_name), "une fête pour le titre : %s" % scope)
+		picture.free()
+
+
 func test_formule_rapide() -> void:
 	# Les chances affichées doivent être celles du moteur détaillé.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
