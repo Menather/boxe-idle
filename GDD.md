@@ -7,7 +7,7 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 - L'outsider qui part de rien, façon montage d'entraînement des années 80, avec de l'humour.
 - Univers original : aucun nom, personnage ou musique de film existant, aucun vrai boxeur. `data/names.json` contient une liste de noms interdits, vérifiée par les tests.
 - Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros est imprimé couleur papier, ses adversaires dans la seconde encre. L'humour passe par les poses, les décors et les textes.
-- Une palette par palier de matériel (`data/palettes.json`). L'interface change d'encre avec le matériel de la stat travaillée.
+- Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets.
 
 ## Boucle
 

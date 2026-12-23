@@ -36,7 +36,7 @@ func _ready() -> void:
 	_new.custom_minimum_size.y = 64
 	column.add_child(_new)
 	column.add_child(_gap(10))
-	column.add_child(Poster.text("Prototype du premier jalon : deux stats, deux paliers de matériel, classement national.", 15, true))
+	column.add_child(Poster.text("Six stats, trois ceintures, des rivaux rancuniers. Prototype en cours.", 15, true))
 
 
 ## Une carrière existante ne s'efface qu'au second clic.

@@ -35,7 +35,6 @@ func _run() -> void:
 		await _wait(0.45)
 		await _shot("force1_%d" % i)
 	career.train(1)
-	main.screen.palette_changed.emit(1)
 	main.screen.show_tab(0)
 	for i in 3:
 		await _wait(0.4)
@@ -80,7 +79,7 @@ func _run() -> void:
 	for i in 4:
 		await _wait(0.27)
 		await _shot("vitesse2_%d" % i)
-	# Un palier par stat, pour voir le camp dans toutes ses encres.
+	# Un palier par stat, pour vérifier que les encres ne changent pas.
 	career.money = 1e6
 	for stat in range(2, 6):
 		while career.tier(stat) < stat + 1:

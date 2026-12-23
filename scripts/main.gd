@@ -9,7 +9,7 @@ const WARMUP_BUDGET_WAITING_USEC: int = 60000
 
 var career: Career
 var screen: Control
-var colors: Poster = Poster.palette(1)
+var colors: Poster = Poster.palette()
 
 var _background: ColorRect
 var _print: ShaderMaterial
@@ -37,16 +37,11 @@ func _ready() -> void:
 	grain.material = _print
 	layer.add_child(grain)
 	add_child(layer)
-	_apply_palette(1)
-	show_title()
-	print("BOOT_OK")
-
-
-func _apply_palette(tier: int) -> void:
-	colors = Poster.palette(tier)
 	theme = colors.theme()
 	_background.color = colors.paper
 	_print.set_shader_parameter("paper", colors.paper)
+	show_title()
+	print("BOOT_OK")
 
 
 func _show(next: Control) -> void:
@@ -110,7 +105,6 @@ func load_career() -> void:
 
 func show_camp(notice: String = "") -> void:
 	_last_seen = Time.get_unix_time_from_system()
-	_apply_palette(career.tier(career.training))
 	var camp: CampScreen = CampScreen.new()
 	camp.career = career
 	camp.colors = colors
@@ -120,10 +114,6 @@ func show_camp(notice: String = "") -> void:
 	camp.fight_requested.connect(start_fight)
 	camp.work_requested.connect(start_work)
 	camp.retire_requested.connect(retire)
-	camp.palette_changed.connect(func(tier: int) -> void:
-		if tier != colors.tier:
-			_apply_palette(tier)
-			camp.rebuild(colors))
 	_show(camp)
 
 
@@ -159,7 +149,6 @@ func start_work() -> void:
 	save()
 	# Les semaines de travail peuvent mener à la retraite : _process s'en charge.
 	# On reste sur l'onglet, pour enchaîner sans détour.
-	screen.palette_changed.emit(career.tier(career.training))
 	screen.show_tab(screen.tab)
 
 
@@ -176,9 +165,7 @@ func retire() -> void:
 	farewell.colors = colors
 	farewell.look = look
 	farewell.summary = end
-	farewell.next_requested.connect(func() -> void:
-		_apply_palette(1)
-		show_create())
+	farewell.next_requested.connect(show_create)
 	_show(farewell)
 
 

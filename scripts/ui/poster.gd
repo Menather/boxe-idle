@@ -1,27 +1,24 @@
 class_name Poster
 extends RefCounted
-## Direction artistique : palettes de quatre encres, police d'affiche, thème.
+## Direction artistique : la palette de quatre encres, la même partout, police d'affiche, thème.
 
 const FONT: FontFile = preload("res://assets/fonts/affiche.ttf")
 
-static var palettes: Array = Data._load("palettes")
+static var inks: Dictionary = Data._load("palette")
 static var looks: Dictionary = Data._load("looks")
 
 var paper: Color
 var ink: Color
 var main: Color
 var second: Color
-var tier: int
 
 
-static func palette(tier_: int) -> Poster:
+static func palette() -> Poster:
 	var p: Poster = Poster.new()
-	var source: Dictionary = palettes[clampi(tier_, 1, palettes.size()) - 1]
-	p.tier = tier_
-	p.paper = Color(source.paper)
-	p.ink = Color(source.ink)
-	p.main = Color(source.main)
-	p.second = Color(source.second)
+	p.paper = Color(inks.paper)
+	p.ink = Color(inks.ink)
+	p.main = Color(inks.main)
+	p.second = Color(inks.second)
 	return p
 
 

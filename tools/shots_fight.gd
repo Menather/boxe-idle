@@ -4,8 +4,8 @@ extends SceneTree
 ## xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- dossier
 
 const STEPS: Array[float] = [0.0, 0.15, 0.3, 0.45, 0.55, 0.7, 0.85, 1.0]
-## Réputations des deux boxeurs, puis palier de palette.
-const HALLS: Array[Array] = [[0, 0, 1], [8, 5, 1], [30, 25, 1], [55, 10, 2], [8, 85, 3], [100, 95, 4], [100, 95, 6]]
+## Réputations des deux boxeurs.
+const HALLS: Array[Array] = [[0, 0], [8, 5], [30, 25], [55, 10], [8, 85], [100, 95]]
 
 var folder: String = "build/shots"
 
@@ -33,7 +33,7 @@ func _run() -> void:
 
 
 func _draw_wounds(sheet: Control) -> void:
-	var colors: Poster = Poster.palette(1)
+	var colors: Poster = Poster.palette()
 	sheet.draw_rect(Rect2(0, 0, 1280, 720), colors.second.lightened(0.3))
 	for i in STEPS.size():
 		for foe in 2:
@@ -54,7 +54,7 @@ func _hall(hall: Array) -> void:
 		b.stats.fill(40)
 		view.fighters.append(b)
 		view.looks.append({"hair": 1 + i * 3, "face": i, "shorts": 1, "color": i, "skin": i})
-	view.colors = Poster.palette(hall[2])
+	view.colors = Poster.palette()
 	view.fame = [hall[0], hall[1]]
 	view.headline = "Que le meilleur gagne"
 	view.result = FightEngine.simulate(view.fighters[0], view.fighters[1], 6, rng)
