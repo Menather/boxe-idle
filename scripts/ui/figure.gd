@@ -159,6 +159,7 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 	points["front"] = points.hand_f
 	points["back"] = points.hand_b
 	points["chest"] = frame * chest
+	points["waist"] = frame * tr.call(1, 8)
 	return {"parts": parts, "points": points, "look": look, "size": size, "facing": facing}
 
 

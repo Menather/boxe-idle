@@ -1,0 +1,19 @@
+{
+  "shown": 5,
+  "after_fights": 2,
+  "return_chance": 0.5,
+  "return_between": [0.12, 0.88],
+  "heat": {"fight": 1.0, "loss": 1.5, "ko": 1.0, "title": 2.0, "cooling_per_year": 0.5},
+  "versus_seconds": 5.0,
+  "before": {
+    "ko_by_him": ["Tu as retrouvé tes dents ?", "Le tapis m'a demandé de tes nouvelles.", "Cette fois, prends un oreiller.", "Je t'ai gardé la même place, par terre."],
+    "ko_by_me": ["J'ai glissé. Tout le monde l'a vu.", "Je m'étais allongé pour réfléchir.", "L'arbitre comptait trop vite.", "J'ai revu la cassette. Je la déteste."],
+    "he_leads": ["Encore toi ? J'avais piscine.", "Jamais deux sans trois, il paraît.", "Ma mère te trouve courageux.", "Je peux te signer un gant, si tu veux."],
+    "i_lead": ["Les juges avaient de la buée.", "J'ai changé de lacets. Tu vas voir.", "Je pense à toi à chaque pompe.", "Mon chien ne me regarde plus. Tu vas payer."],
+    "even": ["Il est temps de régler l'addition.", "Égalité. La balle au centre.", "Je n'ai pas dormi. Toi non plus, j'espère.", "On ne va pas y passer le réveillon."]
+  },
+  "after": {
+    "won": ["Je demande une revanche. Et de la glace.", "Profite. Je connais ton adresse.", "Tu as eu de la chance. Longtemps.", "Bon. Jeudi, même heure ?"],
+    "lost": ["Reviens quand tu veux, j'ai des tickets.", "Sans rancune. Enfin, sans la mienne.", "Tu progresses. De là-haut, ça se voyait bien.", "Je garde ton protège-dents en souvenir."]
+  }
+}

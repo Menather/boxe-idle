@@ -3,7 +3,7 @@
 | Élément | Source | Licence |
 | --- | --- | --- |
 | `assets/fonts/affiche.ttf` | Créée pour le jeu par `tools/make_font.py` | Projet |
-| `assets/grain.gdshader` | Créé pour le jeu | Projet |
+| `assets/impression.gdshader`, `assets/trame.gdshader` | Créé pour le jeu | Projet |
 | Personnages, décors, animations | Dessinés par code dans `scripts/ui/` | Projet |
 | Noms, surnoms, textes | Écrits pour le jeu | Projet |
 

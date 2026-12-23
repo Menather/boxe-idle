@@ -10,6 +10,7 @@ var outcome: Dictionary
 var foe_look: Dictionary
 
 var _view: FightView
+var _versus: VersusCard
 var _controls: HBoxContainer
 
 
@@ -23,10 +24,12 @@ func _ready() -> void:
 	_view.result = outcome.result
 	_view.fame = outcome.reputation
 	_view.at_home = offer.fair
-	_view.headline = "Championnat %s" % career.world.belts[offer.belt].of if offer.belt >= 0 else "Que le meilleur gagne"
+	_view.headline = outcome.bill if outcome.bill != "" else "Que le meilleur gagne"
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_view.finished.connect(_show_summary)
 	add_child(_view)
+	if outcome.bill != "":
+		_show_versus()
 	_controls = HBoxContainer.new()
 	_controls.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
 	_controls.offset_left = -270
@@ -36,12 +39,43 @@ func _ready() -> void:
 	add_child(_controls)
 	var fast: Button = Poster.button("Vitesse ×2", Callable())
 	fast.toggle_mode = true
-	fast.toggled.connect(func(on: bool) -> void: _view.speed = 2.0 if on else 1.0)
+	fast.toggled.connect(func(on: bool) -> void:
+		_view.speed = 2.0 if on else 1.0
+		if _versus != null:
+			_versus.speed = _view.speed)
 	fast.size_flags_horizontal = SIZE_EXPAND_FILL
 	_controls.add_child(fast)
-	var skip: Button = Poster.button("Passer", _view.skip)
+	var skip: Button = Poster.button("Passer", _skip)
 	skip.size_flags_horizontal = SIZE_EXPAND_FILL
 	_controls.add_child(skip)
+
+
+## Titre ou rival : l'affiche du face-à-face d'abord, le combat ensuite.
+func _show_versus() -> void:
+	var offer: Dictionary = outcome.offer
+	_versus = VersusCard.new()
+	_versus.colors = colors
+	_versus.looks = [career.look, foe_look]
+	_versus.names = [career.player.full_name(), offer.boxer.full_name()]
+	_versus.headline = outcome.bill
+	_versus.scope = career.world.belts[offer.belt].scope if offer.belt >= 0 else ""
+	_versus.score = outcome.score_before if outcome.score_before[0] + outcome.score_before[1] > 0 else PackedInt32Array()
+	_versus.taunt = outcome.taunt
+	_versus.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_versus.closed.connect(func() -> void:
+		_versus.queue_free()
+		_versus = null
+		_view.process_mode = PROCESS_MODE_INHERIT)
+	_view.process_mode = PROCESS_MODE_DISABLED
+	add_child(_versus)
+
+
+## Passe l'affiche si elle est là, sinon le combat.
+func _skip() -> void:
+	if _versus != null:
+		_versus.close()
+	else:
+		_view.skip()
 
 
 func _show_summary() -> void:
@@ -65,13 +99,15 @@ func _show_summary() -> void:
 	panel.add_child(row)
 	var picture: Portrait = Portrait.create(colors, _view.battered(0), true)
 	picture.pose_name = "win" if won else "tired"
+	if outcome.title in ["won", "kept"]:
+		picture.belt = career.world.belts[outcome.offer.belt].scope
 	picture.custom_minimum_size = Vector2(270, 430)
 	row.add_child(picture)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 9)
 	row.add_child(column)
-	column.add_child(Poster.title("Victoire !" if won else "Défaite", 76, colors.main))
+	column.add_child(_verdict())
 	var how: String = {"ko": "par K.-O. au round %d" % r.last_round, "tko": "par arrêt de l'arbitre au round %d" % r.last_round, "points": "aux points"}[r.method]
 	column.add_child(Poster.text("%s %s, %s." % ["Contre" if not won else "Face à", outcome.offer.boxer.full_name(), how], 18, true))
 	column.add_child(Poster.title("Pourquoi", 26))
@@ -80,12 +116,16 @@ func _show_summary() -> void:
 	if outcome.advice != "":
 		column.add_child(Poster.text(outcome.advice, 17, true))
 	column.add_child(Poster.text("Coups touchés : %d sur %d, contre %d sur %d pour lui." % [r.landed[0], r.thrown[0], r.landed[1], r.thrown[1]], 16, true))
+	for line: String in _stakes():
+		column.add_child(Poster.text(line, 17, true))
 	var rank: String = "Rang national : n° %d" % outcome.rank_after
 	if outcome.offer.fair:
 		rank = "Hors classement"
 	elif outcome.rank_after != outcome.rank_before:
 		var move: int = outcome.rank_before - outcome.rank_after
 		rank += " (%s%d place%s)" % ["+" if move > 0 else "", move, "s" if absi(move) > 1 else ""]
+	if not outcome.offer.fair:
+		rank += ", mondial : n° %d" % outcome.world_after
 	column.add_child(Poster.title(rank, 24))
 	column.add_child(Poster.title("Bourse : %s" % Poster.money(outcome.purse), 24))
 	column.add_child(Poster.title("%d semaines ont passé" % outcome.weeks, 24))
@@ -95,6 +135,34 @@ func _show_summary() -> void:
 	column.add_child(back)
 
 
+## Le mot de la fin, à la taille qui tient dans la colonne.
+func _verdict() -> Label:
+	var words: String = "Victoire !" if outcome.won else "Défaite"
+	if outcome.title != "":
+		var of: String = career.world.belts[outcome.offer.belt].of
+		words = {"won": "Champion %s !", "kept": "Toujours champion %s !", "lost": "Titre %s perdu", "missed": "Le titre %s attendra"}[outcome.title] % of
+	var fit: int = 76
+	while fit > 30 and Poster.FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > 505:
+		fit -= 2
+	return Poster.title(words, fit, colors.main)
+
+
+## Ceintures et rivaux : ce que le combat a changé.
+func _stakes() -> Array[String]:
+	var lines: Array[String] = []
+	if outcome.given_up != "":
+		lines.append("Une ceinture à la fois : tu rends celle %s." % outcome.given_up)
+	if outcome.expired != "":
+		lines.append("Pas défendue à temps, la ceinture %s est repartie." % outcome.expired)
+	if outcome.reply != "":
+		var s: PackedInt32Array = outcome.score
+		lines.append(("Un rival est né. Lui : « %s »" % outcome.reply) if outcome.new_rival
+			else "Toi %d, lui %d. Son commentaire : « %s »" % [s[0], s[1], outcome.reply])
+	return lines
+
+
 ## Zone illustrée, où l'impression est usée. Le résumé, lui, se lit au propre.
 func picture() -> Rect2:
+	if _versus != null:
+		return _versus.picture()
 	return _view.picture() if _view.is_processing() else Rect2()

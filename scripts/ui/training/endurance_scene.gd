@@ -258,7 +258,7 @@ func _swim() -> void:
 	# Ligne d'eau du fond.
 	for i in 17:
 		var x: float = fposmod(i * 46.0 - speed, 782.0) - 40
-		form(Press.ellipse(Vector2(x, y + 12 + sin(x * 0.02 + clock * 2) * 3), 19, 9, 0, 16), colors.main if i % 2 else colors.paper, 0.3)
+		_float(Vector2(x, y + 12 + sin(x * 0.02 + clock * 2) * 3), Vector2(19, 9), i)
 	# Le papi, bonnet et moustache, qui ne se poussera pas.
 	var papi: Vector2 = Vector2(size.x * 0.93 + sin(clock * 0.7) * 14, y + 36 + sin(clock * 2.2) * 5)
 	var old: Dictionary = {"hair": 0, "face": 2, "shorts": 0, "color": 1, "skin": 0}
@@ -293,7 +293,7 @@ func _swim() -> void:
 		line([Vector2(x, d), Vector2(x + 18, d - 7), Vector2(x + 36, d), Vector2(x + 54, d - 7)], colors.paper, 4)
 	for i in 9:
 		var x: float = fposmod(i * 92.0 - speed * 1.6, 828.0) - 50
-		form(Press.ellipse(Vector2(x, size.y - v.margin + 40), 36, 15, 0, 20), colors.main if i % 2 else colors.paper, 0.5)
+		_float(Vector2(x, size.y - v.margin + 40), Vector2(36, 15), i)
 	if moving:
 		# Gerbes à l'entrée de la main et aux pieds.
 		var dip: float = fposmod(c / TAU + 0.02, 1.0)
@@ -305,6 +305,12 @@ func _swim() -> void:
 			var drop: Vector2 = Vector2(at.x + 8 - i * 9, y + 46 - sin(kick * PI) * (30 + (i % 3) * 22))
 			Press.flat(fg, Press.ellipse(drop, 6, 8), colors.paper)
 			Press.outline(fg, Press.ellipse(drop, 6, 8), colors.ink, 2)
+
+
+## Flotteur de ligne d'eau. Trop nombreux pour être modelés à chaque image.
+func _float(at: Vector2, radius: Vector2, i: int) -> void:
+	Press.fill(fg, Press.ellipse(at + Vector2(-2, 3), radius.x + 2, radius.y + 2, 0, 16), colors.ink)
+	Press.fill(fg, Press.ellipse(at, radius.x, radius.y, 0, 16), colors.main if i % 2 else colors.paper)
 
 
 # --- Palier 4 : le stage en altitude -----------------------------------------

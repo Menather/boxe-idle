@@ -20,12 +20,12 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Réputation cachée, public et bulles d'encouragement
 - [x] Travail entre les combats, huit grades, et un nom pour chacun des 180 niveaux de matériel
 
-## Jalon 2 : la carrière complète (proposition)
+## Jalon 2 : la carrière complète (livré)
 
-- [ ] Six stats travaillables, six paliers (retirer les limites `prototype` de `balance.json`)
-- [ ] Décors et animations des 32 équipements restants
-- [ ] Classements continental et mondial, ceintures et historique à l'écran
-- [ ] Rivaux mis en scène
+- [x] Six stats travaillables, six paliers
+- [x] Décors et animations des 32 équipements restants
+- [x] Classements continental et mondial, ceintures et historique à l'écran
+- [x] Rivaux mis en scène
 
 ## Jalon 3 : l'ambiance (proposition)
 

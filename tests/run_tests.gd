@@ -281,6 +281,12 @@ func test_travail() -> void:
 	for key: String in ["shift", "shift_length", "shift_pay", "shifts"]:
 		old.erase(key)
 	var before_work: Career = Career.from_dict(bytes_to_var(var_to_bytes(old)))
+	old.merge({"prototype": true, "gear": PackedInt32Array([9, 4, 0, 0, 0, 0]), "money": 8000.0}, true)
+	var opened: Career = Career.from_dict(bytes_to_var(var_to_bytes(old)))
+	var fits: bool = opened.money == 2000.0 and opened.gear[0] == 9
+	for i in Boxer.STAT_COUNT:
+		fits = fits and Career.gear_cap(opened.gear[i]) >= opened.player.stats[i]
+	_check(fits, "une sauvegarde du prototype s'ouvre aux six stats")
 	_check(before_work != null and before_work.shifts == 0 and before_work.can_fight(), "une sauvegarde d'avant le travail reste lisible")
 	# La règle du directeur créatif, vérifiée sur les affiches d'une carrière entière.
 	var bot: Bot = Bot.new()
@@ -339,6 +345,73 @@ func test_carriere_perdue() -> void:
 	_check(blocked == 0, "toujours un adversaire à portée après 60 combats suicidaires (%d blocages)" % blocked)
 
 
+func test_titres() -> void:
+	var career: Career = Career.start(_world(61, 260), _identity())
+	var world: World = career.world
+	var belts: PackedInt32Array = world.belts_for(career.player)
+	_check(career.defense_weeks_left() == -1, "sans ceinture, rien à défendre")
+	# Imbattable, pour gravir les trois ceintures.
+	career.player.stats.fill(100)
+	career.player.points = 9000
+	for i in 3:
+		var index: int = belts[i]
+		var offer: Dictionary = {}
+		var beaten: Dictionary = {}
+		# Une ceinture non défendue peut tomber pendant les essais manqués.
+		var held: int = -1
+		for n in 12:
+			career.recovery = 0.0
+			world.refresh()
+			var foe: Boxer = world.by_id.get(world.belts[index].holder)
+			if foe == null:
+				foe = world.contenders(index, 1)[0]
+			offer = {"boxer": foe, "chance": 0.9, "belt": index, "holder": 1 if foe.belt == index else -1, "fair": false,
+				"purse": 1.0, "purse_loss": 1.0, "weeks": 10, "risk": 0, "rival": false}
+			held = career.player.belt
+			beaten = career.fight(offer, false)
+			if beaten.won:
+				break
+		_check(beaten.title == "won" and career.player.belt == index, "ceinture gagnée : %s" % world.belts[index].name)
+		_check(beaten.bill.begins_with("Championnat"), "affiche : %s" % beaten.bill)
+		_check((beaten.given_up != "") == (held >= 0), "une ceinture supérieure libère l'ancienne")
+		_check(world.reigns(index)[0].player and world.reigns(index)[0].to < 0, "le règne en cours ouvre le palmarès")
+	_check(world.reigns(belts[0]).any(func(r: Dictionary) -> bool: return r.player), "l'ancien règne reste au palmarès")
+	_check(career.defense_weeks_left() > 0, "%d semaines pour défendre" % career.defense_weeks_left())
+	var expired: Array = []
+	career.title_expired.connect(func(of: String) -> void: expired.append(of))
+	for i in 8:
+		career.shift = 0.0
+		career.recovery = 0.0
+		career.work()
+	_check(expired == ["du monde"] and career.player.belt < 0, "une ceinture non défendue se perd, et le jeu le dit")
+
+
+func test_rivaux() -> void:
+	var career: Career = Career.start(_world(62, 104), _identity())
+	var foe: Boxer = career.world.nation_ranking[0][3]
+	_check(career.taunt(foe.id) == "" and career.rivals().is_empty(), "un inconnu n'est pas un rival")
+	var offer: Dictionary = {"boxer": foe, "belt": -1, "holder": -1, "fair": false}
+	_check(career.bill(offer) == "", "pas d'affiche spéciale au premier combat")
+	career._note_meeting(foe, false, true, false)
+	_check(career.is_rival(foe.id) and career.bill(offer) == "La revanche", "une défaite crée un rival et une revanche")
+	_check(career.taunt(foe.id) in Data.rivals.before.ko_by_him, "il parle du K.-O. : %s" % career.taunt(foe.id))
+	career._note_meeting(foe, true, false, false)
+	_check(career.bill(offer) == "La belle" and career.score(foe.id) == PackedInt32Array([1, 1]), "à égalité, la belle")
+	career._follow_rivals()
+	career.world.news.clear()
+	for i in 40:
+		career.world.tick()
+	_check(career.world.news.any(func(n: Dictionary) -> bool: return n.rival), "la gazette suit les rivaux")
+	SaveGame.write(career)
+	var loaded: Career = SaveGame.read().career
+	_check(loaded.met == career.met and loaded.world.followed == career.world.followed, "les rivaux survivent à la sauvegarde")
+	var old: Dictionary = career.to_dict()
+	old.met = {foe.id: [3, 2]}
+	var back: Career = Career.from_dict(bytes_to_var(var_to_bytes(old)))
+	_check(back.score(foe.id) == PackedInt32Array([1, 2]) and back.taunt(foe.id) != "", "une ancienne sauvegarde garde ses rivaux")
+	_check(career.nemesis().name == foe.full_name(), "le grand rival est connu à la retraite")
+
+
 func test_partie_simulee() -> void:
 	var career: Career = Career.start(_world(41, 104), _identity())
 	var bot: Bot = Bot.new()
@@ -369,10 +442,19 @@ func test_ecrans() -> void:
 	for i in 4:
 		main.screen.show_tab(i)
 		await process_frame
+	main.screen.show_tab(2)
+	for scope in 4:
+		for history in 2:
+			main.screen._body.get_child(0).select(scope, history == 1)
+			await process_frame
+	main.career._note_meeting(main.career.offers[0].boxer, false, true, false)
 	main.start_fight(main.career.offers[0])
 	await process_frame
 	_check(main.screen is FightScreen, "combat lancé")
-	main.screen._view.skip()
+	main.screen._skip()
+	await process_frame
+	if not main.screen._view._done:
+		main.screen._skip()
 	await process_frame
 	main.screen.closed.emit()
 	await process_frame

@@ -1,6 +1,7 @@
 class_name RankingList
 extends Control
-## Classement dessiné d'un bloc : des centaines de lignes sans créer de nœuds.
+## Classement dessiné d'un bloc : jusqu'à mille lignes sans créer de nœuds. Seules les
+## lignes visibles dans le défilement sont imprimées.
 
 const ROW: float = 34.0
 
@@ -8,6 +9,10 @@ var colors: Poster
 var world: World
 var entries: Array = []
 var belt: int = -1
+## Identifiants à signaler dans la liste.
+var rivals: Dictionary = {}
+## Dernier rang qui peut défier le champion : un trait le marque. 0 pour aucun.
+var cut: int = 0
 
 
 func show_ranking(list: Array) -> void:
@@ -16,21 +21,55 @@ func show_ranking(list: Array) -> void:
 	queue_redraw()
 
 
+func _ready() -> void:
+	var scroll: ScrollContainer = get_parent() as ScrollContainer
+	if scroll != null:
+		scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: queue_redraw())
+		scroll.resized.connect(queue_redraw)
+
+
 func _draw() -> void:
+	var first: int = 0
+	var last: int = entries.size()
+	var scroll: ScrollContainer = get_parent() as ScrollContainer
+	if scroll != null:
+		first = clampi(int(-position.y / ROW), 0, entries.size())
+		last = mini(entries.size(), first + int(scroll.size.y / ROW) + 2)
+	for i in range(first, last):
+		_draw_row(i, i * ROW)
+	if cut > 0 and cut < entries.size():
+		draw_rect(Rect2(0, cut * ROW - 2, size.x, 4), colors.main)
+
+
+## Fond de la ligne. Renvoie l'encre du texte.
+func _stripe(i: int, y: float, mine: bool) -> Color:
+	if mine:
+		draw_rect(Rect2(0, y, size.x, ROW), colors.main)
+		return colors.paper
+	if i % 2 == 1:
+		draw_rect(Rect2(0, y, size.x, ROW), Color(colors.second, 0.35))
+	return colors.ink
+
+
+func _draw_row(i: int, y: float) -> void:
 	var font: Font = ThemeDB.fallback_font
-	for i in entries.size():
-		var b: Boxer = entries[i]
-		var y: float = i * ROW
-		var color: Color = colors.ink
-		if b.is_player:
-			draw_rect(Rect2(0, y, size.x, ROW), colors.main)
-			color = colors.paper
-		elif i % 2 == 1:
-			draw_rect(Rect2(0, y, size.x, ROW), Color(colors.second, 0.35))
-		draw_string(Poster.FONT, Vector2(8, y + 25), str(i + 1), HORIZONTAL_ALIGNMENT_RIGHT, 40, 22, color)
-		if world.belts[belt].holder == b.id:
-			draw_string(Poster.FONT, Vector2(52, y + 25), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, colors.main if not b.is_player else colors.paper)
-		draw_string(font, Vector2(78, y + 23), b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, size.x - 290, 17, color)
-		draw_string(font, Vector2(size.x - 205, y + 23), "%d ans" % int(b.age(world.week)), HORIZONTAL_ALIGNMENT_RIGHT, 55, 15, color)
-		draw_string(font, Vector2(size.x - 145, y + 23), "%d-%d" % [b.wins, b.losses], HORIZONTAL_ALIGNMENT_RIGHT, 62, 15, color)
-		draw_string(Poster.FONT, Vector2(size.x - 78, y + 25), str(int(b.points)), HORIZONTAL_ALIGNMENT_RIGHT, 64, 20, color)
+	var b: Boxer = entries[i]
+	var color: Color = _stripe(i, y, b.is_player)
+	var abroad: bool = world.belts[belt].scope != "nation"
+	draw_string(Poster.FONT, Vector2(8, y + 25), str(i + 1), HORIZONTAL_ALIGNMENT_RIGHT, 40, 22, color)
+	if world.belts[belt].holder == b.id:
+		draw_string(Poster.FONT, Vector2(52, y + 25), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, colors.main if not b.is_player else colors.paper)
+	var room: float = size.x - (345.0 if abroad else 290.0)
+	var tagged: bool = rivals.has(b.id)
+	if tagged:
+		room -= 58.0
+	draw_string(font, Vector2(78, y + 23), b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, room, 17, color)
+	if tagged:
+		var x: float = 86.0 + minf(room, font.get_string_size(b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
+		draw_rect(Rect2(x, y + 8, 50, 19), colors.ink)
+		draw_string(Poster.FONT, Vector2(x, y + 23), "Rival", HORIZONTAL_ALIGNMENT_CENTER, 50, 16, colors.paper)
+	if abroad:
+		draw_string(Poster.FONT, Vector2(size.x - 262, y + 25), Data.countries[b.country].id, HORIZONTAL_ALIGNMENT_LEFT, 50, 18, color)
+	draw_string(font, Vector2(size.x - 205, y + 23), "%d ans" % int(b.age(world.week)), HORIZONTAL_ALIGNMENT_RIGHT, 55, 15, color)
+	draw_string(font, Vector2(size.x - 145, y + 23), "%d-%d" % [b.wins, b.losses], HORIZONTAL_ALIGNMENT_RIGHT, 62, 15, color)
+	draw_string(Poster.FONT, Vector2(size.x - 78, y + 25), str(int(b.points)), HORIZONTAL_ALIGNMENT_RIGHT, 64, 20, color)
