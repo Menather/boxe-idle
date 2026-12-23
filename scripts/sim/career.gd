@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Fin d'une journée de travail : la paie vient d'être versée.
 signal shift_ended(pay: float, promoted: bool)
+## Ceinture perdue faute de l'avoir défendue à temps. of : « de France ».
+signal title_expired(of: String)
 
 const SAVE_VERSION: int = 2
 
@@ -26,7 +28,7 @@ var shift_pay: float = 0.0
 ## Missions terminées : elles font monter en grade.
 var shifts: int = 0
 var offers: Array[Dictionary] = []
-## Adversaires déjà croisés : id -> [combats, défaites du joueur].
+## Adversaires déjà croisés : id -> bilan, voir _new_tally().
 var met: Dictionary = {}
 var titles_won: Dictionary = {"nation": 0, "continent": 0, "world": 0}
 var best_nation_rank: int = 9999
@@ -67,6 +69,7 @@ static func start(new_world: World, identity: Dictionary, is_prototype: bool, co
 	career.money = career._c.start_money + coach * career._c.heritage.money_per_point
 	career.training = career.trainable[0]
 	new_world.add_boxer(b)
+	new_world.followed.clear()
 	new_world.refresh()
 	career._note_progress()
 	career.refresh_offers()
@@ -111,12 +114,15 @@ func live_offline(seconds: float) -> void:
 
 ## Fait passer des semaines de calendrier : le monde combat, le corps vieillit.
 func _pass_weeks(weeks: int) -> void:
+	var held: int = player.belt
 	for i in weeks:
 		if is_finished():
 			break
 		world.tick()
 		_age_body()
 		_note_progress()
+	if held >= 0 and player.belt < 0:
+		title_expired.emit(world.belts[held].of)
 
 
 ## Points gagnés par minute réelle de pleine forme.
@@ -318,14 +324,12 @@ func _add_title_offers() -> void:
 
 
 func _pick_rival(pool: Array[Boxer], chances: PackedFloat32Array) -> int:
-	for i in pool.size():
-		if is_rival(pool[i].id) and chances[i] > 0.12 and chances[i] < 0.88 and world.rng.randf() < 0.5:
+	var between: Array = Data.rivals.return_between
+	for boxer in rivals():
+		var i: int = pool.find(boxer)
+		if i >= 0 and chances[i] > between[0] and chances[i] < between[1] and world.rng.randf() < Data.rivals.return_chance:
 			return i
 	return -1
-
-
-func is_rival(id: int) -> bool:
-	return met.has(id) and (met[id][0] >= int(_c.rival_after_fights) or met[id][1] > 0)
 
 
 func _fair_opponent() -> Boxer:
@@ -391,7 +395,105 @@ func risk_of(boxer: Boxer) -> int:
 	return 0 if gap < -4.0 else (1 if gap < 6.0 else 2)
 
 
+# --- Rivaux ------------------------------------------------------------------
+
+## Bilan face à un adversaire. won, ko et week décrivent le dernier combat.
+static func _new_tally(foe_name: String) -> Dictionary:
+	return {"name": foe_name, "fights": 0, "losses": 0, "kos": 0, "titles": 0, "won": false, "ko": false, "week": 0}
+
+
+func is_rival(id: int) -> bool:
+	return met.has(id) and (met[id].fights >= int(Data.rivals.after_fights) or met[id].losses > 0)
+
+
+## Rivaux encore en activité, du plus brûlant au plus tiède.
+func rivals() -> Array[Boxer]:
+	var list: Array[Boxer] = []
+	for id: int in met:
+		if is_rival(id) and world.by_id.has(id):
+			list.append(world.by_id[id])
+	list.sort_custom(func(a: Boxer, b: Boxer) -> bool:
+		var gap: float = _heat(met[a.id]) - _heat(met[b.id])
+		return gap > 0.0 if gap != 0.0 else a.id < b.id)
+	return list
+
+
+func _heat(tally: Dictionary) -> float:
+	var h: Dictionary = Data.rivals.heat
+	return tally.fights * h.fight + tally.losses * h.loss + tally.kos * h.ko + tally.titles * h.title \
+		- float(world.week - tally.week) / _time.weeks_per_year * h.cooling_per_year
+
+
+func _follow_rivals() -> void:
+	world.followed.clear()
+	for boxer in rivals().slice(0, int(Data.rivals.shown)):
+		world.followed[boxer.id] = true
+
+
+## Victoires du joueur, puis de l'adversaire.
+func score(id: int) -> PackedInt32Array:
+	var tally: Dictionary = met.get(id, _new_tally(""))
+	return [tally.fights - tally.losses, tally.losses]
+
+
+## Ce qu'un rival a à dire avant le prochain combat. Stable tant qu'on ne s'est pas revus.
+func taunt(id: int) -> String:
+	if not is_rival(id):
+		return ""
+	var tally: Dictionary = met[id]
+	var s: PackedInt32Array = score(id)
+	var mood: String = "even" if s[0] == s[1] else ("i_lead" if s[0] > s[1] else "he_leads")
+	if tally.ko:
+		mood = "ko_by_me" if tally.won else "ko_by_him"
+	return _line(Data.rivals.before[mood], id)
+
+
+func _line(lines: Array, id: int) -> String:
+	return lines[(id + int(met[id].fights)) % lines.size()]
+
+
+## Titre de l'affiche, vide pour un combat ordinaire.
+func bill(offer: Dictionary) -> String:
+	if offer.belt >= 0:
+		return ("Défense du titre %s" if offer.holder == 0 else "Championnat %s") % world.belts[offer.belt].of
+	if offer.fair or not is_rival(offer.boxer.id):
+		return ""
+	var s: PackedInt32Array = score(offer.boxer.id)
+	match s[0] + s[1]:
+		1:
+			return "La revanche"
+		2:
+			return "La belle" if s[0] == s[1] else "Jamais deux sans trois"
+	return "Acte %d" % (s[0] + s[1] + 1)
+
+
+func _note_meeting(foe: Boxer, won: bool, ko: bool, is_title: bool) -> void:
+	var tally: Dictionary = met.get(foe.id, _new_tally(foe.full_name()))
+	tally.fights += 1
+	tally.losses += int(not won)
+	tally.kos += int(ko)
+	tally.titles += int(is_title)
+	tally.won = won
+	tally.ko = ko
+	tally.week = world.week
+	met[foe.id] = tally
+
+
+## Le rival d'une vie, même déjà retraité. Vide si personne n'a compté.
+func nemesis() -> Dictionary:
+	var best: Dictionary = {}
+	for id: int in met:
+		if is_rival(id) and (best.is_empty() or _heat(met[id]) > _heat(best)):
+			best = met[id]
+	return best
+
+
 # --- Combat ------------------------------------------------------------------
+
+## Semaines restantes pour défendre sa ceinture, -1 sans ceinture.
+func defense_weeks_left() -> int:
+	return maxi(0, world.belts[player.belt].next - world.week) if player.belt >= 0 else -1
+
 
 func can_fight() -> bool:
 	return recovery <= 0.0 and shift <= 0.0 and not is_finished()
@@ -401,6 +503,11 @@ func can_fight() -> bool:
 func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	var foe: Boxer = offer.boxer
 	var is_title: bool = offer.belt >= 0
+	var headline: String = bill(offer)
+	var words: String = taunt(foe.id)
+	var tally: PackedInt32Array = score(foe.id)
+	var was_rival: bool = is_rival(foe.id)
+	var held: int = player.belt
 	var before: int = world.rank_nation(player)
 	var world_before: int = world.rank_world(player)
 	# La salle se remplit selon la réputation d'avant le combat.
@@ -413,16 +520,21 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	if offer.fair:
 		player.last_opponent = -1
 	else:
-		var tally: Array = met.get(foe.id, [0, 0])
-		met[foe.id] = [tally[0] + 1, tally[1] + int(not won)]
+		_note_meeting(foe, won, ko, is_title)
 		world.record_result(player if won else foe, foe if won else player, ko)
+	var title: String = ""
 	if is_title:
+		title = ("kept" if offer.holder == 0 else "won") if won else ("lost" if offer.holder == 0 else "missed")
 		if won and player.belt != offer.belt:
 			titles_won[world.belts[offer.belt].scope] += 1
 		world.settle_title(offer.belt, player if won else foe, foe if won else player)
 	elif not offer.fair:
 		world.add_news("player", ("%s bat %s" if won else "%s s'incline face à %s") % [player.full_name(), foe.full_name()]
 			+ (" avant la limite." if ko else " aux points."), player, foe)
+	# Une ceinture supérieure libère l'ancienne.
+	var given_up: String = world.belts[held].of if title == "won" and held >= 0 else ""
+	var now_held: int = player.belt
+	_follow_rivals()
 	world.refresh()
 	_note_progress()
 	var after: int = world.rank_nation(player)
@@ -439,7 +551,11 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	refresh_offers()
 	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
 		"advice": reasons.advice, "rank_before": before, "rank_after": after,
-		"world_before": world_before, "world_after": world_after, "offer": offer, "reputation": fame}
+		"world_before": world_before, "world_after": world_after, "offer": offer, "reputation": fame,
+		"bill": headline, "taunt": words, "score_before": tally, "score": score(foe.id), "title": title, "given_up": given_up,
+		"expired": world.belts[now_held].of if now_held >= 0 and player.belt < 0 else "",
+		"new_rival": is_rival(foe.id) and not was_rival,
+		"reply": _line(Data.rivals.after["won" if won else "lost"], foe.id) if is_rival(foe.id) else ""}
 
 
 # --- Travail -----------------------------------------------------------------
@@ -511,7 +627,8 @@ func heritage_points() -> float:
 ## Retire le joueur du monde. La carrière suivante reprend ce monde et ces bonus.
 func retire() -> Dictionary:
 	var entry: Dictionary = {"name": player.full_name(), "record": player.record(), "age": int(age()),
-		"titles": titles_won.duplicate(), "best_nation": best_nation_rank, "best_world": best_world_rank}
+		"titles": titles_won.duplicate(), "best_nation": best_nation_rank, "best_world": best_world_rank,
+		"nemesis": nemesis().duplicate()}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
 	var gained: float = heritage_points()
@@ -556,14 +673,27 @@ static func from_dict(d: Dictionary) -> Career:
 	career.shift_length = d.get("shift_length", 0.0)
 	career.shift_pay = d.get("shift_pay", 0.0)
 	career.shifts = d.get("shifts", 0)
-	career.met = d.met
+	career._read_meetings(d.met)
 	career.titles_won = d.titles
 	career.best_nation_rank = d.best_nation
 	career.best_world_rank = d.best_world
 	career.peak_level = d.peak
 	career.coach_points = d.coach
 	career.lineage = d.lineage
+	career._follow_rivals()
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
 		career.offers.append(packed)
 	return career
+
+
+## Les anciennes sauvegardes ne notaient que [combats, défaites].
+func _read_meetings(saved: Dictionary) -> void:
+	for id: int in saved:
+		if saved[id] is Dictionary:
+			met[id] = saved[id]
+			continue
+		var foe: Boxer = world.by_id.get(id)
+		if foe != null:
+			met[id] = _new_tally(foe.full_name()).merged({"fights": saved[id][0], "losses": saved[id][1],
+				"won": saved[id][1] == 0, "week": world.week}, true)

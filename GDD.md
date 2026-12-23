@@ -51,6 +51,14 @@ Chaque boxeur a une réputation de 0 à 100, cachée : le jeu n'en affiche jamai
 - Une vedette contre un inconnu : la salle se remplit pour elle, ses supporters débordent chez l'autre et parlent bien plus.
 - Deux vedettes : salle comble, pancartes, bras levés, encouragements des deux côtés.
 
+## Rivaux
+
+Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux fois. Rien n'est scripté : il vit sa carrière, gagne des ceintures, vieillit et prend sa retraite.
+
+- Plus il y a eu de combats, de défaites, de K.-O. et de titres en jeu, plus la rivalité est brûlante, et plus il revient souvent dans les affiches. Le temps la refroidit.
+- Chaque retrouvaille a son nom (« La revanche », « La belle », « Acte 5 »), un face-à-face avant le combat, une pique selon le passé commun et un commentaire après.
+- La rivalité ne change ni la bourse ni les chances. À la retraite, le jeu nomme le grand rival de la carrière.
+
 ## Travail
 
 Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paient pas ou une raclée ».
@@ -64,7 +72,9 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 
 - 1000 boxeurs, 27 pays, 5 continents. Ils progressent, déclinent, prennent leur retraite et sont remplacés.
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
-- Fil d'actualité et rivaux.
+- L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait du top 8 qui sépare les prétendants, et le palmarès de tous les règnes.
+- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue au top 8 et s'annonce par une affiche de face-à-face, ceinture au milieu.
+- Fil d'actualité, où ressortent le joueur et ses rivaux.
 - Le champion du monde doit atteindre 95+ par la simulation seule.
 
 ## Temps

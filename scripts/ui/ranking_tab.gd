@@ -1,0 +1,220 @@
+class_name RankingTab
+extends VBoxContainer
+## Onglet Classement : pays, continent, monde et leurs ceintures, puis les rivaux.
+
+const RIVALS: int = 3
+
+var career: Career
+var colors: Poster
+## Choix gardés quand l'onglet se reconstruit : scope, history, scroll.
+var kept: Dictionary = {}
+
+
+static func create(career_: Career, palette: Poster, kept_: Dictionary) -> RankingTab:
+	var tab: RankingTab = RankingTab.new()
+	tab.career = career_
+	tab.colors = palette
+	tab.kept = kept_
+	tab.size_flags_vertical = SIZE_EXPAND_FILL
+	tab.add_theme_constant_override("separation", 9)
+	return tab
+
+
+func _ready() -> void:
+	_build()
+
+
+func select(scope: int, history: bool = false) -> void:
+	kept.merge({"scope": scope, "history": history}, true)
+	kept.erase("scroll")
+	_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var scope: int = kept.get("scope", 0)
+	var country: Dictionary = Data.countries[career.player.country]
+	var row: HBoxContainer = HBoxContainer.new()
+	add_child(row)
+	var labels: Array[String] = [country.name, Data.continents[Data.continent_of[career.player.country]].name, "Monde", "Rivaux"]
+	for i in labels.size():
+		var b: Button = _toggle(labels[i], scope == i, select.bind(i))
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.clip_text = true
+		row.add_child(b)
+	if scope == RIVALS:
+		_build_rivals()
+	else:
+		_build_belt(career.world.belts_for(career.player)[scope])
+
+
+func _toggle(content: String, on: bool, action: Callable) -> Button:
+	var b: Button = Poster.button(content, action)
+	b.toggle_mode = true
+	b.set_pressed_no_signal(on)
+	b.add_theme_font_size_override("font_size", 19)
+	return b
+
+
+func _scroll() -> ScrollContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	return scroll
+
+
+# --- Ceinture et classement --------------------------------------------------
+
+func _build_belt(index: int) -> void:
+	var world: World = career.world
+	var belt: Dictionary = world.belts[index]
+	add_child(_champion_card(index))
+	var history: bool = kept.get("history", false)
+	var ranked: Array = world.scope_ranking(index)
+	var rank: int = ranked.find(career.player) + 1
+	var line: HBoxContainer = HBoxContainer.new()
+	line.add_theme_constant_override("separation", 12)
+	add_child(line)
+	var reigns: Array[Dictionary] = world.reigns(index)
+	var note: Label = Poster.text(_record_line(reigns) if history else _standing(index, rank), 15, true)
+	note.size_flags_vertical = SIZE_SHRINK_CENTER
+	line.add_child(note)
+	var flip: Button = _toggle("Classement" if history else "Palmarès", false, func() -> void: select(kept.get("scope", 0), not history))
+	flip.custom_minimum_size.x = 130
+	flip.size_flags_vertical = SIZE_SHRINK_CENTER
+	line.add_child(flip)
+	var list: RankingList = ReignList.new() if history else RankingList.new()
+	list.colors = colors
+	list.world = world
+	list.belt = index
+	list.size_flags_horizontal = SIZE_EXPAND_FILL
+	var scroll: ScrollContainer = _scroll()
+	if history:
+		list.show_ranking(reigns)
+	else:
+		list.cut = int(Data.balance.titles.contender_rank)
+		for rival in career.rivals():
+			list.rivals[rival.id] = true
+		list.show_ranking(ranked)
+	scroll.add_child(list)
+	var start: float = kept.get("scroll", 0.0 if history else maxf(0.0, (rank - 6) * RankingList.ROW))
+	# La barre ne connaît sa longueur qu'après la mise en page.
+	await get_tree().process_frame
+	if is_instance_valid(scroll):
+		scroll.scroll_vertical = int(start)
+		scroll.get_v_scroll_bar().value_changed.connect(func(v: float) -> void: kept.scroll = v)
+
+
+func _champion_card(index: int) -> PanelContainer:
+	var world: World = career.world
+	var belt: Dictionary = world.belts[index]
+	var holder: Boxer = world.by_id.get(belt.holder)
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	if holder != null:
+		var look: Dictionary = career.look if holder.is_player else Poster.look_of(holder)
+		var face: Portrait = Portrait.create(colors, look)
+		face.custom_minimum_size = Vector2(74, 88)
+		row.add_child(face)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.size_flags_horizontal = SIZE_EXPAND_FILL
+	middle.alignment = BoxContainer.ALIGNMENT_CENTER
+	middle.add_theme_constant_override("separation", 1)
+	row.add_child(middle)
+	middle.add_child(_clipped(belt.name))
+	var name_: Label = Poster.title("Titre vacant" if holder == null else holder.full_name(), 27)
+	name_.clip_text = true
+	middle.add_child(name_)
+	if holder == null:
+		middle.add_child(Poster.text("Les deux premiers vont se le disputer.", 14, true))
+	else:
+		middle.add_child(_clipped("Depuis %s, %s" % [Poster.span(world.week - belt.since, true), Poster.defenses(belt.defenses)]))
+	row.add_child(BeltArt.create(colors, belt.scope, Vector2(176, 88)))
+	return panel
+
+
+func _standing(index: int, rank: int) -> String:
+	var belt: Dictionary = career.world.belts[index]
+	var top: int = int(Data.balance.titles.contender_rank)
+	if belt.holder == career.player.id:
+		return "La ceinture est à toi. Défends-la avant %s." % Poster.span(career.defense_weeks_left())
+	var place: String = "Tu es n° %d. " % rank
+	if not career.world.can_challenge(career.player, index):
+		return place + "Tu portes déjà une ceinture au-dessus de celle-ci."
+	if rank <= top:
+		return place + "Tu peux jouer le titre : l'affiche est dans Combats."
+	return place + "Seul le top %d, au-dessus du trait, peut jouer le titre." % top
+
+
+func _record_line(reigns: Array[Dictionary]) -> String:
+	if reigns.is_empty():
+		return "Personne n'a encore porté cette ceinture."
+	var best: Dictionary = reigns[0]
+	for r in reigns:
+		if r.defenses > best.defenses:
+			best = r
+	return "Record : %s, %s. En couleur, les tiens." % [best.name, Poster.defenses(best.defenses)]
+
+
+# --- Rivaux ------------------------------------------------------------------
+
+func _build_rivals() -> void:
+	var found: Array[Boxer] = career.rivals().slice(0, int(Data.rivals.shown))
+	if found.is_empty():
+		add_child(Poster.title("Personne ne t'en veut", 30))
+		add_child(Poster.text("Un rival, c'est quelqu'un qui t'a battu, ou que tu as croisé deux fois. Ça viendra vite.", 16, true))
+		return
+	var scroll: ScrollContainer = _scroll()
+	var list: VBoxContainer = VBoxContainer.new()
+	list.size_flags_horizontal = SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	scroll.add_child(list)
+	for boxer in found:
+		list.add_child(_rival_card(boxer))
+
+
+func _rival_card(b: Boxer) -> PanelContainer:
+	var world: World = career.world
+	var tally: Dictionary = career.met[b.id]
+	var panel: PanelContainer = PanelContainer.new()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var face: Portrait = Portrait.create(colors, Poster.look_of(b), false, -1.0)
+	face.custom_minimum_size = Vector2(80, 104)
+	row.add_child(face)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.size_flags_horizontal = SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 1)
+	row.add_child(middle)
+	var name_: Label = Poster.title(b.full_name(), 25)
+	name_.clip_text = true
+	middle.add_child(name_)
+	var status: String = "%s, %d ans, n° %d %s" % [Data.styles[b.style].name, int(b.age(world.week)), world.rank_nation(b), Data.countries[b.country].of]
+	if b.belt >= 0:
+		status = "%s, %d ans" % [world.belts[b.belt].name, int(b.age(world.week))]
+	middle.add_child(_clipped(status))
+	middle.add_child(_clipped("Il y a %s : %s%s" % [Poster.span(world.week - tally.week, true), "victoire" if tally.won else "défaite", " avant la limite" if tally.ko else " aux points"]))
+	middle.add_child(Poster.text("« %s »" % career.taunt(b.id), 15, true))
+	var right: VBoxContainer = VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.custom_minimum_size.x = 92
+	right.add_theme_constant_override("separation", 0)
+	row.add_child(right)
+	var s: PackedInt32Array = career.score(b.id)
+	for label: Label in [Poster.title("%d à %d" % [s[0], s[1]], 36, colors.main), Poster.text("toi, puis lui", 13)]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		right.add_child(label)
+	return panel
+
+
+func _clipped(content: String) -> Label:
+	var label: Label = Poster.text(content, 14)
+	label.clip_text = true
+	return label
