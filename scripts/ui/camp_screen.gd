@@ -54,7 +54,7 @@ func _build() -> void:
 	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	line.offset_left = 20
 	line.offset_right = -14
-	line.add_theme_constant_override("separation", 26)
+	line.add_theme_constant_override("separation", 18)
 	bar.add_child(line)
 	_header = Poster.title(career.player.full_name(), 34, colors.paper)
 	_header.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -67,10 +67,16 @@ func _build() -> void:
 	_money = Poster.title("", 30, colors.second)
 	line.add_child(_money)
 	_speed = Poster.button("", _cycle_speed)
-	_speed.custom_minimum_size = Vector2(196, 0)
+	_speed.custom_minimum_size = Vector2(150, 0)
 	_speed.size_flags_vertical = SIZE_SHRINK_CENTER
 	_speed.tooltip_text = "Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant."
 	line.add_child(_speed)
+	var gift: Button = Poster.button("+%s" % Poster.money(Data.balance.test.money), career.add_test_money)
+	gift.size_flags_vertical = SIZE_SHRINK_CENTER
+	gift.tooltip_text = "De l'argent tombé du ciel, pour les tests."
+	line.add_child(gift)
+	for tool: Button in [_speed, gift]:
+		tool.visible = Data.balance.test.enabled
 
 	_view = TrainingView.new()
 	_view.colors = colors
@@ -242,7 +248,7 @@ func _process(delta: float) -> void:
 
 
 func _cycle_speed() -> void:
-	var speeds: Array = Data.balance.test_speeds
+	var speeds: Array = Data.balance.test.speeds
 	speed = speeds[(speeds.find(speed) + 1) % speeds.size()]
 
 

@@ -38,10 +38,11 @@ Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à
 
 ## Combats
 
-- 3 à 5 adversaires proposés, avec bourse, risque et chances. Si personne n'est à portée, un combat de kermesse hors classement est proposé : la partie ne bloque jamais.
+- 3 à 5 adversaires proposés, avec bourse, risque et chances. Ils sont choisis à leur place au classement, juste au-dessus et juste au-dessous du joueur, sans regarder leurs stats (demandé par le directeur créatif) : on peut tomber sur un ancien facile ou sur un jeune prodige encore mal classé.
+- Quand tous les voisins sont trop forts, un combat de kermesse hors classement s'ajoute : la partie ne bloque jamais.
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
-- La bourse monte avec la popularité du joueur, et de plus en plus vite avec le risque. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
+- La bourse monte avec la popularité du joueur, et de plus en plus vite avec le risque, jusqu'à 20 % de chances : au-dessous elle ne monte plus, pour que se faire démolir ne soit pas un métier. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
 - Les boxeurs s'abîment à mesure que leurs PV baissent : joue rouge, œil au beurre noir, nez qui coule, bosse, arcade ouverte, œil fermé. Les coups au corps laissent des bleus, le sang tache le tapis. Rien ne guérit pendant le combat, et le résumé garde les traces.
 - Récupération en temps réel (1 à 4 minutes) selon le niveau adverse et les coups reçus.
 - Deux moteurs : un détaillé pour le joueur, une formule rapide pour le monde. La formule est ajustée sur le moteur, donc les chances affichées sont vraies (écart contrôlé par les tests).
@@ -83,7 +84,13 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 ## Monde vivant
 
 - 1000 boxeurs, 27 pays, 5 continents. Ils prennent leur retraite et sont remplacés.
-- Chacun garde son niveau toute sa carrière, demandé par le directeur créatif : un nul reste nul, un moyen moyen, un excellent excellent. Chaque stat a une fourchette fixe de 10 points, où elle monte et descend au hasard ; une série de victoires la tire un peu vers le haut, une série de défaites vers le bas. Ni progrès avec l'âge, ni déclin.
+- Chacun garde son niveau toute sa carrière, demandé par le directeur créatif. Ses six stats vivent dans la même dizaine (10-20, 20-30... 90-100), où elles montent et descendent au hasard. Une série de victoires les tire un peu vers le haut, une série de défaites vers le bas, et le style favorise deux stats. Ni progrès avec l'âge, ni déclin.
+- La courbe des niveaux ne bouge jamais, car un retraité est remplacé par un débutant de la même dizaine :
+
+| 10-20 | 20-30 | 30-40 | 40-50 | 50-60 | 60-70 | 70-80 | 80-90 | 90-100 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 % | 6 % | 8 % | 12 % | 50 % | 8 % | 6 % | 3 % | 2 % |
+
 - Un débutant doué est déjà fort, mais inconnu : il part du bas du classement et grimpe à sa vraie place en quelques années. Seul le joueur progresse vraiment.
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait du top 8 qui sépare les prétendants, et le palmarès de tous les règnes.
@@ -115,14 +122,13 @@ Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
 
 | Mesure | Graine 1 | Graine 2 |
 | --- | --- | --- |
-| Niveau médian du champion du monde | 97,9 | 98,4 |
-| Temps passé avec un champion à 95+ | 77 % | 92 % |
-| Niveau médian du top 10 | 93,6 | 94,3 |
-| Âge médian du champion | 30,6 ans | 30,6 ans |
-| Règne mondial médian | 1,7 an | 1,4 an |
-| Record de défenses | 16 | 6 |
-| Pays ayant eu un champion du monde | 12 | 15 |
-| Calcul d'une semaine | 3,3 ms | 3,5 ms |
+| Niveau médian du champion du monde | 98,8 | 98,8 |
+| Temps passé avec un champion à 95+ | 100 % | 98 % |
+| Niveau médian du top 10 | 98,1 | 98,2 |
+| Âge médian du champion | 31,2 ans | 31,5 ans |
+| Règne mondial médian | 1,0 an | 1,0 an |
+| Record de défenses | 8 | 8 |
+| Pays ayant eu un champion du monde | 18 | 12 |
 
 ## Difficulté
 
@@ -134,27 +140,31 @@ Première carrière à six stats (`tools/sim_careers.gd`) :
 
 | Joueur automatique | Carrières | Combats | Missions | Niveau de pointe | National | Continental | Mondial |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Moyen (au flair, sans se préparer) | 8 | 91 | 23 | 62 | 0 | 0 | 0 |
-| Moyen (au flair, bien préparé) | 18 | 85 | 26 | 98 | 16 | 11 | 2 |
-| Farm, bien préparé | 8 | 119 | 0 | 95 | 5 | 3 | 1 |
-| Équilibre, bien préparé | 8 | 102 | 0 | 100 | 7 | 6 | 1 |
-| Risque, bien préparé | 8 | 101 | 0 | 100 | 7 | 6 | 2 |
-| Travail jusqu'à 26 ans, puis équilibre | 8 | 64 | 42 | 78 | 3 | 0 | 0 |
-| Expert | 24 | 101 | 0 | 100 | 23 | 11 | 3 |
+| Moyen (au flair, sans se préparer) | 8 | 84 | 37 | 58 | 0 | 0 | 0 |
+| Moyen (au flair, bien préparé) | 8 | 82 | 33 | 96 | 8 | 4 | 0 |
+| Farm, bien préparé | 8 | 134 | 0 | 79 | 3 | 0 | 0 |
+| Équilibre, bien préparé | 16 | 96 | 6 | 100 | 16 | 12 | 8 |
+| Risque, bien préparé | 8 | 97 | 0 | 100 | 7 | 3 | 1 |
+| Travail jusqu'à 26 ans, puis équilibre | 8 | 64 | 42 | 91 | 4 | 3 | 0 |
+| Expert | 16 | 95 | 8 | 100 | 16 | 11 | 3 |
 
-Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Le combat sûr fait grimper lentement mais sûrement, le risque paie plus tôt. Une carrière préparée dure 12 à 14 h réelles.
+Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Équilibre et expert comptent aussi la valeur d'une montée au classement, qui fait la popularité, donc les bourses. Ne prendre que des combats sûrs ne suffit plus : il faut battre mieux classé que soi. Une carrière préparée dure 12 à 14 h réelles.
 
-Générations suivantes, avec le prestige (4 graines, 8 lignées de quatre boxeurs, champions du monde sur 8 et âge médian au titre) :
+Générations suivantes, avec le prestige (8 graines, 8 lignées de quatre boxeurs, champions du monde sur 8 et âge médian au titre) :
 
 | Boxeur | Bonus | Moyen, bien préparé | Expert |
 | --- | --- | --- | --- |
-| 1er | aucun | 2 (34,6 ans) | 0 |
-| 2e | +10 % | 6 (32,9 ans) | 7 (31,4 ans) |
-| 3e | +20 % | 8 (27,8 ans) | 8 (28,7 ans) |
-| 4e | +30 % | 8 (27,8 ans) | 7 (24,6 ans) |
+| 1er | aucun | 0 | 2 (33,8 ans) |
+| 2e | +10 % | 8 (30,4 ans) | 6 (26,3 ans) |
+| 3e | +20 % | 8 (27,8 ans) | 7 (27,3 ans) |
+| 4e | +30 % | 8 (25,4 ans) | 8 (24,2 ans) |
 
-Le monde, lui, reste sous 100 : à partir du troisième boxeur, le titre mondial est presque acquis, et la question devient à quel âge.
+Le monde, lui, reste sous 100 : à partir du deuxième boxeur, le titre mondial est presque acquis, et la question devient à quel âge.
 
 ## Pas maintenant
 
 Catégories de poids, multijoueur, 3D, gestion de salle.
+
+## Outils de test
+
+Réunis sous `test` dans `data/balance.json`, et retirés ensemble avec `enabled` à `false` : la vitesse d'entraînement, le bouton « +10 000 € » et le bouton « Stats » du classement (stats du moment, fourchette et courbe des niveaux).

@@ -24,6 +24,9 @@ var fights_last_week: int = 0
 ## Rivaux du joueur : la gazette suit leurs combats. Rempli par Career, jamais sauvegardé.
 var followed: Dictionary[int, bool] = {}
 
+## Vrai quand la sauvegarde lue suivait une autre courbe des niveaux. Jamais sauvegardé.
+var redealt: bool = false
+
 var _c: Dictionary = Data.balance.world
 var _r: Dictionary = Data.balance.ranking
 var _t: Dictionary = Data.balance.titles
@@ -508,5 +511,6 @@ static func from_dict(d: Dictionary) -> World:
 	w.news.assign(d.news)
 	if d.get("stat_bands") != w._c.stat_bands:
 		w._redeal_bands()
+		w.redealt = true
 	w._rebuild_rankings()
 	return w

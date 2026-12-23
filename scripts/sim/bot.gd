@@ -5,8 +5,10 @@ extends RefCounted
 
 const STEP_SECONDS: float = 15.0
 const WORK_UNTIL_AGE: float = 26.0
+## Ce que vaut, en missions de travail, un combat gagné contre bien mieux classé que soi.
+const CLIMB_VALUE: float = 5.0
 
-## equilibre : meilleur gain par semaine. farm : combats sûrs. risque : gros coups.
+## equilibre : meilleur gain par semaine, place au classement comprise. farm : combats sûrs. risque : gros coups.
 ## travail : ne fait que travailler jusqu'à 26 ans, puis joue comme equilibre. moyen : choisit au flair parmi les affiches jouables.
 ## expert : pèse les semaines perdues sur K.-O. et achète ce qui fait le plus gagner par euro.
 var strategy: String = "equilibre"
@@ -103,7 +105,9 @@ func _choose_offer() -> Dictionary:
 			value = 1000.0 - offer.chance
 		elif offer.fair:
 			value *= 0.7
-		if strategy not in ["expert", "moyen"] and offer.belt >= 0 and offer.chance >= 0.3:
+		elif strategy in ["equilibre", "travail"]:
+			value += _climb_value(offer) / offer.weeks
+		if strategy != "moyen" and offer.belt >= 0 and offer.chance >= 0.3:
 			value = 1e9 + offer.purse
 		if value > score:
 			score = value
@@ -119,7 +123,16 @@ func _expert_value(offer: Dictionary) -> float:
 	var value: float = offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)
 	if offer.belt >= 0 and offer.holder != 0:
 		value += offer.purse * offer.chance
+	value += _climb_value(offer)
 	return value / (offer.weeks + c.weeks_ko * ko)
+
+
+## Le rang fait la popularité, qui fait les bourses : grimper vaut de l'argent.
+func _climb_value(offer: Dictionary) -> float:
+	if offer.fair:
+		return 0.0
+	var odds: float = 1.0 / (1.0 + pow(10.0, (offer.boxer.points - career.player.points) / Data.balance.ranking.scale))
+	return (offer.chance - odds) * CLIMB_VALUE * career.wage()
 
 
 ## Joue une carrière jusqu'à la retraite forcée et renvoie ses mesures.

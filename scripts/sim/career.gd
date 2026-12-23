@@ -274,6 +274,11 @@ func upgrade_cost(stat: int) -> float:
 	return _round_money(price)
 
 
+## Outil de test, retiré avec les autres par test.enabled dans balance.json.
+func add_test_money() -> void:
+	money += Data.balance.test.money
+
+
 func buy(stat: int) -> bool:
 	var cost: float = upgrade_cost(stat)
 	if cost < 0.0 or money < cost:
@@ -754,6 +759,8 @@ static func from_dict(d: Dictionary) -> Career:
 	# Avant la popularité, les bourses suivaient le niveau : les affiches sont refaites.
 	if not d.get("popularity", false):
 		career.world.settle_reputations()
+	# De même quand le monde vient de changer de courbe des niveaux.
+	if not d.get("popularity", false) or career.world.redealt:
 		career.refresh_offers()
 	career._update_chances()
 	return career

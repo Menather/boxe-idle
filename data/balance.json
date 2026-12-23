@@ -115,7 +115,7 @@
     "start_money": 250,
     "prototype_money_factor": 0.25,
     "training_while_recovering": 0.8,
-    "gear_cost": {"base": 14.5, "growth": 0.079, "new_tier_factor": 2},
+    "gear_cost": {"base": 14.5, "growth": 0.072, "new_tier_factor": 2},
     "offer_places": [[-10, -5], [-4, -1], [1, 4], [5, 10]],
     "fair_offer_min_chance": 0.55,
     "fair_level_offset": -3,
@@ -161,5 +161,9 @@
       "fame_max": 20
     }
   },
-  "test_speeds": [1, 10, 60, 300]
+  "test": {
+    "enabled": true,
+    "speeds": [1, 10, 60, 300],
+    "money": 10000
+  }
 }

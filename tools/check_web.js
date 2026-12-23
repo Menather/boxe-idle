@@ -49,7 +49,8 @@ const server = http.createServer((req, res) => {
     await click(917, 592); // Monter sur le ring
     await waitLog('SCREEN CampScreen');
     console.log(`Monde prêt en ${Date.now() - start} ms`);
-    for (let i = 0; i < 3; i++) await click(1172, 33); // Vitesse ×300
+    for (let i = 0; i < 3; i++) await click(1085, 33); // Vitesse ×300
+    await click(1222, 33); // Argent de test
     const fps = await page.evaluate(() => new Promise((ok) => {
       let n = 0; const t0 = performance.now();
       const tick = () => { n++; performance.now() - t0 > 4000 ? ok(n / 4) : requestAnimationFrame(tick); };
