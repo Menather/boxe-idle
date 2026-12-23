@@ -1,24 +1,61 @@
 class_name NewsTab
 extends VBoxContainer
-## Onglet Actus : la gazette, où le joueur et ses rivaux ressortent.
+## Onglet Actus : la une de la gazette, puis les brèves par rubrique.
 
 const SHOWN: int = 40
+const RUBRICS: Dictionary = {"": "Tout", "you": "Toi et eux", "title": "Titres", "ring": "Le ring", "echo": "Échos"}
 
-var world: World
+var career: Career
 var colors: Poster
+## Choix gardé quand l'onglet se reconstruit : rubric.
+var kept: Dictionary = {}
 
 
-static func create(world_: World, palette: Poster) -> NewsTab:
+static func create(career_: Career, palette: Poster, kept_: Dictionary) -> NewsTab:
 	var tab: NewsTab = NewsTab.new()
-	tab.world = world_
+	tab.career = career_
 	tab.colors = palette
+	tab.kept = kept_
 	tab.size_flags_vertical = SIZE_EXPAND_FILL
-	tab.add_theme_constant_override("separation", 10)
+	tab.add_theme_constant_override("separation", 9)
 	return tab
 
 
 func _ready() -> void:
-	add_child(Poster.title("La gazette du ring", 32))
+	_build()
+
+
+func select(rubric: String) -> void:
+	kept.rubric = rubric
+	_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var world: World = career.world
+	var line: HBoxContainer = HBoxContainer.new()
+	add_child(line)
+	var name_: Label = Poster.title("La gazette du ring", 32)
+	name_.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(name_)
+	var issue: Label = Poster.title("N° %d" % world.week, 20, colors.main)
+	issue.size_flags_vertical = SIZE_SHRINK_END
+	line.add_child(issue)
+	var front: Dictionary = Gazette.front(world.news, world.week)
+	if not front.is_empty():
+		add_child(_front_page(front))
+	var row: HBoxContainer = HBoxContainer.new()
+	add_child(row)
+	var open: String = kept.get("rubric", "")
+	for rubric: String in RUBRICS:
+		var b: Button = Poster.button(RUBRICS[rubric], select.bind(rubric))
+		b.toggle_mode = true
+		b.set_pressed_no_signal(rubric == open)
+		b.add_theme_font_size_override("font_size", 18)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(b)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -27,23 +64,58 @@ func _ready() -> void:
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 7)
 	scroll.add_child(list)
-	var news: Array[Dictionary] = world.news
-	for i in range(news.size() - 1, maxi(-1, news.size() - 1 - SHOWN), -1):
-		var item: Dictionary = news[i]
-		var row: HBoxContainer = HBoxContainer.new()
-		var ago: int = world.week - item.week
-		var when: Label = Poster.title("Cette sem." if ago == 0 else "Il y a %d sem." % ago, 17, colors.main)
-		when.custom_minimum_size.x = 112
-		row.add_child(when)
-		var line: Label = Poster.text(item.text, 16, true)
-		if item.player:
-			line.add_theme_stylebox_override("normal", Poster.box(colors.second, Color.TRANSPARENT, 0, 6))
-		elif item.get("rival", false):
-			var edge: StyleBoxFlat = Poster.box(Color.TRANSPARENT, colors.main, 0, 6)
-			edge.border_width_left = 5
-			edge.content_margin_left = 12
-			line.add_theme_stylebox_override("normal", edge)
-		row.add_child(line)
-		list.add_child(row)
-	if news.is_empty():
+	for i in range(world.news.size() - 1, -1, -1):
+		var item: Dictionary = world.news[i]
+		if not is_same(item, front) and (open == "" or Gazette.rubric(item) == open):
+			list.add_child(_brief(item))
+			if list.get_child_count() == SHOWN:
+				break
+	if list.get_child_count() == 0:
 		list.add_child(Poster.text("Rien à signaler. Le rédacteur est à la pêche.", 16))
+
+
+func _when(item: Dictionary) -> String:
+	var ago: int = career.world.week - item.week
+	return "Cette sem." if ago == 0 else "Il y a %d sem." % ago
+
+
+func _front_page(item: Dictionary) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	panel.add_child(row)
+	# Un retraité a quitté le monde : la une paraît sans photo.
+	var star: Boxer = career.world.by_id.get(item.who)
+	if star != null:
+		var face: Portrait = Portrait.create(colors, career.look if star.is_player else Poster.look_of(star))
+		face.custom_minimum_size = Vector2(92, 112)
+		row.add_child(face)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	row.add_child(column)
+	column.add_child(Poster.title("À la une. %s" % _when(item), 17, colors.main))
+	var head: Label = Poster.title(item.head, 30)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(head)
+	column.add_child(Poster.text(item.text, 16, true))
+	return panel
+
+
+func _brief(item: Dictionary) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var when: Label = Poster.title(_when(item), 17, colors.main)
+	when.custom_minimum_size.x = 112
+	row.add_child(when)
+	var line: Label = Poster.text(item.text, 16, true)
+	if item.player:
+		line.add_theme_stylebox_override("normal", Poster.box(colors.second, Color.TRANSPARENT, 0, 6))
+	elif item.get("rival", false):
+		var edge: StyleBoxFlat = Poster.box(Color.TRANSPARENT, colors.main, 0, 6)
+		edge.border_width_left = 5
+		edge.content_margin_left = 12
+		line.add_theme_stylebox_override("normal", edge)
+	row.add_child(line)
+	return row

@@ -8,7 +8,8 @@ signal retire_requested
 
 ## Hauteur du cartouche sous l'affiche.
 const CAPTION: float = 112.0
-const TABS: Array[String] = ["Camp", "Combats", "Classement", "Actus"]
+const TROPHIES: int = 4
+const TABS: Array[String] = ["Camp", "Combats", "Classement", "Actus", "Trophées"]
 
 var career: Career
 var colors: Poster
@@ -33,7 +34,12 @@ var _live: Array[Callable] = []
 var _seen: Variant = null
 ## Ce que montrait l'onglet Classement, pour le retrouver tel quel.
 var _ranking_view: Dictionary = {}
+var _news_view: Dictionary = {}
+var _trophy_view: Dictionary = {}
 var _throttle: float = 0.0
+## Salle des trophées, à la place de l'affiche tant que son onglet est ouvert.
+var _room: TrophyRoom
+var _card: EventCard
 var _recovering_lines: Array = Data._load("phrases").recovering
 
 
@@ -122,6 +128,7 @@ func _build() -> void:
 	_notice = Poster.title(notice, 20, colors.paper)
 	_notice.add_theme_stylebox_override("normal", Poster.box(colors.main, colors.ink, 3))
 	_notice.position = Vector2(36, 100)
+	_notice.z_index = 1
 	add_child(_notice)
 	announce(notice)
 
@@ -172,7 +179,11 @@ func _on_shift_ended(pay: float, promoted: bool) -> void:
 
 ## Zone illustrée, où l'impression est usée.
 func picture() -> Rect2:
-	return Rect2(_view.position, _view.size - Vector2(0, CAPTION)) if is_instance_valid(_view) else Rect2()
+	if not is_instance_valid(_view):
+		return Rect2()
+	# Une carte se lit : l'usure s'arrête au-dessus d'elle.
+	var bottom: float = _card.position.y if _card != null and _card.visible else _view.position.y + _view.size.y - CAPTION
+	return Rect2(_view.position, Vector2(_view.size.x, bottom - _view.position.y))
 
 
 func show_tab(index: int) -> void:
@@ -184,6 +195,7 @@ func show_tab(index: int) -> void:
 		child.queue_free()
 	_live.clear()
 	_seen = _signature()
+	_show_room(tab == TROPHIES)
 	match tab:
 		0: _build_camp()
 		1:
@@ -192,7 +204,46 @@ func show_tab(index: int) -> void:
 			fights.work_requested.connect(func() -> void: work_requested.emit())
 			_body.add_child(fights)
 		2: _body.add_child(RankingTab.create(career, colors, _ranking_view))
-		3: _body.add_child(NewsTab.create(career.world, colors))
+		3: _body.add_child(NewsTab.create(career, colors, _news_view))
+		TROPHIES: _body.add_child(TrophyTab.create(career, colors, _trophy_view))
+
+
+func _show_room(on: bool) -> void:
+	if _room != null:
+		_room.queue_free()
+		_room = null
+	_view.visible = not on
+	# Une carte cacherait la vitrine : elle attend le retour à l'affiche.
+	if _card != null:
+		_card.visible = not on
+	if on:
+		_room = TrophyRoom.create(career, colors)
+		_room.anchor_right = _view.anchor_right
+		_room.anchor_bottom = _view.anchor_bottom
+		_room.offset_top = _view.offset_top
+		_room.margin = CAPTION
+		add_child(_room)
+		move_child(_room, _view.get_index() + 1)
+
+
+## Pose la prochaine carte sur le bas de l'affiche, si aucune n'est déjà là.
+func _deal_card() -> void:
+	if career.cards.is_empty() or _card != null or tab == TROPHIES:
+		return
+	_card = EventCard.create(colors, career.cards[0], career.cards.size() - 1)
+	_card.anchor_top = 1.0
+	_card.anchor_right = _view.anchor_right
+	_card.anchor_bottom = 1.0
+	_card.grow_vertical = GROW_DIRECTION_BEGIN
+	_card.offset_left = 26
+	_card.offset_right = -24
+	_card.offset_top = -CAPTION - 20
+	_card.offset_bottom = -CAPTION - 20
+	_card.closed.connect(func() -> void:
+		career.cards.pop_front()
+		_card.queue_free()
+		_card = null)
+	add_child(_card)
 
 
 ## Ce qui, en changeant, oblige à reconstruire l'onglet.
@@ -201,6 +252,7 @@ func _signature() -> Variant:
 		0: return [career.gear.duplicate(), career.training, career.can_retire()]
 		1: return [career.offers.map(func(o: Dictionary) -> int: return o.boxer.id), career.can_fight(), career.world.week, career.shifts]
 		2: return career.world.week
+		TROPHIES: return [career.trophies.size(), career.journal.size(), career.player.fights()]
 	return [career.world.news.size(), career.world.news[-1] if not career.world.news.is_empty() else null]
 
 
@@ -239,6 +291,11 @@ func _process(delta: float) -> void:
 			_status.text = "%s au plafond : tu fais le beau, et c'est %s qui progresse." % [Data.stat_labels[career.training], Data.stat_labels[improving]]
 		else:
 			_status.text = "En pleine forme. Un combat t'attend."
+	if tab == TROPHIES:
+		var won: int = Life.room(career).size()
+		_caption.text = "La salle des trophées"
+		_caption_text.text = "Vitrine d'occasion. Le verre a déjà encaissé un crochet." if won > 0 else "Pour l'instant, on y range surtout la poussière."
+	_deal_card()
 	_throttle -= delta
 	if _throttle <= 0.0:
 		_throttle = 0.4

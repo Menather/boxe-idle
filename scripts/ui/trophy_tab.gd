@@ -1,0 +1,185 @@
+class_name TrophyTab
+extends VBoxContainer
+## Onglet Trophées : la vitrine en détail, la lignée, puis le carnet d'un boxeur.
+
+const TROPHIES: int = 0
+const FAMILY: int = 1
+const DIARY: int = 2
+
+var career: Career
+var colors: Poster
+## Choix gardés quand l'onglet se reconstruit : page, who (place dans la lignée).
+var kept: Dictionary = {}
+
+
+static func create(career_: Career, palette: Poster, kept_: Dictionary) -> TrophyTab:
+	var tab: TrophyTab = TrophyTab.new()
+	tab.career = career_
+	tab.colors = palette
+	tab.kept = kept_
+	tab.size_flags_vertical = SIZE_EXPAND_FILL
+	tab.add_theme_constant_override("separation", 9)
+	return tab
+
+
+## Les boxeurs de la lignée, du premier à l'actuel, tous dans le format de Career.retire().
+static func family(career_: Career) -> Array:
+	var list: Array = []
+	for entry: Dictionary in career_.lineage:
+		var h: int = hash(entry.name)
+		# Les anciens d'avant la salle des trophées n'ont pas laissé de photo.
+		list.append({"look": {"hair": h % Poster.looks.hair.size(), "face": (h >> 5) % Poster.looks.face.size(), "shorts": 0, "color": 0},
+			"journal": [], "farewell": "", "country": -1}.merged(entry, true).merged({"now": false}))
+	list.append({"name": career_.player.full_name(), "record": career_.player.record(), "age": int(career_.age()), "look": career_.look,
+		"titles": career_.titles_won, "best_nation": career_.best_nation_rank, "best_world": career_.best_world_rank,
+		"nemesis": career_.nemesis(), "journal": career_.journal, "country": career_.player.country, "farewell": "", "now": true})
+	return list
+
+
+func _ready() -> void:
+	_build()
+
+
+func select(page: int, who: int = -1) -> void:
+	kept.merge({"page": page, "who": who}, true)
+	_build()
+
+
+func _build() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var page: int = kept.get("page", TROPHIES)
+	var row: HBoxContainer = HBoxContainer.new()
+	add_child(row)
+	var labels: Array[String] = ["Vitrine", "Lignée", "Carnet"]
+	for i in labels.size():
+		var b: Button = Poster.button(labels[i], select.bind(i))
+		b.toggle_mode = true
+		b.set_pressed_no_signal(page == i)
+		b.add_theme_font_size_override("font_size", 19)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(b)
+	match page:
+		TROPHIES: _build_trophies()
+		FAMILY: _build_family()
+		DIARY: _build_diary()
+
+
+func _list() -> VBoxContainer:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(scroll)
+	var list: VBoxContainer = VBoxContainer.new()
+	list.size_flags_horizontal = SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 7)
+	scroll.add_child(list)
+	return list
+
+
+func _build_trophies() -> void:
+	var won: Dictionary = Life.room(career)
+	var all: Array = Data.life.trophies
+	add_child(Poster.title("%d trophée%s sur %d" % [won.size(), "s" if won.size() > 1 else "", all.size()], 27))
+	var list: VBoxContainer = _list()
+	# Les trophées gagnés d'abord, puis ce qui reste à faire.
+	for got: bool in [true, false]:
+		for trophy: Dictionary in all:
+			if won.has(trophy.id) == got:
+				list.add_child(_trophy_row(trophy, won.get(trophy.id, {})))
+
+
+func _trophy_row(trophy: Dictionary, winner: Dictionary) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(PropArt.create(colors, trophy.shape, Vector2(58, 58), winner.is_empty()))
+	var column: VBoxContainer = VBoxContainer.new()
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 0)
+	row.add_child(column)
+	column.add_child(Poster.title(trophy.name, 23))
+	column.add_child(Poster.text(trophy.text, 15, true))
+	if winner.is_empty():
+		column.modulate.a = 0.62
+	else:
+		column.add_child(Poster.title("%s, à %d ans" % [winner.name, winner.age], 17, colors.main))
+	return row
+
+
+func _build_family() -> void:
+	var all: Array = family(career)
+	add_child(Poster.title("Une lignée de %d boxeurs" % all.size() if all.size() > 1 else "Le premier de la lignée", 27))
+	if all.size() == 1:
+		add_child(Poster.text("Un jour, tu raccrocheras et tu formeras un élève. Vos portraits finiront au mur, côte à côte.", 15, true))
+	var list: VBoxContainer = _list()
+	for i in range(all.size() - 1, -1, -1):
+		list.add_child(_ancestor_card(all[i], i))
+
+
+func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	if entry.now:
+		panel.add_theme_stylebox_override("panel", colors.active_box())
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var face: Portrait = Portrait.create(colors, entry.look)
+	face.custom_minimum_size = Vector2(84, 108)
+	face.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(face)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.size_flags_horizontal = SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 1)
+	row.add_child(middle)
+	var name_: Label = Poster.title("%s. %s" % ["1er" if place == 0 else "%de" % (place + 1), entry.name], 24 if entry.name.length() < 20 else 18)
+	name_.clip_text = true
+	middle.add_child(name_)
+	var home: String = "" if entry.country < 0 else "%s, " % Data.countries[entry.country].name
+	middle.add_child(Poster.text("%s%s" % [home, "%d ans, en activité" % entry.age if entry.now else "retiré à %d ans" % entry.age], 14, true))
+	middle.add_child(Poster.text("%s. Au mieux n° %d au pays, n° %d mondial." % [entry.record, entry.best_nation, entry.best_world], 14, true))
+	var foe: Dictionary = entry.nemesis
+	if not foe.is_empty():
+		middle.add_child(Poster.text("Grand rival : %s, %d à %d." % [foe.name, foe.fights - foe.losses, foe.losses], 14, true))
+	if entry.farewell != "":
+		middle.add_child(Poster.text("« %s »" % entry.farewell, 14, true))
+	var right: VBoxContainer = VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	right.custom_minimum_size.x = 104
+	row.add_child(right)
+	for scope: String in TrophyRoom.SCOPES:
+		if entry.titles[scope] > 0:
+			right.add_child(BeltArt.create(colors, scope, Vector2(100, 34)))
+	if not entry.journal.is_empty():
+		right.add_child(Poster.button("Carnet", select.bind(DIARY, place)))
+	return panel
+
+
+func _build_diary() -> void:
+	var all: Array = family(career)
+	var who: int = kept.get("who", -1)
+	var entry: Dictionary = all[who if who in range(all.size()) else -1]
+	var title: Label = Poster.title("Le carnet de %s" % entry.name if Gazette.VOWELS.find(entry.name[0].to_upper()) < 0 else "Le carnet d'%s" % entry.name, 27)
+	title.clip_text = true
+	add_child(title)
+	if entry.journal.is_empty():
+		add_child(Poster.text("Pages blanches. La vie d'un boxeur commence rarement un lundi.", 16, true))
+		return
+	var list: VBoxContainer = _list()
+	for i in range(entry.journal.size() - 1, -1, -1):
+		var line: Dictionary = entry.journal[i]
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var art: PropArt = PropArt.create(colors, line.art, Vector2(58, 58))
+		art.size_flags_vertical = SIZE_SHRINK_BEGIN
+		row.add_child(art)
+		var column: VBoxContainer = VBoxContainer.new()
+		column.size_flags_horizontal = SIZE_EXPAND_FILL
+		column.add_theme_constant_override("separation", 0)
+		row.add_child(column)
+		var head: Label = Poster.title("%d ans : %s" % [line.age, line.title], 21)
+		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(head)
+		column.add_child(Poster.text(line.text, 15, true))
+		list.add_child(row)

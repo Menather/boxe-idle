@@ -89,6 +89,9 @@ func theme() -> Theme:
 	t.set_font_size("font_size", "PopupMenu", 18)
 	t.set_stylebox("background", "ProgressBar", box(paper, ink, 3, 0))
 	t.set_stylebox("fill", "ProgressBar", box(main, ink, 3, 0))
+	t.set_stylebox("panel", "TooltipPanel", box(paper, ink, 3, 8))
+	t.set_color("font_color", "TooltipLabel", ink)
+	t.set_font_size("font_size", "TooltipLabel", 16)
 	var grabber: StyleBoxFlat = box(ink, ink, 0, 4)
 	for state: String in ["grabber", "grabber_highlight", "grabber_pressed"]:
 		t.set_stylebox(state, "VScrollBar", grabber)

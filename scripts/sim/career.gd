@@ -40,6 +40,16 @@ var peak_level: float = 0.0
 ## Points d'entraîneur hérités des boxeurs précédents, et leur palmarès.
 var coach_points: float = 0.0
 var lineage: Array = []
+## Cartes à montrer au camp, de la plus ancienne à la plus récente, voir Life.
+var cards: Array = []
+## Le carnet de la carrière : id, title, text, art, week, age.
+var journal: Array = []
+## Étapes déjà passées dans cette carrière : id -> true.
+var told: Dictionary = {}
+## Trophées gagnés par ce boxeur pour la lignée : id, week, age.
+var trophies: Array = []
+## Combats et missions terminés.
+var steps: int = 0
 
 var _c: Dictionary = Data.balance.career
 var _time: Dictionary = Data.balance.time
@@ -71,6 +81,11 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	new_world.refresh()
 	career._note_progress()
 	career.refresh_offers()
+	if past.is_empty():
+		new_world.report("debut_player", b, null, {"n": int(career.age())})
+	else:
+		new_world.report("debut_heir", b, null, {"n": int(career.age()), "b": past[-1].name})
+	Life.award(career)
 	return career
 
 
@@ -301,6 +316,9 @@ func buy(stat: int) -> bool:
 		return false
 	money -= cost
 	gear[stat] += 1
+	# Seul un matériel complet peut valoir un trophée.
+	if upgrade_cost(stat) < 0.0:
+		Life.award(self)
 	return true
 
 
@@ -579,6 +597,7 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	var words: String = taunt(foe.id)
 	var tally: PackedInt32Array = score(foe.id)
 	var was_rival: bool = is_rival(foe.id)
+	var payback: bool = met.has(foe.id) and met[foe.id].ko and not met[foe.id].won
 	var held: int = player.belt
 	var before: int = world.rank_nation(player)
 	var world_before: int = world.rank_world(player)
@@ -601,8 +620,8 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 			titles_won[world.belts[offer.belt].scope] += 1
 		world.settle_title(offer.belt, player if won else foe, foe if won else player)
 	elif not offer.fair:
-		world.add_news("player", ("%s bat %s" if won else "%s s'incline face à %s") % [player.full_name(), foe.full_name()]
-			+ (" avant la limite." if ko else " aux points."), player, foe)
+		var key: String = ("player_win" if won else "player_loss") + ("_ko" if ko else "")
+		world.report("player_upset" if won and offer.chance < _c.upset_chance else key, player, foe)
 	# Une ceinture supérieure libère l'ancienne.
 	var given_up: String = world.belts[held].of if title == "won" and held >= 0 else ""
 	var now_held: int = player.belt
@@ -621,6 +640,8 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 		weeks += int(_c.weeks_ko)
 	recovery /= tempo(prestige())
 	_pass_weeks(weeks)
+	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won), "ko_won": int(ko and won), "ko_lost": int(knocked_out),
+		"underdog": 1.0 - offer.chance, "payback": int(payback)})
 	refresh_offers()
 	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
 		"advice": reasons.advice, "rank_before": before, "rank_after": after,
@@ -689,6 +710,7 @@ func _end_shift() -> void:
 	shifts += 1
 	money += shift_pay
 	shift_ended.emit(shift_pay, job_index() > before)
+	Life.step(self, {"work": 1})
 
 
 # --- Fin de carrière ---------------------------------------------------------
@@ -706,7 +728,10 @@ func heritage_points() -> float:
 func retire() -> Dictionary:
 	var entry: Dictionary = {"name": player.full_name(), "record": player.record(), "age": int(age()),
 		"titles": titles_won.duplicate(), "best_nation": best_nation_rank, "best_world": best_world_rank,
-		"nemesis": nemesis().duplicate()}
+		"nemesis": nemesis().duplicate(), "look": look, "country": player.country, "style": player.style,
+		"wins": player.wins, "losses": player.losses, "kos": player.kos, "shifts": shifts,
+		"from": player.birth_week + int(_time.start_age * _time.weeks_per_year), "to": world.week,
+		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self)}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
 	var gained: float = heritage_points()
@@ -722,7 +747,8 @@ func to_dict() -> Dictionary:
 		"training": training, "held": held, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
-		"lineage": lineage, "popularity": true, "prestige": true, "offers": offers.map(_pack_offer)}
+		"lineage": lineage, "popularity": true, "prestige": true, "offers": offers.map(_pack_offer),
+		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps}
 
 
 ## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
@@ -787,6 +813,14 @@ static func from_dict(d: Dictionary) -> Career:
 	if not d.get("popularity", false) or career.world.redealt:
 		career.refresh_offers()
 	career._update_chances()
+	career.cards = d.get("cards", [])
+	career.journal = d.get("journal", [])
+	career.trophies = d.get("trophies", [])
+	career.steps = d.get("steps", 0)
+	if d.has("told"):
+		career.told = d.told
+	else:
+		Life.catch_up(career)
 	return career
 
 

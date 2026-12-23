@@ -27,6 +27,9 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Public : `Spectator` dessine une personne, `FightView` remplit les gradins. Un calque de centaines de formes se dessine entre `Press.gather()` et `Press.release(ci)`, en un seul envoi : seulement `Press.fill`, `flat`, `outline`, `shade` et `box` entre les deux, jamais `draw_*`.
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
 - Rivaux : le bilan est dans `Career.met`, les seuils et les répliques dans `data/rivals.json`. `World.followed` ne sert qu'à la gazette.
+- Gazette : `World.report(genre, a, b, mots)`, phrases dans `data/news.json`. Elle ne touche jamais au hasard du monde (`world.rng`).
+- Événements, étapes et trophées : `data/life.json`, règles dans `scripts/sim/life.gd`. Une condition (`when`) compare un fait de `Life.facts` à un minimum. Aucun choix demandé au joueur. Les `money` doivent s'annuler à peu près (contrôlé par les tests). Un nouveau `art` ou `shape` se dessine dans `scripts/ui/prop_art.gd`.
+- La lignée est la liste des `entry` de `Career.retire()`. Les plus anciennes n'ont pas tous les champs : les lire par `TrophyTab.family` ou `Life.tally`.
 - Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
 
 ## Commandes
@@ -45,4 +48,5 @@ node tools/check_web.js build/web build/web.png                      # essai de 
 Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_training.gd -- build/shots [stat] [palier]`
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
+Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --script res://tools/shots_life.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`
