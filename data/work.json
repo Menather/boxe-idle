@@ -1,12 +1,12 @@
 {
   "jobs": [
-    {"name": "Porteur de cartons", "load": "carton", "shifts": 0, "share": 0.16, "seconds": 90, "text": "Il est écrit « fragile ». Toi aussi, au début."},
-    {"name": "Porteur de fauteuils", "load": "fauteuil", "shifts": 1, "share": 0.21, "seconds": 100, "text": "Interdiction de s'asseoir dedans. Tu as demandé."},
-    {"name": "Dompteur de frigos", "load": "frigo", "shifts": 3, "share": 0.27, "seconds": 110, "text": "Personne n'avait pensé à le vider."},
-    {"name": "Porteur d'armoires normandes", "load": "armoire", "shifts": 6, "share": 0.34, "seconds": 120, "text": "Cent kilos de chêne et un escalier en colimaçon."},
-    {"name": "Spécialiste du piano droit", "load": "piano", "shifts": 10, "share": 0.41, "seconds": 130, "text": "Cinquième étage. Le client joue du triangle, maintenant."},
-    {"name": "Porteur de coffres-forts", "load": "coffre", "shifts": 15, "share": 0.49, "seconds": 140, "text": "Le client est pressé et porte un bas sur la tête."},
-    {"name": "Déménageur de musées", "load": "statue", "shifts": 21, "share": 0.57, "seconds": 150, "text": "Il lui manquait déjà les bras. Tu le jures."},
-    {"name": "Légende du déménagement", "load": "voiture", "shifts": 28, "share": 0.66, "seconds": 160, "text": "Le client a perdu les clés. Pas grave."}
+    {"name": "Porteur de cartons", "load": "carton", "shifts": 0, "share": 0.16, "max": 2200, "seconds": 90, "text": "Il est écrit « fragile ». Toi aussi, au début."},
+    {"name": "Porteur de fauteuils", "load": "fauteuil", "shifts": 1, "share": 0.21, "max": 2600, "seconds": 100, "text": "Interdiction de s'asseoir dedans. Tu as demandé."},
+    {"name": "Dompteur de frigos", "load": "frigo", "shifts": 3, "share": 0.27, "max": 3000, "seconds": 110, "text": "Personne n'avait pensé à le vider."},
+    {"name": "Porteur d'armoires normandes", "load": "armoire", "shifts": 6, "share": 0.34, "max": 3400, "seconds": 120, "text": "Cent kilos de chêne et un escalier en colimaçon."},
+    {"name": "Spécialiste du piano droit", "load": "piano", "shifts": 10, "share": 0.41, "max": 3800, "seconds": 130, "text": "Cinquième étage. Le client joue du triangle, maintenant."},
+    {"name": "Porteur de coffres-forts", "load": "coffre", "shifts": 15, "share": 0.49, "max": 4200, "seconds": 140, "text": "Le client est pressé et porte un bas sur la tête."},
+    {"name": "Déménageur de musées", "load": "statue", "shifts": 21, "share": 0.57, "max": 4600, "seconds": 150, "text": "Il lui manquait déjà les bras. Tu le jures."},
+    {"name": "Légende du déménagement", "load": "voiture", "shifts": 28, "share": 0.66, "max": 5000, "seconds": 160, "text": "Le client a perdu les clés. Pas grave."}
   ]
 }

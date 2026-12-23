@@ -10,7 +10,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - `data/*.json` porte tout l'équilibrage et les textes de contenu : aucune valeur de jeu dans le code.
 - `scripts/sim/` ne connaît pas l'interface. L'interface et le joueur automatique n'agissent que par les fonctions publiques de `Career`.
 - Deux horloges dans `Career` : `live()` en temps réel (entraînement, récupération), le calendrier seulement dans `fight()` et `work()`.
-- Toucher aux prix, aux bourses ou à la paie (`career.work`, `data/work.json`) impose de comparer les stratégies `farm`, `equilibre`, `risque` et `travail` : aucune ne doit dominer. La paie reste entre un combat facile et un combat à moins de 50 %. `expert` doit parfois être champion du monde en première carrière, `moyen presse` jamais.
+- Toucher aux prix, aux bourses ou à la paie (`career.work`, `data/work.json`) impose de comparer les stratégies `farm`, `equilibre`, `risque` et `travail` : aucune ne doit dominer. La paie reste entre un combat facile et un combat à moins de 50 %, sans dépasser le `max` du grade (5 000 € au dernier). `expert` doit parfois être champion du monde en première carrière, `moyen presse` jamais.
 - Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
 - Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`, les mêmes partout (`data/palette.json`) : jaune, orange, rouge et brun, jamais de couleur froide ni de palette par palier. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
