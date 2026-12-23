@@ -9,6 +9,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 
 - `data/*.json` porte tout l'équilibrage et les textes de contenu : aucune valeur de jeu dans le code.
 - `scripts/sim/` ne connaît pas l'interface. L'interface et le joueur automatique n'agissent que par les fonctions publiques de `Career`.
+- Deux horloges dans `Career` : `live()` en temps réel (entraînement, récupération), le calendrier seulement dans `fight()`.
+- Toucher aux prix ou aux bourses impose de comparer les stratégies `farm`, `equilibre` et `risque` : aucune ne doit dominer.
 - Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
@@ -19,7 +21,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 godot --headless --path . --import                                   # une fois après un clone
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
-godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 attention=1   # joueur automatique ; proto pour le prototype
+godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, presse, proto
 mkdir -p build/web build/windows
 godot --headless --path . --export-release Web build/web/index.html
 godot --headless --path . --export-release Windows build/windows/boxe-idle.exe

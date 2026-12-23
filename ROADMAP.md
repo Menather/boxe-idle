@@ -1,6 +1,6 @@
 # Feuille de route
 
-## Jalon 1 : prototype (livré, en attente de retour)
+## Jalon 1 : prototype (livré)
 
 - [x] GDD, feuille de route, équilibrage dans `data/`
 - [x] Simulation du monde sans interface, vérifiée sur 50 ans
@@ -8,6 +8,11 @@
 - [x] Prototype : création, force et vitesse, deux paliers, combats, classement national, mode accéléré
 
 Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, titres continental et mondial, historique des ceintures.
+
+## Jalon 1 bis : retour du directeur créatif
+
+- [x] Calendrier par combats, argent limitant, difficulté revue
+- [ ] Nouveau style visuel, à choisir parmi des propositions
 
 ## Jalon 2 : la carrière complète (proposition)
 

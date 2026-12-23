@@ -59,21 +59,26 @@ func _run() -> void:
 	view.skip()
 	await _shot("resume")
 	main.screen.closed.emit()
-	career.money = 2000
-	career.advance(30)
-	career.buy(0)
+	await _shot("camp_apres_combat")
+	main.screen.show_tab(1)
+	await _shot("combats_apres")
+	career.money = 20000
+	career.live(3000)
+	while career.tier(0) < 2 and career.buy(0):
+		pass
 	career.train(0)
 	main.show_camp()
 	for i in 5:
 		await _wait(0.32)
 		await _shot("force2_%d" % i)
-	career.buy(1)
+	while career.tier(1) < 2 and career.buy(1):
+		pass
 	career.train(1)
 	main.show_camp("Pendant ton absence : +12 en vitesse")
 	for i in 4:
 		await _wait(0.27)
 		await _shot("vitesse2_%d" % i)
-	career.recovery = 3.0
+	career.recovery = 95.0
 	main.screen.show_tab(2)
 	await _wait(0.3)
 	await _shot("classement")

@@ -86,8 +86,8 @@ func _show_summary() -> void:
 		rank += " (%s%d place%s)" % ["+" if move > 0 else "", move, "s" if absi(move) > 1 else ""]
 	column.add_child(Poster.title(rank, 24))
 	column.add_child(Poster.title("Bourse : %s" % Poster.money(outcome.purse), 24))
-	var minutes: int = int(ceilf(outcome.recovery * Data.balance.time.seconds_per_week / 60.0))
-	column.add_child(Poster.title("Récupération : %d min" % minutes, 24))
+	column.add_child(Poster.title("%d semaines ont passé" % outcome.weeks, 24))
+	column.add_child(Poster.text("Récupération : %s. Tu as %d ans." % [Poster.duration(career.recovery), int(career.age())], 17, true))
 	var back: Button = Poster.button("Retour au camp", func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
 	column.add_child(back)

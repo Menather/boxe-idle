@@ -32,7 +32,7 @@ func _ready() -> void:
 	column.add_child(Poster.title(entry.record, 30))
 	column.add_child(Poster.title("Meilleur rang national : n° %d" % entry.best_nation, 30))
 	column.add_child(Poster.title("Titres nationaux gagnés : %d" % entry.titles.nation, 30))
-	column.add_child(Poster.text("Il devient entraîneur. Son élève apprendra plus vite, partira de plus haut et trouvera un billet dans ses gants.", 18, true))
+	column.add_child(Poster.text("Il devient entraîneur. Son élève apprendra plus vite, héritera de vieux matériel et paiera le reste au prix des copains.", 18, true))
 	var next: Button = Poster.button("Former le suivant", func() -> void: next_requested.emit(), true)
 	next.custom_minimum_size.y = 64
 	column.add_child(next)
