@@ -12,7 +12,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 ## Jalon 1 bis : retour du directeur créatif
 
 - [x] Calendrier par combats, argent limitant, difficulté revue
-- [ ] Nouveau style visuel, à choisir parmi des propositions
+- [x] Nouveau style visuel : affiche lithographiée, sur tous les écrans
 
 ## Jalon 2 : la carrière complète (proposition)
 

@@ -13,6 +13,9 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Toucher aux prix ou aux bourses impose de comparer les stratégies `farm`, `equilibre` et `risque` : aucune ne doit dominer. `expert` doit parfois être champion du monde en première carrière, `moyen presse` jamais.
 - Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
+- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
+- Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
+- Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans.
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
 
 ## Commandes

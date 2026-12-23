@@ -94,19 +94,21 @@ static func flat(ci: CanvasItem, poly: PackedVector2Array, color: Color) -> void
 
 ## Forme modelée. k : échelle de l'ombre. light : 1 lumière à droite, -1 à gauche.
 static func form(ci: CanvasItem, poly: PackedVector2Array, color: Color, colors: Poster, k: float = 0.7, light: float = 1.0) -> void:
-	outline(ci, Transform2D(0.0, Vector2(0.7, 1.1) * k) * poly, colors.ink, 5.0 * maxf(k, 0.5))
-	flat(ci, poly, color)
+	fill(ci, poly, color)
 	if color == colors.ink:
 		shade(ci, poly, colors.paper, Vector2(-light * 4.5, 3.0) * k)
-		return
-	shade(ci, poly, dots(colors.ink if color == colors.main else colors.main, 0.42), Vector2(17 * light, -9) * k)
-	shade(ci, poly, colors.ink, Vector2(8 * light, -5) * k)
+	else:
+		shade(ci, poly, dots(colors.ink if color == colors.main else colors.main, 0.42), Vector2(17 * light, -9) * k)
+		shade(ci, poly, colors.ink, Vector2(8 * light, -5) * k)
+	# Le trait passe en dernier : il lisse aussi le bord des aplats.
+	outline(ci, Transform2D(0.0, Vector2(0.5, 0.9) * k) * poly, colors.ink, 4.0 * maxf(k, 0.5))
 
 
 ## Croissant de la forme, du côté opposé à `by`.
 static func shade(ci: CanvasItem, poly: PackedVector2Array, color: Color, by: Vector2) -> void:
 	for q: PackedVector2Array in Geometry2D.clip_polygons(poly, Transform2D(0.0, by) * poly):
-		fill(ci, q, color)
+		if q.size() > 2:
+			fill(ci, q, color)
 
 
 static func rays(ci: CanvasItem, at: Vector2, n: int, color: Color, turn: float = 0.05, reach: float = 1500.0) -> void:
