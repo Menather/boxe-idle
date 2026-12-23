@@ -1,8 +1,6 @@
 class_name SettingsPanel
-extends Control
+extends Modal
 ## Réglages du son, par-dessus n'importe quel écran. Échap ouvre et ferme, M coupe tout.
-
-var colors: Poster
 
 var _mute: Button
 var _background: Button
@@ -17,26 +15,7 @@ static func button() -> Button:
 	return b
 
 
-func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var veil: ColorRect = ColorRect.new()
-	veil.color = Color(colors.ink, 0.72)
-	veil.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	veil.gui_input.connect(func(event: InputEvent) -> void:
-		if event is InputEventMouseButton and event.pressed:
-			queue_free())
-	add_child(veil)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = 620
-	panel.add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.ink, 6, 30))
-	center.add_child(panel)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 16)
-	panel.add_child(column)
+func _fill(column: VBoxContainer) -> void:
 	column.add_child(Poster.title("Le son", 54, colors.main))
 	for bus in Sound.BUSES:
 		column.add_child(_volume_row(bus))

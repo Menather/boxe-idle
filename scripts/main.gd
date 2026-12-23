@@ -23,7 +23,9 @@ var _warmup_left: int = 0
 var _coach: float = 0.0
 var _lineage: Array = []
 var _ear: Ear = Ear.new()
-var _settings: SettingsPanel
+## Panneau ouvert par-dessus l'écran : réglages du son ou du mode auto.
+var _modal: Modal
+var _auto: AutoMode
 
 
 func _ready() -> void:
@@ -51,8 +53,8 @@ func _ready() -> void:
 func _show(next: Control) -> void:
 	if screen != null:
 		screen.queue_free()
-	if is_instance_valid(_settings):
-		_settings.queue_free()
+	if is_instance_valid(_modal):
+		_modal.queue_free()
 	screen = next
 	add_child(screen)
 	print("SCREEN ", next.get_script().get_global_name())
@@ -69,6 +71,7 @@ func show_title() -> void:
 	title.new_requested.connect(func() -> void:
 		_coach = 0.0
 		_lineage = []
+		_auto = null
 		_prepare_world()
 		show_create())
 	_show(title)
@@ -91,7 +94,7 @@ func show_create(notice: String = "") -> void:
 
 
 func start_career(identity: Dictionary) -> void:
-	career = Career.start(_world, identity, _coach, _lineage)
+	career = Career.start(_world, identity, _coach, _lineage, _auto)
 	_world = null
 	_tab = 0
 	show_camp()
@@ -103,6 +106,7 @@ func load_career() -> void:
 	if data.is_empty():
 		_coach = 0.0
 		_lineage = []
+		_auto = null
 		_prepare_world()
 		show_create("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais.")
 		return
@@ -122,6 +126,7 @@ func show_camp(notice: String = "") -> void:
 	camp.work_requested.connect(start_work)
 	camp.retire_requested.connect(retire)
 	_show(camp)
+	_announce_unlock()
 
 
 func start_fight(offer: Dictionary) -> void:
@@ -137,7 +142,9 @@ func start_fight(offer: Dictionary) -> void:
 	fight.foe_look.skin = 1
 	var known: int = career.popularity_level()
 	fight.outcome = career.fight(offer)
-	fight.closed.connect(show_camp.bind(_popularity_news(known)))
+	if career.auto.is_running(career):
+		fight.auto_close = Data.balance.auto.summary_seconds
+	fight.closed.connect(show_camp.bind(_popularity_news(known)), CONNECT_ONE_SHOT)
 	save()
 	_show(fight)
 
@@ -165,6 +172,7 @@ func retire() -> void:
 	var end: Dictionary = career.retire()
 	_coach = end.coach
 	_lineage = end.lineage
+	_auto = end.auto
 	_world = career.world
 	_warmup_left = 0
 	career = null
@@ -178,12 +186,40 @@ func retire() -> void:
 
 ## Réglages du son, ouverts par un bouton « Son » ou par Échap.
 func toggle_settings() -> void:
-	if is_instance_valid(_settings) and not _settings.is_queued_for_deletion():
-		_settings.queue_free()
+	if _has_modal():
+		_modal.queue_free()
 		return
-	_settings = SettingsPanel.new()
-	_settings.colors = colors
-	add_child(_settings)
+	_open(SettingsPanel.new())
+
+
+## Réglages du mode auto, ouverts par la roue crantée. news : ce qui vient d'être débloqué.
+func open_auto_settings(news: String = "") -> void:
+	var panel: AutoPanel = AutoPanel.new()
+	panel.career = career
+	panel.news = news
+	_open(panel)
+
+
+func _has_modal() -> bool:
+	return is_instance_valid(_modal) and not _modal.is_queued_for_deletion()
+
+
+func _open(panel: Modal) -> void:
+	if _has_modal():
+		_modal.queue_free()
+	_modal = panel
+	_modal.colors = colors
+	add_child(_modal)
+
+
+## Un prestige vient d'ouvrir le mode auto ou ses achats : une annonce, une seule fois.
+func _announce_unlock() -> void:
+	var news: String = career.auto.news(career)
+	if news == "":
+		return
+	career.auto.announced = career.prestige()
+	open_auto_settings(news)
+	Sound.play("trophee")
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -193,8 +229,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		toggle_settings()
 	elif event.keycode == KEY_M:
 		Sound.node().set_muted(not Sound.node().muted)
-		if is_instance_valid(_settings):
-			_settings.refresh()
+		if _has_modal() and _modal is SettingsPanel:
+			_modal.refresh()
 
 
 func _remember_camp() -> void:
@@ -206,7 +242,7 @@ func _remember_camp() -> void:
 
 func _process(delta: float) -> void:
 	# Les réglages se lisent au propre, même par-dessus une affiche.
-	var area: Rect2 = Rect2() if is_instance_valid(_settings) else screen.picture()
+	var area: Rect2 = Rect2() if is_instance_valid(_modal) else screen.picture()
 	_print.set_shader_parameter("picture", Vector4(area.position.x / size.x, area.position.y / size.y, area.end.x / size.x, area.end.y / size.y))
 	Sound.mood(Ear.mood_of(screen), Sound.data.fight.music_db if screen is FightScreen else 0.0)
 	if screen is CreateScreen:
@@ -217,12 +253,14 @@ func _process(delta: float) -> void:
 	_since_save += delta
 	if _since_save > Data.balance.time.autosave_seconds:
 		save()
-	if not screen is CampScreen:
-		_last_seen = Time.get_unix_time_from_system()
-		return
 	var now: float = Time.get_unix_time_from_system()
 	var gap: float = now - _last_seen
 	_last_seen = now
+	if not screen is CampScreen:
+		# En auto, on s'absente aussi pendant un combat : rien ne doit être perdu.
+		if gap > SLEEP_GAP:
+			career.live_offline(gap)
+		return
 	if gap > SLEEP_GAP:
 		_remember_camp()
 		show_camp(_catch_up(gap))
@@ -231,6 +269,20 @@ func _process(delta: float) -> void:
 	_ear.follow(career)
 	if career.is_finished():
 		retire()
+		return
+	_play_auto(delta)
+
+
+## Le mode auto agit au camp, en vraies secondes, et attend qu'un panneau ouvert se referme.
+func _play_auto(delta: float) -> void:
+	if _has_modal():
+		return
+	var bought: int = career.auto.shop(career, delta)
+	if bought >= 0 and screen.notice == "":
+		screen.announce("Achat auto : %s" % career.gear_name(bought))
+	var offer: Dictionary = career.auto.next_fight(career, delta)
+	if not offer.is_empty():
+		start_fight(offer)
 
 
 ## Prépare le monde par tranches courtes, sans figer l'écran de création.

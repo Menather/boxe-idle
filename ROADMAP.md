@@ -66,8 +66,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Actualités plus variées, événements de carrière
 - [x] Lignée des boxeurs et salle des trophées
 
-## Jalon 3 bis : retour du directeur créatif
+## Jalon 3 bis : retouches du directeur créatif
 
+- [x] Mode auto des combats après deux retraites, achats automatiques après quatre
+- [x] « Tout passer » quand plusieurs cartes attendent
 - [x] Titres fêtés en images : drapeau du pays, ceinture continentale, ceinture mondiale
 - [x] Nom définitif, One Round at a Time, et son slogan
 

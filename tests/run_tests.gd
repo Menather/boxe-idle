@@ -847,6 +847,120 @@ func test_ecrans() -> void:
 	await process_frame
 	_check(main.screen is CreateScreen and main.screen.notice != "", "une ancienne sauvegarde mène à une création expliquée")
 	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+
+
+func test_mode_auto() -> void:
+	var world: World = _world(8, 520)
+	var second: Career = Career.start(world, _identity(), 0.0, [_ancestor()])
+	second.auto.launch()
+	_check(not second.auto.is_running(second) and second.auto.news(second) == "", "pas de mode auto après une seule retraite")
+	world.retire(second.player)
+	var third: Career = Career.start(world, _identity(), 0.0, [_ancestor(), _ancestor()])
+	var auto: AutoMode = third.auto
+	_check(auto.news(third) == "fights" and not auto.on, "deux retraites débloquent les combats, à l'arrêt")
+	for offer in third.offers:
+		offer.chance = 0.5
+		offer.belt = -1
+	third.offers[0].chance = 0.595
+	third.offers[0].purse = 100.0
+	third.offers[1].chance = 0.9
+	third.offers[1].purse = 50.0
+	_check(auto.pick(third) == third.offers[0], "60 % affichés passent une barre à 60 %, et la grosse bourse l'emporte")
+	third.offers[1].belt = 0
+	_check(auto.pick(third) == third.offers[1], "un titre passe avant l'argent")
+	third.offers[1].belt = -1
+	_check(auto.next_fight(third, 60.0).is_empty(), "en pause, rien ne part")
+	auto.launch()
+	auto.rest()
+	_check(auto.next_fight(third, 14.9).is_empty() and not auto.next_fight(third, 0.2).is_empty(), "15 secondes entre deux combats")
+	third.recovery = 5.0
+	_check(auto.next_fight(third, 60.0).is_empty(), "jamais sans avoir récupéré")
+	third.recovery = 0.0
+	auto.patient = true
+	_check(auto.next_fight(third, 60.0).is_empty(), "patient, il finit l'entraînement d'abord")
+	auto.patient = false
+	auto.chance = 95
+	_check(auto.next_fight(third, 60.0).is_empty(), "aucune affiche au-dessus de la barre : il attend")
+	auto.shift_chance(1)
+	var top: int = auto.chance
+	auto.shift_chance(-100)
+	_check(top == 95 and auto.chance == 20, "la barre reste dans ses bornes")
+	auto.buying = true
+	third.money = 1e5
+	_check(auto.shop(third, 60.0) < 0, "pas d'achat automatique avant quatre retraites")
+	auto.wait = 0.0
+	third.fight(third.offers[0], false)
+	_check(auto.wait == Data.balance.auto.pause_seconds, "le compte à rebours repart après un combat")
+
+	auto.announced = 2
+	third.recovery = 0.0
+	var saved: Career = Career.from_dict(bytes_to_var(var_to_bytes(third.to_dict())))
+	_check(saved.auto.to_dict() == auto.to_dict(), "les réglages sont sauvegardés")
+	var end: Dictionary = third.retire()
+	var past: Array = [_ancestor(), _ancestor(), _ancestor(), _ancestor()]
+	var fifth: Career = Career.start(world, _identity(), 0.0, past, end.auto)
+	_check(fifth.auto.on and fifth.auto.chance == 20 and fifth.auto.news(fifth) == "buy", "le boxeur suivant les garde, et débloque les achats")
+	fifth.money = fifth.upgrade_cost(fifth.cheapest_upgrade())
+	var bought: int = fifth.auto.shop(fifth, 60.0)
+	_check(bought >= 0 and fifth.gear[bought] > 0 and fifth.money < 1.0, "il achète le moins cher")
+	_check(fifth.auto.shop(fifth, 60.0) < 0, "sans argent, il n'achète rien")
+	fifth.auto.pause()
+	fifth.money = 1e5
+	_check(fifth.auto.shop(fifth, 60.0) < 0, "en pause, il n'achète rien")
+	var old: Dictionary = bytes_to_var(var_to_bytes(fifth.to_dict()))
+	old.erase("auto")
+	var restored: Career = Career.from_dict(old)
+	_check(not restored.auto.on and restored.auto.news(restored) == "fights", "une ancienne sauvegarde reçoit le mode auto, en pause")
+
+
+func test_ecrans_auto() -> void:
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var world: World = _world(9, 520)
+	main.career = Career.start(world, _identity(), 0.0, [_ancestor()])
+	main.show_camp()
+	await process_frame
+	_check(main.screen._auto.disabled and main.screen._auto_gear.disabled and main.screen._auto.tooltip_text.contains("2 fois"),
+		"boutons grisés, avec l'info-bulle")
+	world.retire(main.career.player)
+	main.career = Career.start(world, _identity(), 0.0, [_ancestor(), _ancestor()])
+	var career: Career = main.career
+	main.show_camp()
+	await process_frame
+	_check(main._modal is AutoPanel and main._modal.news == "fights" and not main.screen._auto.disabled, "le déblocage s'annonce")
+	career.auto.launch()
+	career.auto.wait = 0.0
+	career.auto.chance = 20
+	career.offers[0].chance = 0.9
+	await process_frame
+	_check(main.screen is CampScreen, "un panneau ouvert retient l'auto")
+	main._modal.queue_free()
+	await process_frame
+	await process_frame
+	_check(main.screen is FightScreen and main.screen.auto_close > 0.0, "l'auto lance le combat")
+	main.screen.auto_close = 0.05
+	main.screen._skip()
+	await process_frame
+	if main.screen is FightScreen and not main.screen._view._done:
+		main.screen._skip()
+	await create_timer(0.3).timeout
+	_check(main.screen is CampScreen and career.recovery > 0.0, "le résumé se referme seul")
+	_check(not main._has_modal(), "le déblocage ne s'annonce qu'une fois")
+	career.cards.clear()
+	for i in 3:
+		Life._show(career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})
+	if main.screen._card != null:
+		main.screen._clear_card()
+	await process_frame
+	await process_frame
+	main.screen._card.all_closed.emit()
+	await process_frame
+	_check(career.cards.is_empty() and main.screen._card == null, "tout passer range toutes les cartes")
+	main.queue_free()
+	await process_frame
 	DirAccess.remove_absolute(SaveGame.path)
 
 

@@ -92,7 +92,7 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 ## La vie autour du ring
 
 - Après un combat ou une mission, une fois sur trois environ, un imprévu : une carte illustrée se pose sur l'affiche du camp. Une lettre de Roger, un vase cassé, un conseil de l'ancien boxeur devenu entraîneur.
-- Aucun choix à faire : les seules décisions du joueur restent l'adversaire, la stat et le matériel. La carte raconte, l'effet est déjà appliqué, on la range quand on veut.
+- Aucun choix à faire : les seules décisions du joueur restent l'adversaire, la stat et le matériel. La carte raconte, l'effet est déjà appliqué, on la range quand on veut. Quand plusieurs attendent, « Tout passer » les range d'un coup.
 - Les effets sont petits : moins d'un tiers de paie, un peu de popularité, une récupération plus courte ou plus longue, quelques minutes d'entraînement. Gains et pertes d'argent s'annulent à peu près.
 - Les imprévus dépendent de la situation (célébrité, âge, ceinture, rivaux, défaites de suite, lignée), et ceux que la lignée n'a pas encore vus passent d'abord.
 - Quatorze étapes marquent chaque carrière : première victoire, premier K.-O. subi, premier autographe, trente ans, titres.
@@ -104,6 +104,27 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 - Un trophée se gagne une fois pour toute la lignée, porte le nom de celui qui l'a rapporté et n'a aucun effet sur le jeu.
 - La lignée montre chaque ancien : portrait, pays, bilan, ceintures, grand rival, mot de la fin et carnet.
 - L'ancien boxeur reste présent : la gazette l'annonce dans le coin de son élève, et il a ses propres imprévus.
+
+## Mode auto
+
+Demandé par le directeur créatif pour que la lignée finisse par se gérer presque seule.
+
+- Débloqué après deux retraites : un bouton « Lancer l'auto » sous l'affiche du camp, sur tous les onglets, et une roue crantée pour les réglages. Avant, les deux sont grisés et leur info-bulle dit pourquoi. Une annonce fête le déblocage, une seule fois.
+- Le joueur fixe les chances minimales, de 20 à 95 %. L'auto prend un titre d'abord, sinon la plus grosse bourse parmi les affiches qui passent la barre. Si aucune ne passe, il attend et le dit.
+- Entre deux combats : 15 vraies secondes au moins, et le temps de récupérer. Le résumé du combat se referme seul au bout de 8 secondes.
+- « S'entraîner d'abord » fait attendre que toutes les stats soient au plafond. Sans cela, l'auto combat dès qu'il a récupéré et la carrière plafonne : c'est le vrai choix du mode.
+- Après quatre retraites, il peut aussi acheter le matériel, toujours le moins cher.
+- Il ne travaille jamais à la place du joueur, et ne combat que jeu ouvert. Les réglages passent d'un boxeur au suivant.
+
+Mesures (`sim_careers.gd` avec `auto=`, `equilibre`, 2 lignées), titres mondiaux gagnés par les 4e, 5e et 6e boxeurs, sur 6 carrières :
+
+| Chances minimales | S'entraîner d'abord | Sans attendre |
+| --- | --- | --- |
+| 40 % | 5 | 0 |
+| 60 % | 4 | 0 |
+| 80 % | 4 | 0 |
+
+À la main, le même joueur en gagne 6 sur 6 : l'auto repose, il ne remplace pas un bon joueur.
 
 ## Travail
 

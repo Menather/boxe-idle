@@ -1,0 +1,127 @@
+class_name AutoMode
+extends RefCounted
+## Mode auto : enchaîne les combats, et plus tard les achats, à la place du joueur. Réglages
+## gardés d'un boxeur à l'autre ; nombres dans balance.json > auto. Une seconde est ici une
+## vraie seconde : ni le rythme de la lignée ni la vitesse de test ne la raccourcissent.
+
+var on: bool = false
+## Chances minimales pour accepter un combat, en pour cent.
+var chance: int = int(Data.balance.auto.chance.start)
+var buying: bool = false
+## Attend que toutes les stats soient au plafond du matériel avant de combattre.
+var patient: bool = false
+## Retraites déjà fêtées par une annonce de déblocage.
+var announced: int = 0
+## Secondes avant que l'auto ait le droit de lancer un combat.
+var wait: float = 0.0
+
+var _shop_wait: float = 0.0
+
+
+static func fights_unlocked(career: Career) -> bool:
+	return career.prestige() >= int(Data.balance.auto.fights_from_prestige)
+
+
+static func buying_unlocked(career: Career) -> bool:
+	return career.prestige() >= int(Data.balance.auto.buy_from_prestige)
+
+
+func is_running(career: Career) -> bool:
+	return on and fights_unlocked(career)
+
+
+func is_buying(career: Career) -> bool:
+	return is_running(career) and buying and buying_unlocked(career)
+
+
+func launch() -> void:
+	on = true
+	wait = Data.balance.auto.launch_seconds
+
+
+func pause() -> void:
+	on = false
+
+
+## Laisse au joueur le temps de dépenser ce qu'il vient de gagner.
+func rest() -> void:
+	wait = Data.balance.auto.pause_seconds
+	_shop_wait = Data.balance.auto.buy_seconds
+
+
+## Monte ou descend la barre d'un cran.
+func shift_chance(steps: int) -> void:
+	var c: Dictionary = Data.balance.auto.chance
+	chance = clampi(chance + steps * int(c.step), int(c.min), int(c.max))
+
+
+## Compare le nombre affiché : 60 % à l'écran passe une barre à 60 %.
+func accepts(offer: Dictionary) -> bool:
+	return roundi(offer.chance * 100.0) >= chance
+
+
+## Le combat que l'auto choisirait : un titre d'abord, puis la plus grosse bourse. Vide si
+## aucune affiche ne passe la barre.
+func pick(career: Career) -> Dictionary:
+	var best: Dictionary = {}
+	for offer in career.offers:
+		if not accepts(offer):
+			continue
+		var title: bool = offer.belt >= 0
+		if best.is_empty() or (title and best.belt < 0) or (title == (best.belt >= 0) and offer.purse > best.purse):
+			best = offer
+	return best
+
+
+## Vrai quand le combat attend la fin de l'entraînement.
+func is_training(career: Career) -> bool:
+	return patient and not career.all_capped()
+
+
+## Vrai s'il ne manque plus que du repos pour lancer un combat.
+func is_ready(career: Career) -> bool:
+	return not is_training(career) and not pick(career).is_empty()
+
+
+## Fait passer le temps du camp. Renvoie le combat à lancer, ou un dictionnaire vide.
+func next_fight(career: Career, seconds: float) -> Dictionary:
+	if not is_running(career):
+		return {}
+	wait = maxf(0.0, wait - seconds)
+	return pick(career) if wait <= 0.0 and career.can_fight() and not is_training(career) else {}
+
+
+## Achète le niveau suivant le moins cher, un à la fois. Renvoie la stat équipée, ou -1.
+func shop(career: Career, seconds: float) -> int:
+	if not is_buying(career):
+		return -1
+	_shop_wait -= seconds
+	if _shop_wait > 0.0:
+		return -1
+	_shop_wait = Data.balance.auto.buy_seconds
+	var stat: int = career.cheapest_upgrade()
+	return stat if stat >= 0 and career.buy(stat) else -1
+
+
+## Ce qui vient d'être débloqué et n'a pas encore été annoncé : « fights », « buy » ou rien.
+func news(career: Career) -> String:
+	if fights_unlocked(career) and announced < int(Data.balance.auto.fights_from_prestige):
+		return "fights"
+	if buying_unlocked(career) and announced < int(Data.balance.auto.buy_from_prestige):
+		return "buy"
+	return ""
+
+
+func to_dict() -> Dictionary:
+	return {"on": on, "chance": chance, "buying": buying, "patient": patient, "announced": announced}
+
+
+static func from_dict(d: Dictionary) -> AutoMode:
+	var auto: AutoMode = AutoMode.new()
+	auto.on = d.get("on", false)
+	auto.chance = d.get("chance", auto.chance)
+	auto.buying = d.get("buying", false)
+	auto.patient = d.get("patient", false)
+	auto.announced = d.get("announced", 0)
+	auto.rest()
+	return auto

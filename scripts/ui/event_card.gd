@@ -4,6 +4,8 @@ extends PanelContainer
 ## appliqué, il n'y a rien à choisir : on la range quand on l'a lue.
 
 signal closed
+## Ranger celle-ci et toutes celles qui attendent.
+signal all_closed
 
 var card: Dictionary
 var colors: Poster
@@ -45,6 +47,10 @@ func _ready() -> void:
 	effect.size_flags_horizontal = SIZE_EXPAND_FILL
 	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.add_child(effect)
+	if waiting > 0:
+		var all: Button = Poster.button("Tout passer", func() -> void: all_closed.emit())
+		all.size_flags_vertical = SIZE_SHRINK_END
+		foot.add_child(all)
 	var next: Button = Poster.button("Ranger" if waiting == 0 else "Suivante (%d)" % waiting, func() -> void: closed.emit())
 	next.size_flags_vertical = SIZE_SHRINK_END
 	foot.add_child(next)

@@ -14,6 +14,8 @@ const CLIMB_VALUE: float = 5.0
 var strategy: String = "equilibre"
 ## Patient : attend que toutes les stats soient au plafond avant de combattre.
 var patient: bool = true
+## Chances minimales du mode auto, 0 pour ne jamais s'en servir. Il prend la main dès qu'il est débloqué.
+var auto_chance: int = 0
 var career: Career
 var seconds: float = 0.0
 var _measures: Dictionary = {}
@@ -21,6 +23,9 @@ var _measures: Dictionary = {}
 
 ## Achète, s'entraîne, récupère, puis combat une fois.
 func play_step() -> void:
+	if auto_chance > 0 and AutoMode.fights_unlocked(career):
+		_play_auto()
+		return
 	# La paie tombe à la fin du travail : elle se dépense avant de se préparer.
 	while not career.can_fight():
 		_choose_training()
@@ -36,12 +41,42 @@ func play_step() -> void:
 		career.work()
 		return
 	seconds += Data.balance.fight_engine.duration_seconds
-	var outcome: Dictionary = career.fight(offer, false)
+	_note_bout(offer, career.fight(offer, false))
+
+
+func _note_bout(offer: Dictionary, outcome: Dictionary) -> void:
 	if offer.belt >= 0 and not _measures.is_empty():
 		var bout: String = ("keep " if offer.holder == 0 else "take ") + career.world.belts[offer.belt].scope
 		var tally: Array = _measures.bouts.get_or_add(bout, [0, 0])
 		tally[0] += 1
 		tally[1] += int(outcome.won)
+
+
+## Laisse faire le mode auto. Quand aucune affiche ne passe la barre alors que tout est au
+## plafond, il attendrait toujours : le joueur revient et travaille une fois.
+func _play_auto() -> void:
+	var auto: AutoMode = career.auto
+	auto.chance = auto_chance
+	auto.buying = true
+	auto.on = true
+	auto.patient = patient
+	while true:
+		if AutoMode.buying_unlocked(career):
+			while auto.shop(career, Data.balance.auto.buy_seconds) >= 0:
+				pass
+		else:
+			_buy()
+		career.live(1.0)
+		seconds += 1.0
+		var offer: Dictionary = auto.next_fight(career, 1.0)
+		if not offer.is_empty():
+			seconds += Data.balance.fight_engine.duration_seconds + Data.balance.auto.summary_seconds
+			_note_bout(offer, career.fight(offer, false))
+			return
+		if auto.wait <= 0.0 and career.can_fight() and _all_capped():
+			_measures.stuck = _measures.get("stuck", 0) + 1
+			career.work()
+			return
 
 
 ## Achète toujours le niveau suivant le moins cher, ou le plus rentable pour l'expert.
