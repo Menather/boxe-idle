@@ -3,6 +3,7 @@ extends Control
 
 signal continue_requested
 signal new_requested
+signal intro_requested
 
 var colors: Poster
 var can_continue: bool = false
@@ -39,8 +40,12 @@ func _ready() -> void:
 	column.add_child(_new)
 	var sound: Button = SettingsPanel.button()
 	sound.custom_minimum_size.x = 150
-	sound.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	column.add_child(sound)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(sound)
+	if can_continue:
+		row.add_child(Poster.button("Revoir l'introduction", func() -> void: intro_requested.emit()))
+	column.add_child(row)
 	column.add_child(_gap(10))
 	column.add_child(Poster.text("Six stats, trois ceintures, des rivaux rancuniers. Prototype en cours.", 15, true))
 

@@ -30,6 +30,8 @@ const POSES: Dictionary = {
 const BODY: Dictionary = {"bulk": 1.12, "leg_bulk": 1.08, "chest": 1.12, "head": 1.06, "glove": 1.0, "boot": 1.0}
 ## Détails trop petits pour être modelés : simples aplats.
 const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face", "sore"]
+## Ce qu'une tenue de ville cache.
+const BARE: Array[String] = ["mark", "stripe", "shine", "belt"]
 ## Tout ce qui se repeint pour garder un visage lisible devant un éclat.
 const HEAD: Array[String] = ["head", "face", "bruise", "bump", "sore", "drip", "beard", "hair", "shine", "band"]
 
@@ -62,10 +64,13 @@ static func draw(ci: CanvasItem, at: Vector2, size: float, facing: float, p: Dic
 ## Peint un boxeur construit, ou seulement certaines de ses parties.
 static func paint(ci: CanvasItem, f: Dictionary, colors: Poster, only: Array = []) -> void:
 	var k: float = f.size * 0.7
+	var outfit: Dictionary = f.look.get("outfit", {})
 	for part: Dictionary in f.parts:
 		if not only.is_empty() and not part.id in only:
 			continue
-		var color: Color = _ink(part.mat, f.look, colors)
+		if not outfit.is_empty() and part.id in BARE:
+			continue
+		var color: Color = _cloth(part.id, outfit, colors, _ink(part.mat, f.look, colors))
 		if part.id in FLAT:
 			Press.flat(ci, part.poly, color)
 			continue
@@ -80,6 +85,20 @@ static func paint(ci: CanvasItem, f: Dictionary, colors: Poster, only: Array = [
 		if part.mat in ["glove", "shorts"] and part.id != "shorts_b":
 			for q: PackedVector2Array in Geometry2D.offset_polygon(part.poly, -4.0 * f.size):
 				Press.shade(ci, q, colors.paper if color == colors.main else colors.second if color == colors.paper else colors.paper, Vector2(-3.0 * f.facing, 3.6) * f.size)
+
+
+## Tenue de ville, par-dessus l'encre habituelle. outfit : `top` et `legs`, noms d'encres de
+## Poster ; `hat`, bonnet ; `old`, cheveux blancs ; `belly`, de 0 à 1.
+static func _cloth(id: String, outfit: Dictionary, colors: Poster, usual: Color) -> Color:
+	if id in ["torso", "arm_f", "arm_b"] and outfit.has("top"):
+		return colors.get(outfit.top)
+	if id in ["leg_f", "leg_b", "shorts_f", "shorts_b"] and outfit.has("legs"):
+		return colors.get(outfit.legs)
+	if id in ["hair", "beard"] and outfit.get("old", false):
+		return colors.paper
+	if id == "hat":
+		return colors.get(outfit.hat)
+	return usual
 
 
 ## Quelle encre pour quelle matière. L'adversaire est imprimé dans la seconde encre.
@@ -136,6 +155,9 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 		tr.call(4, 102), tr.call(-20, 101), tr.call(-34, 90), tr.call(-39, 72), tr.call(-33, 46), tr.call(-25, 24), tr.call(-24, -8)])
 	var hc: Vector2 = tr.call(10 / w, 130 + (b.head - 1.0) * 24) + p.head
 	var neck: PackedVector2Array = limb(tr.call(0, 90), hc + Vector2(-4, 0), [[0.0, 24, 22], [0.35, 16, 14], [0.7, 13, 12], [1.0, 12, 11]], b.bulk)
+	var belly: float = look.get("outfit", {}).get("belly", 0.0)
+	if belly > 0.0:
+		torso = Press.union(torso, Press.ellipse(tr.call(16, 26), 34 * belly, 38))
 	add.call("torso", Press.union(torso, neck), "skin")
 	# Modelé : pectoral, sternum, abdominaux.
 	add.call("mark", Press.smooth([tr.call(36, 64), tr.call(25, 57), tr.call(8, 58), tr.call(-3, 66), tr.call(8, 61.5), tr.call(25, 61)]), "mark")
@@ -269,6 +291,12 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 			add.call("hair", sh.call([-8, -4, -19, -12, -28, 6, -23, 25, -6, 33, 12, 32, 22, 21, 8, 17, -3, 10], 3), "hair")
 			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "dye")
 			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "dye")
+	if b.look.get("outfit", {}).has("hat"):
+		# Bonnet à revers et pompon, et un sparadrap sur le nez.
+		add.call("pompom", sh.call([-22, 48, -14, 58, -4, 54, -2, 44, -10, 36, -20, 39], 3), "wrap")
+		add.call("hat", sh.call([-28, 14, -29, 30, -18, 43, 0, 45, 18, 36, 25, 20, 0, 14]), "hat")
+		add.call("brim", sh.call([-31, 6, -32, 17, -2, 21, 26, 23, 28, 14, 0, 11], 3), "wrap")
+		add.call("plaster", sh.call([19, 5, 25, 2, 27, -4, 21, -2], 2), "wrap")
 
 
 ## Blessures du visage, de 0 (frais) à 1 (à terre). Chacune s'ajoute aux précédentes.

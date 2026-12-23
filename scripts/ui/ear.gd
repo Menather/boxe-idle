@@ -71,4 +71,4 @@ static func mood_of(screen: Control) -> String:
 		if career.shift > 0.0:
 			return "travail"
 		return "camp_%d" % ((career.tier(career.training) - 1) / int(Sound.data.tiers_per_mood) + 1)
-	return "adieux" if screen is RetireScreen else ""
+	return "adieux" if screen is RetireScreen or screen is StoryScreen else ""

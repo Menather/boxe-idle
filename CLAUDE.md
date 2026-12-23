@@ -33,6 +33,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - La lignée est la liste des `entry` de `Career.retire()`. Les plus anciennes n'ont pas tous les champs : les lire par `TrophyTab.family` ou `Life.tally`.
 - Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
 - Mode auto : règles dans `scripts/sim/auto_mode.gd`, nombres dans `auto` de `balance.json`. Il compte en vraies secondes (jamais multipliées par la vitesse de test) et ne tourne qu'au camp, sans panneau ouvert. Y toucher impose de relancer `sim_careers` avec `lignee=6 auto=60`, avec et sans `presse`.
+- Dialogues d'arrivée : répliques et gestes (`act`) dans `data/story.json`, textes du directeur créatif, à ne pas réécrire. `StoryScreen` tient les bulles, `StoryScene` dessine la salle et les gestes. Un nouveau geste s'ajoute aussi à `test_histoire`. `Career.arrival` dit que le dialogue reste à voir : il passe avant le camp, donc avant l'annonce du mode auto.
+- Tenue de ville d'un boxeur : `look.outfit` (`Figure._cloth`).
 - Panneaux par-dessus un écran : hériter de `Modal` et passer par `main._open`.
 - Son : tout passe par `Sound` (`scripts/ui/sound.gd`), avec niveaux, cadences et playlists dans `data/sounds.json`. `Sound.play("id")` de partout ; `Ear` sonorise achats, paie, promotions et choisit la musique de l'écran ; les boutons cliquent seuls. Changer la vitesse d'une animation d'entraînement impose de recaler son `rate` dans `sounds.json`. Chaque son a un `gap` : à ×300, rien ne doit crépiter.
 - Les fichiers de `assets/audio/` sont générés par `tools/make_audio.py`, jamais retouchés à la main. Pas d'effet de bus (réverbération, limiteur) : l'export web les ignore, donc `check_audio` doit rester sous -1 dB, volumes à fond.
@@ -57,5 +59,6 @@ Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res:/
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --script res://tools/shots_life.gd -- build/shots`
 Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/shots_auto.gd -- build/shots`
+Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`
 Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

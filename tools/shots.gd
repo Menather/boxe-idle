@@ -30,6 +30,9 @@ func _run() -> void:
 		await process_frame
 	main.start_career({"first_name": "Gaspard", "last_name": "Poulain", "country": 0, "style": 0,
 		"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0}})
+	await _wait(1.0)
+	await _shot("histoire")
+	main.screen.close()
 	var career: Career = main.career
 	for i in 5:
 		await _wait(0.45)
@@ -147,6 +150,7 @@ func _run() -> void:
 			main._world.refresh()
 		main.start_career({"first_name": "Gaspard-Emmanuel", "last_name": "Vandenbroucke", "country": 0, "style": 0,
 			"look": {"hair": 2, "face": 0, "shorts": 0, "color": 0}})
+		main.screen.close()
 		if prestige > 1:
 			main.career.gear.fill(29)
 			main.career.live(360000.0)
