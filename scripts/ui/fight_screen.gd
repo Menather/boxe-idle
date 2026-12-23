@@ -91,3 +91,8 @@ func _show_summary() -> void:
 	var back: Button = Poster.button("Retour au camp", func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
 	column.add_child(back)
+
+
+## Zone illustrée, où l'impression est usée. Le résumé, lui, se lit au propre.
+func picture() -> Rect2:
+	return _view.picture() if _view.is_processing() else Rect2()

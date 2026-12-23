@@ -7,15 +7,16 @@ signal new_requested
 var colors: Poster
 var can_continue: bool = false
 var _new: Button
+var _hero: Portrait
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var hero: Portrait = Portrait.create(colors, {"hair": 1, "face": 0, "shorts": 1, "color": 0}, true)
-	hero.pose_name = "win"
-	hero.anchor_right = 0.46
-	hero.anchor_bottom = 1.0
-	add_child(hero)
+	_hero = Portrait.create(colors, {"hair": 1, "face": 0, "shorts": 1, "color": 0}, true)
+	_hero.pose_name = "win"
+	_hero.anchor_right = 0.46
+	_hero.anchor_bottom = 1.0
+	add_child(_hero)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.anchor_left = 0.5
 	column.anchor_right = 0.95
@@ -51,3 +52,8 @@ func _gap(height: float) -> Control:
 	var c: Control = Control.new()
 	c.custom_minimum_size.y = height
 	return c
+
+
+## Zone illustrée, où l'impression est usée.
+func picture() -> Rect2:
+	return _hero.get_rect()

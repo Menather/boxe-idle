@@ -6,6 +6,8 @@ signal fight_requested(offer: Dictionary)
 signal retire_requested
 signal palette_changed(tier: int)
 
+## Hauteur du cartouche sous l'affiche.
+const CAPTION: float = 112.0
 const TABS: Array[String] = ["Camp", "Combats", "Classement", "Actus"]
 
 var career: Career
@@ -51,7 +53,7 @@ func _build() -> void:
 	var bar: ColorRect = ColorRect.new()
 	bar.color = colors.ink
 	bar.anchor_right = 1.0
-	bar.offset_bottom = 66
+	bar.offset_bottom = 62
 	add_child(bar)
 	var line: HBoxContainer = HBoxContainer.new()
 	line.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -78,25 +80,37 @@ func _build() -> void:
 	_view.look = career.look
 	_view.anchor_right = 0.56
 	_view.anchor_bottom = 1.0
-	_view.offset_left = 20
-	_view.offset_top = 84
-	_view.offset_bottom = -118
+	_view.offset_top = 66
+	_view.margin = CAPTION + 42
 	add_child(_view)
+	for place: Rect2 in [Rect2(0, 0, 1, 0), Rect2(0.56, 0, 0, 1)]:
+		var rule: ColorRect = ColorRect.new()
+		rule.color = colors.main if place.size.x > 0 else colors.ink
+		rule.anchor_left = place.position.x
+		rule.anchor_right = place.end.x
+		rule.anchor_bottom = place.end.y
+		rule.offset_top = 62 if place.size.x > 0 else 67
+		rule.offset_bottom = 67 if place.size.x > 0 else 0
+		rule.offset_right = 0 if place.size.x > 0 else 6
+		add_child(rule)
+	var plate: PanelContainer = PanelContainer.new()
+	plate.add_theme_stylebox_override("panel", Poster.box(colors.ink, colors.ink, 0, 18))
+	plate.anchor_top = 1.0
+	plate.anchor_right = 0.56
+	plate.anchor_bottom = 1.0
+	plate.offset_top = -CAPTION
+	add_child(plate)
 	var caption: VBoxContainer = VBoxContainer.new()
-	caption.anchor_top = 1.0
-	caption.anchor_right = 0.56
-	caption.anchor_bottom = 1.0
-	caption.offset_left = 24
-	caption.offset_top = -112
-	caption.offset_bottom = -8
 	caption.add_theme_constant_override("separation", 0)
-	add_child(caption)
-	_caption = Poster.title("", 34, colors.main)
+	plate.add_child(caption)
+	_caption = Poster.title("", 28, colors.second)
 	_caption_text = Poster.text("", 16)
 	_status = Poster.text("", 16)
+	for l: Label in [_caption_text, _status]:
+		l.add_theme_color_override("font_color", colors.paper)
 	_recovery_bar = ProgressBar.new()
 	_recovery_bar.show_percentage = false
-	_recovery_bar.custom_minimum_size.y = 14
+	_recovery_bar.custom_minimum_size.y = 12
 	caption.add_child(_caption)
 	caption.add_child(_caption_text)
 	caption.add_child(_status)
@@ -127,6 +141,7 @@ func _build() -> void:
 	var group: ButtonGroup = ButtonGroup.new()
 	for i in TABS.size():
 		var b: Button = Poster.button(TABS[i], show_tab.bind(i))
+		b.theme_type_variation = "Tab"
 		b.toggle_mode = true
 		b.button_group = group
 		b.button_pressed = i == tab
@@ -138,6 +153,11 @@ func _build() -> void:
 	_body.add_theme_constant_override("separation", 10)
 	side.add_child(_body)
 	show_tab(tab)
+
+
+## Zone illustrée, où l'impression est usée.
+func picture() -> Rect2:
+	return Rect2(_view.position, _view.size - Vector2(0, CAPTION)) if is_instance_valid(_view) else Rect2()
 
 
 func show_tab(index: int) -> void:
@@ -252,7 +272,7 @@ func _stat_card(stat: int) -> PanelContainer:
 	var active: bool = career.training == stat
 	var panel: PanelContainer = PanelContainer.new()
 	if active:
-		panel.add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.main, 6, 12))
+		panel.add_theme_stylebox_override("panel", colors.active_box())
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)

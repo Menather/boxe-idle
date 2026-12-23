@@ -4,7 +4,11 @@ extends Control
 
 signal finished
 
-const SIZE: float = 1.24
+const SIZE: float = 1.42
+## Demi-distance entre les boxeurs.
+const SPREAD: float = 146.0
+## Image par image, comme une affiche qui bouge.
+const FRAME: float = 1.0 / 30.0
 
 var colors: Poster
 var fighters: Array[Boxer] = []
@@ -27,6 +31,10 @@ var _round_at: float = -1.6
 var _comment: String = ""
 var _comment_at: float = -9.0
 var _done: bool = false
+var _crowd: Array[Control] = []
+var _boxers: Control
+var _words: Control
+var _since: float = 0.0
 
 
 func skip() -> void:
@@ -44,7 +52,13 @@ func _process(delta: float) -> void:
 		_shown[i] = lerpf(_shown[i], maxf(0.0, _health[i]), 1.0 - exp(-delta * 9.0 * speed))
 	if clock > result.duration + 2.6:
 		skip()
-	queue_redraw()
+	for i in 3:
+		_crowd[i].position.y = sin(clock * 5.0 + i * 1.9) * 3.0
+	_since += delta
+	if _since >= FRAME:
+		_since = fmod(_since, FRAME)
+		_boxers.queue_redraw()
+		_words.queue_redraw()
 
 
 func _play(e: Dictionary) -> void:
@@ -63,7 +77,8 @@ func _play(e: Dictionary) -> void:
 			var reply: String = ("hit_body" if e.kind == "body" else "hit") if e.hit else ("slip" if _next % 2 == 0 else "block")
 			_moves[foe] = {"name": reply, "at": clock + 0.08, "length": 0.4}
 			if e.hit:
-				_impact = {"at": clock + 0.08, "on": foe, "body": e.kind == "body", "big": e.damage > 5.0, "word": _pick("impact")}
+				_impact = {"at": clock + 0.08, "on": foe, "body": e.kind == "body", "big": e.damage > 5.0, "word": _pick("impact"),
+					"arm": "b" if e.kind == "cross" else "f"}
 				if e.damage > 6.5:
 					_say(_pick("hit").format({"nom": fighters[e.who].first_name, "coup": Data.balance.fight_engine.punches[e.kind].label}))
 			elif e.kind in ["hook", "uppercut"] and clock - _comment_at > 5.0:
@@ -114,117 +129,175 @@ func _pose(i: int) -> Dictionary:
 	return Figure.blend(bob, Figure.pose(move.name), w)
 
 
+func _init() -> void:
+	material = Press.material()
+	clip_contents = true
+	for row in 3:
+		_crowd.append(_layer(_draw_row.bind(row)))
+	_layer(_draw_ring)
+	_boxers = _layer(_draw_boxers)
+	_words = _layer(_draw_words_layer)
+
+
+## Calque imprimé à part, pour ne redessiner que ce qui bouge.
+func _layer(action: Callable) -> Control:
+	var c: Control = Control.new()
+	c.use_parent_material = true
+	c.mouse_filter = MOUSE_FILTER_IGNORE
+	c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	c.draw.connect(action)
+	add_child(c)
+	return c
+
+
+func _ground() -> float:
+	return size.y - 132.0
+
+
+## Zone illustrée, entre le bandeau des noms et celui des commentaires.
+func picture() -> Rect2:
+	return Rect2(0, 98, size.x, _ground() + 62 - 98)
+
+
 func _draw() -> void:
-	var ground: float = size.y - 150.0
+	var at: Vector2 = Vector2(size.x * 0.54, _ground() - 330)
+	draw_rect(Rect2(Vector2.ZERO, size), colors.main)
+	Press.rays(self, at, 26, colors.ink, 0.03)
+	for r: Array in [[470, 0.25], [390, 0.4], [320, 0.6]]:
+		Press.fill(self, Press.ellipse(at, r[0], r[0], 0, 80), Press.dots(colors.second, r[1]))
+	draw_circle(at, 262, colors.second, true, -1.0, true)
+
+
+## Public en chapeaux. Chaque rang est imprimé une fois, puis sautille d'un bloc.
+func _draw_row(row: int) -> void:
+	var ci: Control = _crowd[row]
+	for i in int(size.x / 60.0) + 3:
+		var s: int = i * 13 + row * 57
+		var p: Vector2 = Vector2(i * 60 - 40 + row * 26, _ground() - 184 + row * 46 - Press.noise(s) * 16)
+		var g: float = 19 + row * 2
+		Press.flat(ci, Press.ellipse(p + Vector2(-3, -2), g, g * 1.15), colors.main if row < 2 else colors.second)
+		Press.flat(ci, Press.smooth([p + Vector2(-42, 130), p + Vector2(-36, 34), p + Vector2(-10, 20), p + Vector2(10, 20), p + Vector2(36, 34), p + Vector2(42, 130)]), colors.ink)
+		Press.flat(ci, Press.ellipse(p, g, g * 1.15), colors.ink)
+		if Press.noise(s + 5) > 0.45:
+			Press.flat(ci, Press.ellipse(p + Vector2(0, -11), g * 1.7, 5), colors.ink)
+			Press.flat(ci, [p + Vector2(-g * 0.9, -32), p + Vector2(g * 0.8, -34), p + Vector2(g, -10), p + Vector2(-g, -10)], colors.ink)
+			Press.flat(ci, [p + Vector2(-g * 0.95, -18), p + Vector2(g * 0.95, -19), p + Vector2(g, -13), p + Vector2(-g, -13)], colors.main if s % 2 == 0 else colors.paper)
+
+
+## Tapis, poteaux, cordes.
+func _draw_ring() -> void:
+	var ci: Control = get_child(3)
+	var c: float = size.x * 0.5
+	var g: float = _ground()
+	Press.flat(ci, [Vector2(c - 530, g - 68), Vector2(c + 530, g - 68), Vector2(c + 760, g + 62), Vector2(c - 760, g + 62)], colors.paper)
+	Press.fill(ci, [Vector2(c - 530, g - 68), Vector2(c + 530, g - 68), Vector2(c + 560, g - 48), Vector2(c - 564, g - 48)], Press.dots(colors.ink, 0.5))
+	Press.fill(ci, [Vector2(c - 700, g + 28), Vector2(c + 700, g + 28), Vector2(c + 760, g + 62), Vector2(c - 760, g + 62)], Press.dots(colors.main, 0.35))
+	for s: float in [-1.0, 1.0]:
+		var x: float = c + s * 510
+		Press.form(ci, Press.box(x - 13, g - 294, 26, 240), colors.ink, colors, 0.9, -s)
+		Press.form(ci, Press.box(x - 18, g - 280, 36, 128), colors.main if s < 0 else colors.second, colors, 0.75, -s)
+	for i in 3:
+		Press.form(ci, Press.box(c - 510, g - 142 - i * 56, 1020, 7), colors.main if i == 1 else colors.paper, colors, 0.45)
+	ci.draw_rect(Rect2(0, g + 60, size.x, size.y), colors.ink)
+	ci.draw_rect(Rect2(0, g + 60, size.x, 6), colors.main)
+
+
+func _draw_boxers() -> void:
+	var g: float = _ground()
 	var center: float = size.x * 0.5
-	draw_rect(Rect2(Vector2.ZERO, size), colors.second)
-	# Projecteurs.
-	for i in 5:
-		var x: float = size.x * (0.1 + 0.2 * i)
-		draw_colored_polygon([Vector2(x - 20, 0), Vector2(x + 20, 0), Vector2(center + (i - 2) * 190 + 130, ground), Vector2(center + (i - 2) * 190 - 130, ground)], colors.paper)
-	_crowd(ground)
-	# Ring : tapis, poteaux, cordes.
-	draw_colored_polygon([Vector2(center - 480, ground - 26), Vector2(center + 480, ground - 26), Vector2(center + 640, ground + 60), Vector2(center - 640, ground + 60)], colors.paper)
-	draw_polyline([Vector2(center - 480, ground - 26), Vector2(center + 480, ground - 26)], colors.ink, 4)
-	draw_rect(Rect2(0, ground + 60, size.x, size.y), colors.ink)
-	draw_rect(Rect2(0, ground + 60, size.x, 12), colors.main)
-	for k in 3:
-		var y: float = ground - 78 - k * 50
-		draw_line(Vector2(center - 480, y), Vector2(center + 480, y), colors.ink, 9)
-		draw_line(Vector2(center - 480, y), Vector2(center + 480, y), colors.main if k != 1 else colors.paper, 5)
-	for s in [-1, 1]:
-		draw_rect(Rect2(center + s * 480 - 13, ground - 204, 26, 184), colors.ink)
-		draw_rect(Rect2(center + s * 480 - 9, ground - 184, 18, 122), colors.main if s < 0 else colors.second)
 	var shake: Vector2 = Vector2.ZERO
-	if not _impact.is_empty() and _impact.big and clock - _impact.at < 0.22:
-		shake = Vector2(sin(clock * 90) * 5, 0)
-	var spread: float = 90.0 * SIZE
+	if not _impact.is_empty() and _impact.big and clock > _impact.at and clock - _impact.at < 0.22:
+		shake = Vector2(sin(clock * 90) * 6, 0)
 	var sway: float = sin(clock * 0.6) * 46.0
-	var anchors: Array[Dictionary] = [{}, {}]
-	var order: Array = [1, 0] if _down[1].is_empty() else [1, 0]
-	for i: int in order:
-		var x: float = center + sway + (-spread if i == 0 else spread)
-		if not _down[i].is_empty() and clock - _down[i].at < 3.0 or (not _down[i].is_empty() and not _down[i].up):
+	var built: Array[Dictionary] = [{}, {}]
+	for i: int in [1, 0]:
+		var x: float = center + sway + (-SPREAD if i == 0 else SPREAD)
+		if not _down[i].is_empty() and (clock - _down[i].at < 3.0 or not _down[i].up):
 			x += (50.0 if i == 0 else -50.0) * smoothstep(0.0, 0.4, clock - _down[i].at)
-		anchors[i] = Figure.draw(self, Vector2(x, ground + 22) + shake, SIZE, 1.0 if i == 0 else -1.0, _pose(i), looks[i], colors)
-	_draw_impact(anchors)
-	_draw_bars()
-	_draw_words(center, ground)
+		var at: Vector2 = Vector2(x, g + 30 - i * 5) + shake
+		Press.shadow(_boxers, at + Vector2(0, 2), 150, colors)
+		built[i] = Figure.build(at, SIZE, 1.0 if i == 0 else -1.0, _pose(i), looks[i])
+	for i: int in [1, 0]:
+		Figure.paint(_boxers, built[i], colors)
+	_draw_impact(built)
 
 
-func _crowd(ground: float) -> void:
-	for row in 2:
-		for i in int(size.x / 46.0) + 2:
-			var seed_: int = (i * 73 + row * 31) % 17
-			var x: float = i * 46 - row * 23
-			var y: float = ground - 128 + row * 46 - (seed_ % 5) * 5 + sin(clock * 3.0 + seed_) * 3.0
-			var c: Color = colors.ink if row == 0 or seed_ % 6 != 0 else colors.main
-			draw_circle(Vector2(x, y), 15, c, true, -1.0, true)
-			draw_rect(Rect2(x - 24, y + 13, 48, 120), c)
-
-
-func _draw_impact(anchors: Array[Dictionary]) -> void:
+func _draw_impact(built: Array[Dictionary]) -> void:
 	if _impact.is_empty():
 		return
-	var t: float = (clock - _impact.at) / 0.3
+	var t: float = (clock - _impact.at) / 0.34
 	if t < 0.0 or t > 1.0:
 		return
-	var facing: float = 1.0 if _impact.on == 0 else -1.0
-	var at: Vector2 = anchors[_impact.on]["chest" if _impact.body else "head"] + Vector2(facing * 26, 0)
-	var r: float = (54.0 if _impact.big else 26.0) * (0.6 + 0.4 * t)
-	var star: PackedVector2Array = []
-	for i in 18:
-		star.append(at + Vector2.from_angle(TAU * i / 18.0 + 0.2) * (r if i % 2 == 0 else r * 0.55))
-	Figure._shape(self, star, colors.paper, colors.ink, 3.0)
+	var foe: int = _impact.on
+	var facing: float = 1.0 if foe == 0 else -1.0
+	var at: Vector2 = built[foe].points["chest" if _impact.body else "face"] + Vector2(facing * (34 if _impact.body else 6), 0)
+	var r: float = (95.0 if _impact.big else 46.0) * (0.75 + 0.35 * t)
+	var turn: float = float(_next % 7) * 0.4
+	Press.flat(_boxers, Press.star(at, 11, r * 1.12, 0.5, turn, 0.7), colors.ink)
+	Press.flat(_boxers, Press.star(at, 11, r, 0.48, turn, 0.7), colors.paper)
+	Press.flat(_boxers, Press.star(at, 9, r * 0.55, 0.5, turn + 0.3, 0.5), colors.main)
+	# Le visage et le gant restent lisibles devant l'éclat.
+	if not _impact.body:
+		Figure.paint(_boxers, built[foe], colors, ["head", "face", "beard", "hair", "shine", "band"])
+	Figure.paint(_boxers, built[1 - foe], colors, ["cuff_f", "glove_f", "thumb_f"] if _impact.arm == "f" else ["cuff_b", "glove_b", "thumb_b"])
 	if _impact.big:
-		_center_text(_impact.word, at + Vector2(facing * 70, -70), 46, colors.main, colors.paper)
+		_boxers.draw_set_transform(Vector2(size.x * 0.5 - facing * 410, _ground() - 330), -0.13)
+		_center_text(_impact.word, Vector2.ZERO, 92, colors.paper, colors.ink, _boxers, 20)
+		_boxers.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_words_layer() -> void:
+	_draw_bars()
+	_draw_words(size.x * 0.5)
 
 
 func _draw_bars() -> void:
 	var width: float = minf(430.0, size.x * 0.36)
-	draw_rect(Rect2(0, 0, size.x, 96), colors.ink)
+	_words.draw_rect(Rect2(0, 0, size.x, 96), colors.ink)
+	_words.draw_rect(Rect2(0, 92, size.x, 5), colors.main)
 	for i in 2:
 		var x: float = 28.0 if i == 0 else size.x - 28.0 - width
 		var align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-		draw_string(Poster.FONT, Vector2(x, 36), fighters[i].full_name(), align, width, 30, colors.paper)
+		_words.draw_string(Poster.FONT, Vector2(x, 36), fighters[i].full_name(), align, width, 30, colors.paper)
 		var ratio: float = clampf(_shown[i] / 100.0, 0.0, 1.0)
-		draw_rect(Rect2(x, 46, width, 22), colors.paper)
+		_words.draw_rect(Rect2(x, 46, width, 22), colors.paper)
+		_words.draw_rect(Rect2(x + 3, 49, width - 6, 16), colors.ink)
 		var fill: float = (width - 6) * ratio
-		draw_rect(Rect2(x + 3 + (0.0 if i == 0 else width - 6 - fill), 49, fill, 16), colors.main if i == 0 else colors.second)
+		_words.draw_rect(Rect2(x + 3 + (0.0 if i == 0 else width - 6 - fill), 49, fill, 16), colors.main if i == 0 else colors.second)
 		var breath: float = width * clampf(_energy[i], 0.0, 1.0)
-		draw_rect(Rect2(x + (0.0 if i == 0 else width - breath), 74, breath, 7), colors.paper)
+		_words.draw_rect(Rect2(x + (0.0 if i == 0 else width - breath), 74, breath, 7), colors.paper)
 	_center_text("%d / %d" % [_round, result.rounds], Vector2(size.x * 0.5, 40), 38, colors.paper)
 	_center_text("Round", Vector2(size.x * 0.5, 74), 22, colors.second)
 
 
-func _draw_words(center: float, ground: float) -> void:
+func _draw_words(center: float) -> void:
 	var intro: float = clock - _round_at
 	if clock < 0.0:
-		_banner(headline, center, 168)
+		_banner(headline, center, _ground() + 6)
 	elif intro < 0.9:
-		_banner("Round %d" % _round, center, 168)
+		_banner("Round %d" % _round, center, _ground() + 6)
 	for i in 2:
 		if not _down[i].is_empty():
 			var since: float = clock - _down[i].at
 			if since > 0.5 and (since < 2.4 or (not _down[i].up and since < 3.0)):
-				_center_text("%d !" % (int((since - 0.5) * 3.2) + 1), Vector2(center, 230), 110, colors.main, colors.paper)
+				_center_text("%d !" % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), 260), 120, colors.paper, colors.ink, _words, 22)
 	if clock > result.duration + 0.5:
-		_banner({"ko": "K.-O. !", "tko": "Arrêt de l'arbitre", "points": "Décision des juges"}[result.method], center, 168)
-		_center_text("Vainqueur : %s" % fighters[result.winner].full_name(), Vector2(center, 262), 34, colors.ink, colors.paper)
+		_banner({"ko": "K.-O. !", "tko": "Arrêt de l'arbitre", "points": "Décision des juges"}[result.method], center, _ground() + 6)
+		_center_text("Vainqueur : %s" % fighters[result.winner].full_name(), Vector2(center, _ground() - 66), 34, colors.paper, colors.ink)
 	if clock - _comment_at < 4.0:
-		draw_string(ThemeDB.fallback_font, Vector2(0, ground + 108), _comment, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, colors.paper)
+		_words.draw_string(ThemeDB.fallback_font, Vector2(0, _ground() + 106), _comment, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, colors.paper)
 
 
 func _banner(content: String, center: float, y: float) -> void:
 	var width: float = Poster.FONT.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x
-	Figure._shape(self, [Vector2(center - width / 2 - 46, y - 48), Vector2(center + width / 2 + 60, y - 58), Vector2(center + width / 2 + 40, y + 46), Vector2(center - width / 2 - 60, y + 54)],
-		colors.main, colors.ink, 4.0)
+	var flag: PackedVector2Array = [Vector2(center - width / 2 - 46, y - 48), Vector2(center + width / 2 + 60, y - 58), Vector2(center + width / 2 + 40, y + 46), Vector2(center - width / 2 - 60, y + 54)]
+	Press.form(_words, flag, colors.main, colors, 1.0)
 	_center_text(content, Vector2(center, y + 25), 72, colors.paper)
 
 
-func _center_text(content: String, at: Vector2, font_size: int, color: Color, outline: Variant = null) -> void:
+func _center_text(content: String, at: Vector2, font_size: int, color: Color, outline: Variant = null, ci: Control = _words, thick: int = 14) -> void:
 	var width: float = Poster.FONT.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var from: Vector2 = at - Vector2(width / 2, 0)
 	if outline != null:
-		draw_string_outline(Poster.FONT, from, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 14, outline)
-	draw_string(Poster.FONT, from, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+		ci.draw_string_outline(Poster.FONT, from, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, thick, outline)
+	ci.draw_string(Poster.FONT, from, content, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)

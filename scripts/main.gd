@@ -12,6 +12,7 @@ var screen: Control
 var colors: Poster = Poster.palette(1)
 
 var _background: ColorRect
+var _print: ShaderMaterial
 var _speed: float = 1.0
 var _tab: int = 0
 var _last_seen: float = 0.0
@@ -31,8 +32,9 @@ func _ready() -> void:
 	var grain: ColorRect = ColorRect.new()
 	grain.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	grain.mouse_filter = MOUSE_FILTER_IGNORE
-	grain.material = ShaderMaterial.new()
-	grain.material.shader = preload("res://assets/grain.gdshader")
+	_print = ShaderMaterial.new()
+	_print.shader = preload("res://assets/impression.gdshader")
+	grain.material = _print
 	layer.add_child(grain)
 	add_child(layer)
 	_apply_palette(1)
@@ -44,6 +46,7 @@ func _apply_palette(tier: int) -> void:
 	colors = Poster.palette(tier)
 	theme = colors.theme()
 	_background.color = colors.paper
+	_print.set_shader_parameter("paper", colors.paper)
 
 
 func _show(next: Control) -> void:
@@ -133,6 +136,7 @@ func start_fight(offer: Dictionary) -> void:
 	fight.foe_look = Poster.look_of(offer.boxer)
 	# Les deux boxeurs portent des couleurs opposées.
 	fight.foe_look.color = 1 - int(career.look.get("color", 0))
+	fight.foe_look.skin = 1
 	fight.outcome = career.fight(offer)
 	fight.closed.connect(func() -> void:
 		_tab = 0
@@ -168,6 +172,8 @@ func _remember_camp() -> void:
 # --- Temps -------------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	var area: Rect2 = screen.picture()
+	_print.set_shader_parameter("picture", Vector4(area.position.x / size.x, area.position.y / size.y, area.end.x / size.x, area.end.y / size.y))
 	if screen is CreateScreen:
 		_warm_up()
 		return

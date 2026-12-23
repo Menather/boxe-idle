@@ -8,14 +8,16 @@ var colors: Poster
 var look: Dictionary
 var summary: Dictionary
 
+var _hero: Portrait
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var picture: Portrait = Portrait.create(colors, look, true)
-	picture.pose_name = "win"
-	picture.anchor_right = 0.42
-	picture.anchor_bottom = 1.0
-	add_child(picture)
+	_hero = Portrait.create(colors, look, true)
+	_hero.pose_name = "win"
+	_hero.anchor_right = 0.42
+	_hero.anchor_bottom = 1.0
+	add_child(_hero)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.anchor_left = 0.47
 	column.anchor_right = 0.95
@@ -36,3 +38,8 @@ func _ready() -> void:
 	var next: Button = Poster.button("Former le suivant", func() -> void: next_requested.emit(), true)
 	next.custom_minimum_size.y = 64
 	column.add_child(next)
+
+
+## Zone illustrée, où l'impression est usée.
+func picture() -> Rect2:
+	return _hero.get_rect()
