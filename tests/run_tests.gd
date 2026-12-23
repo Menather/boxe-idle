@@ -146,30 +146,66 @@ func test_carriere() -> void:
 	_check(world.boxers.size() == 1001 and world.player == career.player, "le joueur entre dans le monde")
 	_check(career.offers.size() >= 3 and career.offers.size() <= 5, "%d adversaires proposés" % career.offers.size())
 	var before: float = career.player.stats[0]
-	career.advance(1.0)
+	var week: int = world.week
+	career.live(20.0)
 	_check(career.player.stats[0] > before, "la stat choisie progresse")
-	career.advance(40.0)
+	career.live(3600.0)
+	_check(world.week == week, "s'entraîner ne fait pas avancer le calendrier")
 	_check(is_equal_approx(career.player.stats[0], career.stat_cap(0)), "elle s'arrête au plafond du matériel")
 	_check(not career.buy(0) or career.money >= 0, "pas d'achat à crédit")
-	career.money = 1000
-	_check(career.buy(0) and career.stat_cap(0) == 50, "le matériel relève le plafond")
-	_check(not career.buy(0), "le prototype s'arrête au palier 2")
-	var week: int = world.week
+	var cap: float = career.stat_cap(0)
+	career.money = 0
+	_check(not career.buy(0), "sans argent, rien")
+	career.money = 1e6
+	_check(career.buy(0) and career.stat_cap(0) == cap + 4.0, "le matériel relève le plafond")
+	while career.buy(0):
+		pass
+	_check(career.stat_cap(0) == 50 and career.tier(0) == 2, "le prototype s'arrête à la fin du palier 2")
 	career.train(1)
 	career.player.stats[1] = 10
-	career.recovery = 2.0
-	career.advance_offline(3600)
+	career.recovery = 120.0
+	career.live_offline(3600)
 	_check(world.week == week, "hors ligne, le calendrier ne bouge pas")
 	_check(career.player.stats[1] > 10 and career.recovery == 0.0, "hors ligne, stats et récupération avancent")
+	career.gear[1] = 9
+	var promised: float = career.offers[0].chance
+	career.live(600.0)
+	_check(career.offers[0].chance > promised, "se préparer améliore les chances affichées")
 	var offer: Dictionary = career.offers[0]
 	var money: float = career.money
 	var outcome: Dictionary = career.fight(offer)
 	_check(career.money > money and career.recovery > 0 and not career.can_fight(), "un combat paie et fatigue")
+	_check(world.week == week + outcome.weeks and outcome.weeks >= offer.weeks, "un combat fait passer %d semaines" % outcome.weeks)
 	_check(not outcome.reasons.is_empty(), "le résumé explique le résultat")
 	_check(SaveGame.write(career), "sauvegarde écrite")
 	var loaded: Career = SaveGame.read().career
 	_check(loaded.player.stats == career.player.stats and loaded.money == career.money and loaded.world.week == world.week,
 		"sauvegarde relue à l'identique")
+	var summary: Callable = func(o: Dictionary) -> Array: return [o.boxer.full_name(), o.chance, o.purse, o.weeks, o.belt]
+	_check(loaded.offers.map(summary) == career.offers.map(summary), "recharger ne change pas les affiches")
+
+
+func test_age() -> void:
+	var career: Career = Career.start(_world(22, 10), _identity(), false)
+	career.gear.fill(20)
+	career.player.birth_week = career.world.week - 36 * 52
+	_check(career.stat_cap(0) < Career.gear_cap(20) - 5.0, "l'âge abaisse le plafond du matériel")
+	career.live(36000.0)
+	_check(career.player.stats[0] <= career.stat_cap(0), "attendre ne rajeunit pas")
+
+
+## Une première carrière complète ne doit être ni une promenade ni un mur.
+func test_difficulte() -> void:
+	var peaks: Array = []
+	var world_titles: int = 0
+	for n in 3:
+		var world: World = _world(50 + n, 104)
+		var m: Dictionary = Bot.new().play_career(Career.start(world, _identity(n * 5, n), false))
+		peaks.append(m.peak)
+		world_titles += int(m.titles.has("world"))
+		_check(m.stall < 12, "jamais plus de %d combats sans progrès" % m.stall)
+	_check(world_titles <= 1, "le titre mondial n'est pas donné à la première carrière (%d sur 3)" % world_titles)
+	_check(peaks.min() > 60.0 and peaks.max() < 98.0, "niveau de pointe entre 60 et 98 : %s" % [peaks])
 
 
 func test_carriere_perdue() -> void:
@@ -193,11 +229,11 @@ func test_partie_simulee() -> void:
 	var bot: Bot = Bot.new()
 	var m: Dictionary = bot.play_career(career)
 	_check(career.is_finished() and m.fights > 50, "carrière entière au prototype : %d combats" % m.fights)
-	_check(m.goal > 0.0 and m.goal < 20.0, "objectif national atteint en %.1f h" % m.goal)
+	_check(not m.goal.is_empty() and m.goal[1] > 10, "objectif national atteint en [âge, combats, heures] : %s" % [m.goal])
 	var end: Dictionary = career.retire()
 	_check(career.world.boxers.size() == 1000 and career.world.player == null, "la retraite libère la place")
 	var heir: Career = Career.start(career.world, _identity(), true, end.coach, end.lineage)
-	_check(heir.player.stats[2] > Data.balance.career.start_stat, "l'élève part de plus haut")
+	_check(heir.upgrade_cost(0) < Career.start(_world(42), _identity(), true).upgrade_cost(0) or heir.gear[0] > 0, "l'élève profite de l'héritage")
 
 
 func test_ecrans() -> void:
@@ -234,5 +270,11 @@ func test_ecrans() -> void:
 	main.screen.next_requested.emit()
 	await process_frame
 	_check(main.screen is CreateScreen and main._coach > 0.0, "passage de flambeau")
+	var old: FileAccess = FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	old.store_var({"version": 1, "saved_at": 0.0})
+	old.close()
+	main.load_career()
+	await process_frame
+	_check(main.screen is CreateScreen and main.screen.notice != "", "une ancienne sauvegarde mène à une création expliquée")
 	main.queue_free()
 	DirAccess.remove_absolute(SaveGame.path)

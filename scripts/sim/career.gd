@@ -2,23 +2,21 @@ class_name Career
 extends RefCounted
 ## Carrière du joueur : entraînement, matériel, combats, récupération, héritage.
 ## L'interface et le joueur automatique n'agissent que par les fonctions publiques.
+## Deux horloges : l'entraînement et la récupération suivent le temps réel (live), le
+## calendrier n'avance qu'avec les combats (fight). L'argent fixe les plafonds.
 
-signal week_passed
-
-const SAVE_VERSION: int = 1
+const SAVE_VERSION: int = 2
 
 var world: World
 var player: Boxer
 var look: Dictionary = {}
 var money: float = 0.0
-## Palier de matériel par stat, de 1 à 6.
-var tiers: PackedInt32Array = [1, 1, 1, 1, 1, 1]
+## Niveau de matériel par stat, à partir de 0. Chaque palier compte levels_per_tier niveaux.
+var gear: PackedInt32Array = [0, 0, 0, 0, 0, 0]
 var training: int = 0
-## Semaines de récupération restantes.
+## Secondes réelles de récupération restantes.
 var recovery: float = 0.0
-var week_progress: float = 0.0
 var offers: Array[Dictionary] = []
-var offers_week: int = 0
 ## Adversaires déjà croisés : id -> [combats, défaites du joueur].
 var met: Dictionary = {}
 var titles_won: Dictionary = {"nation": 0, "continent": 0, "world": 0}
@@ -51,9 +49,9 @@ static func start(new_world: World, identity: Dictionary, is_prototype: bool, co
 	b.country = identity.country
 	b.style = identity.style
 	b.birth_week = new_world.week - int(career._time.start_age * career._time.weeks_per_year)
-	var bonus: float = minf(coach * career._c.heritage.stat_per_point, career._c.heritage.stat_max)
+	career.gear.fill(int(minf(coach * career._c.heritage.gear_per_point, career._c.heritage.gear_max)))
 	for i in Boxer.STAT_COUNT:
-		b.stats[i] = career._c.start_stat + bonus + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)
+		b.stats[i] = career._c.start_stat + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)
 	b.points = new_world._starting_points(b)
 	career.player = b
 	career.look = identity.get("look", {})
@@ -81,51 +79,51 @@ func _favored(style: int, stat: int) -> bool:
 
 # --- Temps -------------------------------------------------------------------
 
-## Avance le calendrier, semaine entière par semaine entière.
-func advance(weeks: float) -> void:
-	while weeks > 0.0 and not is_finished():
-		var step: float = minf(weeks, 1.0 - week_progress)
-		_live(step)
-		weeks -= step
-		week_progress += step
-		if week_progress >= 0.99999:
-			week_progress = 0.0
-			world.tick()
-			_age_body()
-			_note_progress()
-			if world.week - offers_week >= int(_c.offer_refresh_weeks):
-				refresh_offers()
-			week_passed.emit()
-
-
-## Hors ligne : entraînement et récupération seulement, calendrier en pause.
-## Renvoie le nombre de semaines d'entraînement gagnées.
-func advance_offline(seconds: float) -> float:
-	var weeks: float = clampf(seconds, 0.0, _time.offline_max_hours * 3600.0) / _time.seconds_per_week
-	_live(weeks)
-	return weeks
-
-
-func _live(weeks: float) -> void:
-	var resting: float = minf(weeks, recovery)
+## Temps réel : entraînement et récupération. Le calendrier ne bouge pas.
+func live(seconds: float) -> void:
+	var resting: float = minf(seconds, recovery)
 	recovery -= resting
-	var effort: float = resting * _c.training_while_recovering + (weeks - resting)
+	var effort: float = resting * _c.training_while_recovering + (seconds - resting)
 	var cap: float = stat_cap(training)
 	if player.stats[training] < cap:
-		player.stats[training] = minf(cap, player.stats[training] + training_rate(training) * effort)
-	_follow()
+		player.stats[training] = minf(cap, player.stats[training] + training_rate(training) * effort / 60.0)
+		_follow()
+		_update_chances()
 
 
-## Points gagnés par semaine de pleine forme.
+func live_offline(seconds: float) -> void:
+	live(clampf(seconds, 0.0, _time.offline_max_hours * 3600.0))
+
+
+## Fait passer des semaines de calendrier : le monde combat, le corps vieillit.
+func _pass_weeks(weeks: int) -> void:
+	for i in weeks:
+		if is_finished():
+			break
+		world.tick()
+		_age_body()
+		_note_progress()
+
+
+## Points gagnés par minute réelle de pleine forme.
 func training_rate(stat: int) -> float:
-	var rate: float = Data.equipment.tiers[tiers[stat] - 1].gain_per_week
+	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute
 	if _favored(player.style, stat):
 		rate *= 1.0 + _c.style_training_bonus
 	return rate * (1.0 + minf(coach_points * _c.heritage.training_per_point, _c.heritage.training_max))
 
 
+## Plafond actuel : celui du matériel, moins l'usure de l'âge.
 func stat_cap(stat: int) -> float:
-	return Data.equipment.tiers[tiers[stat] - 1].cap
+	return maxf(1.0, gear_cap(gear[stat]) - age_loss(stat))
+
+
+func age_loss(stat: int) -> float:
+	return maxf(0.0, age() - _c.decline_age) * _c.decline_per_year[stat]
+
+
+func is_capped(stat: int) -> bool:
+	return player.stats[stat] >= stat_cap(stat) - 0.01
 
 
 ## Dans le prototype, les stats non travaillées suivent la moyenne des autres.
@@ -144,7 +142,10 @@ func _age_body() -> void:
 	if age() < _c.decline_age:
 		return
 	for i in Boxer.STAT_COUNT:
-		player.stats[i] = maxf(1.0, player.stats[i] - _c.decline_per_year[i] / _time.weeks_per_year)
+		if i in trainable:
+			player.stats[i] = minf(player.stats[i], stat_cap(i))
+		else:
+			player.stats[i] = maxf(1.0, player.stats[i] - _c.decline_per_year[i] / _time.weeks_per_year)
 
 
 func age() -> float:
@@ -177,11 +178,37 @@ func train(stat: int) -> void:
 		training = stat
 
 
-## Prix du palier suivant, ou -1 s'il n'y en a plus.
+## Palier de matériel, de 1 à 6 : il fixe l'équipement, le décor et le rythme.
+func tier(stat: int) -> int:
+	return gear[stat] / int(Data.equipment.levels_per_tier) + 1
+
+
+## Niveau dans le palier, à partir de 1.
+func tier_level(stat: int) -> int:
+	return gear[stat] % int(Data.equipment.levels_per_tier) + 1
+
+
+## Plafond donné par un niveau de matériel, avant l'usure de l'âge.
+static func gear_cap(level: int) -> float:
+	var per_tier: int = int(Data.equipment.levels_per_tier)
+	var top: float = Data.equipment.tiers[level / per_tier].cap
+	var bottom: float = Data.equipment.tiers[level / per_tier - 1].cap if level >= per_tier else Data.equipment.base_cap
+	return lerpf(bottom, top, float(level % per_tier + 1) / per_tier)
+
+
+## Prix du niveau suivant, ou -1 s'il n'y en a plus.
 func upgrade_cost(stat: int) -> float:
-	if stat not in trainable or tiers[stat] >= max_tier:
+	var next: int = gear[stat] + 1
+	var per_tier: int = int(Data.equipment.levels_per_tier)
+	if stat not in trainable or next >= max_tier * per_tier:
 		return -1.0
-	return Data.equipment.tiers[tiers[stat]].cost
+	var cost: Dictionary = _c.gear_cost
+	var price: float = cost.base * exp(cost.growth * gear_cap(next))
+	if next % per_tier == 0:
+		price *= cost.new_tier_factor
+	if prototype:
+		price *= Data.balance.prototype.cost_factor
+	return _round_money(price * (1.0 - minf(coach_points * _c.heritage.discount_per_point, _c.heritage.discount_max)))
 
 
 func buy(stat: int) -> bool:
@@ -189,14 +216,13 @@ func buy(stat: int) -> bool:
 	if cost < 0.0 or money < cost:
 		return false
 	money -= cost
-	tiers[stat] += 1
+	gear[stat] += 1
 	return true
 
 
 # --- Adversaires -------------------------------------------------------------
 
 func refresh_offers() -> void:
-	offers_week = world.week
 	offers.clear()
 	_add_title_offers()
 	var used: Array = offers.map(func(o: Dictionary) -> int: return o.boxer.id)
@@ -302,12 +328,21 @@ func _add_offer(boxer: Boxer, belt: int, fair: bool = false) -> void:
 	if belt >= 0:
 		holder = 0 if player.belt == belt else (1 if boxer.belt == belt else -1)
 	var chance: float = FightFormula.win_chance(player, boxer, holder)
-	var factor: float = _c.fair_purse_factor if fair else 1.0
+	var factor: float = (_c.fair_purse_factor if fair else 1.0) * (1.0 + _c.purse_risk_bonus * (1.0 - chance))
 	if belt >= 0:
 		factor = _c.purse_title_factor[world.belts[belt].scope]
+	var purse: float = _round_money(_c.purse_base * exp(_c.purse_growth * _capped_level(boxer)) * factor)
+	var weeks: float = _c.weeks_title if belt >= 0 else (_c.weeks_fair if fair else _c.weeks_fight)
 	offers.append({"boxer": boxer, "chance": chance, "belt": belt, "holder": holder, "fair": fair,
-		"purse": _round_money(_c.purse_base * exp(_c.purse_growth * _capped_level(boxer)) * factor),
+		"purse": purse, "purse_loss": _round_money(purse * _c.purse_loss_factor), "weeks": int(weeks),
 		"risk": risk_of(boxer), "rival": is_rival(boxer.id)})
+
+
+## La bourse est signée, mais les chances suivent les progrès du joueur.
+func _update_chances() -> void:
+	for offer in offers:
+		offer.chance = FightFormula.win_chance(player, offer.boxer, offer.holder)
+		offer.risk = risk_of(offer.boxer)
 
 
 ## Un adversaire très au-dessus du joueur ne fait pas exploser la bourse.
@@ -358,15 +393,21 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 			+ (" avant la limite." if ko else " aux points."), player, foe)
 	world.refresh()
 	_note_progress()
-	var purse: float = offer.purse if won else _round_money(offer.purse * _c.purse_loss_factor)
+	var after: int = world.rank_nation(player)
+	var world_after: int = world.rank_world(player)
+	var purse: float = offer.purse if won else offer.purse_loss
 	money += purse
+	var knocked_out: bool = ko and not won
 	recovery = _c.recovery_base + _c.recovery_per_level * foe.level() + _c.recovery_per_damage * result.damage[0]
-	if ko and not won:
+	var weeks: int = offer.weeks + int(_c.weeks_per_damage * result.damage[0])
+	if knocked_out:
 		recovery += _c.recovery_ko
+		weeks += int(_c.weeks_ko)
+	_pass_weeks(weeks)
 	refresh_offers()
-	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "reasons": reasons.reasons,
-		"advice": reasons.advice, "rank_before": before, "rank_after": world.rank_nation(player),
-		"world_before": world_before, "world_after": world.rank_world(player), "offer": offer}
+	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
+		"advice": reasons.advice, "rank_before": before, "rank_after": after,
+		"world_before": world_before, "world_after": world_after, "offer": offer}
 
 
 # --- Fin de carrière ---------------------------------------------------------
@@ -394,10 +435,17 @@ func retire() -> Dictionary:
 # --- Sauvegarde --------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"version": SAVE_VERSION, "world": world.to_dict(), "look": look, "money": money, "tiers": tiers,
-		"training": training, "recovery": recovery, "week_progress": week_progress, "met": met, "titles": titles_won,
+	return {"version": SAVE_VERSION, "world": world.to_dict(), "look": look, "money": money, "gear": gear,
+		"training": training, "recovery": recovery, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
-		"lineage": lineage, "prototype": prototype}
+		"lineage": lineage, "prototype": prototype, "offers": offers.map(_pack_offer)}
+
+
+## Un adversaire classé est retrouvé par son id, un adversaire de kermesse est écrit en entier.
+func _pack_offer(offer: Dictionary) -> Dictionary:
+	var packed: Dictionary = offer.duplicate()
+	packed.boxer = offer.boxer.to_array() if offer.fair else offer.boxer.id
+	return packed
 
 
 static func from_dict(d: Dictionary) -> Career:
@@ -411,10 +459,9 @@ static func from_dict(d: Dictionary) -> Career:
 	career._set_prototype(d.prototype)
 	career.look = d.look
 	career.money = d.money
-	career.tiers = d.tiers
+	career.gear = d.gear
 	career.training = d.training
 	career.recovery = d.recovery
-	career.week_progress = d.week_progress
 	career.met = d.met
 	career.titles_won = d.titles
 	career.best_nation_rank = d.best_nation
@@ -422,5 +469,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.peak_level = d.peak
 	career.coach_points = d.coach
 	career.lineage = d.lineage
-	career.refresh_offers()
+	for packed: Dictionary in d.offers:
+		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
+		career.offers.append(packed)
 	return career

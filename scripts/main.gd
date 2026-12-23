@@ -1,5 +1,5 @@
 extends Control
-## Enchaîne les écrans, fait avancer le temps et sauvegarde.
+## Enchaîne les écrans, fait vivre le camp en temps réel et sauvegarde.
 
 ## Au-delà de ce trou entre deux images, le jeu était en veille : règle du hors ligne.
 const SLEEP_GAP: float = 5.0
@@ -76,10 +76,11 @@ func _prepare_world() -> void:
 	_warmup_left = int(Data.balance.world.burn_in_years * Data.balance.time.weeks_per_year)
 
 
-func show_create() -> void:
+func show_create(notice: String = "") -> void:
 	var create: CreateScreen = CreateScreen.new()
 	create.colors = colors
 	create.coach = _coach
+	create.notice = notice
 	create.confirmed.connect(start_career)
 	_show(create)
 
@@ -95,8 +96,10 @@ func start_career(identity: Dictionary) -> void:
 func load_career() -> void:
 	var data: Dictionary = SaveGame.read()
 	if data.is_empty():
+		_coach = 0.0
+		_lineage = []
 		_prepare_world()
-		show_create()
+		show_create("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais.")
 		return
 	career = data.career
 	show_camp(_catch_up(data.away))
@@ -104,7 +107,7 @@ func load_career() -> void:
 
 func show_camp(notice: String = "") -> void:
 	_last_seen = Time.get_unix_time_from_system()
-	_apply_palette(career.tiers[career.training])
+	_apply_palette(career.tier(career.training))
 	var camp: CampScreen = CampScreen.new()
 	camp.career = career
 	camp.colors = colors
@@ -183,7 +186,7 @@ func _process(delta: float) -> void:
 		_remember_camp()
 		show_camp(_catch_up(gap))
 		return
-	career.advance(delta * screen.effective_speed() / Data.balance.time.seconds_per_week)
+	career.live(delta * screen.speed)
 	if career.is_finished():
 		retire()
 
@@ -201,7 +204,7 @@ func _warm_up() -> void:
 
 func _catch_up(seconds: float) -> String:
 	var before: float = career.player.stats[career.training]
-	career.advance_offline(seconds)
+	career.live_offline(seconds)
 	if seconds < 60.0:
 		return ""
 	return "Pendant ton absence : +%d en %s" % [int(career.player.stats[career.training] - before),

@@ -18,6 +18,8 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 
 Les seules décisions sont l'adversaire, la stat et le matériel.
 
+L'argent est la vraie limite. À chaque combat, le même choix : farmer un adversaire à sa portée, sûr mais mal payé, ou prendre un risque, bien payé mais avec une défaite presque gratuite pour l'organisateur et parfois un K.-O. qui coûte des mois. Aucune des deux voies ne doit dominer l'autre, et chaque combat consomme de la jeunesse.
+
 ## Personnage
 
 - Nom, apparence, pays, style de départ. Le pays fixe les titres national et continental accessibles, donc la difficulté.
@@ -26,14 +28,17 @@ Les seules décisions sont l'adversaire, la stat et le matériel.
 
 ## Entraînement
 
-Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds : 30, 50, 66, 80, 91, 100. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`. En récupération, l'entraînement continue à 80 % : à 35 %, se battre souvent faisait moins progresser que ne rien faire.
+Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds : 30, 50, 65, 80, 90, 100. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`.
+
+Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à 4 points. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
 
 ## Combats
 
 - 3 à 5 adversaires proposés, avec bourse, risque et chances. Si personne n'est à portée, un combat de kermesse hors classement est proposé : la partie ne bloque jamais.
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
-- Récupération selon le niveau adverse et les coups reçus. Une défaite coûte du rang.
+- La bourse monte avec le niveau adverse et le risque. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
+- Récupération en temps réel (1 à 4 minutes) selon le niveau adverse et les coups reçus.
 - Deux moteurs : un détaillé pour le joueur, une formule rapide pour le monde. La formule est ajustée sur le moteur, donc les chances affichées sont vraies (écart contrôlé par les tests).
 - Le tenant d'une ceinture a un léger avantage, joueur compris.
 
@@ -46,9 +51,12 @@ Six paliers de matériel par stat, du système D à la science-fiction, toujours
 
 ## Temps
 
-- 1 semaine de jeu dure 2 minutes. Carrière de 18 à 38 ans, environ 35 h. Retraite possible dès 34 ans.
-- Hors ligne : stats et récupération avancent (12 h au plus), calendrier en pause.
-- À la retraite, le boxeur devient entraîneur et le suivant part avec des bonus, dans le même monde.
+Deux horloges :
+
+- **Le calendrier n'avance qu'en combattant** : 5 semaines pour une kermesse, 7 pour un combat classé, 10 pour un titre, plus la convalescence. Une carrière de 18 à 38 ans compte donc 100 à 125 combats. Retraite possible dès 34 ans.
+- **L'entraînement et la récupération suivent le temps réel**, jeu ouvert ou fermé (12 h au plus). Attendre ne coûte pas d'âge mais ne rapporte pas d'argent. Hypothèse du studio, à confirmer par le directeur créatif.
+- À partir de 33 ans, l'âge abaisse les plafonds : attendre ne rajeunit pas.
+- À la retraite, le boxeur devient entraîneur. Le suivant, dans le même monde, apprend plus vite, hérite de vieux matériel et paie le reste moins cher.
 
 ## Mesures du premier jalon
 
@@ -65,13 +73,32 @@ Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
 | Pays ayant eu un champion du monde | 13 | 12 |
 | Calcul d'une semaine | 2,6 ms | 3,3 ms |
 
-Joueur automatique, 24 carrières complètes à six stats (`tools/sim_careers.gd`) :
+## Difficulté
 
-- premier titre national entre 3,5 h et 16,8 h, continental entre 12 h et 24 h, mondial entre 16,5 h et 29 h ;
-- 23 carrières sur 24 décrochent le titre mondial, y compris les 12 premières carrières sans héritage : à trancher avec le directeur créatif ;
-- plus longue période sans progrès : 114 semaines (3,8 h), à niveau déjà maximal et en attente du titre mondial.
+Cible : une première carrière laisse espérer le titre national. Le titre mondial se gagne en lignée. C'est une hypothèse du studio, tirée du retour « beaucoup trop facile ».
 
-Prototype limité à deux stats et deux paliers, 12 carrières : le matériel est entièrement acheté en 30 min à 1 h, l'objectif (moitié haute du classement national) est atteint en 1 h 20 à 5 h, sauf une fois à 19 h en Allemagne. Le titre national reste un exploit : 1 carrière sur 12.
+Joueur automatique patient, six stats, 12 lignées de 6 carrières (`tools/sim_careers.gd`) :
+
+| Génération | Niveau de pointe | Titre national | Continental | Mondial |
+| --- | --- | --- | --- | --- |
+| 1 | 84 | 2 sur 12 | 1 | 0 |
+| 2 | 88 | 8 | 1 | 0 |
+| 3 | 92 | 11 | 5 | 2 |
+| 4 | 100 | 12 | 8 | 6 |
+| 5 | 100 | 12 | 11 | 12 |
+| 6 | 100 | 12 | 10 | 7 |
+
+Le titre national en première carrière varie beaucoup selon le pays et la graine : de 2 à 5 sur 12 selon les séries. Une carrière dure environ 10 h réelles, contre 35 h auparavant.
+
+Stratégies en première carrière, 12 mondes chacune :
+
+| | Combats | Victoires | Niveau de pointe | Titre national |
+| --- | --- | --- | --- | --- |
+| Farmer les combats sûrs | 123 | 92 | 75 | 1 |
+| Équilibre | 108 | 49 | 81 | 4 |
+| Tout risquer | 104 | 37 | 79 | 4 |
+
+Prototype (deux stats, deux paliers, prix ×4), 12 carrières : objectif de la moitié haute du classement national atteint 11 fois sur 12, vers 27 ans, après 48 combats et 3 h. Matériel au complet en 2 h 20. Le titre national est hors de portée avec un plafond de 50.
 
 ## Pas maintenant
 
