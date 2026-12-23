@@ -15,7 +15,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
 - Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
-- Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans.
+- Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
+- La réputation (`Boxer.reputation`) ne s'affiche jamais en chiffre : elle se lit dans la salle (`FightView.attendance`). Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
 
 ## Commandes
@@ -31,4 +32,5 @@ godot --headless --path . --export-release Windows build/windows/boxe-idle.exe
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium
 ```
 
+Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

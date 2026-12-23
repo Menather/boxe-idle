@@ -27,7 +27,9 @@ const POSES: Dictionary = {
 ## Carrure de l'affiche.
 const BODY: Dictionary = {"bulk": 1.12, "leg_bulk": 1.08, "chest": 1.12, "head": 1.06, "glove": 1.0, "boot": 1.0}
 ## Détails trop petits pour être modelés : simples aplats.
-const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face"]
+const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face", "sore"]
+## Tout ce qui se repeint pour garder un visage lisible devant un éclat.
+const HEAD: Array[String] = ["head", "face", "bruise", "bump", "sore", "drip", "beard", "hair", "shine", "band"]
 
 
 static func pose(name: String) -> Dictionary:
@@ -65,6 +67,13 @@ static func paint(ci: CanvasItem, f: Dictionary, colors: Poster, only: Array = [
 		if part.id in FLAT:
 			Press.flat(ci, part.poly, color)
 			continue
+		if part.id == "bruise":
+			Press.fill(ci, part.poly, Press.dots(color, 0.5))
+			continue
+		if part.mat == "blood":
+			Press.outline(ci, part.poly, colors.ink, 2.4)
+			Press.flat(ci, part.poly, color)
+			continue
 		Press.form(ci, part.poly, color, colors, k, f.facing)
 		if part.mat in ["glove", "shorts"] and part.id != "shorts_b":
 			for q: PackedVector2Array in Geometry2D.offset_polygon(part.poly, -4.0 * f.size):
@@ -84,7 +93,7 @@ static func _ink(mat: String, look: Dictionary, colors: Poster) -> Color:
 			return colors.paper if trunk != colors.paper else colors.main
 		"wrap", "sole":
 			return colors.paper
-		"dye":
+		"dye", "blood":
 			return colors.main
 		"shine":
 			return colors.second
@@ -132,6 +141,7 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 		var u: float = 46 - k * 13
 		add.call("mark", Press.smooth([tr.call(21, u + 1), tr.call(14, u - 2), tr.call(5, u), tr.call(14, u + 1)], 3), "mark")
 	add.call("mark", Press.smooth([tr.call(3, 54), tr.call(1.5, 34), tr.call(3, 14), tr.call(4.5, 34)], 3), "mark")
+	_body_wounds(add, tr, look.get("wounds", {}).get("body", 0.0))
 	_head(add, points, hc, p.lean * 0.45, b)
 	_leg(add, points, "f", hip + side * 10, p.ff, b)
 	# Taille du short, élastique.
@@ -159,6 +169,8 @@ static func _arm(add: Callable, points: Dictionary, k: String, s: Vector2, hand:
 	var fore: PackedVector2Array = limb(j[0], j[1], [[-0.14, 9, 9], [0.18, 16, 15], [0.45, 15, 13], [0.8, 10, 10], [1.05, 9, 9]], m)
 	var delt: PackedVector2Array = Press.ellipse(s + (j[0] - s) * 0.08, 22 * m, 20 * m)
 	add.call("arm_" + k, Press.union(Press.union(upper, delt), fore), "skin")
+	if k == "f":
+		_arm_wounds(add, s, j[0], b.look.get("wounds", {}))
 	var d: Vector2 = (j[1] - j[0]).normalized()
 	var n: Vector2 = Vector2(d.y, -d.x)
 	# Pouce toujours du côté de la tête.
@@ -228,6 +240,8 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 	add.call("face", sh.call([14, 4.5, 21, 5, 20, 1.5, 16, 1], 2), "mark")
 	add.call("face", sh.call([15, -15, 23, -13.5, 22, -16, 16, -17], 2), "mark")
 	add.call("face", sh.call([5, 0, 8, -10, 2, -24, 12, -29, 4, -29, -3, -23, 3, -10], 3), "mark")
+	var hurt: float = b.look.get("wounds", {}).get("face", 0.0)
+	_face_wounds(add, sh, hurt)
 	match int(b.look.get("face", 0)):
 		1:
 			add.call("beard", sh.call([12, -10, 24, -8, 31, -14, 34, -11, 31, -19, 22, -17, 12, -20, 7, -15], 3), "hair")
@@ -252,6 +266,51 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 			add.call("hair", sh.call([-8, -4, -19, -12, -28, 6, -23, 25, -6, 33, 12, 32, 22, 21, 8, 17, -3, 10], 3), "hair")
 			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "dye")
 			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "dye")
+
+
+## Blessures du visage, de 0 (frais) à 1 (à terre). Chacune s'ajoute aux précédentes.
+static func _face_wounds(add: Callable, sh: Callable, hurt: float) -> void:
+	if hurt > 0.12:
+		add.call("bruise", sh.call([2, -4, 9, -2, 14, -6, 13, -13, 6, -15, 0, -10]), "blood")
+	if hurt > 0.28:
+		add.call("bruise", sh.call([8, 4, 14, 1, 21, 0, 23, -3, 16, -7, 9, -4]), "mark")
+	if hurt > 0.42:
+		# La bosse, juste sous les cheveux.
+		add.call("bump", sh.call([15, 21, 20, 24, 28, 23, 31, 17, 28, 11, 21, 9, 17, 14]), "skin")
+		add.call("bruise", sh.call([20, 20, 26, 21, 28, 17, 26, 13, 21, 14]), "blood")
+	if hurt > 0.64:
+		# Œil fermé, tout gonflé.
+		add.call("bump", sh.call([11, 5, 17, 8, 25, 7, 28, 2, 24, -3, 16, -4, 11, 0]), "skin")
+		add.call("bruise", sh.call([12, 4, 17, 7, 24, 6, 26, 2, 23, -2, 16, -3]), "blood")
+		add.call("sore", sh.call([13, 2.5, 20, 1, 27, 3, 20, 3.5], 3), "mark")
+	if hurt > 0.2:
+		# Le nez coule, de plus en plus bas.
+		var low: float = lerpf(-14, -27, clampf((hurt - 0.2) / 0.5, 0.0, 1.0))
+		add.call("drip", sh.call([22.5, -9, 26, -9.5, 26, -13, 25, low, 23.5, low - 3, 22, low, 22, -13], 3), "blood")
+	if hurt > 0.52:
+		# Arcade ouverte : le filet contourne l'œil.
+		add.call("drip", sh.call([9, 11, 15, 10, 21, 12, 15, 7.5, 11, 6, 10, -2, 10.5, -13, 9, -16, 7.5, -13, 7.5, -2, 7.5, 7], 3), "blood")
+	if hurt > 0.78:
+		add.call("drip", sh.call([14, -15, 22, -14.5, 21, -18, 18, -19, 18, -29, 16.5, -32, 15, -29, 15.5, -19], 3), "blood")
+
+
+## Bleus aux côtes et au bras, puis sang tombé du visage sur l'épaule.
+static func _body_wounds(add: Callable, tr: Callable, body: float) -> void:
+	if body > 0.15:
+		add.call("bruise", Press.ellipse(tr.call(-13, 42), 10, 14, 0.2), "blood")
+		add.call("bruise", Press.ellipse(tr.call(22, 40), 11, 10), "blood")
+	if body > 0.55:
+		add.call("bruise", Press.ellipse(tr.call(-12, 40), 5, 8, 0.2), "mark")
+		add.call("bruise", Press.ellipse(tr.call(24, 58), 11, 8), "blood")
+
+
+static func _arm_wounds(add: Callable, s: Vector2, elbow: Vector2, wounds: Dictionary) -> void:
+	if wounds.get("body", 0.0) > 0.35:
+		add.call("bruise", Press.ellipse(s.lerp(elbow, 0.62), 9, 11, 0.4), "blood")
+	if wounds.get("face", 0.0) > 0.7:
+		for q: Array in [[8, -8, 2.6, 13], [1, -13, 2.0, 8], [13, 3, 2.0, 9]]:
+			var c: Vector2 = s + Vector2(q[0], q[1])
+			add.call("drip", Press.smooth([c + Vector2(-q[2], 0), c + Vector2(0, -3), c + Vector2(q[2], 0), c + Vector2(q[2] * 0.8, q[3]), c + Vector2(0, q[3] + 3), c + Vector2(-q[2] * 0.8, q[3])], 3), "blood")
 
 
 ## Cinématique inverse à deux os. Renvoie l'articulation et l'extrémité atteinte.

@@ -47,6 +47,17 @@
     "k_settled": 80,
     "settled_after_fights": 20
   },
+  "reputation": {
+    "win_reach": 14,
+    "ko_reach": 6,
+    "win_share": 0.16,
+    "win_min": 0.4,
+    "loss_min": 0.8,
+    "loss_share": 0.1,
+    "title_share": {"nation": 0.2, "continent": 0.35, "world": 0.6},
+    "points_from": 900,
+    "points_to": 2500
+  },
   "titles": {
     "contender_rank": 8,
     "contender_weights": [4, 3, 2, 2, 1, 1, 1, 1],

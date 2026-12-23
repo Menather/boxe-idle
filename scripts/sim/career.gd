@@ -373,6 +373,8 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	var is_title: bool = offer.belt >= 0
 	var before: int = world.rank_nation(player)
 	var world_before: int = world.rank_world(player)
+	# La salle se remplit selon la réputation d'avant le combat.
+	var fame: PackedFloat32Array = [player.reputation, maxf(0.0, foe.reputation)]
 	var rounds: int = FightEngine.round_count(minf(player.level(), foe.level()), is_title)
 	var result: FightEngine.Result = FightEngine.simulate(player, foe, rounds, world.rng, record, offer.holder)
 	var won: bool = result.winner == 0
@@ -407,7 +409,7 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	refresh_offers()
 	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
 		"advice": reasons.advice, "rank_before": before, "rank_after": after,
-		"world_before": world_before, "world_after": world_after, "offer": offer}
+		"world_before": world_before, "world_after": world_after, "offer": offer, "reputation": fame}
 
 
 # --- Fin de carrière ---------------------------------------------------------
