@@ -137,6 +137,53 @@ func test_monde() -> void:
 	_check(sound, "chaque ceinture et son tenant sont d'accord")
 
 
+## Demandé par le directeur créatif : un nul reste nul, un excellent reste excellent.
+func test_fourchettes() -> void:
+	var world: World = _world(14)
+	var width: float = Data.balance.world.stat_range
+	var low: Dictionary = {}
+	var high: Dictionary = {}
+	var first: Dictionary = {}
+	var ups: int = 0
+	var downs: int = 0
+	for week in 780:
+		for boxer in world.boxers:
+			if not first.has(boxer.id):
+				first[boxer.id] = boxer.level()
+				low[boxer.id] = boxer.stats.duplicate()
+				high[boxer.id] = boxer.stats.duplicate()
+			for i in Boxer.STAT_COUNT:
+				low[boxer.id][i] = minf(low[boxer.id][i], boxer.stats[i])
+				high[boxer.id][i] = maxf(high[boxer.id][i], boxer.stats[i])
+		var before: float = world.boxers[0].stats[0]
+		var id: int = world.boxers[0].id
+		world.tick()
+		if world.boxers[0].id == id:
+			ups += int(world.boxers[0].stats[0] > before)
+			downs += int(world.boxers[0].stats[0] < before)
+	var widest: float = 0.0
+	for id: int in low:
+		for i in Boxer.STAT_COUNT:
+			widest = maxf(widest, high[id][i] - low[id][i])
+	_check(widest <= width + 0.01 and widest > width * 0.8, "en 15 ans, aucune stat ne sort de sa fourchette : %.1f points au plus" % widest)
+	_check(ups > 10 and downs > 10, "les stats montent et descendent : %d hausses, %d baisses" % [ups, downs])
+	var levels: Array = first.values()
+	_check(levels.filter(func(l: float) -> bool: return l < 30.0).size() > levels.size() * 0.1
+		and levels.filter(func(l: float) -> bool: return l > 75.0).size() > levels.size() * 0.04, "il y a des nuls et des excellents dès les débuts")
+	var old: Dictionary = bytes_to_var(var_to_bytes(world.to_dict()))
+	old.erase("stat_range")
+	for a: Array in old.boxers:
+		a[8].fill(100.0)
+	var back: World = World.from_dict(old)
+	for i in 104:
+		back.tick()
+	var moved: float = 0.0
+	for boxer in world.boxers:
+		if back.by_id.has(boxer.id):
+			moved = maxf(moved, absf(back.by_id[boxer.id].level() - boxer.level()))
+	_check(moved <= width, "une ancienne sauvegarde fige chacun à son niveau : %.1f points d'écart au plus" % moved)
+
+
 func test_reputation() -> void:
 	var world: World = _world(12, 260)
 	var mean: Callable = func(from: int, to: int) -> float:

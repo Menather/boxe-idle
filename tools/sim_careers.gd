@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse]
 ## strategie : equilibre, farm, risque, travail, moyen ou expert. presse : combat sans attendre le plafond.
 ## lignee : nombre de carrières successives dans chaque monde, avec l'héritage.
+## Pour essayer un réglage sans toucher aux données : world.drift_step=1
 
 
 func _initialize() -> void:
@@ -12,6 +13,9 @@ func _initialize() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("strategie="):
 			strategy = arg.get_slice("=", 1)
+		elif "." in arg.get_slice("=", 0):
+			var path: PackedStringArray = arg.get_slice("=", 0).split(".")
+			Data.balance[path[0]][path[1]] = JSON.parse_string(arg.get_slice("=", 1))
 		elif "=" in arg:
 			o[arg.get_slice("=", 0)] = int(arg.get_slice("=", 1))
 		patient = patient and arg != "presse"

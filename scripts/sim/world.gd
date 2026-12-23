@@ -47,9 +47,8 @@ func setup(world_seed: int) -> void:
 		var boxer: Boxer = _create_boxer(country)
 		var years: float = rng.randf_range(0.0, 15.0)
 		boxer.birth_week -= int(years * _year)
-		for period in int(years * _year / _c.progress_every_weeks):
-			_progress(boxer, boxer.birth_week + (19 * _year) + period * int(_c.progress_every_weeks))
-		boxer.points = _starting_points(boxer)
+		# Les anciens ont déjà trouvé leur place au classement, les jeunes la cherchent.
+		boxer.points = lerpf(boxer.points, _starting_points(boxer.level()), minf(1.0, years / _c.settled_after_years))
 		boxer.reputation = _standing(boxer)
 		boxer.next_fight = rng.randi_range(0, int(_c.rest_weeks[1]))
 	_rebuild_rankings()
@@ -71,28 +70,29 @@ func _new_belt(scope: String, key: int, of: String) -> Dictionary:
 func tick() -> void:
 	week += 1
 	fights_last_week = 0
-	var every: int = int(_c.progress_every_weeks)
+	var every: int = int(_c.drift_every_weeks)
 	for boxer in boxers:
 		if (boxer.id + week) % every == 0 and not boxer.is_player:
-			_progress(boxer, week)
+			_drift(boxer)
 	_run_titles()
 	_run_regular_fights()
 	_run_retirements()
 	_rebuild_rankings()
 
 
-## Progression ou déclin sur une période de progress_every_weeks semaines.
-func _progress(boxer: Boxer, at_week: int) -> void:
-	var span: float = float(_c.progress_every_weeks) / _year
-	var age: float = (at_week - boxer.birth_week) / float(_year)
-	var rate: float = boxer.growth * span * (1.0 + (_c.growth_win_bonus if boxer.streak > 0 else 0.0))
-	var declines: Array = _c.decline_age
+## La forme du moment : chaque stat monte ou descend au hasard dans sa fourchette, sans
+## jamais en sortir. Gagner tire un peu vers le haut, perdre vers le bas.
+func _drift(boxer: Boxer) -> void:
+	var bias: float = signf(boxer.streak) * _c.drift_streak_bias
 	for i in Boxer.STAT_COUNT:
-		var over: float = age - declines[i]
-		if over < 0.0:
-			boxer.stats[i] += (boxer.caps[i] - boxer.stats[i]) * rate
-		else:
-			boxer.stats[i] = maxf(1.0, boxer.stats[i] - (_c.decline_per_year + over * _c.decline_acceleration) * span)
+		var step: float = (rng.randf_range(-1.0, 1.0) + bias) * _c.drift_step
+		boxer.stats[i] = clampf(boxer.stats[i] + step, maxf(1.0, boxer.caps[i] - _c.stat_range), boxer.caps[i])
+
+
+## Ancienne sauvegarde : la fourchette se pose autour du niveau atteint.
+func _settle_range(boxer: Boxer) -> void:
+	for i in Boxer.STAT_COUNT:
+		boxer.caps[i] = clampf(boxer.stats[i] + _c.stat_range * 0.5, _c.stat_range, 100.0)
 
 
 func _run_regular_fights() -> void:
@@ -373,7 +373,8 @@ func add_boxer(b: Boxer) -> void:
 		player = b
 
 
-## Fabrique un débutant, sans l'inscrire au classement.
+## Fabrique un débutant, sans l'inscrire au classement. Son niveau est déjà celui de toute
+## sa carrière, mais personne ne le connaît : il part de bas et grimpe à sa vraie place.
 func generate(country: int) -> Boxer:
 	var b: Boxer = Boxer.new()
 	var pool: Dictionary = Data.names.pools[Data.countries[country].names]
@@ -384,21 +385,19 @@ func generate(country: int) -> Boxer:
 	b.style = rng.randi() % Data.styles.size()
 	b.potential = clampf(rng.randfn(_c.potential_mean + Data.countries[country].level, _c.potential_deviation),
 		_c.potential_min, _c.potential_max)
-	b.growth = rng.randf_range(_c.growth_per_year[0], _c.growth_per_year[1])
 	b.retire_age = rng.randf_range(_c.retire_age[0], _c.retire_age[1])
 	var favored: Array = Data.styles[b.style].stats
-	var start: Array = _c.newcomer_level
-	var ratio: float = rng.randf_range(start[0], start[1])
 	for i in Boxer.STAT_COUNT:
 		var bonus: float = _c.style_cap_bonus * (1.0 if Data.stat_ids[i] in favored else -0.5)
-		b.caps[i] = clampf(b.potential + bonus + rng.randfn(0.0, _c.stat_cap_deviation), 5.0, 100.0)
-		b.stats[i] = b.caps[i] * ratio
-	b.points = _starting_points(b)
+		b.caps[i] = clampf(b.potential + bonus + rng.randfn(0.0, _c.stat_cap_deviation), _c.stat_range, 100.0)
+		b.stats[i] = maxf(1.0, b.caps[i] - rng.randf() * _c.stat_range)
+	b.points = _starting_points(b.level() * rng.randf_range(_c.newcomer_fame[0], _c.newcomer_fame[1]))
 	return b
 
 
-func _starting_points(b: Boxer) -> float:
-	return maxf(0.0, _r.start_points + (b.level() - _r.start_level) * _r.points_per_level)
+## Points d'un boxeur classé à la place de ce niveau.
+func _starting_points(level: float) -> float:
+	return maxf(0.0, _r.start_points + (level - _r.start_level) * _r.points_per_level)
 
 
 # --- Classements -------------------------------------------------------------
@@ -455,7 +454,7 @@ func add_news(kind: String, text: String, a: Boxer = null, b: Boxer = null) -> v
 func to_dict() -> Dictionary:
 	return {"week": week, "next_id": next_id, "seed": rng.seed, "state": rng.state,
 		"boxers": boxers.map(func(b: Boxer) -> Array: return b.to_array()),
-		"belts": belts, "history": history, "news": news}
+		"belts": belts, "history": history, "news": news, "stat_range": _c.stat_range}
 
 
 static func from_dict(d: Dictionary) -> World:
@@ -468,6 +467,8 @@ static func from_dict(d: Dictionary) -> World:
 		var b: Boxer = Boxer.from_array(a)
 		if b.reputation < 0.0:
 			b.reputation = w._standing(b)
+		if not d.has("stat_range") and not b.is_player:
+			w._settle_range(b)
 		w.boxers.append(b)
 		w.by_id[b.id] = b
 		if b.is_player:

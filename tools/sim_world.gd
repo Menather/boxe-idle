@@ -1,7 +1,7 @@
 extends SceneTree
 ## Simule le monde sans interface et mesure son réalisme :
 ## godot --headless --path . --script res://tools/sim_world.gd [-- années première_graine dernière_graine]
-## Pour essayer un réglage sans toucher aux données : world.potential_mean=54
+## Pour essayer un réglage sans toucher aux données : world.potential_mean=54 world.drift_step=1
 
 
 func _initialize() -> void:

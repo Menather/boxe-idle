@@ -42,6 +42,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] Jaune, orange et rouge partout, quel que soit l'entraînement
 
+## Jalon 2 quinquies : des adversaires au niveau stable
+
+- [x] Chaque boxeur garde son niveau toute sa carrière, dans une fourchette de 10 points par stat
+
 ## Jalon 3 : l'ambiance (en attente)
 
 - [ ] Musique et sons originaux
