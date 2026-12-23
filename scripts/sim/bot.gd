@@ -47,7 +47,7 @@ func _buy() -> void:
 ## Stat à équiper ensuite, -1 quand tout est au maximum.
 func _next_buy() -> int:
 	var best: int = -1
-	for i in career.trainable:
+	for i in Boxer.STAT_COUNT:
 		if career.upgrade_cost(i) >= 0.0 and (best < 0 or _price(i) < _price(best)):
 			best = i
 	return best
@@ -63,7 +63,7 @@ func _price(stat: int) -> float:
 
 func _choose_training() -> void:
 	var best: int = -1
-	for i in career.trainable:
+	for i in Boxer.STAT_COUNT:
 		if not career.is_capped(i) and (best < 0 or career.player.stats[i] < career.player.stats[best]):
 			best = i
 	if best >= 0:
@@ -71,7 +71,7 @@ func _choose_training() -> void:
 
 
 func _all_capped() -> bool:
-	for i in career.trainable:
+	for i in Boxer.STAT_COUNT:
 		if not career.is_capped(i):
 			return false
 	return true
@@ -140,11 +140,11 @@ func play_career(new_career: Career) -> Dictionary:
 		for scope: String in career.titles_won:
 			if career.titles_won[scope] > 0 and not m.titles.has(scope):
 				m.titles[scope] = now
-		if m.goal.is_empty() and career.world.rank_nation(career.player) <= career.goal_rank():
+		if m.goal.is_empty() and career.world.rank_nation(career.player) <= int(Data.balance.titles.contender_rank):
 			m.goal = now
 		var gear: int = 0
 		var full: bool = true
-		for i in career.trainable:
+		for i in Boxer.STAT_COUNT:
 			gear += career.gear[i]
 			full = full and career.upgrade_cost(i) < 0.0
 		if full and m.full_gear.is_empty():

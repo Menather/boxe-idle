@@ -111,6 +111,7 @@
     "style_start_bonus": 4,
     "style_training_bonus": 0.12,
     "start_money": 250,
+    "prototype_money_factor": 0.25,
     "training_while_recovering": 0.8,
     "gear_cost": {"base": 14.5, "growth": 0.077, "new_tier_factor": 2},
     "offer_chances": [0.74, 0.56, 0.38, 0.22],
@@ -155,12 +156,5 @@
       "money_per_point": 15
     }
   },
-  "prototype": {
-    "stats": ["force", "vitesse"],
-    "max_tier": 2,
-    "nation_only": true,
-    "cost_factor": 4,
-    "goal_nation_share": 0.5,
-    "speeds": [1, 10, 60, 300]
-  }
+  "test_speeds": [1, 10, 60, 300]
 }

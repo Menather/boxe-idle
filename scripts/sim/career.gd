@@ -35,22 +35,17 @@ var peak_level: float = 0.0
 ## Points d'entraîneur hérités des boxeurs précédents, et leur palmarès.
 var coach_points: float = 0.0
 var lineage: Array = []
-var prototype: bool = false
-## Stats que le joueur peut travailler ; les autres suivent (prototype).
-var trainable: PackedInt32Array = [0, 1, 2, 3, 4, 5]
-var max_tier: int = 6
 
 var _c: Dictionary = Data.balance.career
 var _time: Dictionary = Data.balance.time
 
 
 ## identity : first_name, last_name, country, style, look.
-static func start(new_world: World, identity: Dictionary, is_prototype: bool, coach: float = 0.0, past: Array = []) -> Career:
+static func start(new_world: World, identity: Dictionary, coach: float = 0.0, past: Array = []) -> Career:
 	var career: Career = Career.new()
 	career.world = new_world
 	career.coach_points = coach
 	career.lineage = past
-	career._set_prototype(is_prototype)
 	var b: Boxer = Boxer.new()
 	b.is_player = true
 	b.first_name = identity.first_name
@@ -65,21 +60,11 @@ static func start(new_world: World, identity: Dictionary, is_prototype: bool, co
 	career.player = b
 	career.look = identity.get("look", {})
 	career.money = career._c.start_money + coach * career._c.heritage.money_per_point
-	career.training = career.trainable[0]
 	new_world.add_boxer(b)
 	new_world.refresh()
 	career._note_progress()
 	career.refresh_offers()
 	return career
-
-
-func _set_prototype(value: bool) -> void:
-	prototype = value
-	if value:
-		trainable = []
-		for id: String in Data.balance.prototype.stats:
-			trainable.append(Data.stat_ids.find(id))
-		max_tier = int(Data.balance.prototype.max_tier)
 
 
 func _favored(style: int, stat: int) -> bool:
@@ -98,11 +83,38 @@ func live(seconds: float) -> void:
 		shift -= working
 		if shift <= 0.0:
 			_end_shift()
-	var cap: float = stat_cap(training)
-	if player.stats[training] < cap:
-		player.stats[training] = minf(cap, player.stats[training] + training_rate(training) * effort / 60.0)
-		_follow()
+	if _train_for(effort / 60.0):
 		_update_chances()
+
+
+## Travaille la stat choisie jusqu'à son plafond, puis enchaîne sur la plus faible qui a
+## encore de la marge. Renvoie vrai si une stat a progressé.
+func _train_for(minutes: float) -> bool:
+	var progress: bool = false
+	while minutes > 0.0:
+		if is_capped(training):
+			var next: int = _weakest_open_stat()
+			if next < 0:
+				break
+			training = next
+		var rate: float = training_rate(training)
+		var needed: float = (stat_cap(training) - player.stats[training]) / rate
+		player.stats[training] = stat_cap(training) if minutes >= needed else player.stats[training] + rate * minutes
+		minutes -= needed
+		progress = true
+	return progress
+
+
+func _weakest_open_stat() -> int:
+	var best: int = -1
+	for i in Boxer.STAT_COUNT:
+		if not is_capped(i) and (best < 0 or player.stats[i] < player.stats[best]):
+			best = i
+	return best
+
+
+func all_capped() -> bool:
+	return _weakest_open_stat() < 0
 
 
 func live_offline(seconds: float) -> void:
@@ -140,26 +152,11 @@ func is_capped(stat: int) -> bool:
 	return player.stats[stat] >= stat_cap(stat) - 0.01
 
 
-## Dans le prototype, les stats non travaillées suivent la moyenne des autres.
-func _follow() -> void:
-	if trainable.size() == Boxer.STAT_COUNT:
-		return
-	var mean: float = 0.0
-	for i in trainable:
-		mean += player.stats[i] / trainable.size()
-	for i in Boxer.STAT_COUNT:
-		if i not in trainable:
-			player.stats[i] = maxf(player.stats[i], mean)
-
-
 func _age_body() -> void:
 	if age() < _c.decline_age:
 		return
 	for i in Boxer.STAT_COUNT:
-		if i in trainable:
-			player.stats[i] = minf(player.stats[i], stat_cap(i))
-		else:
-			player.stats[i] = maxf(1.0, player.stats[i] - _c.decline_per_year[i] / _time.weeks_per_year)
+		player.stats[i] = minf(player.stats[i], stat_cap(i))
 
 
 func age() -> float:
@@ -180,16 +177,23 @@ func _note_progress() -> void:
 	peak_level = maxf(peak_level, player.level())
 
 
-## Rang national à atteindre dans le prototype, selon la taille du pays.
-func goal_rank() -> int:
-	return maxi(5, int(world.nation_ranking[player.country].size() * Data.balance.prototype.goal_nation_share))
+## Prochaine étape de la carrière : portée du titre visé, rang actuel et rang qui en ouvre
+## la porte. La portée est vide une fois le titre mondial gagné.
+func goal() -> Dictionary:
+	var contender: int = int(Data.balance.titles.contender_rank)
+	if titles_won.nation == 0 and titles_won.continent == 0 and titles_won.world == 0:
+		return {"scope": "nation", "rank": world.rank_nation(player), "target": contender}
+	if titles_won.continent == 0 and titles_won.world == 0:
+		return {"scope": "continent", "rank": world.rank_continent(player), "target": contender}
+	if titles_won.world == 0:
+		return {"scope": "world", "rank": world.rank_world(player), "target": contender}
+	return {"scope": "", "rank": world.rank_world(player), "target": 1}
 
 
 # --- Matériel ----------------------------------------------------------------
 
 func train(stat: int) -> void:
-	if stat in trainable:
-		training = stat
+	training = stat
 
 
 ## Palier de matériel, de 1 à 6 : il fixe l'équipement, le décor et le rythme.
@@ -221,14 +225,12 @@ func gear_name(stat: int, level: int = -1) -> String:
 func upgrade_cost(stat: int) -> float:
 	var next: int = gear[stat] + 1
 	var per_tier: int = int(Data.equipment.levels_per_tier)
-	if stat not in trainable or next >= max_tier * per_tier:
+	if next >= Data.equipment.tiers.size() * per_tier:
 		return -1.0
 	var cost: Dictionary = _c.gear_cost
 	var price: float = cost.base * exp(cost.growth * gear_cap(next))
 	if next % per_tier == 0:
 		price *= cost.new_tier_factor
-	if prototype:
-		price *= Data.balance.prototype.cost_factor
 	return _round_money(price * (1.0 - minf(coach_points * _c.heritage.discount_per_point, _c.heritage.discount_max)))
 
 
@@ -286,8 +288,6 @@ func refresh_offers() -> void:
 func _opponent_pool() -> Array[Boxer]:
 	var pool: Array[Boxer] = []
 	pool.assign(world.nation_ranking[player.country])
-	if prototype and Data.balance.prototype.nation_only:
-		return pool
 	var continent: int = Data.continent_of[player.country]
 	if world.rank_nation(player) <= int(_c.continent_from_nation_rank):
 		pool.assign(world.continent_ranking[continent])
@@ -299,8 +299,6 @@ func _opponent_pool() -> Array[Boxer]:
 func _add_title_offers() -> void:
 	for index in world.belts_for(player):
 		var belt: Dictionary = world.belts[index]
-		if prototype and Data.balance.prototype.nation_only and belt.scope != "nation":
-			continue
 		if belt.holder == player.id:
 			var challengers: Array[Boxer] = world.contenders(index, int(Data.balance.titles.contender_rank))
 			if not challengers.is_empty():
@@ -527,7 +525,16 @@ func to_dict() -> Dictionary:
 		"training": training, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
-		"lineage": lineage, "prototype": prototype, "offers": offers.map(_pack_offer)}
+		"lineage": lineage, "offers": offers.map(_pack_offer)}
+
+
+## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
+## correspond à leur niveau, et l'argent revient à l'échelle des prix actuels.
+func _open_all_stats() -> void:
+	money *= _c.prototype_money_factor
+	for i in Boxer.STAT_COUNT:
+		while gear_cap(gear[i]) < player.stats[i]:
+			gear[i] += 1
 
 
 ## Un adversaire classé est retrouvé par son id, un adversaire de kermesse est écrit en entier.
@@ -545,7 +552,6 @@ static func from_dict(d: Dictionary) -> Career:
 	career.player = career.world.player
 	if career.player == null:
 		return null
-	career._set_prototype(d.prototype)
 	career.look = d.look
 	career.money = d.money
 	career.gear = d.gear
@@ -563,6 +569,8 @@ static func from_dict(d: Dictionary) -> Career:
 	career.peak_level = d.peak
 	career.coach_points = d.coach
 	career.lineage = d.lineage
+	if d.get("prototype", false):
+		career._open_all_stats()
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
 		career.offers.append(packed)

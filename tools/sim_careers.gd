@@ -1,6 +1,6 @@
 extends SceneTree
 ## Joueur automatique sur des carrières entières :
-## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [proto]
+## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse]
 ## strategie : equilibre, farm, risque, travail, moyen ou expert. presse : combat sans attendre le plafond.
 ## lignee : nombre de carrières successives dans chaque monde, avec l'héritage.
 
@@ -9,13 +9,11 @@ func _initialize() -> void:
 	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2}
 	var strategy: String = "equilibre"
 	var patient: bool = true
-	var proto: bool = false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("strategie="):
 			strategy = arg.get_slice("=", 1)
 		elif "=" in arg:
 			o[arg.get_slice("=", 0)] = int(arg.get_slice("=", 1))
-		proto = proto or arg == "proto"
 		patient = patient and arg != "presse"
 	for n in int(o.mondes):
 		var world: World = World.new()
@@ -30,7 +28,7 @@ func _initialize() -> void:
 			# L'expert lit l'écran de création : il choisit un petit pays.
 			while strategy == "expert" and Data.countries[identity.country].weight >= 32:
 				identity.country = world.rng.randi() % Data.countries.size()
-			var career: Career = Career.start(world, identity, proto, coach, past)
+			var career: Career = Career.start(world, identity, coach, past)
 			var bot: Bot = Bot.new()
 			bot.strategy = strategy
 			bot.patient = patient
