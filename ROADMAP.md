@@ -27,7 +27,12 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Classements continental et mondial, ceintures et historique à l'écran
 - [x] Rivaux mis en scène
 
-## Jalon 3 : l'ambiance (proposition)
+## Jalon 2 bis : retouches du directeur créatif
+
+- [x] Rester sur l'onglet Combats après un combat ou un travail
+- [x] Choisir une stat au plafond, avec son animation
+
+## Jalon 3 : l'ambiance (en attente)
 
 - [ ] Musique et sons originaux
 - [ ] Actualités plus variées, événements de carrière

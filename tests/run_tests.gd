@@ -218,6 +218,18 @@ func test_carriere() -> void:
 	_check(world.week == week, "s'entraîner ne fait pas avancer le calendrier")
 	_check(is_equal_approx(career.player.stats[0], career.stat_cap(0)), "elle s'arrête au plafond du matériel")
 	_check(career.all_capped(), "puis l'entraînement enchaîne les autres stats jusqu'à leur plafond")
+	career.train(2)
+	career.live(60.0)
+	_check(career.training == 2, "tout au plafond, on choisit encore son entraînement")
+	career.player.stats[4] -= 1.0
+	career.live(1.0)
+	_check(career.training == 2 and career.improving_stat() == 4 and career.player.stats[4] > career.stat_cap(4) - 1.0,
+		"une stat au plafond choisie à la main reste à l'affiche, une autre progresse")
+	_check(Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict()))).held, "ce choix est sauvegardé")
+	career.train(4)
+	career.player.stats[5] -= 1.0
+	career.live(3600.0)
+	_check(career.training == 5 and career.all_capped(), "une stat qui atteint son plafond passe toujours le relais")
 	_check(not career.buy(0) or career.money >= 0, "pas d'achat à crédit")
 	var cap: float = career.stat_cap(0)
 	career.money = 0
@@ -448,6 +460,7 @@ func test_ecrans() -> void:
 			main.screen._body.get_child(0).select(scope, history == 1)
 			await process_frame
 	main.career._note_meeting(main.career.offers[0].boxer, false, true, false)
+	main.screen.show_tab(1)
 	main.start_fight(main.career.offers[0])
 	await process_frame
 	_check(main.screen is FightScreen, "combat lancé")
@@ -458,11 +471,13 @@ func test_ecrans() -> void:
 	await process_frame
 	main.screen.closed.emit()
 	await process_frame
-	_check(main.screen is CampScreen and main.career.recovery > 0.0, "retour au camp en récupération")
+	_check(main.screen is CampScreen and main.career.recovery > 0.0, "retour du combat en récupération")
+	_check(main.screen.tab == 1, "après un combat, l'onglet Combats reste ouvert")
 	main.career.recovery = 0.0
 	main.screen.work_requested.emit()
 	await process_frame
 	_check(main.career.shift > 0.0 and main.screen._view.stat == "travail", "au travail, l'affiche montre le déménagement")
+	_check(main.screen.tab == 1, "au travail, l'onglet Combats reste ouvert")
 	main.career.live(main.career.shift)
 	_check(main.screen._notice.visible and main.screen._notice.text.contains("Paie"), "la paie est annoncée")
 	main.load_career()

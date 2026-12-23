@@ -218,11 +218,11 @@ func _process(delta: float) -> void:
 		return
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
-	var capped: bool = career.is_capped(career.training)
+	var improving: int = career.improving_stat()
 	var working: bool = career.shift > 0.0
 	_view.stat = "travail" if working else stat
 	_view.tier = career.job_index() if working else tier
-	_view.tempo = 1.0 if working else (0.0 if capped else (0.55 if career.recovery > 0.0 else 1.0))
+	_view.tempo = 1.0 if working else (0.55 if career.recovery > 0.0 else 1.0)
 	var item: Dictionary = career.job() if working else Data.equipment["items"][stat][tier - 1]
 	_caption.text = item.name if working else career.gear_name(career.training)
 	_caption_text.text = item.text
@@ -231,14 +231,19 @@ func _process(delta: float) -> void:
 		_recovery_bar.max_value = career.shift_length
 		_recovery_bar.value = career.shift_length - career.shift
 		_status.text = "Au travail : %s. Paie à la fin : %s. %s" % [Poster.duration(career.shift), Poster.money(career.shift_pay),
-			"" if capped else "%s au ralenti, le soir." % Data.stat_labels[career.training]]
+			"" if improving < 0 else "%s au ralenti, le soir." % Data.stat_labels[improving]]
 	elif career.recovery > 0.0:
 		_recovery_bar.max_value = maxf(_recovery_bar.max_value if _recovery_bar.max_value != 100.0 else 0.0, career.recovery)
 		_recovery_bar.value = _recovery_bar.max_value - career.recovery
 		_status.text = "Récupération : %s. %s" % [Poster.duration(career.recovery), _recovering_lines[player.fights() % _recovering_lines.size()]]
 	else:
 		_recovery_bar.max_value = 100.0
-		_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille." if capped else "En pleine forme. Un combat t'attend."
+		if improving < 0:
+			_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
+		elif improving != career.training:
+			_status.text = "%s au plafond : tu fais le beau, et c'est %s qui progresse." % [Data.stat_labels[career.training], Data.stat_labels[improving]]
+		else:
+			_status.text = "En pleine forme. Un combat t'attend."
 	_throttle -= delta
 	if _throttle <= 0.0:
 		_throttle = 0.4
@@ -269,7 +274,7 @@ func _build_camp() -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(label)
 	_live.append(func() -> void: label.text = _goal_text())
-	_body.add_child(Poster.text("Touche une stat pour la travailler. Au plafond, une autre prend le relais.", 14, true))
+	_body.add_child(Poster.text("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre.", 14, true))
 	if career.can_retire():
 		foot.add_child(Poster.button("Raccrocher les gants", func() -> void: retire_requested.emit()))
 
@@ -297,6 +302,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 	train.custom_minimum_size = Vector2(0, 74)
 	train.size_flags_horizontal = SIZE_EXPAND_FILL
 	train.tooltip_text = career.gear_name(stat)
+	train.disabled = active
 	if active:
 		for state: String in ["normal", "hover", "pressed", "disabled"]:
 			train.add_theme_stylebox_override(state, colors.active_box())
@@ -365,8 +371,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 			lines.modulate.a = 0.5 if buy.disabled else 1.0)
 	_live.append(func() -> void:
 		value.text = ("%.1f" % career.player.stats[stat]).replace(".", ",")
-		gauge.value = career.player.stats[stat]
-		train.disabled = active or career.is_capped(stat))
+		gauge.value = career.player.stats[stat])
 	return row
 
 
