@@ -47,7 +47,7 @@ func _ready() -> void:
 		row.add_child(Poster.button("Revoir l'introduction", func() -> void: intro_requested.emit()))
 	column.add_child(row)
 	column.add_child(_gap(10))
-	column.add_child(Poster.text("Six stats, trois ceintures, des rivaux rancuniers. Prototype en cours.", 15, true))
+	column.add_child(Poster.text("Six stats, trois ceintures, des rivaux rancuniers. Prototype en cours, version %s." % ProjectSettings.get_setting("application/config/version"), 15, true))
 
 
 ## Une carrière existante ne s'efface qu'au second clic.

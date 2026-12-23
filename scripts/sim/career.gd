@@ -86,6 +86,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	career.money = career._c.start_money + coach * career._c.heritage.money_per_point
 	new_world.add_boxer(b)
 	new_world.followed.clear()
+	new_world.known = career.met
 	new_world.refresh()
 	career._note_progress()
 	career.refresh_offers()
@@ -806,6 +807,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.shift_pay = d.get("shift_pay", 0.0)
 	career.shifts = d.get("shifts", 0)
 	career._read_meetings(d.met)
+	career.world.known = career.met
 	career.titles_won = d.titles
 	career.best_nation_rank = d.best_nation
 	career.best_world_rank = d.best_world
@@ -823,7 +825,7 @@ static func from_dict(d: Dictionary) -> Career:
 		career.player.stats[i] = minf(career.player.stats[i], career.stat_cap(i))
 	# Partie commencée sans eux : les invités entrent, sans rebaptiser personne de connu.
 	if career.world.guests_changed:
-		career.world.welcome_guests(career.met.keys())
+		career.world.welcome_guests()
 	career._follow_rivals()
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]

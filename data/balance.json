@@ -19,6 +19,7 @@
     "stat_bands": [[10, 5], [20, 6], [30, 8], [40, 12], [50, 50], [60, 8, "nation"], [70, 6, "nation"], [80, 3, "continent"], [90, 2]],
     "country_level_scale": 324,
     "newcomer_age": [18, 21],
+    "guest_age_max": 27,
     "newcomer_fame": [0.22, 0.5],
     "settled_after_years": 5,
     "drift_every_weeks": 4,
