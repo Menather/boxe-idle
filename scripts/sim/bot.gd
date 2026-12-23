@@ -6,6 +6,8 @@ extends RefCounted
 const STEP_SECONDS: float = 15.0
 
 ## equilibre : meilleur gain par semaine. farm : combats sûrs. risque : gros coups.
+## moyen : choisit au flair parmi les affiches jouables.
+## expert : pèse les semaines perdues sur K.-O. et achète ce qui fait le plus gagner par euro.
 var strategy: String = "equilibre"
 ## Patient : attend que toutes les stats soient au plafond avant de combattre.
 var patient: bool = true
@@ -24,15 +26,23 @@ func play_step() -> void:
 	career.fight(_choose_offer(), false)
 
 
-## Achète toujours le niveau suivant le moins cher.
+## Achète toujours le niveau suivant le moins cher, ou le plus rentable pour l'expert.
 func _buy() -> void:
 	while true:
 		var best: int = -1
 		for i in career.trainable:
-			if career.upgrade_cost(i) >= 0.0 and (best < 0 or career.upgrade_cost(i) < career.upgrade_cost(best)):
+			if career.upgrade_cost(i) >= 0.0 and (best < 0 or _price(i) < _price(best)):
 				best = i
 		if best < 0 or not career.buy(best):
 			return
+
+
+func _price(stat: int) -> float:
+	var cost: float = career.upgrade_cost(stat)
+	if strategy != "expert":
+		return cost
+	var gain: float = Career.gear_cap(career.gear[stat] + 1) - Career.gear_cap(career.gear[stat])
+	return cost / (gain * Data.balance.fight_formula.weights[stat])
 
 
 func _choose_training() -> void:
@@ -56,18 +66,33 @@ func _choose_offer() -> Dictionary:
 	var score: float = -INF
 	for offer in career.offers:
 		var value: float = (offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)) / offer.weeks
-		if strategy == "farm":
+		if strategy == "expert":
+			value = _expert_value(offer)
+		elif strategy == "moyen":
+			value = career.world.rng.randf() if offer.chance >= 0.2 else 0.0
+		elif strategy == "farm":
 			value = offer.chance
 		elif strategy == "risque" and offer.chance >= 0.15:
 			value = 1000.0 - offer.chance
 		elif offer.fair:
 			value *= 0.7
-		if offer.belt >= 0 and offer.chance >= 0.3:
+		if strategy not in ["expert", "moyen"] and offer.belt >= 0 and offer.chance >= 0.3:
 			value = 1e9 + offer.purse
 		if value > score:
 			score = value
 			best = offer
 	return best
+
+
+## Gain attendu par semaine, convalescence comprise. Une ceinture vaut aussi ses
+## défenses, bien payées.
+func _expert_value(offer: Dictionary) -> float:
+	var c: Dictionary = Data.balance.career
+	var ko: float = (1.0 - offer.chance) * FightFormula.ko_chance(offer.boxer, career.player)
+	var value: float = offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)
+	if offer.belt >= 0 and offer.holder != 0:
+		value += offer.purse * offer.chance
+	return value / (offer.weeks + c.weeks_ko * ko)
 
 
 ## Joue une carrière jusqu'à la retraite forcée et renvoie ses mesures.
