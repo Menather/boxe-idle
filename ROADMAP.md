@@ -47,6 +47,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Chaque boxeur garde son niveau toute sa carrière, dans une fourchette de 10 points par stat
 - [x] Paie du travail plafonnée à 5 000 € au dernier grade
 
+## Jalon 2 sexies : prestige
+
+- [x] +10 % à chaque stat par retraite, cumulable et au-delà de 100, affiché partout où il compte
+
 ## Jalon 3 : l'ambiance (en attente)
 
 - [ ] Musique et sons originaux

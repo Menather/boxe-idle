@@ -133,6 +133,29 @@ func _run() -> void:
 	await _shot("camp_35ans")
 	main.retire()
 	await _shot("retraite")
+	# L'élève, après douze retraites : le cas où les nombres sont les plus longs.
+	main.screen.next_requested.emit()
+	await _shot("creation_prestige")
+	var past: Array = main._lineage
+	for prestige: int in [1, 12]:
+		main._lineage = []
+		for i in prestige:
+			main._lineage.append(past[0])
+		if main._world == null:
+			main._world = main.career.world
+			main._world.retire(main.career.player)
+			main._world.refresh()
+		main.start_career({"first_name": "Gaspard-Emmanuel", "last_name": "Vandenbroucke", "country": 0, "style": 0,
+			"look": {"hair": 2, "face": 0, "shorts": 0, "color": 0}})
+		if prestige > 1:
+			main.career.gear.fill(29)
+			main.career.live(360000.0)
+			main.career.player.birth_week = main.career.world.week - 35 * 52
+			main.show_camp()
+		await _wait(0.4)
+		await _shot("camp_prestige_%d" % prestige)
+		main.screen.show_tab(1)
+		await _shot("combats_prestige_%d" % prestige)
 	quit()
 
 
