@@ -5,7 +5,8 @@ extends Control
 signal confirmed(identity: Dictionary)
 
 var colors: Poster
-var coach: float = 0.0
+## Boxeurs déjà partis à la retraite dans la lignée.
+var prestige: int = 0
 var notice: String = ""
 ## Avancement de la préparation du monde, de 0 à 1.
 var progress: float = 0.0
@@ -56,8 +57,9 @@ func _ready() -> void:
 	form.add_child(Poster.title("Qui monte sur le ring ?", 46))
 	if notice != "":
 		form.add_child(Poster.text(notice, 17, true))
-	if coach > 0.0:
-		form.add_child(Poster.text("Ton ancien boxeur l'entraîne : il apprend plus vite et paie son matériel moins cher.", 17, true))
+	if prestige > 0:
+		form.add_child(Poster.title("Prestige %d : %s à chaque stat" % [prestige, Career.prestige_text(prestige)], 26, colors.main))
+		form.add_child(Poster.text("Ton ancien boxeur l'entraîne : il apprend aussi plus vite.", 17, true))
 	_name = LineEdit.new()
 	_name.placeholder_text = "Nom du boxeur"
 	_name.max_length = 24

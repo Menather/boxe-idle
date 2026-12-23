@@ -535,7 +535,35 @@ func test_partie_simulee() -> void:
 	var end: Dictionary = career.retire()
 	_check(career.world.boxers.size() == 1000 and career.world.player == null, "la retraite libère la place")
 	var heir: Career = Career.start(career.world, _identity(), end.coach, end.lineage)
-	_check(heir.upgrade_cost(0) < Career.start(_world(42), _identity()).upgrade_cost(0) or heir.gear[0] > 0, "l'élève profite de l'héritage")
+	_check(heir.prestige() == 1 and heir.training_rate(0) > Career.start(_world(42), _identity()).training_rate(0) * 1.1, "l'élève profite de l'héritage")
+
+
+func test_prestige() -> void:
+	var world: World = _world(43, 52)
+	var first: Career = Career.start(world, _identity())
+	_check(first.prestige_factor() == 1.0 and is_equal_approx(first.stat_cap(0), Career.gear_cap(0)), "première carrière sans bonus")
+	first.peak_level = 80.0
+	var plain: float = first.heritage_points()
+	var past: Array = first.retire().lineage
+	past.append(past[0])
+	var heir: Career = Career.start(world, _identity(), 0.0, past)
+	_check(is_equal_approx(heir.prestige_factor(), 1.2) and Career.prestige_text(2) == "+20 %", "deux retraites donnent +20 %")
+	for i in Boxer.STAT_COUNT:
+		_check(is_equal_approx(heir.player.stats[i], first.player.stats[i] * 1.2)
+			and is_equal_approx(heir.stat_cap(i), first.stat_cap(i) * 1.2)
+			and is_equal_approx(heir.training_rate(i), first.training_rate(i) * 1.2), "bonus sur %s : départ, plafond, rythme" % Data.stat_ids[i])
+	_check(heir.upgrade_cost(0) == first.upgrade_cost(0), "le matériel garde son prix")
+	heir.peak_level = 96.0
+	_check(is_equal_approx(heir.heritage_points(), plain), "le bonus ne gonfle pas l'héritage suivant")
+	heir.gear.fill(29)
+	heir.live(360000.0)
+	_check(is_equal_approx(heir.player.level(), 120.0), "au dernier matériel, les stats dépassent 100 : %.1f" % heir.player.level())
+	_check(heir._fair_opponent().level() <= 100.0, "les adversaires de kermesse restent sous 100")
+	var saved: Dictionary = bytes_to_var(var_to_bytes(heir.to_dict()))
+	_check(is_equal_approx(Career.from_dict(saved).player.level(), 120.0), "le bonus survit à la sauvegarde, sans se compter deux fois")
+	var old: Dictionary = bytes_to_var(var_to_bytes(heir.to_dict()))
+	old.erase("prestige")
+	_check(is_equal_approx(Career.from_dict(old).player.level(), 144.0), "un élève d'avant le prestige reçoit son bonus")
 
 
 func test_ecrans() -> void:

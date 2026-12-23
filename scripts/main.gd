@@ -77,7 +77,7 @@ func _prepare_world() -> void:
 func show_create(notice: String = "") -> void:
 	var create: CreateScreen = CreateScreen.new()
 	create.colors = colors
-	create.coach = _coach
+	create.prestige = _lineage.size()
 	create.notice = notice
 	create.confirmed.connect(start_career)
 	_show(create)
