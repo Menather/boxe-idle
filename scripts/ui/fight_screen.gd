@@ -8,6 +8,8 @@ var colors: Poster
 var career: Career
 var outcome: Dictionary
 var foe_look: Dictionary
+## Secondes avant que le résumé se referme seul, 0 pour attendre le joueur.
+var auto_close: float = 0.0
 
 var _view: FightView
 var _versus: VersusCard
@@ -135,6 +137,10 @@ func _show_summary() -> void:
 	var back: Button = Poster.button("Retour aux affiches", func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
 	column.add_child(back)
+	if auto_close > 0.0:
+		var countdown: Tween = create_tween()
+		countdown.tween_method(func(left: float) -> void: back.text = "Retour aux affiches (%d)" % ceili(left), auto_close, 0.0, auto_close)
+		countdown.tween_callback(closed.emit)
 
 
 ## Le mot de la fin, à la taille qui tient dans la colonne.

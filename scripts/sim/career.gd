@@ -50,14 +50,19 @@ var told: Dictionary = {}
 var trophies: Array = []
 ## Combats et missions terminés.
 var steps: int = 0
+## Mode auto, transmis au boxeur suivant avec ses réglages.
+var auto: AutoMode = AutoMode.new()
 
 var _c: Dictionary = Data.balance.career
 var _time: Dictionary = Data.balance.time
 
 
 ## identity : first_name, last_name, country, style, look.
-static func start(new_world: World, identity: Dictionary, coach: float = 0.0, past: Array = []) -> Career:
+static func start(new_world: World, identity: Dictionary, coach: float = 0.0, past: Array = [], auto_: AutoMode = null) -> Career:
 	var career: Career = Career.new()
+	if auto_ != null:
+		career.auto = auto_
+		career.auto.rest()
 	career.world = new_world
 	career.coach_points = coach
 	career.lineage = past
@@ -303,6 +308,15 @@ func upgrade_cost(stat: int) -> float:
 	if next % per_tier == 0:
 		price *= cost.new_tier_factor
 	return _round_money(price)
+
+
+## Stat dont le niveau suivant est le moins cher, -1 quand tout est au maximum.
+func cheapest_upgrade() -> int:
+	var best: int = -1
+	for i in Boxer.STAT_COUNT:
+		if upgrade_cost(i) >= 0.0 and (best < 0 or upgrade_cost(i) < upgrade_cost(best)):
+			best = i
+	return best
 
 
 ## Outil de test, retiré avec les autres par test.enabled dans balance.json.
@@ -639,6 +653,7 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 		recovery += _c.recovery_ko
 		weeks += int(_c.weeks_ko)
 	recovery /= tempo(prestige())
+	auto.rest()
 	_pass_weeks(weeks)
 	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won), "ko_won": int(ko and won), "ko_lost": int(knocked_out),
 		"underdog": 1.0 - offer.chance, "payback": int(payback)})
@@ -709,6 +724,7 @@ func _end_shift() -> void:
 	var before: int = job_index()
 	shifts += 1
 	money += shift_pay
+	auto.rest()
 	shift_ended.emit(shift_pay, job_index() > before)
 	Life.step(self, {"work": 1})
 
@@ -737,7 +753,7 @@ func retire() -> Dictionary:
 	var gained: float = heritage_points()
 	world.retire(player)
 	world.refresh()
-	return {"entry": entry, "gained": gained, "coach": coach_points + gained, "lineage": past, "prestige": past.size()}
+	return {"entry": entry, "gained": gained, "coach": coach_points + gained, "lineage": past, "prestige": past.size(), "auto": auto}
 
 
 # --- Sauvegarde --------------------------------------------------------------
@@ -748,7 +764,7 @@ func to_dict() -> Dictionary:
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "offers": offers.map(_pack_offer),
-		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps}
+		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict()}
 
 
 ## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
@@ -817,6 +833,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.journal = d.get("journal", [])
 	career.trophies = d.get("trophies", [])
 	career.steps = d.get("steps", 0)
+	career.auto = AutoMode.from_dict(d.get("auto", {}))
 	if d.has("told"):
 		career.told = d.told
 	else:

@@ -1,13 +1,14 @@
 extends SceneTree
 ## Joueur automatique sur des carrières entières :
-## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse]
+## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [auto=60]
 ## strategie : equilibre, farm, risque, travail, moyen ou expert. presse : combat sans attendre le plafond.
+## auto : chances minimales du mode auto, qui joue dès qu'il est débloqué (0 : jamais).
 ## lignee : nombre de carrières successives dans chaque monde, avec l'héritage.
 ## Pour essayer un réglage sans toucher aux données : world.drift_step=1, career.gear_cost.growth=0.1, equipment.tiers=[...]
 
 
 func _initialize() -> void:
-	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2}
+	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2, "auto": 0}
 	var strategy: String = "equilibre"
 	var patient: bool = true
 	for arg in OS.get_cmdline_user_args():
@@ -39,6 +40,7 @@ func _initialize() -> void:
 			var bot: Bot = Bot.new()
 			bot.strategy = strategy
 			bot.patient = patient
+			bot.auto_chance = int(o.auto)
 			var m: Dictionary = bot.play_career(career)
 			var end: Dictionary = career.retire()
 			coach = end.coach

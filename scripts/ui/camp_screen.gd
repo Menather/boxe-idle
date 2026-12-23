@@ -40,6 +40,8 @@ var _throttle: float = 0.0
 ## Salle des trophées, à la place de l'affiche tant que son onglet est ouvert.
 var _room: TrophyRoom
 var _card: EventCard
+var _auto: Button
+var _auto_gear: GearButton
 var _recovering_lines: Array = Data._load("phrases").recovering
 
 
@@ -121,8 +123,17 @@ func _build() -> void:
 	_recovery_bar = ProgressBar.new()
 	_recovery_bar.show_percentage = false
 	_recovery_bar.custom_minimum_size.y = 12
-	caption.add_child(_caption)
-	caption.add_child(_caption_text)
+	var top: HBoxContainer = HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	caption.add_child(top)
+	var words: VBoxContainer = VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	top.add_child(words)
+	for l: Label in [_caption, _caption_text]:
+		l.clip_text = true
+		words.add_child(l)
+	_build_auto(top)
 	caption.add_child(_status)
 	caption.add_child(_recovery_bar)
 	_notice = Poster.title(notice, 20, colors.paper)
@@ -159,6 +170,35 @@ func _build() -> void:
 	_body.add_theme_constant_override("separation", 10)
 	side.add_child(_body)
 	show_tab(tab)
+
+
+## Lancer ou mettre en pause le mode auto, et ses réglages. Grisés tant qu'il est à gagner.
+func _build_auto(row: HBoxContainer) -> void:
+	_auto = Poster.button("", func() -> void:
+		if career.auto.on:
+			career.auto.pause()
+		else:
+			career.auto.launch())
+	_auto.custom_minimum_size = Vector2(164, 42)
+	_auto_gear = GearButton.create(colors, func() -> void: get_tree().call_group("main", "open_auto_settings"))
+	var locked: bool = not AutoMode.fights_unlocked(career)
+	for b: Button in [_auto, _auto_gear]:
+		b.size_flags_vertical = SIZE_SHRINK_CENTER
+		b.disabled = locked
+		row.add_child(b)
+	_auto_gear.tooltip_text = "Réglages du mode auto"
+	if locked:
+		for b: Button in [_auto, _auto_gear]:
+			b.tooltip_text = AutoPanel.locked_text(Data.balance.auto.fights_from_prestige, "le mode auto")
+
+
+## Ce que prépare le mode auto, avec les chances du moment.
+func _auto_plan() -> String:
+	var offer: Dictionary = career.auto.pick(career)
+	if offer.is_empty():
+		return "aucune affiche à %d %%. Entraîne-toi, travaille ou baisse la barre." % career.auto.chance
+	var foe: Boxer = offer.boxer
+	return "%s%s (%d %%)" % ["l'entraînement, puis " if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
 
 
 ## Bandeau passager en haut de l'affiche.
@@ -241,10 +281,17 @@ func _deal_card() -> void:
 	_card.offset_bottom = -CAPTION - 20
 	_card.closed.connect(func() -> void:
 		career.cards.pop_front()
-		_card.queue_free()
-		_card = null)
+		_clear_card())
+	_card.all_closed.connect(func() -> void:
+		career.cards.clear()
+		_clear_card())
 	add_child(_card)
 	Sound.play("trophee" if career.cards[0].trophy else "evenement")
+
+
+func _clear_card() -> void:
+	_card.queue_free()
+	_card = null
 
 
 ## Ce qui, en changeant, oblige à reconstruire l'onglet.
@@ -267,6 +314,8 @@ func _process(delta: float) -> void:
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
 	var improving: int = career.improving_stat()
+	var auto: bool = career.auto.is_running(career)
+	_auto.text = "Mettre en pause" if career.auto.on else "Lancer l'auto"
 	var working: bool = career.shift > 0.0
 	_view.stat = "travail" if working else stat
 	_view.tier = career.job_index() if working else tier
@@ -283,10 +332,13 @@ func _process(delta: float) -> void:
 	elif career.recovery > 0.0:
 		_recovery_bar.max_value = maxf(_recovery_bar.max_value if _recovery_bar.max_value != 100.0 else 0.0, career.recovery)
 		_recovery_bar.value = _recovery_bar.max_value - career.recovery
-		_status.text = "Récupération : %s. %s" % [Poster.duration(career.recovery), _recovering_lines[player.fights() % _recovering_lines.size()]]
+		_status.text = "Récupération : %s. %s" % [Poster.duration(career.recovery),
+			"Auto : %s" % _auto_plan() if auto else _recovering_lines[player.fights() % _recovering_lines.size()]]
 	else:
 		_recovery_bar.max_value = 100.0
-		if improving < 0:
+		if auto:
+			_status.text = "Auto%s : %s" % [" dans %d s" % ceili(career.auto.wait) if career.auto.wait > 0.0 and career.auto.is_ready(career) else "", _auto_plan()]
+		elif improving < 0:
 			_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
 		elif improving != career.training:
 			_status.text = "%s au plafond : tu fais le beau, et c'est %s qui progresse." % [Data.stat_labels[career.training], Data.stat_labels[improving]]

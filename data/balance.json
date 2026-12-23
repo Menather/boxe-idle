@@ -164,6 +164,15 @@
       "fame_max": 20
     }
   },
+  "auto": {
+    "fights_from_prestige": 2,
+    "buy_from_prestige": 4,
+    "pause_seconds": 15,
+    "launch_seconds": 3,
+    "summary_seconds": 8,
+    "buy_seconds": 0.6,
+    "chance": {"start": 60, "min": 20, "max": 95, "step": 5}
+  },
   "test": {
     "enabled": true,
     "speeds": [1, 10, 60, 300],
