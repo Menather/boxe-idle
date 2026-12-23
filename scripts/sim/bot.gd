@@ -4,9 +4,10 @@ extends RefCounted
 ## joueur, et mesure les titres, le temps réel et les blocages.
 
 const STEP_SECONDS: float = 15.0
+const WORK_UNTIL_AGE: float = 26.0
 
 ## equilibre : meilleur gain par semaine. farm : combats sûrs. risque : gros coups.
-## moyen : choisit au flair parmi les affiches jouables.
+## travail : ne fait que travailler jusqu'à 26 ans, puis joue comme equilibre. moyen : choisit au flair parmi les affiches jouables.
 ## expert : pèse les semaines perdues sur K.-O. et achète ce qui fait le plus gagner par euro.
 var strategy: String = "equilibre"
 ## Patient : attend que toutes les stats soient au plafond avant de combattre.
@@ -17,13 +18,22 @@ var seconds: float = 0.0
 
 ## Achète, s'entraîne, récupère, puis combat une fois.
 func play_step() -> void:
+	# La paie tombe à la fin du travail : elle se dépense avant de se préparer.
+	while not career.can_fight():
+		_choose_training()
+		career.live(STEP_SECONDS)
+		seconds += STEP_SECONDS
 	_buy()
 	while not career.can_fight() or (patient and not _all_capped()):
 		_choose_training()
 		career.live(STEP_SECONDS)
 		seconds += STEP_SECONDS
+	var offer: Dictionary = _choose_offer()
+	if offer.is_empty():
+		career.work()
+		return
 	seconds += Data.balance.fight_engine.duration_seconds
-	career.fight(_choose_offer(), false)
+	career.fight(offer, false)
 
 
 ## Achète toujours le niveau suivant le moins cher, ou le plus rentable pour l'expert.
@@ -61,9 +71,17 @@ func _all_capped() -> bool:
 	return true
 
 
+## Un choix vide veut dire : aller travailler.
 func _choose_offer() -> Dictionary:
 	var best: Dictionary = {}
 	var score: float = -INF
+	match strategy:
+		"equilibre", "expert":
+			score = career.wage() / Data.balance.career.work.weeks
+		"moyen":
+			score = career.world.rng.randf()
+		"travail":
+			score = 1e8 if career.age() < WORK_UNTIL_AGE else career.wage() / Data.balance.career.work.weeks
 	for offer in career.offers:
 		var value: float = (offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)) / offer.weeks
 		if strategy == "expert":
@@ -134,7 +152,8 @@ func play_career(new_career: Career) -> Dictionary:
 			m.levels[year] = int(career.player.level())
 			m.ranks[year] = career.world.rank_world(career.player)
 	m.peak = snappedf(career.peak_level, 0.1)
-	m.fights = count
+	m.fights = count - career.shifts
+	m.shifts = career.shifts
 	m.wins = career.player.wins
 	m.best_nation = career.best_nation_rank
 	m.best_world = career.best_world_rank

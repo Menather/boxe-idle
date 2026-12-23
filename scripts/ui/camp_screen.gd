@@ -3,6 +3,7 @@ extends Control
 ## Écran principal : affiche d'entraînement à gauche, décisions à droite.
 
 signal fight_requested(offer: Dictionary)
+signal work_requested
 signal retire_requested
 signal palette_changed(tier: int)
 
@@ -38,6 +39,7 @@ var _recovering_lines: Array = Data._load("phrases").recovering
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build()
+	career.shift_ended.connect(_on_shift_ended)
 
 
 ## Reconstruit tout, après un changement de palette par exemple.
@@ -72,7 +74,7 @@ func _build() -> void:
 	_speed = Poster.button("", _cycle_speed)
 	_speed.custom_minimum_size = Vector2(196, 0)
 	_speed.size_flags_vertical = SIZE_SHRINK_CENTER
-	_speed.tooltip_text = "Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant."
+	_speed.tooltip_text = "Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant."
 	line.add_child(_speed)
 
 	_view = TrainingView.new()
@@ -118,13 +120,8 @@ func _build() -> void:
 	_notice = Poster.title(notice, 20, colors.paper)
 	_notice.add_theme_stylebox_override("normal", Poster.box(colors.main, colors.ink, 3))
 	_notice.position = Vector2(36, 100)
-	_notice.visible = notice != ""
 	add_child(_notice)
-	if notice != "":
-		get_tree().create_timer(8.0).timeout.connect(func() -> void:
-			notice = ""
-			if is_instance_valid(_notice):
-				_notice.hide())
+	announce(notice)
 
 	var side: VBoxContainer = VBoxContainer.new()
 	side.anchor_left = 0.56
@@ -155,6 +152,22 @@ func _build() -> void:
 	show_tab(tab)
 
 
+## Bandeau passager en haut de l'affiche.
+func announce(message: String) -> void:
+	notice = message
+	_notice.text = message
+	_notice.reset_size()
+	_notice.visible = message != ""
+	if message != "":
+		get_tree().create_timer(8.0).timeout.connect(func() -> void:
+			if is_inside_tree() and notice == message:
+				announce(""))
+
+
+func _on_shift_ended(pay: float, promoted: bool) -> void:
+	announce("Paie : +%s%s" % [Poster.money(pay), ". Promotion : %s !" % career.job().name.to_lower() if promoted else ""])
+
+
 ## Zone illustrée, où l'impression est usée.
 func picture() -> Rect2:
 	return Rect2(_view.position, _view.size - Vector2(0, CAPTION)) if is_instance_valid(_view) else Rect2()
@@ -180,7 +193,7 @@ func show_tab(index: int) -> void:
 func _signature() -> Variant:
 	match tab:
 		0: return [career.gear.duplicate(), career.training, career.can_retire()]
-		1: return [career.offers.map(func(o: Dictionary) -> int: return o.boxer.id), career.can_fight(), career.world.week]
+		1: return [career.offers.map(func(o: Dictionary) -> int: return o.boxer.id), career.can_fight(), career.world.week, career.shifts]
 		2: return career.world.week
 	return [career.world.news.size(), career.world.news[-1] if not career.world.news.is_empty() else null]
 
@@ -194,14 +207,20 @@ func _process(delta: float) -> void:
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
 	var capped: bool = career.is_capped(career.training)
-	_view.stat = stat
-	_view.tier = tier
-	_view.tempo = 0.0 if capped else (0.55 if career.recovery > 0.0 else 1.0)
-	var item: Dictionary = Data.equipment["items"][stat][tier - 1]
-	_caption.text = item.name
+	var working: bool = career.shift > 0.0
+	_view.stat = "travail" if working else stat
+	_view.tier = career.job_index() if working else tier
+	_view.tempo = 1.0 if working else (0.0 if capped else (0.55 if career.recovery > 0.0 else 1.0))
+	var item: Dictionary = career.job() if working else Data.equipment["items"][stat][tier - 1]
+	_caption.text = item.name if working else career.gear_name(career.training)
 	_caption_text.text = item.text
-	_recovery_bar.visible = career.recovery > 0.0
-	if career.recovery > 0.0:
+	_recovery_bar.visible = working or career.recovery > 0.0
+	if working:
+		_recovery_bar.max_value = career.shift_length
+		_recovery_bar.value = career.shift_length - career.shift
+		_status.text = "Au travail : %s. Paie à la fin : %s. %s" % [Poster.duration(career.shift), Poster.money(career.shift_pay),
+			"" if capped else "%s au ralenti, le soir." % Data.stat_labels[career.training]]
+	elif career.recovery > 0.0:
 		_recovery_bar.max_value = maxf(_recovery_bar.max_value if _recovery_bar.max_value != 100.0 else 0.0, career.recovery)
 		_recovery_bar.value = _recovery_bar.max_value - career.recovery
 		_status.text = "Récupération : %s. %s" % [Poster.duration(career.recovery), _recovering_lines[player.fights() % _recovering_lines.size()]]
@@ -221,7 +240,7 @@ func _capped_text() -> String:
 	for stat in career.trainable:
 		if not career.is_capped(stat):
 			return "Plafond atteint. Il reste à travailler : %s." % Data.stat_labels[stat].to_lower()
-	return "Plafond atteint partout. Sans argent, pas de matériel. Sans combat, pas d'argent."
+	return "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
 
 
 func _cycle_speed() -> void:
@@ -292,7 +311,7 @@ func _stat_card(stat: int) -> PanelContainer:
 	gauge.step = 0.0
 	gauge.custom_minimum_size.y = 20
 	column.add_child(gauge)
-	var level: String = "%s, niveau %d sur %d" % [Data.equipment["items"][Data.stat_ids[stat]][career.tier(stat) - 1].name,
+	var level: String = "%s, niveau %d sur %d" % [career.gear_name(stat),
 		career.tier_level(stat), int(Data.equipment.levels_per_tier)]
 	if career.age_loss(stat) >= 0.5:
 		level += ". L'âge te coûte %d point%s" % [roundi(career.age_loss(stat)), "s" if roundi(career.age_loss(stat)) > 1 else ""]
@@ -318,10 +337,8 @@ func _stat_card(stat: int) -> PanelContainer:
 		buy.disabled = true
 	else:
 		var next_level: int = career.gear[stat] + 1
-		var gain: int = roundi(Career.gear_cap(next_level) - Career.gear_cap(next_level - 1))
 		var next: Dictionary = Data.equipment["items"][Data.stat_ids[stat]][next_level / int(Data.equipment.levels_per_tier)]
-		var is_new: bool = next_level % int(Data.equipment.levels_per_tier) == 0
-		buy.text = "%s : %s" % [next.name if is_new else "Plafond +%d" % gain, Poster.money(cost)]
+		buy.text = "%s : %s" % [career.gear_name(stat, next_level), Poster.money(cost)]
 		buy.tooltip_text = next.text
 	_live.append(func() -> void:
 		value.text = ("%.1f" % career.player.stats[stat]).replace(".", ",")
@@ -343,8 +360,11 @@ func _build_fights() -> void:
 	var info: Label = Poster.text("", 16, true)
 	_body.add_child(info)
 	_live.append(func() -> void:
-		info.text = "Le calendrier n'avance que quand tu combats. Ces affiches t'attendent, prépare-toi autant que tu veux." if ready_ \
-			else "Tu récupères encore %s. Tu peux déjà étudier les affiches." % Poster.duration(career.recovery))
+		if ready_:
+			info.text = "Seuls combats et travail font passer les semaines. Prépare-toi."
+		else:
+			info.text = "%s encore %s. Tu peux déjà étudier les affiches." % ["Tu travailles" if career.shift > 0.0 else "Tu récupères",
+				Poster.duration(maxf(career.shift, career.recovery))])
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -355,6 +375,46 @@ func _build_fights() -> void:
 	scroll.add_child(list)
 	for offer in career.offers:
 		list.add_child(_offer_card(offer, ready_))
+	_body.add_child(_work_card(ready_))
+
+
+## Le travail, toujours visible sous les affiches : payé à coup sûr, sans gloire.
+func _work_card(ready_: bool) -> PanelContainer:
+	var job: Dictionary = career.job()
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", colors.active_box())
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var icon: Loads = Loads.create(colors, job.load)
+	icon.custom_minimum_size = Vector2(96, 88)
+	row.add_child(icon)
+	var middle: VBoxContainer = VBoxContainer.new()
+	middle.size_flags_horizontal = SIZE_EXPAND_FILL
+	middle.add_theme_constant_override("separation", 1)
+	row.add_child(middle)
+	var name_: Label = Poster.title(job.name, 25)
+	name_.clip_text = true
+	middle.add_child(name_)
+	var left: int = career.shifts_to_promotion()
+	for line: String in ["Ni gloire, ni bleus",
+			"Promotion dans %d mission%s" % [left, "s" if left > 1 else ""] if left > 0 else "Au sommet du métier",
+			"%d semaines, %s de travail" % [int(Data.balance.career.work.weeks), Poster.duration(job.seconds)]]:
+		var label: Label = Poster.text(line, 14)
+		label.clip_text = true
+		middle.add_child(label)
+	var right: VBoxContainer = VBoxContainer.new()
+	right.custom_minimum_size.x = 140
+	right.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(right)
+	var pay: Label = Poster.title("", 24, colors.main)
+	_live.append(func() -> void: pay.text = Poster.money(career.wage()))
+	pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	right.add_child(_captioned("Paie sûre", pay))
+	var go: Button = Poster.button("Travailler", func() -> void: work_requested.emit(), true)
+	go.disabled = not ready_
+	right.add_child(go)
+	return panel
 
 
 func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
@@ -375,7 +435,7 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	var name_: Label = Poster.title(b.full_name() if not offer.fair else "%s, %s" % [b.first_name, b.nickname], 25)
 	name_.clip_text = true
 	middle.add_child(name_)
-	var tag: String = "Combat de kermesse, hors classement"
+	var tag: String = "Kermesse, hors classement"
 	if offer.belt >= 0:
 		tag = ("Défense du titre %s" if offer.holder == 0 else "Pour le titre %s") % career.world.belts[offer.belt].of
 	elif offer.rival:

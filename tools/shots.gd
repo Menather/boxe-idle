@@ -86,6 +86,26 @@ func _run() -> void:
 	await _shot("actus")
 	main.screen.show_tab(1)
 	await _shot("combats_recup")
+	career.recovery = 0.0
+	career.gear[0] = 1
+	main.screen.announce("")
+	main.screen.show_tab(1)
+	await _shot("combats_travail")
+	main.screen.work_requested.emit()
+	for i in 5:
+		await _wait(0.75)
+		await _shot("travail_%d" % i)
+	for i in Data.work.jobs.size():
+		career.shifts = int(Data.work.jobs[i].shifts)
+		main.screen._view.clock = 1.4
+		await _wait(0.1)
+		await _shot("charge_%d" % i)
+	career.shifts = 0
+	main.screen.show_tab(1)
+	await _shot("combats_au_travail")
+	main.screen.show_tab(0)
+	career.live(career.shift)
+	await _shot("paie")
 	career.player.birth_week = career.world.week - 35 * 52
 	main.screen.show_tab(0)
 	await _shot("camp_35ans")
