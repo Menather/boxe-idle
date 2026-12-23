@@ -81,7 +81,9 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 
 ## Monde vivant
 
-- 1000 boxeurs, 27 pays, 5 continents. Ils progressent, déclinent, prennent leur retraite et sont remplacés.
+- 1000 boxeurs, 27 pays, 5 continents. Ils prennent leur retraite et sont remplacés.
+- Chacun garde son niveau toute sa carrière, demandé par le directeur créatif : un nul reste nul, un moyen moyen, un excellent excellent. Chaque stat a une fourchette fixe de 10 points, où elle monte et descend au hasard ; une série de victoires la tire un peu vers le haut, une série de défaites vers le bas. Ni progrès avec l'âge, ni déclin.
+- Un débutant doué est déjà fort, mais inconnu : il part du bas du classement et grimpe à sa vraie place en quelques années. Seul le joueur progresse vraiment.
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait du top 8 qui sépare les prétendants, et le palmarès de tous les règnes.
 - Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue au top 8 et s'annonce par une affiche de face-à-face, ceinture au milieu.
@@ -103,14 +105,14 @@ Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
 
 | Mesure | Graine 1 | Graine 2 |
 | --- | --- | --- |
-| Niveau médian du champion du monde | 99,1 | 98,3 |
-| Temps passé avec un champion à 95+ | 80 % | 96 % |
-| Niveau médian du top 10 | 97,5 | 96,7 |
-| Âge médian du champion | 31,4 ans | 29,9 ans |
-| Règne mondial médian | 1,1 an | 2,0 ans |
-| Record de défenses | 12 | 9 |
-| Pays ayant eu un champion du monde | 13 | 12 |
-| Calcul d'une semaine | 2,6 ms | 3,3 ms |
+| Niveau médian du champion du monde | 97,9 | 98,4 |
+| Temps passé avec un champion à 95+ | 77 % | 92 % |
+| Niveau médian du top 10 | 93,6 | 94,3 |
+| Âge médian du champion | 30,6 ans | 30,6 ans |
+| Règne mondial médian | 1,7 an | 1,4 an |
+| Record de défenses | 16 | 6 |
+| Pays ayant eu un champion du monde | 12 | 15 |
+| Calcul d'une semaine | 3,3 ms | 3,5 ms |
 
 ## Difficulté
 
@@ -122,17 +124,17 @@ Première carrière à six stats (`tools/sim_careers.gd`) :
 
 | Joueur automatique | Carrières | Combats | Missions | Niveau de pointe | National | Continental | Mondial |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Moyen (au flair, sans se préparer) | 8 | 85 | 30 | 60 | 0 | 0 | 0 |
-| Moyen (au flair, bien préparé) | 16 | 84 | 29 | 92 | 14 | 3 | 1 |
-| Farm, bien préparé | 8 | 116 | 0 | 96 | 7 | 4 | 1 |
-| Équilibre, bien préparé | 8 | 99 | 3 | 99 | 8 | 3 | 0 |
-| Risque, bien préparé | 8 | 100 | 0 | 98 | 7 | 4 | 1 |
-| Travail jusqu'à 26 ans, puis équilibre | 8 | 58 | 47 | 77 | 3 | 1 | 0 |
-| Expert | 24 | 92 | 8 | 96 | 21 | 13 | 7 |
+| Moyen (au flair, sans se préparer) | 8 | 90 | 23 | 63 | 0 | 0 | 0 |
+| Moyen (au flair, bien préparé) | 16 | 85 | 27 | 100 | 14 | 10 | 2 |
+| Farm, bien préparé | 8 | 119 | 0 | 95 | 5 | 3 | 1 |
+| Équilibre, bien préparé | 8 | 97 | 0 | 95 | 6 | 4 | 1 |
+| Risque, bien préparé | 8 | 101 | 0 | 100 | 7 | 6 | 2 |
+| Travail jusqu'à 26 ans, puis équilibre | 8 | 55 | 52 | 78 | 3 | 0 | 0 |
+| Expert | 24 | 98 | 3 | 100 | 22 | 11 | 4 |
 
 Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Le combat sûr fait grimper lentement mais sûrement, le risque paie plus tôt. Une carrière préparée dure 12 à 14 h réelles.
 
-Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé n'est jamais champion du monde à la première génération, et l'est presque toujours à partir de la troisième. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
+Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé est champion du monde une fois sur trois aux deux premières générations, deux fois sur trois aux deux suivantes. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
 
 ## Pas maintenant
 

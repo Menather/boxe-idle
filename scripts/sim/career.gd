@@ -61,7 +61,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	career.gear.fill(int(minf(coach * career._c.heritage.gear_per_point, career._c.heritage.gear_max)))
 	for i in Boxer.STAT_COUNT:
 		b.stats[i] = career._c.start_stat + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)
-	b.points = new_world._starting_points(b)
+	b.points = new_world._starting_points(b.level())
 	b.reputation = minf(coach * career._c.heritage.fame_per_point, career._c.heritage.fame_max)
 	career.player = b
 	career.look = identity.get("look", {})
