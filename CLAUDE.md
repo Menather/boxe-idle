@@ -15,7 +15,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - `heritage.tempo_per_prestige` accélère le temps réel (entraînement, récupération, travail), jamais le calendrier.
 - Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
-- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`, les mêmes partout (`data/palette.json`) : jaune, orange, rouge et brun, jamais de couleur froide ni de palette par palier. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
+- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`, les mêmes partout (`data/palette.json`) : jaune, orange, rouge et brun, jamais de couleur froide ni de palette par palier. Seule exception : les drapeaux (`FlagArt`, `data/flags.json`), en vraies couleurs, un par pays. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
 - Entraînements : une classe par stat dans `scripts/ui/training/`, outils et lieux partagés dans `scene.gd`. Enseignes et répliques dans `signs` de `data/equipment.json`.
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
@@ -53,4 +53,5 @@ Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res:/
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --script res://tools/shots_life.gd -- build/shots`
+Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

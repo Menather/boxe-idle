@@ -21,6 +21,8 @@ const POSES: Dictionary = {
 	"down": {"hip": Vector2(0, 0), "lean": -0.08, "head": Vector2(-6, 2), "gf": Vector2(66, -170), "gb": Vector2(-26, -152), "ff": Vector2(38, -4), "fb": Vector2(-2, 0), "rot": -1.5, "drop": -46.0},
 	"kneel": {"hip": Vector2(-6, 62), "lean": 0.42, "head": Vector2(4, 6), "gf": Vector2(72, -84), "gb": Vector2(30, -120), "ff": Vector2(48, 0), "fb": Vector2(-78, 0)},
 	"win": {"hip": Vector2(0, 0), "lean": -0.06, "head": Vector2(2, -4), "gf": Vector2(78, -312), "gb": Vector2(-70, -312), "ff": Vector2(40, 0), "fb": Vector2(-40, 0)},
+	"flag": {"hip": Vector2(0, 0), "lean": -0.03, "head": Vector2(2, -2), "gf": Vector2(96, -262), "gb": Vector2(-84, -286), "ff": Vector2(40, 0), "fb": Vector2(-40, 0)},
+	"lift": {"hip": Vector2(0, 0), "lean": -0.03, "head": Vector2(2, -2), "gf": Vector2(80, -345), "gb": Vector2(-84, -345), "ff": Vector2(44, 0), "fb": Vector2(-44, 0)},
 	"tired": {"hip": Vector2(-4, 12), "lean": 0.34, "head": Vector2(6, 10), "gf": Vector2(54, -146), "gb": Vector2(34, -144)},
 	"stand": {"hip": Vector2(0, 0), "lean": 0.0, "gf": Vector2(38, -136), "gb": Vector2(-36, -138), "ff": Vector2(28, 0), "fb": Vector2(-28, 0)},
 }
