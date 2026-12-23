@@ -130,7 +130,7 @@ func _show_summary() -> void:
 	column.add_child(Poster.title("Bourse : %s" % Poster.money(outcome.purse), 24))
 	column.add_child(Poster.title("%d semaines ont passé" % outcome.weeks, 24))
 	column.add_child(Poster.text("Récupération : %s. Tu as %d ans." % [Poster.duration(career.recovery), int(career.age())], 17, true))
-	var back: Button = Poster.button("Retour au camp", func() -> void: closed.emit(), true)
+	var back: Button = Poster.button("Retour aux affiches", func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
 	column.add_child(back)
 

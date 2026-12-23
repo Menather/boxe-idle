@@ -62,6 +62,8 @@ func _run() -> void:
 	await _shot("camp_apres_combat")
 	main.screen.show_tab(1)
 	await _shot("combats_apres")
+	# La suite se passe au camp.
+	main._tab = 0
 	career.money = 20000
 	career.live(3000)
 	while career.tier(0) < 2 and career.buy(0):
@@ -88,6 +90,16 @@ func _run() -> void:
 		main.show_camp()
 		await _wait(0.5)
 		await _shot("camp_%s_palier%d" % [Data.stat_ids[stat], stat + 1])
+	# Une stat au plafond choisie à la main, puis tout au plafond.
+	career.train(3)
+	career.player.stats[3] = career.stat_cap(3)
+	career.train(3)
+	main.show_camp()
+	await _wait(0.5)
+	await _shot("camp_plafond_choisi")
+	career.live(36000.0)
+	await _wait(0.5)
+	await _shot("camp_plafond_partout")
 	career.money = 12500
 	career.recovery = 95.0
 	main.screen.show_tab(2)

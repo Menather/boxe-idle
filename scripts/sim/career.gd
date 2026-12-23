@@ -18,7 +18,10 @@ var look: Dictionary = {}
 var money: float = 0.0
 ## Niveau de matériel par stat, à partir de 0. Chaque palier compte levels_per_tier niveaux.
 var gear: PackedInt32Array = [0, 0, 0, 0, 0, 0]
+## Stat choisie, celle que montre l'affiche.
 var training: int = 0
+## Stat choisie à la main alors qu'elle est au plafond : elle reste à l'affiche.
+var held: bool = false
 ## Secondes réelles de récupération restantes.
 var recovery: float = 0.0
 ## Secondes réelles de travail restantes, durée totale et paie promise.
@@ -91,21 +94,29 @@ func live(seconds: float) -> void:
 
 
 ## Travaille la stat choisie jusqu'à son plafond, puis enchaîne sur la plus faible qui a
-## encore de la marge. Renvoie vrai si une stat a progressé.
+## encore de la marge. Une stat tenue à l'affiche y reste, mais l'effort profite quand même
+## à la plus faible. Renvoie vrai si une stat a progressé.
 func _train_for(minutes: float) -> bool:
 	var progress: bool = false
 	while minutes > 0.0:
-		if is_capped(training):
-			var next: int = _weakest_open_stat()
-			if next < 0:
-				break
-			training = next
-		var rate: float = training_rate(training)
-		var needed: float = (stat_cap(training) - player.stats[training]) / rate
-		player.stats[training] = stat_cap(training) if minutes >= needed else player.stats[training] + rate * minutes
+		var stat: int = improving_stat()
+		if stat < 0:
+			break
+		if stat == training:
+			held = false
+		elif not held:
+			training = stat
+		var rate: float = training_rate(stat)
+		var needed: float = (stat_cap(stat) - player.stats[stat]) / rate
+		player.stats[stat] = stat_cap(stat) if minutes >= needed else player.stats[stat] + rate * minutes
 		minutes -= needed
 		progress = true
 	return progress
+
+
+## Stat qui profite de l'entraînement, ou -1 si toutes sont au plafond.
+func improving_stat() -> int:
+	return _weakest_open_stat() if is_capped(training) else training
 
 
 func _weakest_open_stat() -> int:
@@ -200,6 +211,7 @@ func goal() -> Dictionary:
 
 func train(stat: int) -> void:
 	training = stat
+	held = is_capped(stat)
 
 
 ## Palier de matériel, de 1 à 6 : il fixe l'équipement, le décor et le rythme.
@@ -639,7 +651,7 @@ func retire() -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "world": world.to_dict(), "look": look, "money": money, "gear": gear,
-		"training": training, "recovery": recovery,
+		"training": training, "held": held, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
 		"lineage": lineage, "offers": offers.map(_pack_offer)}
@@ -673,6 +685,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.money = d.money
 	career.gear = d.gear
 	career.training = d.training
+	career.held = d.get("held", false)
 	career.recovery = d.recovery
 	# Absents des sauvegardes d'avant le travail.
 	career.shift = d.get("shift", 0.0)

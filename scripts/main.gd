@@ -139,9 +139,7 @@ func start_fight(offer: Dictionary) -> void:
 	fight.foe_look.color = 1 - int(career.look.get("color", 0))
 	fight.foe_look.skin = 1
 	fight.outcome = career.fight(offer)
-	fight.closed.connect(func() -> void:
-		_tab = 0
-		show_camp())
+	fight.closed.connect(show_camp)
 	save()
 	_show(fight)
 
@@ -151,7 +149,9 @@ func start_work() -> void:
 		return
 	save()
 	# Les semaines de travail peuvent mener à la retraite : _process s'en charge.
-	screen.show_tab(0)
+	# On reste sur l'onglet, pour enchaîner sans détour.
+	screen.palette_changed.emit(career.tier(career.training))
+	screen.show_tab(screen.tab)
 
 
 func retire() -> void:

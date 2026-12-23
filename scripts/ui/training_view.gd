@@ -13,7 +13,7 @@ var look: Dictionary = {}
 var stat: String = "force"
 ## Palier de 1 à 6 ; au travail, grade à partir de 0.
 var tier: int = 1
-## 1 en pleine forme, moins en récupération, 0 quand le plafond est atteint.
+## 1 en pleine forme, moins en récupération.
 var tempo: float = 1.0
 var clock: float = 0.0
 ## Hauteur réservée en bas à la légende.
