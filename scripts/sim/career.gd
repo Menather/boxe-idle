@@ -3,7 +3,10 @@ extends RefCounted
 ## Carrière du joueur : entraînement, matériel, combats, récupération, héritage.
 ## L'interface et le joueur automatique n'agissent que par les fonctions publiques.
 ## Deux horloges : l'entraînement et la récupération suivent le temps réel (live), le
-## calendrier n'avance qu'avec les combats (fight). L'argent fixe les plafonds.
+## calendrier n'avance qu'avec les combats et le travail (fight, work). L'argent fixe les plafonds.
+
+## Fin d'une journée de travail : la paie vient d'être versée.
+signal shift_ended(pay: float, promoted: bool)
 
 const SAVE_VERSION: int = 2
 
@@ -16,6 +19,12 @@ var gear: PackedInt32Array = [0, 0, 0, 0, 0, 0]
 var training: int = 0
 ## Secondes réelles de récupération restantes.
 var recovery: float = 0.0
+## Secondes réelles de travail restantes, durée totale et paie promise.
+var shift: float = 0.0
+var shift_length: float = 0.0
+var shift_pay: float = 0.0
+## Missions terminées : elles font monter en grade.
+var shifts: int = 0
 var offers: Array[Dictionary] = []
 ## Adversaires déjà croisés : id -> [combats, défaites du joueur].
 var met: Dictionary = {}
@@ -83,7 +92,12 @@ func _favored(style: int, stat: int) -> bool:
 func live(seconds: float) -> void:
 	var resting: float = minf(seconds, recovery)
 	recovery -= resting
-	var effort: float = resting * _c.training_while_recovering + (seconds - resting)
+	var working: float = minf(seconds - resting, shift)
+	var effort: float = resting * _c.training_while_recovering + working * _c.work.training + (seconds - resting - working)
+	if working > 0.0:
+		shift -= working
+		if shift <= 0.0:
+			_end_shift()
 	var cap: float = stat_cap(training)
 	if player.stats[training] < cap:
 		player.stats[training] = minf(cap, player.stats[training] + training_rate(training) * effort / 60.0)
@@ -194,6 +208,13 @@ static func gear_cap(level: int) -> float:
 	var top: float = Data.equipment.tiers[level / per_tier].cap
 	var bottom: float = Data.equipment.tiers[level / per_tier - 1].cap if level >= per_tier else Data.equipment.base_cap
 	return lerpf(bottom, top, float(level % per_tier + 1) / per_tier)
+
+
+## Nom du matériel d'une stat à un niveau donné, par défaut l'actuel.
+func gear_name(stat: int, level: int = -1) -> String:
+	var at: int = gear[stat] if level < 0 else level
+	var per_tier: int = int(Data.equipment.levels_per_tier)
+	return Data.equipment["items"][Data.stat_ids[stat]][at / per_tier].levels[at % per_tier]
 
 
 ## Prix du niveau suivant, ou -1 s'il n'y en a plus.
@@ -328,14 +349,23 @@ func _add_offer(boxer: Boxer, belt: int, fair: bool = false) -> void:
 	if belt >= 0:
 		holder = 0 if player.belt == belt else (1 if boxer.belt == belt else -1)
 	var chance: float = FightFormula.win_chance(player, boxer, holder)
-	var factor: float = (_c.fair_purse_factor if fair else 1.0) * (1.0 + _c.purse_risk_bonus * (1.0 - chance))
+	var factor: float = (_c.fair_purse_factor if fair else 1.0) * _risk_factor(chance)
 	if belt >= 0:
 		factor = _c.purse_title_factor[world.belts[belt].scope]
-	var purse: float = _round_money(_c.purse_base * exp(_c.purse_growth * _capped_level(boxer)) * factor)
+	var purse: float = _round_money(_level_purse(_capped_level(boxer)) * factor)
 	var weeks: float = _c.weeks_title if belt >= 0 else (_c.weeks_fair if fair else _c.weeks_fight)
 	offers.append({"boxer": boxer, "chance": chance, "belt": belt, "holder": holder, "fair": fair,
 		"purse": purse, "purse_loss": _round_money(purse * _c.purse_loss_factor), "weeks": int(weeks),
 		"risk": risk_of(boxer), "rival": is_rival(boxer.id)})
+
+
+func _level_purse(level: float) -> float:
+	return _c.purse_base * exp(_c.purse_growth * level)
+
+
+## Le risque paie de plus en plus : un combat à pile ou face vaut bien mieux qu'un facile.
+func _risk_factor(chance: float) -> float:
+	return 1.0 + _c.purse_risk_bonus * pow(1.0 - chance, _c.purse_risk_power)
 
 
 ## La bourse est signée, mais les chances suivent les progrès du joueur.
@@ -364,7 +394,7 @@ func risk_of(boxer: Boxer) -> int:
 # --- Combat ------------------------------------------------------------------
 
 func can_fight() -> bool:
-	return recovery <= 0.0 and not is_finished()
+	return recovery <= 0.0 and shift <= 0.0 and not is_finished()
 
 
 ## Joue le combat et applique tout de suite ses conséquences.
@@ -412,6 +442,62 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 		"world_before": world_before, "world_after": world_after, "offer": offer, "reputation": fame}
 
 
+# --- Travail -----------------------------------------------------------------
+
+## Grade actuel, index dans Data.work.jobs.
+func job_index() -> int:
+	var index: int = 0
+	for i in Data.work.jobs.size():
+		if shifts >= int(Data.work.jobs[i].shifts):
+			index = i
+	return index
+
+
+func job() -> Dictionary:
+	return Data.work.jobs[job_index()]
+
+
+## Missions restantes avant la promotion, 0 au sommet.
+func shifts_to_promotion() -> int:
+	var next: int = job_index() + 1
+	return int(Data.work.jobs[next].shifts) - shifts if next < Data.work.jobs.size() else 0
+
+
+## Paie d'une mission : entre la bourse d'un combat facile et celle d'un combat difficile
+## au niveau du joueur, de plus en plus près du second avec le grade.
+func wage() -> float:
+	return roundf(lerpf(_typical_purse(_c.work.easy_chance), _typical_purse(_c.work.hard_chance), job().share))
+
+
+## Bourse d'un adversaire classé contre qui le joueur aurait ces chances.
+func _typical_purse(chance: float) -> float:
+	var total: float = 0.0
+	for weight: float in Data.balance.fight_formula.weights:
+		total += weight
+	return _level_purse(player.level() - log(chance / (1.0 - chance)) / total) * _risk_factor(chance)
+
+
+## Le travail prend la place d'un combat : des semaines au calendrier, puis un temps de
+## travail réel au lieu de la récupération. La paie tombe à la fin.
+func work() -> bool:
+	if not can_fight():
+		return false
+	shift_pay = wage()
+	shift_length = job().seconds
+	shift = shift_length
+	_pass_weeks(int(_c.work.weeks))
+	refresh_offers()
+	return true
+
+
+func _end_shift() -> void:
+	shift = 0.0
+	var before: int = job_index()
+	shifts += 1
+	money += shift_pay
+	shift_ended.emit(shift_pay, job_index() > before)
+
+
 # --- Fin de carrière ---------------------------------------------------------
 
 func heritage_points() -> float:
@@ -438,7 +524,8 @@ func retire() -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "world": world.to_dict(), "look": look, "money": money, "gear": gear,
-		"training": training, "recovery": recovery, "met": met, "titles": titles_won,
+		"training": training, "recovery": recovery,
+		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
 		"lineage": lineage, "prototype": prototype, "offers": offers.map(_pack_offer)}
 
@@ -464,6 +551,11 @@ static func from_dict(d: Dictionary) -> Career:
 	career.gear = d.gear
 	career.training = d.training
 	career.recovery = d.recovery
+	# Absents des sauvegardes d'avant le travail.
+	career.shift = d.get("shift", 0.0)
+	career.shift_length = d.get("shift_length", 0.0)
+	career.shift_pay = d.get("shift_pay", 0.0)
+	career.shifts = d.get("shifts", 0)
 	career.met = d.met
 	career.titles_won = d.titles
 	career.best_nation_rank = d.best_nation

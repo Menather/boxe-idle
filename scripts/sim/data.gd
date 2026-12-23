@@ -5,6 +5,7 @@ extends RefCounted
 static var balance: Dictionary = _load("balance")
 static var styles: Array = _load("styles")
 static var equipment: Dictionary = _load("equipment")
+static var work: Dictionary = _load("work")
 static var geography: Dictionary = _load("countries")
 static var names: Dictionary = _load("names")
 static var countries: Array = geography.countries

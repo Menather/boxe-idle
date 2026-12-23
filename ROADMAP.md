@@ -18,6 +18,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] Blessures visibles selon les PV
 - [x] Réputation cachée, public et bulles d'encouragement
+- [x] Travail entre les combats, huit grades, et un nom pour chacun des 180 niveaux de matériel
 
 ## Jalon 2 : la carrière complète (proposition)
 

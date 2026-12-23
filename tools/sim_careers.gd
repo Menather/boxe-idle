@@ -1,7 +1,7 @@
 extends SceneTree
 ## Joueur automatique sur des carrières entières :
 ## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [proto]
-## strategie : equilibre, farm, risque, moyen ou expert. presse : combat sans attendre le plafond.
+## strategie : equilibre, farm, risque, travail, moyen ou expert. presse : combat sans attendre le plafond.
 ## lignee : nombre de carrières successives dans chaque monde, avec l'héritage.
 
 

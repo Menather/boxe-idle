@@ -118,6 +118,7 @@ func show_camp(notice: String = "") -> void:
 	camp.tab = _tab
 	camp.notice = notice
 	camp.fight_requested.connect(start_fight)
+	camp.work_requested.connect(start_work)
 	camp.retire_requested.connect(retire)
 	camp.palette_changed.connect(func(tier: int) -> void:
 		if tier != colors.tier:
@@ -143,6 +144,14 @@ func start_fight(offer: Dictionary) -> void:
 		show_camp())
 	save()
 	_show(fight)
+
+
+func start_work() -> void:
+	if not career.work():
+		return
+	save()
+	# Les semaines de travail peuvent mener à la retraite : _process s'en charge.
+	screen.show_tab(0)
 
 
 func retire() -> void:
@@ -210,11 +219,13 @@ func _warm_up() -> void:
 
 func _catch_up(seconds: float) -> String:
 	var before: float = career.player.stats[career.training]
+	var money: float = career.money
 	career.live_offline(seconds)
+	var pay: float = career.money - money
 	if seconds < 60.0:
-		return ""
-	return "Pendant ton absence : +%d en %s" % [int(career.player.stats[career.training] - before),
-		Data.stat_labels[career.training].to_lower()]
+		return "Paie : +%s" % Poster.money(pay) if pay > 0.0 else ""
+	return "Pendant ton absence : +%d en %s%s" % [int(career.player.stats[career.training] - before),
+		Data.stat_labels[career.training].to_lower(), " et %s de paie" % Poster.money(pay) if pay > 0.0 else ""]
 
 
 func save() -> void:

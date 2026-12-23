@@ -119,9 +119,16 @@
     "fair_purse_factor": 0.5,
     "purse_base": 60,
     "purse_growth": 0.07,
-    "purse_risk_bonus": 1.0,
+    "purse_risk_bonus": 2.7,
+    "purse_risk_power": 2.0,
     "purse_loss_factor": 0.15,
     "purse_title_factor": {"nation": 4.0, "continent": 6.0, "world": 8.0},
+    "work": {
+      "easy_chance": 0.74,
+      "hard_chance": 0.5,
+      "weeks": 10,
+      "training": 0.5
+    },
     "weeks_fight": 7,
     "weeks_fair": 5,
     "weeks_title": 10,

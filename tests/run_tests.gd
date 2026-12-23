@@ -48,6 +48,8 @@ func test_donnees() -> void:
 	_check(Data.countries.size() >= 20, "au moins 20 pays")
 	for id: String in Data.stat_ids:
 		_check(Data.equipment["items"][id].size() == Data.equipment.tiers.size(), "6 paliers de matériel pour %s" % id)
+		for item: Dictionary in Data.equipment["items"][id]:
+			_check(item.levels.size() == int(Data.equipment.levels_per_tier), "un nom par niveau : %s" % item.name)
 	var forbidden: Array = Data.names.forbidden
 	var clash: Array = []
 	for pool: Dictionary in Data.names.pools.values():
@@ -248,6 +250,53 @@ func test_carriere() -> void:
 	_check(loaded.offers.map(summary) == career.offers.map(summary), "recharger ne change pas les affiches")
 
 
+func test_travail() -> void:
+	var career: Career = Career.start(_world(23, 104), _identity(), true)
+	var week: int = career.world.week
+	var money: float = career.money
+	var pay: float = career.wage()
+	_check(career.work() and not career.can_fight() and not career.work(), "au travail, ni combat ni second emploi")
+	_check(career.world.week == week + int(Data.balance.career.work.weeks), "travailler fait passer des semaines")
+	_check(career.money == money, "la paie n'arrive qu'à la fin")
+	var before: float = career.player.stats[career.training]
+	career.live(30.0)
+	_check(career.player.stats[career.training] > before, "l'entraînement continue au ralenti")
+	var ended: Array = []
+	career.shift_ended.connect(func(sum: float, promoted: bool) -> void: ended.append([sum, promoted]))
+	SaveGame.write(career)
+	var loaded: Career = SaveGame.read().career
+	loaded.live_offline(3600.0)
+	_check(loaded.money == money + pay and loaded.shifts == 1, "une journée sauvegardée se termine jeu fermé")
+	career.live(3600.0)
+	_check(career.money == money + pay and career.can_fight() and ended == [[pay, true]], "paie versée une fois, avec promotion")
+	var last: float = 0.0
+	var rising: bool = true
+	for job: Dictionary in Data.work.jobs:
+		career.shifts = int(job.shifts)
+		rising = rising and career.job() == job and career.wage() > last
+		last = career.wage()
+	_check(rising and career.shifts_to_promotion() == 0, "chaque grade paie mieux que le précédent")
+	var old: Dictionary = career.to_dict()
+	for key: String in ["shift", "shift_length", "shift_pay", "shifts"]:
+		old.erase(key)
+	var before_work: Career = Career.from_dict(bytes_to_var(var_to_bytes(old)))
+	_check(before_work != null and before_work.shifts == 0 and before_work.can_fight(), "une sauvegarde d'avant le travail reste lisible")
+	# La règle du directeur créatif, vérifiée sur les affiches d'une carrière entière.
+	var bot: Bot = Bot.new()
+	bot.career = Career.start(_world(24, 104), _identity(5), false)
+	var easy: Array = []
+	var hard: Array = []
+	while not bot.career.is_finished():
+		bot.play_step()
+		for offer in bot.career.offers:
+			if offer.belt < 0 and offer.chance >= 0.7:
+				easy.append(offer.purse < bot.career.wage())
+			elif offer.belt < 0 and not offer.fair and offer.chance < 0.5:
+				hard.append(offer.purse > bot.career.wage())
+	_check(easy.count(true) > easy.size() * 0.75, "le travail paie mieux qu'un combat facile : %d fois sur %d" % [easy.count(true), easy.size()])
+	_check(hard.count(true) > hard.size() * 0.97, "et moins qu'un combat difficile : %d fois sur %d" % [hard.count(true), hard.size()])
+
+
 func test_age() -> void:
 	var career: Career = Career.start(_world(22, 10), _identity(), false)
 	career.gear.fill(20)
@@ -327,6 +376,12 @@ func test_ecrans() -> void:
 	main.screen.closed.emit()
 	await process_frame
 	_check(main.screen is CampScreen and main.career.recovery > 0.0, "retour au camp en récupération")
+	main.career.recovery = 0.0
+	main.screen.work_requested.emit()
+	await process_frame
+	_check(main.career.shift > 0.0 and main.screen._view.stat == "travail", "au travail, l'affiche montre le déménagement")
+	main.career.live(main.career.shift)
+	_check(main.screen._notice.visible and main.screen._notice.text.contains("Paie"), "la paie est annoncée")
 	main.load_career()
 	await process_frame
 	_check(main.screen is CampScreen, "reprise de la sauvegarde")
