@@ -194,18 +194,20 @@ func test_age() -> void:
 	_check(career.player.stats[0] <= career.stat_cap(0), "attendre ne rajeunit pas")
 
 
-## Une première carrière complète ne doit être ni une promenade ni un mur.
+## En première carrière, un très bon joueur peut viser le titre mondial, pas un joueur moyen.
 func test_difficulte() -> void:
-	var peaks: Array = []
-	var world_titles: int = 0
-	for n in 3:
-		var world: World = _world(50 + n, 104)
-		var m: Dictionary = Bot.new().play_career(Career.start(world, _identity(n * 5, n), false))
-		peaks.append(m.peak)
-		world_titles += int(m.titles.has("world"))
-		_check(m.stall < 12, "jamais plus de %d combats sans progrès" % m.stall)
-	_check(world_titles <= 1, "le titre mondial n'est pas donné à la première carrière (%d sur 3)" % world_titles)
-	_check(peaks.min() > 60.0 and peaks.max() < 98.0, "niveau de pointe entre 60 et 98 : %s" % [peaks])
+	var peaks: Dictionary = {"moyen": [], "expert": []}
+	for strategy: String in peaks:
+		for n in 3:
+			var bot: Bot = Bot.new()
+			bot.strategy = strategy
+			bot.patient = strategy == "expert"
+			var m: Dictionary = bot.play_career(Career.start(_world(50 + n, 104), _identity(n * 5, n), false))
+			peaks[strategy].append(m.peak)
+			_check(m.stall < 12, "%s : jamais plus de %d combats sans progrès" % [strategy, m.stall])
+			_check(strategy == "expert" or not m.titles.has("world"), "%s : titres %s" % [strategy, m.titles.keys()])
+	_check(peaks.moyen.min() > 50.0 and peaks.moyen.max() < 85.0, "joueur moyen, niveau de pointe : %s" % [peaks.moyen])
+	_check(peaks.expert.max() >= 95.0, "très bon joueur, niveau de champion du monde à portée : %s" % [peaks.expert])
 
 
 func test_carriere_perdue() -> void:
