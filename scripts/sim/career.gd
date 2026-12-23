@@ -821,6 +821,9 @@ static func from_dict(d: Dictionary) -> Career:
 	# Le matériel d'aujourd'hui mène moins haut que celui des premières sauvegardes.
 	for i in Boxer.STAT_COUNT:
 		career.player.stats[i] = minf(career.player.stats[i], career.stat_cap(i))
+	# Partie commencée sans eux : les invités entrent, sans rebaptiser personne de connu.
+	if career.world.guests_changed:
+		career.world.welcome_guests(career.met.keys())
 	career._follow_rivals()
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
