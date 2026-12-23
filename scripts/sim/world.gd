@@ -34,8 +34,11 @@ var redealt: bool = false
 ## Vrai quand la sauvegarde lue ne connaissait pas tous les invités. Jamais sauvegardé.
 var guests_changed: bool = false
 
-## Invités (data/names.json > guests) absents du monde : le prochain débutant de leur pays
-## prend leur nom. Déduit de la population, jamais sauvegardé.
+## Adversaires que le joueur a croisés, tenus par Career : id -> bilan. Jamais sauvegardé.
+var known: Dictionary = {}
+
+## Invités (data/names.json > guests) absents du monde, le temps de leur trouver une place.
+## Déduit de la population, jamais sauvegardé.
 var _absent: Array = Data.names.guests.duplicate()
 
 var _c: Dictionary = Data.balance.world
@@ -67,6 +70,7 @@ func setup(world_seed: int) -> void:
 		boxer.points = lerpf(boxer.points, _starting_points(boxer.level()), minf(1.0, years / _c.settled_after_years))
 		boxer.reputation = _standing(boxer)
 		boxer.next_fight = rng.randi_range(0, int(_c.rest_weeks[1]))
+	welcome_guests()
 	_rebuild_rankings()
 
 
@@ -491,6 +495,8 @@ func retire(boxer: Boxer) -> void:
 		player = null
 		return
 	_create_boxer(_home(boxer.low(0)), boxer.low(0))
+	# Un invité qui se retire revient aussitôt : ils sont toujours tous là.
+	welcome_guests()
 
 
 ## Les grandes nations de boxe donnent plus de forts, les autres plus de faibles.
@@ -540,6 +546,7 @@ func _name_guest(b: Boxer, guest: Dictionary) -> void:
 	b.last_name = guest.last
 	b.nickname = guest.get("nickname", b.nickname)
 	_absent.erase(guest)
+	_tell_known(b)
 
 
 func _note_absent() -> void:
@@ -547,18 +554,28 @@ func _note_absent() -> void:
 		return not boxers.any(func(b: Boxer) -> bool: return _is_guest(b, g)))
 
 
-## Fait entrer les invités absents dans un monde déjà commencé, à la place des plus jeunes de
-## leur pays. known : ids que le joueur connaît déjà, et qui gardent leur nom.
-func welcome_guests(known: Array) -> void:
+## Fait entrer tout de suite les invités absents, sous le nom d'un boxeur de leur pays. Le
+## tirage ne touche pas au hasard du monde : seuls des noms changent.
+func welcome_guests() -> void:
 	for guest: Dictionary in _absent.duplicate():
-		var youngest: Boxer = null
+		var best: Boxer = null
+		var lowest: float = INF
 		for b in boxers:
-			var free: bool = not b.is_player and b.belt < 0 and b.id not in known and _is_from(b, guest) \
-				and not Data.names.guests.any(func(g: Dictionary) -> bool: return _is_guest(b, g))
-			if free and (youngest == null or b.birth_week > youngest.birth_week):
-				youngest = b
-		if youngest != null:
-			_name_guest(youngest, guest)
+			if b.is_player or not _is_from(b, guest) or Data.names.guests.any(func(g: Dictionary) -> bool: return _is_guest(b, g)):
+				continue
+			# Champions et têtes connues du joueur en dernier recours, anciens juste avant.
+			var rank: float = 4.0 * float(b.belt >= 0) + 2.0 * float(known.has(b.id)) + float(b.age(week) > _c.guest_age_max) \
+				+ (hash([b.id, guest.last]) % 1000) / 1001.0
+			if rank < lowest:
+				lowest = rank
+				best = b
+		if best != null:
+			_name_guest(best, guest)
+
+
+func _tell_known(b: Boxer) -> void:
+	if known.has(b.id):
+		known[b.id].name = b.full_name()
 
 
 func add_boxer(b: Boxer) -> void:

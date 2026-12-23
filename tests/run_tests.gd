@@ -174,14 +174,11 @@ func test_invites() -> void:
 	var everyone: Array = Data.names.guests.map(func(_g: Dictionary) -> int: return 1)
 	var world: World = _world(21)
 	_check(_guests_in(world) == everyone, "les sept invités sont dans un monde neuf, une fois chacun %s" % [_guests_in(world)])
-	var weeks_away: int = 0
-	var twice: bool = false
+	var always: bool = true
 	for week in 2080:
 		world.tick()
-		var there: Array = _guests_in(world) if week % 13 == 0 else everyone
-		weeks_away += 13 * there.count(0)
-		twice = twice or there.any(func(n: int) -> bool: return n > 1)
-	_check(not twice and weeks_away < 2080 * 7 * 0.1, "en 40 ans, chacun revient vite après sa retraite : absent %.1f %% du temps" % (weeks_away / 145.6))
+		always = always and (week % 4 != 0 or _guests_in(world) == everyone)
+	_check(always, "en 40 ans, aucun ne manque jamais, même quand l'un se retire")
 	var career: Career = Career.start(_world(22, 520), _identity())
 	var old: Dictionary = career.to_dict()
 	old.world.erase("guests")
@@ -191,14 +188,26 @@ func test_invites() -> void:
 			a[1] = "Yvon"
 			a[2] = "Poulain"
 	old = bytes_to_var(var_to_bytes(old))
-	var young: Array = old.world.boxers.filter(func(a: Array) -> bool: return Data.countries[a[4]].id == "FRA" and not a[20])
+	var young: Array = old.world.boxers.filter(func(a: Array) -> bool: return Data.countries[a[4]].id == "CAN" and not a[20])
+	# Le joueur a croisé presque tout le pays : sept inconnus à peine lui restent.
 	young.sort_custom(func(a: Array, b: Array) -> bool: return a[6] > b[6])
-	old.met = {young[0][0]: Career._new_tally("Yvon Poulain")}
-	var known_name: String = young[0][1]
-	var known_id: int = young[0][0]
+	old.met = {}
+	var names: Dictionary = {}
+	for a: Array in young.slice(0, -7):
+		old.met[a[0]] = Career._new_tally("%s %s" % [a[1], a[2]])
+		names[a[0]] = a[1] + a[2]
 	var back: Career = Career.from_dict(old)
 	_check(_guests_in(back.world) == everyone, "ils entrent dans une partie déjà commencée")
-	_check(back.world.by_id[known_id].first_name == known_name, "sans rebaptiser quelqu'un que le joueur connaît")
+	_check(names.keys().all(func(id: int) -> bool: return back.world.by_id[id].first_name + back.world.by_id[id].last_name == names[id]),
+		"sans rebaptiser quelqu'un que le joueur connaît")
+	var crowded: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	for b in crowded.world.boxers:
+		crowded.met[b.id] = Career._new_tally(b.full_name())
+	for b: Boxer in crowded.world.boxers.filter(func(b: Boxer) -> bool: return b.last_name == Data.names.guests[1].last):
+		crowded.world.retire(b)
+	_check(_guests_in(crowded.world) == everyone, "même quand le joueur connaît tout le monde")
+	_check(crowded.met.keys().all(func(id: int) -> bool: return not crowded.world.by_id.has(id) or crowded.met[id].name == crowded.world.by_id[id].full_name()),
+		"et son carnet suit le nouveau nom")
 	_check(var_to_str(back.world.boxers.map(func(b: Boxer) -> PackedFloat32Array: return b.stats))
 		== var_to_str(old.world.boxers.map(func(a: Array) -> PackedFloat32Array: return a[7])), "les stats de personne ne bougent")
 	_check(not World.from_dict(bytes_to_var(var_to_bytes(back.world.to_dict()))).guests_changed, "une seule fois")

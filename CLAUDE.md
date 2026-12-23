@@ -4,6 +4,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 
 - `scenes/` scènes, `scripts/` code, `tests/` tests headless, `tools/` outils hors jeu.
 - Le jeu s'appelle One Round at a Time. Le dépôt, l'adresse web et le dossier de sauvegarde gardent l'ancien nom : ne jamais toucher à `custom_user_dir_name` dans `project.godot`, sinon les parties sont perdues.
+- Augmenter `config/version` dans `project.godot` à chaque publication : l'accueil l'affiche, pour savoir quelle version tourne.
 - `build/` et les `.exe` ne vont jamais dans Git.
 - L'export web reste sans threads : GitHub Pages n'envoie pas les en-têtes COOP/COEP.
 - Commiter les fichiers `.uid` générés par Godot.
@@ -22,7 +23,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
 - La popularité (`Boxer.reputation`, 0 à 100) s'affiche par niveaux nommés (`reputation.levels` de `balance.json`), jamais en chiffre, et se lit dans la salle (`FightView.attendance`). Les bourses et la paie ne dépendent que d'elle et du risque, jamais du niveau du joueur. Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
 - Les boxeurs du monde ne progressent ni ne déclinent : les six stats restent dans une dizaine (`Boxer.low` à `Boxer.caps`), tirée de la courbe `stat_bands`. Un retraité est remplacé dans la même dizaine. Changer `stat_bands` redistribue les sauvegardes au chargement (`World._redeal_bands`). Toucher à `stat_bands` ou `drift_*` impose de relancer `sim_world` (champion médian à 95+) et `sim_careers` en `expert` et `equilibre`.
-- Invités : une ligne dans `guests` de `data/names.json` suffit, ils entrent aussi dans les sauvegardes existantes (`World.welcome_guests`). Un nom, jamais un avantage.
+- Invités : une ligne dans `guests` de `data/names.json` suffit, ils entrent aussi dans les sauvegardes existantes (`World.welcome_guests`). Un nom, jamais un avantage. Ils sont présents en permanence, garanti par `test_invites`.
 - Les adversaires proposés dépendent de la place au classement (`offer_places`), jamais des stats. Seule la kermesse de secours se cale sur le joueur.
 - Outils de test : tout passe par `test` dans `balance.json` (`enabled` les cache tous).
 - Prestige : `Career.prestige()` compte la lignée. `player.stats` et `stat_cap` contiennent déjà le bonus et dépassent 100 dès le cinquième boxeur ; `gear_cap` et les prix, non. Toucher à `heritage` impose de relancer `sim_careers` avec `lignee=6` en `moyen` et `expert`.
