@@ -1,0 +1,10 @@
+[
+  {"id": "cogneur", "name": "Cogneur", "stats": ["force", "encaissement"], "beats": "fonceur",
+   "text": "Il frappe d'abord et réfléchit rarement ensuite."},
+  {"id": "fonceur", "name": "Fonceur", "stats": ["endurance", "vitesse"], "beats": "styliste",
+   "text": "Il avance. Le recul, c'est pour les photos."},
+  {"id": "styliste", "name": "Styliste", "stats": ["technique", "vitesse"], "beats": "contreur",
+   "text": "Il touche sans être touché, et il se recoiffe entre les deux."},
+  {"id": "contreur", "name": "Contreur", "stats": ["defense", "technique"], "beats": "cogneur",
+   "text": "Il attend l'erreur. Il a tout son temps."}
+]
