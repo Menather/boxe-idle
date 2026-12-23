@@ -12,5 +12,6 @@
   "miss": ["{nom} frappe dans le vide. Le vide encaisse bien.", "{nom} salue un moustique d'un grand geste."],
   "down": ["{nom} est au tapis !", "{nom} visite le tapis. Il a l'air confortable."],
   "up": ["{nom} se relève, vexé.", "{nom} se relève et demande quel jour on est."],
+  "heirs": ["Cette fois, la ceinture nationale est à sa taille.", "La ceinture continentale commence à transpirer.", "Le titre mondial se joue enfin à pile ou face.", "Le monde est à prendre.", "Le monde est à garder."],
   "recovering": ["Poche de glace et soupe à l'oignon.", "On compte les dents : elles sont presque toutes là.", "Entraînement au ralenti, orgueil en convalescence."]
 }

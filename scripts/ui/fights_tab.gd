@@ -107,7 +107,7 @@ func _work_card(ready_: bool) -> PanelContainer:
 	var left: int = career.shifts_to_promotion()
 	for line: String in ["Ni gloire, ni bleus",
 			"Promotion dans %d mission%s" % [left, "s" if left > 1 else ""] if left > 0 else "Au sommet du métier",
-			"%d semaines, %s de travail" % [int(Data.balance.career.work.weeks), Poster.duration(job.seconds)]]:
+			"%d semaines, %s de travail" % [int(Data.balance.career.work.weeks), Poster.duration(career.shift_seconds())]]:
 		var label: Label = Poster.text(line, 14)
 		label.clip_text = true
 		middle.add_child(label)

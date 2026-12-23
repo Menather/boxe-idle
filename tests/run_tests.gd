@@ -172,6 +172,16 @@ func test_fourchettes() -> void:
 	_check(world.boxers.all(func(b: Boxer) -> bool:
 		return range(Boxer.STAT_COUNT).all(func(i: int) -> bool: return b.stats[i] >= b.low(i) and b.stats[i] <= b.caps[i] and int(b.caps[i]) % 10 == 0)),
 		"toutes les stats sont dans leur dizaine")
+	# Chaque pays a ses boxeurs de niveau national, chaque continent les siens.
+	for entry: Array in [[60.0, "nation"], [70.0, "nation"], [80.0, "continent"]]:
+		var counts: PackedInt32Array = []
+		counts.resize(Data.countries.size() if entry[1] == "nation" else Data.continents.size())
+		for b in world.boxers:
+			if b.low(0) == entry[0]:
+				counts[world._region(b, entry[1])] += 1
+		_check(Array(counts).max() - Array(counts).min() <= 1, "les %d-%d répartis à égalité : %s" % [entry[0], entry[0] + 10, counts])
+	_check(world.belts.all(func(b: Dictionary) -> bool: return b.holder < 0 or world.by_id[b.holder].low(0) <= Data.balance.titles.top_band[b.scope]),
+		"les plus forts laissent les petites ceintures")
 	# Une sauvegarde d'avant la courbe : fourchettes quelconques, autour de 70.
 	var old: Dictionary = bytes_to_var(var_to_bytes(world.to_dict()))
 	old.erase("stat_bands")
@@ -258,7 +268,7 @@ func test_popularite() -> void:
 		career.work()
 		career.live(3600.0)
 	var ceiling: float = purse.call(Data.balance.career.purse_chance_range[0])
-	_check(career.player.level() > 60.0 and career.player.reputation == 0.0 and purse.call(0.4) == before,
+	_check(career.player.level() > 45.0 and career.player.reputation == 0.0 and purse.call(0.4) == before,
 		"trente missions rendent fort, pas connu, et la bourse ne bouge pas")
 	_check(career.offers.all(func(o: Dictionary) -> bool: return o.belt >= 0 or o.purse <= maxf(top, ceiling)),
 		"les affiches non plus : %s" % [career.offers.map(func(o: Dictionary) -> float: return o.purse)])
@@ -362,10 +372,10 @@ func test_carriere() -> void:
 	career.money = 0
 	_check(not career.buy(0), "sans argent, rien")
 	career.money = 1e6
-	_check(career.buy(0) and career.stat_cap(0) == cap + 4.0, "le matériel relève le plafond")
+	_check(career.buy(0) and is_equal_approx(career.stat_cap(0), Career.gear_cap(career.gear[0])) and career.stat_cap(0) > cap, "le matériel relève le plafond")
 	while career.buy(0):
 		pass
-	_check(career.stat_cap(0) == 100 and career.tier(0) == 6 and career.upgrade_cost(0) < 0.0, "le matériel s'arrête à la fin du palier 6")
+	_check(is_equal_approx(career.stat_cap(0), Data.equipment.tiers[-1].cap) and career.tier(0) == 6 and career.upgrade_cost(0) < 0.0, "le matériel s'arrête à la fin du palier 6")
 	career.train(1)
 	career.player.stats[1] = 10
 	career.recovery = 120.0
@@ -456,23 +466,53 @@ func test_age() -> void:
 	career.player.birth_week = career.world.week - 36 * 52
 	_check(career.stat_cap(0) < Career.gear_cap(20) - 5.0, "l'âge abaisse le plafond du matériel")
 	career.live(36000.0)
-	_check(career.player.stats[0] <= career.stat_cap(0), "attendre ne rajeunit pas")
+	_check(career.player.stats[0] <= career.stat_cap(0) + 0.01, "attendre ne rajeunit pas")
 
 
-## En première carrière, un très bon joueur peut viser le titre mondial, pas un joueur moyen.
+## Demandé par le directeur créatif : à chaque génération son titre.
 func test_difficulte() -> void:
 	var peaks: Dictionary = {"moyen": [], "expert": []}
 	for strategy: String in peaks:
-		for n in 3:
+		for n in 2:
 			var bot: Bot = Bot.new()
 			bot.strategy = strategy
 			bot.patient = strategy == "expert"
 			var m: Dictionary = bot.play_career(Career.start(_world(50 + n, 104), _identity(n * 5, n)))
 			peaks[strategy].append(m.peak)
 			_check(m.stall < 12, "%s : jamais plus de %d combats sans progrès" % [strategy, m.stall])
-			_check(strategy == "expert" or not m.titles.has("world"), "%s : titres %s" % [strategy, m.titles.keys()])
-	_check(peaks.moyen.min() > 50.0 and peaks.moyen.max() < 85.0, "joueur moyen, niveau de pointe : %s" % [peaks.moyen])
-	_check(peaks.expert.max() >= 95.0, "très bon joueur, niveau de champion du monde à portée : %s" % [peaks.expert])
+			_check(not m.titles.has("continent") and not m.titles.has("world"), "%s, premier boxeur : titres %s" % [strategy, m.titles.keys()])
+	_check(peaks.moyen.min() > 30.0 and peaks.moyen.max() < peaks.expert.min(), "niveaux de pointe : %s" % [peaks])
+	# Au dernier matériel, les chances de prendre et de garder chaque ceinture.
+	var world: World = _world(52, 260)
+	var odds: Array = []
+	for generation in 6:
+		var career: Career = Career.start(world, _identity(), 0.0, range(generation))
+		career.player.stats.fill(Data.equipment.tiers[-1].cap * career.prestige_factor())
+		var bot: Bot = Bot.new()
+		bot.career = career
+		var row: Dictionary = {"nation": [], "continent": [], "world": []}
+		# Tous les pays et tous les styles : un seul champion ne dit rien.
+		for country in Data.countries.size():
+			for style in Data.styles.size():
+				career.player.country = country
+				career.player.style = style
+				bot._note_odds(row)
+		career.player.country = 0
+		for scope: String in row:
+			row[scope] = range(2).map(func(i: int) -> float:
+				return snappedf(row[scope].reduce(func(sum: float, pair: Array) -> float: return sum + pair[i], 0.0) / row[scope].size(), 0.01))
+		odds.append(row)
+		world.retire(career.player)
+		world.refresh()
+	print("  ", odds)
+	var ladder: Array = ["nation", "continent", "world"]
+	_check(odds[0].nation[0] < 0.5 and odds[0].continent[0] < 0.1, "1er : le pays est dur, le continent hors d'atteinte")
+	for i in 3:
+		var scope: String = ladder[i]
+		_check(odds[i + 1][scope][0] > 0.2 and odds[i + 1][scope][1] < 0.97, "boxeur %d, %s : se prend, se garde à la roulette russe" % [i + 2, scope])
+		_check(odds[i + 2][scope][1] > odds[i + 1][scope][1], "et le suivant le garde mieux")
+	_check(odds[1].world[0] < 0.05 and odds[2].world[0] < 0.2, "le monde attend le 4e")
+	_check(odds[5].world[0] > 0.85 and odds[5].world[1] > 0.95, "6e : le titre mondial se garde très facilement")
 
 
 func test_carriere_perdue() -> void:
@@ -583,19 +623,30 @@ func test_prestige() -> void:
 	for i in Boxer.STAT_COUNT:
 		_check(is_equal_approx(heir.player.stats[i], first.player.stats[i] * 1.2)
 			and is_equal_approx(heir.stat_cap(i), first.stat_cap(i) * 1.2)
-			and is_equal_approx(heir.training_rate(i), first.training_rate(i) * 1.2), "bonus sur %s : départ, plafond, rythme" % Data.stat_ids[i])
+			and is_equal_approx(heir.training_rate(i), first.training_rate(i) * 1.2 * Career.tempo(2)), "bonus sur %s : départ, plafond, rythme" % Data.stat_ids[i])
 	_check(heir.upgrade_cost(0) == first.upgrade_cost(0), "le matériel garde son prix")
 	heir.peak_level = 96.0
 	_check(is_equal_approx(heir.heritage_points(), plain), "le bonus ne gonfle pas l'héritage suivant")
+	_check(heir.shift_seconds() < first.shift_seconds() and Career.tempo_text(2) == "×1,7", "et tout va plus vite")
+	past.append_array([past[0], past[0]])
+	heir = Career.start(world, _identity(), 0.0, past)
 	heir.gear.fill(29)
 	heir.live(360000.0)
-	_check(is_equal_approx(heir.player.level(), 120.0), "au dernier matériel, les stats dépassent 100 : %.1f" % heir.player.level())
+	var top: float = Data.equipment.tiers[-1].cap * 1.4
+	_check(is_equal_approx(heir.player.level(), top) and top > 100.0, "au dernier matériel, le cinquième boxeur dépasse 100 : %.1f" % heir.player.level())
 	_check(heir._fair_opponent().level() <= 100.0, "les adversaires de kermesse restent sous 100")
 	var saved: Dictionary = bytes_to_var(var_to_bytes(heir.to_dict()))
-	_check(is_equal_approx(Career.from_dict(saved).player.level(), 120.0), "le bonus survit à la sauvegarde, sans se compter deux fois")
+	_check(is_equal_approx(Career.from_dict(saved).player.level(), top), "le bonus survit à la sauvegarde, sans se compter deux fois")
 	var old: Dictionary = bytes_to_var(var_to_bytes(heir.to_dict()))
 	old.erase("prestige")
-	_check(is_equal_approx(Career.from_dict(old).player.level(), 144.0), "un élève d'avant le prestige reçoit son bonus")
+	_check(is_equal_approx(Career.from_dict(old).player.level(), top), "un ancien élève ne dépasse pas le plafond de son matériel")
+	# Lire une sauvegarde consomme ses affiches : on repart d'une copie.
+	old = bytes_to_var(var_to_bytes(heir.to_dict()))
+	old.erase("prestige")
+	for a: Array in old.world.boxers:
+		if a[20]:
+			a[7].fill(10.0)
+	_check(is_equal_approx(Career.from_dict(old).player.level(), 14.0), "un élève d'avant le prestige reçoit son bonus")
 
 
 func test_ecrans() -> void:

@@ -16,6 +16,7 @@ var strategy: String = "equilibre"
 var patient: bool = true
 var career: Career
 var seconds: float = 0.0
+var _measures: Dictionary = {}
 
 
 ## Achète, s'entraîne, récupère, puis combat une fois.
@@ -35,7 +36,12 @@ func play_step() -> void:
 		career.work()
 		return
 	seconds += Data.balance.fight_engine.duration_seconds
-	career.fight(offer, false)
+	var outcome: Dictionary = career.fight(offer, false)
+	if offer.belt >= 0 and not _measures.is_empty():
+		var bout: String = ("keep " if offer.holder == 0 else "take ") + career.world.belts[offer.belt].scope
+		var tally: Array = _measures.bouts.get_or_add(bout, [0, 0])
+		tally[0] += 1
+		tally[1] += int(outcome.won)
 
 
 ## Achète toujours le niveau suivant le moins cher, ou le plus rentable pour l'expert.
@@ -135,13 +141,34 @@ func _climb_value(offer: Dictionary) -> float:
 	return (offer.chance - odds) * CLIMB_VALUE * career.wage()
 
 
+## Chances de prendre puis de garder chaque ceinture au niveau du moment, que le joueur
+## y ait droit ou non : [prendre au tenant, garder face aux prétendants].
+func _note_odds(odds: Dictionary) -> void:
+	var world: World = career.world
+	for index in world.belts_for(career.player):
+		var rivals: Array[Boxer] = world.contenders(index, world.contender_rank(index))
+		var holder: Boxer = world.by_id.get(world.belts[index].holder)
+		if holder == null or holder.is_player:
+			holder = rivals[0]
+		var keep: float = 0.0
+		var total: float = 0.0
+		for i in rivals.size():
+			var weight: float = Data.balance.titles.contender_weights[i]
+			keep += FightFormula.win_chance(career.player, rivals[i], 0) * weight
+			total += weight
+		keep /= total
+		odds[world.belts[index].scope].append([snappedf(FightFormula.win_chance(career.player, holder, 1), 0.01), snappedf(keep, 0.01)])
+
+
 ## Joue une carrière jusqu'à la retraite forcée et renvoie ses mesures.
 ## Les titres sont notés [âge, combats, heures réelles].
 func play_career(new_career: Career) -> Dictionary:
 	career = new_career
 	seconds = 0.0
 	var m: Dictionary = {"titles": {}, "goal": [], "full_gear": [], "stall": 0, "levels": {}, "ranks": {},
-		"country": Data.countries[career.player.country].id, "strategy": strategy}
+		"country": Data.countries[career.player.country].id, "strategy": strategy,
+		"bouts": {}, "odds": {"nation": [], "continent": [], "world": []}}
+	_measures = m
 	var count: int = 0
 	var last_gain: int = 0
 	var best_gear: int = -1
@@ -153,7 +180,7 @@ func play_career(new_career: Career) -> Dictionary:
 		for scope: String in career.titles_won:
 			if career.titles_won[scope] > 0 and not m.titles.has(scope):
 				m.titles[scope] = now
-		if m.goal.is_empty() and career.world.rank_nation(career.player) <= int(Data.balance.titles.contender_rank):
+		if m.goal.is_empty() and career.places_to_title(career.world.belts_for(career.player)[0]) == 0:
 			m.goal = now
 		var gear: int = 0
 		var full: bool = true
@@ -170,6 +197,8 @@ func play_career(new_career: Career) -> Dictionary:
 		elif career.age() < Data.balance.career.decline_age and not full:
 			m.stall = maxi(m.stall, count - last_gain)
 		var year: int = int(career.age())
+		if year >= 26 and year < 34 and m.odds.nation.size() < year - 25:
+			_note_odds(m.odds)
 		if year % 4 == 0:
 			m.levels[year] = int(career.player.level())
 			m.ranks[year] = career.world.rank_world(career.player)

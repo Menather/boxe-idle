@@ -106,7 +106,7 @@ func _build_belt(index: int) -> void:
 		list.show_ranking(reigns)
 	else:
 		list.detailed = detailed
-		list.cut = int(Data.balance.titles.contender_rank)
+		list.cut = world.title_cut(index)
 		for rival in career.rivals():
 			list.rivals[rival.id] = true
 		list.show_ranking(ranked)
@@ -186,15 +186,16 @@ func _stats_header() -> Control:
 
 func _standing(index: int, rank: int) -> String:
 	var belt: Dictionary = career.world.belts[index]
-	var top: int = int(Data.balance.titles.contender_rank)
+	var places: int = career.places_to_title(index)
 	if belt.holder == career.player.id:
 		return "La ceinture est à toi. Défends-la avant %s." % Poster.span(career.defense_weeks_left())
 	var place: String = "Tu es n° %d. " % rank
 	if not career.world.can_challenge(career.player, index):
 		return place + "Tu portes déjà une ceinture au-dessus de celle-ci."
-	if rank <= top:
+	if places == 0:
 		return place + "Tu peux jouer le titre : l'affiche est dans Combats."
-	return place + "Seul le top %d, au-dessus du trait, peut jouer le titre." % top
+	return place + "Encore %d place%s pour jouer le titre, au-dessus du trait%s." % [places, "s" if places > 1 else "",
+		"" if belt.scope == "world" else ". Les stars, elles, visent plus haut"]
 
 
 func _record_line(reigns: Array[Dictionary]) -> String:

@@ -16,7 +16,7 @@
     "burn_in_years": 10,
     "min_per_country": 14,
     "stat_range": 10,
-    "stat_bands": [[10, 5], [20, 6], [30, 8], [40, 12], [50, 50], [60, 8], [70, 6], [80, 3], [90, 2]],
+    "stat_bands": [[10, 5], [20, 6], [30, 8], [40, 12], [50, 50], [60, 8, "nation"], [70, 6, "nation"], [80, 3, "continent"], [90, 2]],
     "country_level_scale": 324,
     "newcomer_age": [18, 21],
     "newcomer_fame": [0.22, 0.5],
@@ -61,7 +61,8 @@
     ]
   },
   "titles": {
-    "contender_rank": 8,
+    "top_band": {"nation": 70, "continent": 80, "world": 90},
+    "contender_rank": {"nation": 5, "continent": 4, "world": 8},
     "contender_weights": [4, 3, 2, 2, 1, 1, 1, 1],
     "defense_weeks": [18, 36],
     "vacancy_weeks": 8,
@@ -115,7 +116,7 @@
     "start_money": 250,
     "prototype_money_factor": 0.25,
     "training_while_recovering": 0.8,
-    "gear_cost": {"base": 14.5, "growth": 0.072, "new_tier_factor": 2},
+    "gear_cost": {"base": 10.8, "growth": 0.089, "new_tier_factor": 2},
     "offer_places": [[-10, -5], [-4, -1], [1, 4], [5, 10]],
     "fair_offer_min_chance": 0.55,
     "fair_level_offset": -3,
@@ -150,6 +151,7 @@
     "world_from_continent_rank": 8,
     "heritage": {
       "stat_bonus_per_prestige": 0.1,
+      "tempo_per_prestige": 0.35,
       "points": {"nation": 1, "continent": 2, "world": 4},
       "points_per_level": 0.03,
       "training_per_point": 0.02,

@@ -95,6 +95,17 @@ func prestige_factor() -> float:
 	return 1.0 + prestige_bonus(prestige())
 
 
+## Rythme de la lignée : entraînement, récupération et travail prennent moins de temps réel
+## à chaque génération. Le calendrier n'en dépend pas.
+static func tempo(count: int) -> float:
+	return 1.0 + count * float(Data.balance.career.heritage.tempo_per_prestige)
+
+
+## Le rythme tel qu'il s'affiche : « ×1,7 ».
+static func tempo_text(count: int) -> String:
+	return "×" + ("%.1f" % tempo(count)).trim_suffix(".0").replace(".", ",")
+
+
 func _favored(style: int, stat: int) -> bool:
 	return Data.stat_ids[stat] in Data.styles[style].stats
 
@@ -172,7 +183,7 @@ func _pass_weeks(weeks: int) -> void:
 
 ## Points gagnés par minute réelle de pleine forme.
 func training_rate(stat: int) -> float:
-	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute * prestige_factor()
+	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute * prestige_factor() * tempo(prestige())
 	if _favored(player.style, stat):
 		rate *= 1.0 + _c.style_training_bonus
 	return rate * (1.0 + minf(coach_points * _c.heritage.training_per_point, _c.heritage.training_max))
@@ -216,17 +227,22 @@ func _note_progress() -> void:
 	peak_level = maxf(peak_level, player.level())
 
 
-## Prochaine étape de la carrière : portée du titre visé, rang actuel et rang qui en ouvre
-## la porte. La portée est vide une fois le titre mondial gagné.
+## Places à gagner parmi les prétendants avant de pouvoir jouer un titre, 0 si c'est fait.
+func places_to_title(index: int) -> int:
+	return maxi(0, world.title_rank(player, index) - world.contender_rank(index))
+
+
+## Prochaine étape de la carrière : portée du titre visé, rang actuel et places à gagner
+## pour le jouer. La portée est vide une fois le titre mondial gagné.
 func goal() -> Dictionary:
-	var contender: int = int(Data.balance.titles.contender_rank)
+	var belts: PackedInt32Array = world.belts_for(player)
 	if titles_won.nation == 0 and titles_won.continent == 0 and titles_won.world == 0:
-		return {"scope": "nation", "rank": world.rank_nation(player), "target": contender}
+		return {"scope": "nation", "rank": world.rank_nation(player), "places": places_to_title(belts[0])}
 	if titles_won.continent == 0 and titles_won.world == 0:
-		return {"scope": "continent", "rank": world.rank_continent(player), "target": contender}
+		return {"scope": "continent", "rank": world.rank_continent(player), "places": places_to_title(belts[1])}
 	if titles_won.world == 0:
-		return {"scope": "world", "rank": world.rank_world(player), "target": contender}
-	return {"scope": "", "rank": world.rank_world(player), "target": 1}
+		return {"scope": "world", "rank": world.rank_world(player), "places": places_to_title(belts[2])}
+	return {"scope": "", "rank": world.rank_world(player), "places": 0}
 
 
 # --- Matériel ----------------------------------------------------------------
@@ -340,12 +356,11 @@ func _add_title_offers() -> void:
 	for index in world.belts_for(player):
 		var belt: Dictionary = world.belts[index]
 		if belt.holder == player.id:
-			var challengers: Array[Boxer] = world.contenders(index, int(Data.balance.titles.contender_rank))
-			if not challengers.is_empty():
-				_add_offer(challengers[world.rng.randi() % challengers.size()], index)
+			var challenger: Boxer = world.challenger_for(index)
+			if challenger != null:
+				_add_offer(challenger, index)
 		elif world.can_challenge(player, index):
-			var rank: int = world.scope_ranking(index).find(player) + 1
-			if rank > int(Data.balance.titles.contender_rank):
+			if places_to_title(index) > 0:
 				continue
 			var holder: Boxer = world.by_id.get(belt.holder)
 			if holder == null:
@@ -604,6 +619,7 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	if knocked_out:
 		recovery += _c.recovery_ko
 		weeks += int(_c.weeks_ko)
+	recovery /= tempo(prestige())
 	_pass_weeks(weeks)
 	refresh_offers()
 	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
@@ -644,6 +660,11 @@ func wage() -> float:
 	return roundf(minf(pay, job().max))
 
 
+## Durée réelle d'une mission.
+func shift_seconds() -> float:
+	return job().seconds / tempo(prestige())
+
+
 ## Bourse d'un combat classé que le joueur aurait ces chances de gagner.
 func _typical_purse(chance: float) -> float:
 	return _popular_purse() * _risk_factor(chance)
@@ -655,7 +676,7 @@ func work() -> bool:
 	if not can_fight():
 		return false
 	shift_pay = wage()
-	shift_length = job().seconds
+	shift_length = shift_seconds()
 	shift = shift_length
 	_pass_weeks(int(_c.work.weeks))
 	refresh_offers()
@@ -709,7 +730,7 @@ func to_dict() -> Dictionary:
 func _open_all_stats() -> void:
 	money *= _c.prototype_money_factor
 	for i in Boxer.STAT_COUNT:
-		while gear_cap(gear[i]) < player.stats[i]:
+		while gear_cap(gear[i]) < player.stats[i] and upgrade_cost(i) >= 0.0:
 			gear[i] += 1
 
 
@@ -752,6 +773,9 @@ static func from_dict(d: Dictionary) -> Career:
 	if not d.get("prestige", false):
 		for i in Boxer.STAT_COUNT:
 			career.player.stats[i] *= career.prestige_factor()
+	# Le matériel d'aujourd'hui mène moins haut que celui des premières sauvegardes.
+	for i in Boxer.STAT_COUNT:
+		career.player.stats[i] = minf(career.player.stats[i], career.stat_cap(i))
 	career._follow_rivals()
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
