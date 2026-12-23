@@ -69,6 +69,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 ## Jalon 3 bis : retour du directeur créatif
 
 - [x] Titres fêtés en images : drapeau du pays, ceinture continentale, ceinture mondiale
+- [x] Nom définitif, One Round at a Time, et son slogan
 
 ## Écarté pour l'instant
 

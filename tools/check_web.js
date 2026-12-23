@@ -84,7 +84,7 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(400);
     await snap('son');
     await page.keyboard.press('Escape');
-    await click(927, 482); // Nouvelle carrière
+    await click(927, 515); // Nouvelle carrière
     await waitLog('SCREEN CreateScreen');
     const start = Date.now();
     await click(917, 592); // Monter sur le ring
