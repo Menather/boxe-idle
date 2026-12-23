@@ -113,6 +113,12 @@ static func button(content: String, action: Callable, primary: bool = false) -> 
 	return b
 
 
+## Durée réelle, en minutes et secondes.
+static func duration(seconds: float) -> String:
+	var total: int = int(ceilf(seconds))
+	return "%d min %02d" % [total / 60, total % 60]
+
+
 static func money(value: float) -> String:
 	var digits: String = str(int(value))
 	var out: String = ""

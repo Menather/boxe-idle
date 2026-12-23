@@ -1,11 +1,13 @@
 {
+  "base_cap": 10,
+  "levels_per_tier": 5,
   "tiers": [
-    {"cap": 30, "gain_per_week": 3.4, "cost": 0, "label": "Système D"},
-    {"cap": 50, "gain_per_week": 2.3, "cost": 450, "label": "Quartier"},
-    {"cap": 66, "gain_per_week": 1.45, "cost": 6000, "label": "Club"},
-    {"cap": 80, "gain_per_week": 0.95, "cost": 38000, "label": "Professionnel"},
-    {"cap": 91, "gain_per_week": 0.62, "cost": 220000, "label": "Laboratoire"},
-    {"cap": 100, "gain_per_week": 0.42, "cost": 900000, "label": "Science-fiction"}
+    {"cap": 30, "gain_per_minute": 2.6, "label": "Système D"},
+    {"cap": 50, "gain_per_minute": 2.0, "label": "Quartier"},
+    {"cap": 65, "gain_per_minute": 1.4, "label": "Club"},
+    {"cap": 80, "gain_per_minute": 1.0, "label": "Professionnel"},
+    {"cap": 90, "gain_per_minute": 0.7, "label": "Laboratoire"},
+    {"cap": 100, "gain_per_minute": 0.5, "label": "Science-fiction"}
   ],
   "items": {
     "force": [

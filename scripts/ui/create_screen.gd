@@ -6,6 +6,7 @@ signal confirmed(identity: Dictionary)
 
 var colors: Poster
 var coach: float = 0.0
+var notice: String = ""
 ## Avancement de la préparation du monde, de 0 à 1.
 var progress: float = 0.0
 
@@ -53,8 +54,10 @@ func _ready() -> void:
 	form.add_theme_constant_override("separation", 9)
 	add_child(form)
 	form.add_child(Poster.title("Qui monte sur le ring ?", 46))
+	if notice != "":
+		form.add_child(Poster.text(notice, 17, true))
 	if coach > 0.0:
-		form.add_child(Poster.text("Ton ancien boxeur l'entraîne : il apprend plus vite et part de plus haut.", 17, true))
+		form.add_child(Poster.text("Ton ancien boxeur l'entraîne : il apprend plus vite et paie son matériel moins cher.", 17, true))
 	_name = LineEdit.new()
 	_name.placeholder_text = "Nom du boxeur"
 	_name.max_length = 24
