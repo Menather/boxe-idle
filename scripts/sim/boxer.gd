@@ -12,10 +12,9 @@ var country: int = 0
 var style: int = 0
 var birth_week: int = 0
 var stats: PackedFloat32Array = [0, 0, 0, 0, 0, 0]
-## Haut de la fourchette de chaque stat, fixé pour toute la carrière. Inutilisé pour le
+## Haut de la fourchette de chaque stat, fixé pour toute la carrière. À zéro pour le
 ## joueur : son plafond vient du matériel.
 var caps: PackedFloat32Array = [0, 0, 0, 0, 0, 0]
-var potential: float = 0.0
 var retire_age: float = 0.0
 var points: float = 0.0
 ## Popularité de 0 à 100, montrée par niveaux nommés : elle remplit les salles et fixe les
@@ -41,6 +40,11 @@ func level() -> float:
 	return (stats[0] + stats[1] + stats[2] + stats[3] + stats[4] + stats[5]) / 6.0
 
 
+## Bas de la fourchette d'une stat.
+func low(stat: int) -> float:
+	return caps[stat] - Data.balance.world.stat_range
+
+
 func age(week: int) -> float:
 	return (week - birth_week) / float(Data.balance.time.weeks_per_year)
 
@@ -53,9 +57,9 @@ func record() -> String:
 	return "%d V - %d D (%d KO)" % [wins, losses, kos]
 
 
-## Le 0.0 tient la place d'une donnée disparue, pour relire les anciennes sauvegardes.
+## Les 0.0 tiennent la place de données disparues, pour relire les anciennes sauvegardes.
 func to_array() -> Array:
-	return [id, first_name, last_name, nickname, country, style, birth_week, stats, caps, potential,
+	return [id, first_name, last_name, nickname, country, style, birth_week, stats, caps, 0.0,
 		0.0, retire_age, points, wins, losses, kos, streak, next_fight, last_opponent, belt, is_player, reputation]
 
 
@@ -70,7 +74,6 @@ static func from_array(a: Array) -> Boxer:
 	b.birth_week = a[6]
 	b.stats = a[7]
 	b.caps = a[8]
-	b.potential = a[9]
 	b.retire_age = a[11]
 	b.points = a[12]
 	b.wins = a[13]

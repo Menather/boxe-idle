@@ -264,42 +264,37 @@ func buy(stat: int) -> bool:
 
 # --- Adversaires -------------------------------------------------------------
 
+## Les adversaires sont choisis à leur place au classement, au-dessus et au-dessous du
+## joueur, sans regarder leurs stats : à lui de lire les chances et le risque.
 func refresh_offers() -> void:
 	offers.clear()
 	_add_title_offers()
 	var used: Array = offers.map(func(o: Dictionary) -> int: return o.boxer.id)
 	var pool: Array[Boxer] = []
+	# Place du joueur dans la liste : le boxeur à cet index est juste derrière lui.
+	var place: int = 0
 	for boxer in _opponent_pool():
-		if boxer.belt < 0 and not boxer.is_player and boxer.id != player.last_opponent and boxer.id not in used:
+		if boxer.is_player:
+			place = pool.size()
+		elif boxer.belt < 0 and boxer.id != player.last_opponent and boxer.id not in used:
 			pool.append(boxer)
-	var chances: PackedFloat32Array = []
-	for boxer in pool:
-		chances.append(FightFormula.win_chance(player, boxer))
-	var rival: int = _pick_rival(pool, chances)
+	var free: Array = range(pool.size())
+	var rival: int = _pick_rival(pool, place)
 	if rival >= 0:
 		_add_offer(pool[rival], -1)
-		pool.remove_at(rival)
-		chances.remove_at(rival)
-	var best: float = 0.0
-	for target: float in _c.offer_chances:
-		if pool.is_empty() or offers.size() >= 4:
+		free.erase(rival)
+	for slot: Array in _c.offer_places:
+		if free.is_empty() or offers.size() >= 4:
 			break
-		var pick: int = 0
-		var distance: float = INF
-		for i in pool.size():
-			# Un peu de hasard pour ne pas revoir toujours les mêmes têtes.
-			var d: float = absf(chances[i] - target) + world.rng.randf() * 0.08
-			if d < distance:
-				distance = d
-				pick = i
-		# Un choix trop loin de la cible n'apporte rien si l'offre existe déjà.
-		if distance < 0.2 or offers.size() < 2:
-			best = maxf(best, chances[pick])
-			_add_offer(pool[pick], -1)
-			pool.remove_at(pick)
-			chances.remove_at(pick)
-	# Jamais bloqué : un combat de kermesse, hors classement, reste toujours jouable.
-	if best < _c.fair_offer_min_chance or offers.size() < 3:
+		var gap: int = world.rng.randi_range(slot[0], slot[1])
+		var target: int = place + (gap - 1 if gap > 0 else gap)
+		var pick: int = free.reduce(func(best: int, i: int) -> int: return i if absi(i - target) < absi(best - target) else best)
+		_add_offer(pool[pick], -1)
+		free.erase(pick)
+	# Jamais bloqué : quand tout le monde est trop fort, un combat de kermesse, hors
+	# classement, reste jouable.
+	var best_chance: float = offers.reduce(func(best: float, o: Dictionary) -> float: return maxf(best, o.chance), 0.0)
+	if best_chance < _c.fair_offer_min_chance or offers.size() < 3:
 		_add_offer(_fair_opponent(), -1, true)
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.chance > b.chance)
 
@@ -334,17 +329,17 @@ func _add_title_offers() -> void:
 				_add_offer(holder, index)
 
 
-func _pick_rival(pool: Array[Boxer], chances: PackedFloat32Array) -> int:
-	var between: Array = Data.rivals.return_between
+## Un rival revient tant qu'il reste dans les parages au classement.
+func _pick_rival(pool: Array[Boxer], place: int) -> int:
 	for boxer in rivals():
 		var i: int = pool.find(boxer)
-		if i >= 0 and chances[i] > between[0] and chances[i] < between[1] and world.rng.randf() < Data.rivals.return_chance:
+		if i >= 0 and absi(i - place) <= int(Data.rivals.return_places) and world.rng.randf() < Data.rivals.return_chance:
 			return i
 	return -1
 
 
 func _fair_opponent() -> Boxer:
-	var b: Boxer = world.generate(player.country)
+	var b: Boxer = world.generate(player.country, 0.0)
 	var parts: PackedStringArray = Data.names.fair[world.rng.randi() % Data.names.fair.size()].split(", ")
 	b.first_name = parts[0]
 	b.last_name = ""
@@ -734,6 +729,7 @@ static func from_dict(d: Dictionary) -> Career:
 	if not d.get("popularity", false):
 		career.world.settle_reputations()
 		career.refresh_offers()
+	career._update_chances()
 	return career
 
 
