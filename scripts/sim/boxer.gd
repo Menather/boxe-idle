@@ -12,10 +12,10 @@ var country: int = 0
 var style: int = 0
 var birth_week: int = 0
 var stats: PackedFloat32Array = [0, 0, 0, 0, 0, 0]
-## Plafonds naturels, inutilisés pour le joueur (son plafond vient du matériel).
+## Haut de la fourchette de chaque stat, fixé pour toute la carrière. Inutilisé pour le
+## joueur : son plafond vient du matériel.
 var caps: PackedFloat32Array = [0, 0, 0, 0, 0, 0]
 var potential: float = 0.0
-var growth: float = 0.0
 var retire_age: float = 0.0
 var points: float = 0.0
 ## Popularité de 0 à 100, montrée par niveaux nommés : elle remplit les salles et fixe les
@@ -53,9 +53,10 @@ func record() -> String:
 	return "%d V - %d D (%d KO)" % [wins, losses, kos]
 
 
+## Le 0.0 tient la place d'une donnée disparue, pour relire les anciennes sauvegardes.
 func to_array() -> Array:
 	return [id, first_name, last_name, nickname, country, style, birth_week, stats, caps, potential,
-		growth, retire_age, points, wins, losses, kos, streak, next_fight, last_opponent, belt, is_player, reputation]
+		0.0, retire_age, points, wins, losses, kos, streak, next_fight, last_opponent, belt, is_player, reputation]
 
 
 static func from_array(a: Array) -> Boxer:
@@ -70,7 +71,6 @@ static func from_array(a: Array) -> Boxer:
 	b.stats = a[7]
 	b.caps = a[8]
 	b.potential = a[9]
-	b.growth = a[10]
 	b.retire_age = a[11]
 	b.points = a[12]
 	b.wins = a[13]
