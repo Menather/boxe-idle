@@ -1,4 +1,6 @@
-# Boxe idle
+# One Round at a Time
+
+*From nobody to somebody.*
 
 Simulation de carrière de boxeur, semi-idle, en 2D. Fait avec Godot 4.8.
 

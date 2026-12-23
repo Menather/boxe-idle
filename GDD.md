@@ -1,4 +1,6 @@
-# Boxe idle : vision du jeu
+# One Round at a Time : vision du jeu
+
+Slogan : « From nobody to somebody. » Nom et slogan sont en anglais, choisis par le directeur créatif le 23 décembre 2026. Tout le reste du jeu est en français.
 
 Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarne un boxeur, de ses débuts à sa retraite. Ce document dit ce que le jeu doit être ; les valeurs sont dans `data/`, l'avancement dans `ROADMAP.md`.
 
