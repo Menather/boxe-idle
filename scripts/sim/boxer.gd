@@ -18,8 +18,8 @@ var potential: float = 0.0
 var growth: float = 0.0
 var retire_age: float = 0.0
 var points: float = 0.0
-## Popularité de 0 à 100, jamais affichée en chiffres : elle remplit les salles. Négative
-## quand une ancienne sauvegarde ne la contient pas.
+## Popularité de 0 à 100, montrée par niveaux nommés : elle remplit les salles et fixe les
+## bourses du joueur. Négative quand une ancienne sauvegarde ne la contient pas.
 var reputation: float = 0.0
 var wins: int = 0
 var losses: int = 0

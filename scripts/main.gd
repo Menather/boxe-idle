@@ -138,10 +138,19 @@ func start_fight(offer: Dictionary) -> void:
 	# Les deux boxeurs portent des couleurs opposées.
 	fight.foe_look.color = 1 - int(career.look.get("color", 0))
 	fight.foe_look.skin = 1
+	var known: int = career.popularity_level()
 	fight.outcome = career.fight(offer)
-	fight.closed.connect(show_camp)
+	fight.closed.connect(show_camp.bind(_popularity_news(known)))
 	save()
 	_show(fight)
+
+
+## Ce que la rue pense du dernier combat. Vide si le niveau de popularité n'a pas bougé.
+func _popularity_news(before: int) -> String:
+	var now: int = career.popularity_level()
+	if now == before:
+		return ""
+	return ("Popularité en hausse : %s !" if now > before else "On t'oublie un peu : %s") % career.popularity_name().to_lower()
 
 
 func start_work() -> void:

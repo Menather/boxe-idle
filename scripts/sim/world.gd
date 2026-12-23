@@ -50,7 +50,7 @@ func setup(world_seed: int) -> void:
 		for period in int(years * _year / _c.progress_every_weeks):
 			_progress(boxer, boxer.birth_week + (19 * _year) + period * int(_c.progress_every_weeks))
 		boxer.points = _starting_points(boxer)
-		boxer.reputation = _settled_reputation(boxer)
+		boxer.reputation = _standing(boxer)
 		boxer.next_fight = rng.randi_range(0, int(_c.rest_weeks[1]))
 	_rebuild_rankings()
 
@@ -139,6 +139,7 @@ func record_result(winner: Boxer, loser: Boxer, ko: bool) -> void:
 	winner.points += _k(winner) * (1.0 - expected)
 	loser.points = maxf(0.0, loser.points - _k(loser) * (1.0 - expected))
 	_spread_word(winner, loser, ko)
+	_forget(loser)
 	winner.wins += 1
 	winner.kos += int(ko)
 	winner.streak = maxi(1, winner.streak + 1)
@@ -154,17 +155,29 @@ func record_result(winner: Boxer, loser: Boxer, ko: bool) -> void:
 			winner.full_name(), loser.full_name(), rank_world(loser)], winner, loser)
 
 
-## La réputation se gagne surtout en battant plus connu que soi, et se perd doucement.
+## La popularité rattrape la place au classement, victoire après victoire, plus vite par
+## K.-O. Battre plus connu que soi fait parler avant même de grimper.
 func _spread_word(winner: Boxer, loser: Boxer, ko: bool) -> void:
-	var known: float = winner.reputation
-	var target: float = minf(100.0, loser.reputation + _f.win_reach + (_f.ko_reach if ko else 0.0))
-	winner.reputation = clampf(known + maxf(_f.win_min, (target - known) * _f.win_share), 0.0, 100.0)
-	loser.reputation = maxf(0.0, loser.reputation - _f.loss_min - maxf(0.0, loser.reputation - known) * _f.loss_share)
+	var share: float = _f.ko_share if ko else _f.win_share
+	var target: float = maxf(_standing(winner), loser.reputation)
+	winner.reputation = maxf(winner.reputation, lerpf(winner.reputation, target, share))
 
 
-## Estimation d'après les points, pour la population de départ et les anciennes sauvegardes.
-func _settled_reputation(boxer: Boxer) -> float:
+## Une défaite fait oublier doucement celui qui était plus connu que son rang.
+func _forget(loser: Boxer) -> void:
+	loser.reputation = minf(loser.reputation, lerpf(loser.reputation, _standing(loser), _f.loss_share))
+
+
+## Popularité que mérite un boxeur d'après ses points au classement.
+func _standing(boxer: Boxer) -> float:
 	return clampf((boxer.points - _f.points_from) / (_f.points_to - _f.points_from), 0.0, 1.0) * 100.0
+
+
+## Remet chacun à la popularité de son rang, pour les anciennes sauvegardes.
+func settle_reputations() -> void:
+	for boxer in boxers:
+		var floor_: float = _f.title_floor[belts[boxer.belt].scope] if boxer.belt >= 0 else 0.0
+		boxer.reputation = maxf(_standing(boxer), floor_)
 
 
 func _k(boxer: Boxer) -> float:
@@ -254,7 +267,7 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 		add_news("title", "%s bat %s et devient champion %s." % [winner.full_name(), loser.full_name(), belt.of],
 			winner, loser)
 		title_changed.emit(belt, winner, loser)
-	winner.reputation = maxf(winner.reputation, lerpf(winner.reputation, 100.0, _f.title_share[belt.scope]))
+	winner.reputation = maxf(winner.reputation, _f.title_floor[belt.scope])
 	belt.next = week + (int(_t.player_defense_deadline) if winner.is_player else rng.randi_range(wait[0], wait[1]))
 
 
@@ -454,7 +467,7 @@ static func from_dict(d: Dictionary) -> World:
 	for a: Array in d.boxers:
 		var b: Boxer = Boxer.from_array(a)
 		if b.reputation < 0.0:
-			b.reputation = w._settled_reputation(b)
+			b.reputation = w._standing(b)
 		w.boxers.append(b)
 		w.by_id[b.id] = b
 		if b.is_player:

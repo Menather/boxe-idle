@@ -48,15 +48,21 @@
     "settled_after_fights": 20
   },
   "reputation": {
-    "win_reach": 14,
-    "ko_reach": 6,
-    "win_share": 0.16,
-    "win_min": 0.4,
-    "loss_min": 0.8,
-    "loss_share": 0.1,
-    "title_share": {"nation": 0.2, "continent": 0.35, "world": 0.6},
-    "points_from": 900,
-    "points_to": 2500
+    "points_from": 400,
+    "points_to": 2450,
+    "win_share": 0.2,
+    "ko_share": 0.3,
+    "loss_share": 0.05,
+    "title_floor": {"nation": 50, "continent": 70, "world": 90},
+    "levels": [
+      {"from": 0, "name": "Inconnu"},
+      {"from": 8, "name": "Tête connue du quartier"},
+      {"from": 20, "name": "Gloire locale"},
+      {"from": 35, "name": "Espoir national"},
+      {"from": 50, "name": "Vedette nationale"},
+      {"from": 70, "name": "Star continentale"},
+      {"from": 90, "name": "Star mondiale"}
+    ]
   },
   "titles": {
     "contender_rank": 8,
@@ -113,14 +119,17 @@
     "start_money": 250,
     "prototype_money_factor": 0.25,
     "training_while_recovering": 0.8,
-    "gear_cost": {"base": 14.5, "growth": 0.077, "new_tier_factor": 2},
+    "gear_cost": {"base": 14.5, "growth": 0.079, "new_tier_factor": 2},
     "offer_chances": [0.74, 0.56, 0.38, 0.22],
     "fair_offer_min_chance": 0.55,
     "fair_level_offset": -3,
     "fair_purse_factor": 0.5,
-    "purse_base": 60,
-    "purse_growth": 0.07,
-    "purse_risk_bonus": 2.7,
+    "purse_unknown": 180,
+    "purse_star": 58000,
+    "purse_fame_power": 0.45,
+    "purse_gap_power": 0.4,
+    "purse_chance_range": [0.05, 0.98],
+    "purse_risk_bonus": 3.0,
     "purse_risk_power": 2.0,
     "purse_loss_factor": 0.15,
     "purse_title_factor": {"nation": 4.0, "continent": 6.0, "world": 8.0},
@@ -152,7 +161,9 @@
       "discount_max": 0.6,
       "gear_per_point": 0.4,
       "gear_max": 4,
-      "money_per_point": 15
+      "money_per_point": 15,
+      "fame_per_point": 4,
+      "fame_max": 45
     }
   },
   "test_speeds": [1, 10, 60, 300]

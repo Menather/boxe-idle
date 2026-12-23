@@ -17,7 +17,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
 - Entraînements : une classe par stat dans `scripts/ui/training/`, outils et lieux partagés dans `scene.gd`. Enseignes et répliques dans `signs` de `data/equipment.json`.
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
-- La réputation (`Boxer.reputation`) ne s'affiche jamais en chiffre : elle se lit dans la salle (`FightView.attendance`). Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
+- La popularité (`Boxer.reputation`, 0 à 100) s'affiche par niveaux nommés (`reputation.levels` de `balance.json`), jamais en chiffre, et se lit dans la salle (`FightView.attendance`). Les bourses et la paie ne dépendent que d'elle et du risque, jamais du niveau du joueur. Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
 - Public : `Spectator` dessine une personne, `FightView` remplit les gradins. Un calque de centaines de formes se dessine entre `Press.gather()` et `Press.release(ci)`, en un seul envoi : seulement `Press.fill`, `flat`, `outline`, `shade` et `box` entre les deux, jamais `draw_*`.
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
 - Rivaux : le bilan est dans `Career.met`, les seuils et les répliques dans `data/rivals.json`. `World.followed` ne sert qu'à la gazette.
