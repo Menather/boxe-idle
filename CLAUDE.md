@@ -3,6 +3,7 @@
 Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en français, code en anglais.
 
 - `scenes/` scènes, `scripts/` code, `tests/` tests headless, `tools/` outils hors jeu.
+- Le jeu s'appelle One Round at a Time. Le dépôt, l'adresse web et le dossier de sauvegarde gardent l'ancien nom : ne jamais toucher à `custom_user_dir_name` dans `project.godot`, sinon les parties sont perdues.
 - `build/` et les `.exe` ne vont jamais dans Git.
 - L'export web reste sans threads : GitHub Pages n'envoie pas les en-têtes COOP/COEP.
 - Commiter les fichiers `.uid` générés par Godot.

@@ -78,6 +78,15 @@ func test_palette() -> void:
 		_check(color.h < 0.17, "encre chaude, entre rouge et jaune : %s" % color.to_html(false))
 
 
+func test_dossier_de_sauvegarde() -> void:
+	# Le jeu a changé de nom, pas le dossier des parties en cours.
+	var key: String = "application/config/custom_user_dir_name"
+	_check(ProjectSettings.get_setting(key) == "Godot/app_userdata/Boxe Idle", "dossier de sauvegarde inchangé sous Windows")
+	# Le web et Linux distinguent les majuscules, et Godot y écrit son dossier en minuscules.
+	_check(ProjectSettings.get_setting(key + ".web") == "godot/app_userdata/Boxe Idle", "inchangé sur le web")
+	_check(OS.get_user_data_dir().ends_with("/godot/app_userdata/Boxe Idle"), "inchangé sous Linux")
+
+
 func test_drapeaux() -> void:
 	var missing: Array = Data.countries.filter(func(c: Dictionary) -> bool: return not FlagArt.book.flags.has(c.id))
 	_check(missing.is_empty(), "un drapeau par pays")

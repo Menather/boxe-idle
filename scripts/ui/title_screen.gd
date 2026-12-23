@@ -24,10 +24,12 @@ func _ready() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 14)
 	add_child(column)
-	column.add_child(Poster.title("Ce soir, au gymnase municipal", 28, colors.main))
-	column.add_child(Poster.title("Boxe idle", 150))
+	var name_: Label = Poster.title("One Round\nat a Time", 124)
+	name_.add_theme_constant_override("line_spacing", -14)
+	column.add_child(name_)
+	column.add_child(Poster.title("From nobody to somebody.", 40, colors.main))
 	column.add_child(Poster.text("Un outsider, des poules, un sac de patates et vingt ans pour devenir champion.", 20, true))
-	column.add_child(_gap(24))
+	column.add_child(_gap(10))
 	if can_continue:
 		var resume: Button = Poster.button("Reprendre la carrière", func() -> void: continue_requested.emit(), true)
 		resume.custom_minimum_size.y = 64
