@@ -11,9 +11,11 @@ const SPREAD: float = 146.0
 const FRAME: float = 1.0 / 30.0
 ## Dégâts au corps qui couvrent les côtes de bleus.
 const BODY_FULL: float = 26.0
-## Écart entre deux sièges, et nombre de rangs.
-const SEAT: float = 60.0
-const ROWS: int = 3
+## Rangs de gradins, du plafond au bord du ring.
+const TIERS: int = 9
+## En dessous de cette affluence, il n'y a que les deux fidèles.
+const QUIET: float = 0.15
+const FLASH_TIME: float = 0.26
 const BUBBLE_TIME: float = 2.8
 ## Durée de chute d'une goutte.
 const FALL: float = 0.55
@@ -44,6 +46,13 @@ var _comment: String = ""
 var _comment_at: float = -9.0
 var _done: bool = false
 var _crowd: Array[Control] = []
+## Spectateurs présents : at, g (rayon de la tête), s (graine), side (son idole), row.
+var _people: Array[Dictionary] = []
+var _flashes: Array[Dictionary] = []
+var _flash_layer: Control
+var _next_flash: float = 0.0
+## Rafale de flashs après un gros coup ou une chute.
+var _burst: float = 0.0
 var _ring: Control
 var _stains: Control
 var _drops: Array[Dictionary] = []
@@ -68,6 +77,8 @@ func skip() -> void:
 
 
 func _process(delta: float) -> void:
+	if _people.is_empty():
+		_seat_people()
 	clock += delta * speed
 	while _next < result.events.size() and result.events[_next].t <= clock:
 		_play(result.events[_next])
@@ -77,13 +88,15 @@ func _process(delta: float) -> void:
 	if clock > result.duration + 2.6:
 		skip()
 	_fervor = maxf(0.0, _fervor - delta * speed * 0.7)
-	for i in ROWS:
-		_crowd[i].position.y = sin(clock * (5.0 + _fervor * 5.0) + i * 1.9) * (1.0 + 2.5 * attendance() + 7.0 * _fervor)
+	for i in TIERS:
+		_crowd[i].position.y = sin(clock * (4.0 + _fervor * 5.0) + i * 1.9) * (0.6 + 2.0 * _filled() + 7.0 * _fervor)
 	_cheer()
+	_shoot(delta)
 	_since += delta
 	if _since >= FRAME:
 		_since = fmod(_since, FRAME)
 		_boxers.queue_redraw()
+		_flash_layer.queue_redraw()
 		_voices.queue_redraw()
 		_words.queue_redraw()
 
@@ -111,6 +124,8 @@ func _play(e: Dictionary) -> void:
 					_bleed(foe, 2 + int(_wounds[foe].face * 4.0) + (3 if e.damage > 5.0 else 0))
 				if e.damage > 6.5:
 					_fervor = maxf(_fervor, 0.6 * attendance())
+				if e.damage > 5.0:
+					_burst = _filled()
 					_shout(e.who, "cheer_hit")
 				if e.damage > 6.5:
 					_say(_pick("hit").format({"nom": fighters[e.who].first_name, "coup": Data.balance.fight_engine.punches[e.kind].label}))
@@ -120,6 +135,7 @@ func _play(e: Dictionary) -> void:
 			_health = e.health
 			_down[e.who] = {"at": clock, "up": e.up}
 			_fervor = attendance()
+			_burst = _filled()
 			_shout(e.who, "cheer_down")
 			_shout(1 - e.who, "cheer_hit")
 			_say(_pick("down").format({"nom": fighters[e.who].first_name}))
@@ -192,27 +208,56 @@ func attendance() -> float:
 	return clampf(0.07 + 0.95 * pow((top * 0.75 + low * 0.25) / 100.0, 0.8), 0.0, 1.0)
 
 
-func _seat(row: int, i: int) -> Vector2:
-	return Vector2(i * SEAT - 40 + row * 26, _ground() - 184 + row * 46 - Press.noise(i * 13 + row * 57) * 16)
+## Part des gradins occupés, hors fidèles.
+func _filled() -> float:
+	return clampf((attendance() - QUIET) / (0.93 - QUIET), 0.0, 1.0)
 
 
-func _seats() -> int:
-	return int(size.x / SEAT) + 3
+func _tier_y(row: int) -> float:
+	return _ground() - 456.0 + row * 34.0 + row * row * 1.3
 
 
-## Occupant d'un siège : 0 ou 1 selon son idole, -1 si le siège est vide.
-func _fan(row: int, i: int) -> int:
-	var s: int = i * 31 + row * 211 + fighters[0].id * 7 + fighters[1].id * 3
-	# Même devant une salle vide, chacun a amené quelqu'un.
-	if row == 1 and i == 3:
-		return 0
-	if row == 1 and i == _seats() - 5:
-		return 1
-	if Press.noise(s) > attendance():
-		return -1
+func _tier_g(row: int) -> float:
+	return 11.0 + row * 1.25
+
+
+## Installe le public. Même devant une salle vide, chacun a amené quelqu'un.
+func _seat_people() -> void:
+	_people.clear()
+	var filled: float = _filled()
+	for i in 2:
+		var row: int = 4 + i
+		_people.append({"at": Vector2(size.x * 0.5 + (-428.0 if i == 0 else 408.0), _tier_y(row)), "g": lerpf(25.0, _tier_g(row), minf(1.0, filled * 3.0)),
+			"s": 43 if i == 0 else 2, "side": i, "row": row})
 	var share: float = (fame[0] + 4.0) / (fame[0] + fame[1] + 8.0)
-	# Chaque camp s'assoit plutôt derrière son boxeur, la vedette déborde chez l'autre.
-	return 0 if (i + 0.5) / _seats() * 0.6 + Press.noise(s + 9) * 0.4 < share else 1
+	for row in TIERS:
+		var g: float = _tier_g(row)
+		for i in int(size.x / (g * 3.1)) + 2:
+			var s: int = i * 31 + row * 211 + fighters[0].id * 7 + fighters[1].id * 3
+			var at: Vector2 = Vector2((i + (row % 2) * 0.5) * g * 3.1, _tier_y(row) - Press.noise(s + 2) * g * 0.35)
+			if Press.noise(s) >= filled or (absi(row - 4) < 3 and _people.slice(0, 2).any(func(q: Dictionary) -> bool: return at.distance_to(q.at) < g * 1.6 + q.g)):
+				continue
+			# Chaque camp s'assoit plutôt derrière son boxeur, la vedette déborde chez l'autre.
+			_people.append({"at": at, "g": g, "s": s, "side": 0 if at.x / size.x * 0.6 + Press.noise(s + 9) * 0.4 < share else 1, "row": row})
+	for layer: Control in _crowd:
+		layer.queue_redraw()
+
+
+## Flashs d'appareils photo : rien pour des inconnus, un crépitement pour des superstars.
+func _shoot(delta: float) -> void:
+	_burst = maxf(0.0, _burst - delta * speed * 1.4)
+	_flashes = _flashes.filter(func(f: Dictionary) -> bool: return clock - f.at < FLASH_TIME)
+	if _filled() > 0.2 and clock > _next_flash:
+		_next_flash = clock + randf_range(0.6, 1.4) / (1.0 + 11.0 * _filled() + 20.0 * _burst)
+		_flashes.append({"at": clock, "spot": _people.pick_random().at + Vector2(14, -4), "r": randf_range(18, 36), "turn": randf_range(-0.3, 0.3)})
+
+
+func _draw_flashes() -> void:
+	for f: Dictionary in _flashes:
+		var k: float = 1.0 - (clock - f.at) / FLASH_TIME
+		Press.fill(_flash_layer, Press.ellipse(f.spot, f.r * 1.7, f.r * 1.7), Press.dots(colors.paper, 0.5 * k + 0.12))
+		Press.flat(_flash_layer, Press.star(f.spot, 4, f.r * (0.8 + 1.3 * k), 0.16, f.turn), colors.paper)
+		Press.flat(_flash_layer, Press.star(f.spot, 7, f.r * (0.5 + 0.55 * k), 0.45, f.turn + 0.3, 0.5), colors.paper)
 
 
 func _cheer() -> void:
@@ -244,10 +289,10 @@ func _speak(side: int, kind: String) -> void:
 	var line: String = lines[pick].format({"nom": fighters[side].first_name})
 	var wide: float = Poster.FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 26.0
 	var seats: Array[Vector2] = []
-	for row in 2:
-		for i in _seats():
-			if _fan(row, i) == side:
-				seats.append(_seat(row, i))
+	for q: Dictionary in _people:
+		# Les bulles du dernier rang passeraient sous le bandeau des noms.
+		if q.side == side and q.at.y > 200.0:
+			seats.append(q.at + Vector2(0, 36.0 - q.g * 1.9))
 	seats.shuffle()
 	for seat: Vector2 in seats:
 		var x: float = clampf(seat.x - wide * 0.5, 14.0, size.x - wide - 14.0)
@@ -313,13 +358,18 @@ func _pose(i: int) -> Dictionary:
 func _init() -> void:
 	material = Press.material()
 	clip_contents = true
-	for row in ROWS:
-		_crowd.append(_layer(_draw_row.bind(row)))
+	for row in TIERS:
+		_crowd.append(_layer(_draw_tier.bind(row)))
+	_flash_layer = _layer(_draw_flashes)
 	_ring = _layer(_draw_ring)
 	_stains = _layer(_draw_stains)
 	_voices = _layer(_draw_voices)
 	_boxers = _layer(_draw_boxers)
 	_words = _layer(_draw_words_layer)
+
+
+func _ready() -> void:
+	resized.connect(_seat_people)
 
 
 ## Calque imprimé à part, pour ne redessiner que ce qui bouge.
@@ -342,51 +392,40 @@ func picture() -> Rect2:
 	return Rect2(0, 98, size.x, _ground() + 62 - 98)
 
 
+## Gradins vides : marches tramées de plus en plus claires vers le ring, deux allées.
 func _draw() -> void:
-	var at: Vector2 = Vector2(size.x * 0.54, _ground() - 330)
-	draw_rect(Rect2(Vector2.ZERO, size), colors.main)
-	Press.rays(self, at, 26, colors.ink, 0.03)
-	for r: Array in [[470, 0.25], [390, 0.4], [320, 0.6]]:
-		Press.fill(self, Press.ellipse(at, r[0], r[0], 0, 80), Press.dots(colors.second, r[1]))
-	draw_circle(at, 262, colors.second, true, -1.0, true)
+	draw_rect(Rect2(Vector2.ZERO, size), colors.ink)
+	for row in TIERS:
+		var y: float = _tier_y(row) + _tier_g(row) * 1.6
+		draw_rect(Rect2(0, y, size.x, 4), colors.main)
+		draw_rect(Rect2(0, y + 4, size.x, 60), colors.ink)
+		Press.fill(self, Press.box(0, y + 4, size.x, 60), Press.dots(colors.main, 0.12 + row * 0.05))
+	var c: float = size.x * 0.5
+	for x: float in [-1.0, 1.0]:
+		Press.fill(self, [Vector2(c + x * 300, 97), Vector2(c + x * 326, 97), Vector2(c + x * 470, _ground() - 68), Vector2(c + x * 424, _ground() - 68)], colors.ink)
 
 
-## Public en chapeaux et chaises vides. Chaque rang est imprimé une fois, puis sautille
-## d'un bloc.
-func _draw_row(row: int) -> void:
+## Un rang de spectateurs, imprimé une fois d'un seul bloc, puis il sautille.
+func _draw_tier(row: int) -> void:
 	var ci: Control = _crowd[row]
-	for i in _seats():
-		var s: int = i * 17 + row * 59
-		var p: Vector2 = _seat(row, i)
-		var side: int = _fan(row, i)
-		if side < 0:
-			_draw_chair(ci, p + Vector2(0, 34), row)
+	var filled: float = _filled()
+	var signs: Array[Dictionary] = []
+	Press.gather()
+	for q: Dictionary in _people:
+		if q.row != row:
 			continue
-		var g: float = 19 + row * 2
-		var flag: Color = colors.main if side == 0 else colors.second
-		# Les vedettes ont droit aux pancartes et aux bras levés.
-		if Press.noise(s + 21) < maxf(0.0, fame[side] - 25.0) / 420.0:
-			_draw_sign(ci, p, side, s)
-		elif Press.noise(s + 33) < fame[side] / 220.0:
-			for a: float in [-1.0, 1.0]:
-				Press.flat(ci, Figure.limb(p + Vector2(a * 30, 42), p + Vector2(a * 34, -34), [[0.0, 9, 9], [1.0, 6, 6]], 1.0), colors.ink)
-				Press.flat(ci, Press.ellipse(p + Vector2(a * 34, -38), 8, 9, 0.0, 12), colors.ink)
-		Press.flat(ci, Press.ellipse(p + Vector2(-3, -2), g, g * 1.15), colors.main if row < 2 else colors.second)
-		Press.flat(ci, Press.smooth([p + Vector2(-42, 130), p + Vector2(-36, 34), p + Vector2(-10, 20), p + Vector2(10, 20), p + Vector2(36, 34), p + Vector2(42, 130)]), colors.ink)
-		Press.flat(ci, Press.ellipse(p, g, g * 1.15), colors.ink)
-		if Press.noise(s + 5) > 0.45:
-			Press.flat(ci, Press.ellipse(p + Vector2(0, -11), g * 1.7, 5), colors.ink)
-			Press.flat(ci, [p + Vector2(-g * 0.9, -32), p + Vector2(g * 0.8, -34), p + Vector2(g, -10), p + Vector2(-g, -10)], colors.ink)
-			Press.flat(ci, [p + Vector2(-g * 0.95, -18), p + Vector2(g * 0.95, -19), p + Vector2(g, -13), p + Vector2(-g, -13)], flag)
-
-
-## Chaise pliante vide : un dossier, deux montants.
-func _draw_chair(ci: Control, p: Vector2, row: int) -> void:
-	var back: Color = colors.second if row == 1 else colors.paper
-	for a: float in [-1.0, 1.0]:
-		Press.flat(ci, Press.box(p.x + a * 20 - 2.5, p.y - 4, 5, 110), colors.ink)
-	Press.form(ci, Press.box(p.x - 23, p.y, 46, 22), back, colors, 0.45)
-	Press.form(ci, Press.box(p.x - 25, p.y + 44, 50, 10), back, colors, 0.4)
+		var pick: float = Press.noise(q.s + 41)
+		# Derrière les boxeurs et tout en haut, la foule passe à l'ombre : les boxeurs restent lisibles.
+		var shade: bool = filled > 0.0 and (row < 3 or Vector2(q.at.x - size.x * 0.5, q.at.y - _ground() + 188.0).length() < 330.0)
+		var skin: Color = colors.main if shade else (colors.second if pick < 0.5 and filled > 0.0 else colors.paper)
+		var coat: Color = colors.ink if pick < 0.5 or shade or filled == 0.0 else (colors.main if pick < 0.85 else colors.second)
+		Spectator.draw(ci, q.at, q.g, q.s, colors, skin, coat, 0.85 * filled)
+		# Les vedettes ont droit aux pancartes.
+		if row > 2 and not shade and Press.noise(q.s + 21) < maxf(0.0, fame[q.side] - 25.0) / 900.0:
+			signs.append(q)
+	Press.release(ci)
+	for q: Dictionary in signs:
+		_draw_sign(ci, q.at, q.side, q.s)
 
 
 ## Pancarte au prénom de l'idole.

@@ -61,7 +61,7 @@ const server = http.createServer((req, res) => {
     await click(1178, 665); // Travailler
     await snap('travail');
     await page.waitForTimeout(1500); // La mission passe en ×300, l'onglet Combats reste ouvert
-    await click(1183, 268); // Combattre
+    await click(1183, 358); // Combattre
     await waitLog('SCREEN FightScreen');
     await page.waitForTimeout(4000);
     await snap('combat');

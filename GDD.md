@@ -55,9 +55,12 @@ Demandé par le directeur créatif : elle se voit, monte avec le classement et f
 - Chaque victoire la rapproche de la place au classement, plus vite par K.-O. ou contre plus connu que soi. Une ceinture donne au moins vedette nationale, star continentale ou star mondiale. Une défaite la fait un peu baisser si elle dépasse le rang.
 - La bourse dépend de la popularité du joueur et du risque, jamais de son niveau. Travailler et s'entraîner rend plus fort, pas mieux payé : il faut combattre et gagner.
 - Tous les boxeurs du monde suivent la même règle, et la salle se remplit selon la popularité des deux :
-  - Deux inconnus : des chaises vides, la famille, une bulle de temps en temps.
+  - Deux inconnus : des gradins vides, deux fidèles (la dame au chignon, le monsieur au béret), une bulle de temps en temps.
   - Une vedette contre un inconnu : la salle se remplit pour elle, ses supporters débordent chez l'autre et parlent bien plus.
-  - Deux vedettes : salle comble, pancartes, bras levés, encouragements des deux côtés.
+  - Deux vedettes : un mur de visages jusqu'au plafond, pancartes, bras levés, encouragements des deux côtés, et des flashs d'appareils photo qui crépitent à chaque gros coup.
+  - Entre les deux, les gradins se remplissent peu à peu et les premiers flashs apparaissent.
+
+Style choisi par le directeur créatif parmi quatre : « le mur de visages ». Derrière les boxeurs, la foule passe à l'ombre pour qu'ils restent lisibles.
 
 ## Rivaux
 
