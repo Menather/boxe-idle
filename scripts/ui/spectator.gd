@@ -1,13 +1,13 @@
-class_name CrowdPeople
+class_name Spectator
 extends RefCounted
 ## Spectateurs de face, à la manière de l'affiche. Une graine donne toujours la même personne.
 
 ## Buste : g est le rayon de la tête. joy de 0 (ennui) à 1 (délire).
-static func bust(ci: CanvasItem, p: Vector2, g: float, s: int, c: Poster, skin: Color, coat: Color, joy: float, tall: float = 3.4) -> void:
+static func draw(ci: CanvasItem, p: Vector2, g: float, s: int, c: Poster, skin: Color, coat: Color, joy: float) -> void:
 	var line: Color = c.ink
 	var w: float = maxf(1.5, g * 0.11)
-	var body: PackedVector2Array = Press.smooth([p + Vector2(-2.0, tall) * g, p + Vector2(-1.75, 1.75) * g, p + Vector2(-0.6, 1.1) * g,
-		p + Vector2(0.6, 1.1) * g, p + Vector2(1.75, 1.75) * g, p + Vector2(2.0, tall) * g], 3)
+	var body: PackedVector2Array = Press.smooth([p + Vector2(-2.0, 3.4) * g, p + Vector2(-1.75, 1.75) * g, p + Vector2(-0.6, 1.1) * g,
+		p + Vector2(0.6, 1.1) * g, p + Vector2(1.75, 1.75) * g, p + Vector2(2.0, 3.4) * g], 3)
 	if Press.noise(s + 33) < joy * 0.55:
 		var both: bool = Press.noise(s + 34) < 0.5
 		for a: float in ([-1.0, 1.0] if both else [1.0 if Press.noise(s + 35) < 0.5 else -1.0]):
@@ -72,7 +72,7 @@ static func features(ci: CanvasItem, p: Vector2, g: float, s: int, c: Poster, jo
 		if glasses:
 			Press.flat(ci, Press.ellipse(p + Vector2(a, -0.05) * g, g * 0.3, g * 0.25, 0.0, 10), c.ink)
 		elif joy < 0.2:
-			ci.draw_line(p + Vector2(a - 0.17, -0.02) * g, p + Vector2(a + 0.17, -0.02) * g, c.ink, w, true)
+			Press.fill(ci, Press.box(p.x + (a - 0.17) * g, p.y - 0.02 * g - w * 0.5, 0.34 * g, w), c.ink)
 		else:
 			Press.flat(ci, Press.ellipse(p + Vector2(a, -0.05) * g, g * 0.11, g * 0.16, 0.0, 8), c.ink)
 	if Press.noise(s + 13) < 0.28:
@@ -80,7 +80,7 @@ static func features(ci: CanvasItem, p: Vector2, g: float, s: int, c: Poster, jo
 	if Press.noise(s + 15) < joy:
 		grin(ci, p + Vector2(0, 0.42) * g, g * 0.42, c)
 	else:
-		ci.draw_line(p + Vector2(-0.28, 0.62) * g, p + Vector2(0.28, 0.62) * g, c.ink, w, true)
+		Press.fill(ci, Press.box(p.x - 0.28 * g, p.y + 0.62 * g - w * 0.5, 0.56 * g, w), c.ink)
 
 
 ## Grand sourire ouvert, dents du haut comprises.
@@ -91,19 +91,3 @@ static func grin(ci: CanvasItem, at: Vector2, r: float, c: Poster) -> void:
 	Press.flat(ci, lips, c.ink)
 	Press.flat(ci, Press.box(at.x - r * 0.68, at.y + r * 0.08, r * 1.36, r * 0.26), c.paper)
 
-
-## Éclair de flash. k va de 1 (plein feu) à 0.
-static func flash(ci: CanvasItem, at: Vector2, r: float, k: float, turn: float, c: Poster) -> void:
-	Press.fill(ci, Press.ellipse(at, r * 1.7, r * 1.7, 0.0, 28), Press.dots(c.paper, 0.5 * k + 0.12))
-	Press.flat(ci, Press.star(at, 4, r * (0.8 + 1.3 * k), 0.16, turn, 0.0), c.paper)
-	Press.flat(ci, Press.star(at, 7, r * (0.5 + 0.55 * k), 0.45, turn + 0.3, 0.5), c.paper)
-
-
-## Appareil photo à ampoule, vu de face.
-static func camera(ci: CanvasItem, at: Vector2, g: float, c: Poster) -> void:
-	Press.form(ci, Press.box(at.x - g, at.y - g * 0.62, g * 2.0, g * 1.25), c.paper, c, 0.5)
-	Press.flat(ci, Press.ellipse(at, g * 0.55, g * 0.55), c.ink)
-	Press.flat(ci, Press.ellipse(at, g * 0.33, g * 0.33), c.second)
-	Press.flat(ci, Press.box(at.x + g * 1.0, at.y - g * 1.2, g * 0.22, g * 1.7), c.ink)
-	Press.form(ci, Press.ellipse(at + Vector2(1.1, -1.55) * g, g * 0.62, g * 0.62), c.paper, c, 0.5)
-	Press.flat(ci, Press.ellipse(at + Vector2(1.1, -1.55) * g, g * 0.2, g * 0.2), c.ink)

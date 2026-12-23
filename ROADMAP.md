@@ -31,6 +31,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] Rester sur l'onglet Combats après un combat ou un travail
 - [x] Choisir une stat au plafond, avec son animation
+- [x] Public en mur de visages, de deux fidèles à la salle comble, avec flashs
 
 ## Jalon 3 : l'ambiance (en attente)
 

@@ -51,9 +51,12 @@ Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à
 
 Chaque boxeur a une réputation de 0 à 100, cachée : le jeu n'en affiche jamais le chiffre, elle se voit dans la salle. Elle monte en battant plus connu que soi, un peu plus par K.-O. et beaucoup avec une ceinture. Elle baisse doucement avec les défaites. Elle n'a aucun effet sur l'argent ni sur les chances.
 
-- Deux inconnus : des chaises vides, la famille, une bulle de temps en temps.
+- Deux inconnus : des gradins vides, deux fidèles (la dame au chignon, le monsieur au béret), une bulle de temps en temps.
 - Une vedette contre un inconnu : la salle se remplit pour elle, ses supporters débordent chez l'autre et parlent bien plus.
-- Deux vedettes : salle comble, pancartes, bras levés, encouragements des deux côtés.
+- Deux vedettes : un mur de visages jusqu'au plafond, pancartes, bras levés, encouragements des deux côtés, et des flashs d'appareils photo qui crépitent à chaque gros coup.
+- Entre les deux, les gradins se remplissent peu à peu et les premiers flashs apparaissent.
+
+Style choisi par le directeur créatif parmi quatre : « le mur de visages ». Derrière les boxeurs, la foule passe à l'ombre pour qu'ils restent lisibles.
 
 ## Rivaux
 
