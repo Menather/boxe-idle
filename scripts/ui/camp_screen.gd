@@ -60,6 +60,8 @@ func _build() -> void:
 	_header.size_flags_horizontal = SIZE_EXPAND_FILL
 	_header.clip_text = true
 	line.add_child(_header)
+	if career.prestige() > 0:
+		line.add_child(Poster.title("Prestige %d : %s" % [career.prestige(), Career.prestige_text(career.prestige())], 24, colors.second))
 	_date = Poster.title("", 24, colors.paper)
 	line.add_child(_date)
 	_money = Poster.title("", 30, colors.second)
@@ -262,7 +264,7 @@ func _build_camp() -> void:
 	_live.append(func() -> void: label.text = _goal_text())
 	_body.add_child(Poster.text("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre.", 14, true))
 	if career.can_retire():
-		foot.add_child(Poster.button("Raccrocher les gants", func() -> void: retire_requested.emit()))
+		foot.add_child(Poster.button("Raccrocher les gants\nLe suivant : %s partout" % Career.prestige_text(career.prestige() + 1), func() -> void: retire_requested.emit()))
 
 
 func _goal_text() -> String:
@@ -319,9 +321,18 @@ func _stat_row(stat: int) -> HBoxContainer:
 	gauge.max_value = career.stat_cap(stat)
 	gauge.step = 0.0
 	gauge.custom_minimum_size.y = 16
-	gauge.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_END
+	gauge.size_flags_vertical = SIZE_SHRINK_CENTER
+	gauge.size_flags_horizontal = SIZE_EXPAND_FILL
 	gauge.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_child(gauge)
+	var bottom: HBoxContainer = HBoxContainer.new()
+	bottom.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_END
+	bottom.mouse_filter = MOUSE_FILTER_IGNORE
+	bottom.add_theme_constant_override("separation", 8)
+	bottom.add_child(gauge)
+	column.add_child(bottom)
+	# Le bonus est déjà compté dans la valeur et le plafond affichés.
+	if career.prestige() > 0:
+		bottom.add_child(Poster.title(Career.prestige_text(career.prestige()), 18, colors.main))
 	var cost: float = career.upgrade_cost(stat)
 	var buy: Button = Poster.button("", func() -> void:
 		if career.buy(stat):

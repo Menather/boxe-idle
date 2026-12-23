@@ -60,7 +60,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	b.birth_week = new_world.week - int(career._time.start_age * career._time.weeks_per_year)
 	career.gear.fill(int(minf(coach * career._c.heritage.gear_per_point, career._c.heritage.gear_max)))
 	for i in Boxer.STAT_COUNT:
-		b.stats[i] = career._c.start_stat + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)
+		b.stats[i] = (career._c.start_stat + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)) * career.prestige_factor()
 	b.points = new_world._starting_points(b.level())
 	b.reputation = minf(coach * career._c.heritage.fame_per_point, career._c.heritage.fame_max)
 	career.player = b
@@ -72,6 +72,27 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	career._note_progress()
 	career.refresh_offers()
 	return career
+
+
+## Nombre de boxeurs déjà partis à la retraite dans la lignée.
+func prestige() -> int:
+	return lineage.size()
+
+
+## Part ajoutée à chaque stat après tant de retraites : 0.2 pour +20 %.
+static func prestige_bonus(count: int) -> float:
+	return count * float(Data.balance.career.heritage.stat_bonus_per_prestige)
+
+
+## Le bonus tel qu'il s'affiche : « +20 % ».
+static func prestige_text(count: int) -> String:
+	return "+%d %%" % roundi(prestige_bonus(count) * 100.0)
+
+
+## Les stats du joueur contiennent déjà le bonus : départ, rythme et plafonds sont
+## multipliés ensemble. Atteindre un plafond prend donc le même temps, et 100 se dépasse.
+func prestige_factor() -> float:
+	return 1.0 + prestige_bonus(prestige())
 
 
 func _favored(style: int, stat: int) -> bool:
@@ -151,15 +172,15 @@ func _pass_weeks(weeks: int) -> void:
 
 ## Points gagnés par minute réelle de pleine forme.
 func training_rate(stat: int) -> float:
-	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute
+	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute * prestige_factor()
 	if _favored(player.style, stat):
 		rate *= 1.0 + _c.style_training_bonus
 	return rate * (1.0 + minf(coach_points * _c.heritage.training_per_point, _c.heritage.training_max))
 
 
-## Plafond actuel : celui du matériel, moins l'usure de l'âge.
+## Plafond actuel : celui du matériel, moins l'usure de l'âge, plus le bonus de prestige.
 func stat_cap(stat: int) -> float:
-	return maxf(1.0, gear_cap(gear[stat]) - age_loss(stat))
+	return maxf(1.0, gear_cap(gear[stat]) - age_loss(stat)) * prestige_factor()
 
 
 func age_loss(stat: int) -> float:
@@ -250,7 +271,7 @@ func upgrade_cost(stat: int) -> float:
 	var price: float = cost.base * exp(cost.growth * gear_cap(next))
 	if next % per_tier == 0:
 		price *= cost.new_tier_factor
-	return _round_money(price * (1.0 - minf(coach_points * _c.heritage.discount_per_point, _c.heritage.discount_max)))
+	return _round_money(price)
 
 
 func buy(stat: int) -> bool:
@@ -350,7 +371,7 @@ func _fair_opponent() -> Boxer:
 	b.birth_week = world.week - world.rng.randi_range(24, 44) * int(_time.weeks_per_year)
 	b.points = 0.0
 	for i in Boxer.STAT_COUNT:
-		b.stats[i] = maxf(1.0, player.level() + _c.fair_level_offset + world.rng.randf_range(-2, 2))
+		b.stats[i] = clampf(player.level() + _c.fair_level_offset + world.rng.randf_range(-2, 2), 1.0, 100.0)
 	return b
 
 
@@ -648,7 +669,8 @@ func _end_shift() -> void:
 
 func heritage_points() -> float:
 	var h: Dictionary = _c.heritage
-	var total: float = peak_level * h.points_per_level
+	# Sans le bonus de prestige, qui sinon se nourrirait de lui-même.
+	var total: float = peak_level / prestige_factor() * h.points_per_level
 	for scope: String in titles_won:
 		total += h.points[scope] * mini(titles_won[scope], 1)
 	return total
@@ -664,7 +686,7 @@ func retire() -> Dictionary:
 	var gained: float = heritage_points()
 	world.retire(player)
 	world.refresh()
-	return {"entry": entry, "gained": gained, "coach": coach_points + gained, "lineage": past}
+	return {"entry": entry, "gained": gained, "coach": coach_points + gained, "lineage": past, "prestige": past.size()}
 
 
 # --- Sauvegarde --------------------------------------------------------------
@@ -674,7 +696,7 @@ func to_dict() -> Dictionary:
 		"training": training, "held": held, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
-		"lineage": lineage, "popularity": true, "offers": offers.map(_pack_offer)}
+		"lineage": lineage, "popularity": true, "prestige": true, "offers": offers.map(_pack_offer)}
 
 
 ## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
@@ -721,6 +743,10 @@ static func from_dict(d: Dictionary) -> Career:
 	career.lineage = d.lineage
 	if d.get("prototype", false):
 		career._open_all_stats()
+	# Un élève commencé avant le prestige reçoit son bonus tout de suite.
+	if not d.get("prestige", false):
+		for i in Boxer.STAT_COUNT:
+			career.player.stats[i] *= career.prestige_factor()
 	career._follow_rivals()
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]

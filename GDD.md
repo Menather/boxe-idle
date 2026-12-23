@@ -23,7 +23,7 @@ L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, 
 ## Personnage
 
 - Nom, apparence, pays, style de départ. Le pays fixe les titres national et continental accessibles, donc la difficulté.
-- Six stats de 0 à 100 : force, vitesse, endurance, défense, technique, encaissement.
+- Six stats de 0 à 100 : force, vitesse, endurance, défense, technique, encaissement. Seul le prestige permet de dépasser 100.
 - Quatre styles en cycle : cogneur gêne fonceur, qui gêne styliste, qui gêne contreur, qui gêne cogneur. Un style favorise deux stats.
 
 ## Entraînement
@@ -98,7 +98,16 @@ Deux horloges :
 - **Le calendrier n'avance qu'en combattant** : 5 semaines pour une kermesse, 7 pour un combat classé, 10 pour un titre, plus la convalescence, ou en travaillant : 10 semaines par mission. Une carrière de 18 à 38 ans compte donc 100 à 125 combats. Retraite possible dès 34 ans.
 - **L'entraînement et la récupération suivent le temps réel**, jeu ouvert ou fermé (12 h au plus). Attendre ne coûte pas d'âge mais ne rapporte pas d'argent. Validé par le directeur créatif.
 - À partir de 33 ans, l'âge abaisse les plafonds : attendre ne rajeunit pas.
-- À la retraite, le boxeur devient entraîneur. Le suivant, dans le même monde, apprend plus vite, hérite de vieux matériel et paie le reste moins cher ; le nom de son entraîneur le fait déjà un peu connaître.
+- À la retraite, le boxeur devient entraîneur et le suivant reprend dans le même monde, avec un prestige de plus.
+
+## Prestige
+
+Demandé par le directeur créatif : chaque retraite ajoute +10 % à chaque stat du boxeur suivant, sans limite de nombre (+10 %, +20 %, +30 %...).
+
+- Le bonus multiplie tout ce que donne le matériel : départ, plafonds et rythme. Au dernier matériel, la stat vaut 110, puis 120 : il ne se perd jamais au plafond.
+- Il se lit dans le bandeau, à côté de chaque stat, à la création et à la retraite. Le bouton « Raccrocher les gants » annonce celui du suivant.
+- Pas de raccourci : il faut une vraie carrière, la retraite n'ouvre qu'à 34 ans.
+- L'élève apprend aussi plus vite, est un peu connu grâce à son entraîneur, et une longue lignée lègue un peu de matériel. L'ancienne remise sur le matériel a disparu : avec le prestige, le deuxième boxeur gagnait tout sans effort.
 
 ## Mesures du monde
 
@@ -135,7 +144,16 @@ Première carrière à six stats (`tools/sim_careers.gd`) :
 
 Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Le combat sûr fait grimper lentement mais sûrement, le risque paie plus tôt. Une carrière préparée dure 12 à 14 h réelles.
 
-Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé est champion du monde une fois sur trois à la première génération, deux fois sur trois à la deuxième et toujours ensuite. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
+Générations suivantes, avec le prestige (4 graines, 8 lignées de quatre boxeurs, champions du monde sur 8 et âge médian au titre) :
+
+| Boxeur | Bonus | Moyen, bien préparé | Expert |
+| --- | --- | --- | --- |
+| 1er | aucun | 2 (34,6 ans) | 0 |
+| 2e | +10 % | 6 (32,9 ans) | 7 (31,4 ans) |
+| 3e | +20 % | 8 (27,8 ans) | 8 (28,7 ans) |
+| 4e | +30 % | 8 (27,8 ans) | 7 (24,6 ans) |
+
+Le monde, lui, reste sous 100 : à partir du troisième boxeur, le titre mondial est presque acquis, et la question devient à quel âge.
 
 ## Pas maintenant
 

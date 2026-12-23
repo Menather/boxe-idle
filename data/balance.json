@@ -149,17 +149,16 @@
     "continent_from_nation_rank": 5,
     "world_from_continent_rank": 8,
     "heritage": {
+      "stat_bonus_per_prestige": 0.1,
       "points": {"nation": 1, "continent": 2, "world": 4},
       "points_per_level": 0.03,
       "training_per_point": 0.02,
       "training_max": 0.4,
-      "discount_per_point": 0.05,
-      "discount_max": 0.6,
-      "gear_per_point": 0.4,
-      "gear_max": 4,
+      "gear_per_point": 0.2,
+      "gear_max": 2,
       "money_per_point": 15,
-      "fame_per_point": 4,
-      "fame_max": 45
+      "fame_per_point": 2,
+      "fame_max": 20
     }
   },
   "test_speeds": [1, 10, 60, 300]

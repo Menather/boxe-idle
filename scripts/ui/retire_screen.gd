@@ -37,7 +37,8 @@ func _ready() -> void:
 	var foe: Dictionary = entry.nemesis
 	if not foe.is_empty():
 		column.add_child(Poster.text("Son grand rival : %s. Bilan : %d à %d." % [foe.name, foe.fights - foe.losses, foe.losses], 18, true))
-	column.add_child(Poster.text("Il devient entraîneur. Son élève apprendra plus vite, héritera de vieux matériel et paiera le reste au prix des copains.", 18, true))
+	column.add_child(Poster.title("Prestige %d : %s à chaque stat" % [summary.prestige, Career.prestige_text(summary.prestige)], 30, colors.main))
+	column.add_child(Poster.text("Il devient entraîneur. Son élève sera plus fort que lui à matériel égal, même au-delà de 100, et apprendra plus vite.", 18, true))
 	var next: Button = Poster.button("Former le suivant", func() -> void: next_requested.emit(), true)
 	next.custom_minimum_size.y = 64
 	column.add_child(next)
