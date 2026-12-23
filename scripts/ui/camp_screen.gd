@@ -196,7 +196,7 @@ func _build_auto(row: HBoxContainer) -> void:
 func _auto_plan() -> String:
 	var offer: Dictionary = career.auto.pick(career)
 	if offer.is_empty():
-		return "aucune affiche à %d %%. Entraîne-toi, travaille ou baisse la barre." % career.auto.chance
+		return "%s, aucune affiche à %d %%." % ["l'entraînement, puis au travail" if career.auto.is_training(career) else "au travail", career.auto.chance]
 	var foe: Boxer = offer.boxer
 	return "%s%s (%d %%)" % ["l'entraînement, puis " if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
 
@@ -337,7 +337,7 @@ func _process(delta: float) -> void:
 	else:
 		_recovery_bar.max_value = 100.0
 		if auto:
-			_status.text = "Auto%s : %s" % [" dans %d s" % ceili(career.auto.wait) if career.auto.wait > 0.0 and career.auto.is_ready(career) else "", _auto_plan()]
+			_status.text = "Auto%s : %s" % [" dans %d s" % ceili(career.auto.wait) if career.auto.wait > 0.0 and not career.auto.is_training(career) else "", _auto_plan()]
 		elif improving < 0:
 			_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
 		elif improving != career.training:

@@ -1,6 +1,6 @@
 class_name AutoMode
 extends RefCounted
-## Mode auto : enchaîne les combats, et plus tard les achats, à la place du joueur. Réglages
+## Mode auto : enchaîne combats et travail, et plus tard les achats, à la place du joueur. Réglages
 ## gardés d'un boxeur à l'autre ; nombres dans balance.json > auto. Une seconde est ici une
 ## vraie seconde : ni le rythme de la lignée ni la vitesse de test ne la raccourcissent.
 
@@ -78,17 +78,21 @@ func is_training(career: Career) -> bool:
 	return patient and not career.all_capped()
 
 
-## Vrai s'il ne manque plus que du repos pour lancer un combat.
-func is_ready(career: Career) -> bool:
-	return not is_training(career) and not pick(career).is_empty()
-
-
 ## Fait passer le temps du camp. Renvoie le combat à lancer, ou un dictionnaire vide.
 func next_fight(career: Career, seconds: float) -> Dictionary:
 	if not is_running(career):
 		return {}
 	wait = maxf(0.0, wait - seconds)
-	return pick(career) if wait <= 0.0 and career.can_fight() and not is_training(career) else {}
+	return pick(career) if _is_ready(career) else {}
+
+
+## Vrai quand aucune affiche ne passe la barre : autant gagner sa vie en attendant mieux.
+func should_work(career: Career) -> bool:
+	return is_running(career) and _is_ready(career) and pick(career).is_empty()
+
+
+func _is_ready(career: Career) -> bool:
+	return wait <= 0.0 and career.can_fight() and not is_training(career)
 
 
 ## Achète le niveau suivant le moins cher, un à la fois. Renvoie la stat équipée, ou -1.
