@@ -21,6 +21,8 @@ func _ready() -> void:
 	_view.fighters = [career.player, offer.boxer]
 	_view.looks = [career.look, foe_look]
 	_view.result = outcome.result
+	_view.fame = outcome.reputation
+	_view.at_home = offer.fair
 	_view.headline = "Championnat %s" % career.world.belts[offer.belt].of if offer.belt >= 0 else "Que le meilleur gagne"
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_view.finished.connect(_show_summary)
@@ -61,7 +63,7 @@ func _show_summary() -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 26)
 	panel.add_child(row)
-	var picture: Portrait = Portrait.create(colors, career.look, true)
+	var picture: Portrait = Portrait.create(colors, _view.battered(0), true)
 	picture.pose_name = "win" if won else "tired"
 	picture.custom_minimum_size = Vector2(270, 430)
 	row.add_child(picture)

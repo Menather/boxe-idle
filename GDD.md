@@ -38,9 +38,18 @@ Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
 - La bourse monte avec le niveau adverse et le risque. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
+- Les boxeurs s'abîment à mesure que leurs PV baissent : joue rouge, œil au beurre noir, nez qui coule, bosse, arcade ouverte, œil fermé. Les coups au corps laissent des bleus, le sang tache le tapis. Rien ne guérit pendant le combat, et le résumé garde les traces.
 - Récupération en temps réel (1 à 4 minutes) selon le niveau adverse et les coups reçus.
 - Deux moteurs : un détaillé pour le joueur, une formule rapide pour le monde. La formule est ajustée sur le moteur, donc les chances affichées sont vraies (écart contrôlé par les tests).
 - Le tenant d'une ceinture a un léger avantage, joueur compris.
+
+## Réputation
+
+Chaque boxeur a une réputation de 0 à 100, cachée : le jeu n'en affiche jamais le chiffre, elle se voit dans la salle. Elle monte en battant plus connu que soi, un peu plus par K.-O. et beaucoup avec une ceinture. Elle baisse doucement avec les défaites. Elle n'a aucun effet sur l'argent ni sur les chances.
+
+- Deux inconnus : des chaises vides, la famille, une bulle de temps en temps.
+- Une vedette contre un inconnu : la salle se remplit pour elle, ses supporters débordent chez l'autre et parlent bien plus.
+- Deux vedettes : salle comble, pancartes, bras levés, encouragements des deux côtés.
 
 ## Monde vivant
 

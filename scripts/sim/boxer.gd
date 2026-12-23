@@ -18,6 +18,9 @@ var potential: float = 0.0
 var growth: float = 0.0
 var retire_age: float = 0.0
 var points: float = 0.0
+## Popularité de 0 à 100, jamais affichée en chiffres : elle remplit les salles. Négative
+## quand une ancienne sauvegarde ne la contient pas.
+var reputation: float = 0.0
 var wins: int = 0
 var losses: int = 0
 var kos: int = 0
@@ -52,7 +55,7 @@ func record() -> String:
 
 func to_array() -> Array:
 	return [id, first_name, last_name, nickname, country, style, birth_week, stats, caps, potential,
-		growth, retire_age, points, wins, losses, kos, streak, next_fight, last_opponent, belt, is_player]
+		growth, retire_age, points, wins, losses, kos, streak, next_fight, last_opponent, belt, is_player, reputation]
 
 
 static func from_array(a: Array) -> Boxer:
@@ -78,4 +81,5 @@ static func from_array(a: Array) -> Boxer:
 	b.last_opponent = a[18]
 	b.belt = a[19]
 	b.is_player = a[20]
+	b.reputation = a[21] if a.size() > 21 else -1.0
 	return b
