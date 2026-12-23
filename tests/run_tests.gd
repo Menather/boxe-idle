@@ -1109,6 +1109,15 @@ func test_histoire() -> void:
 				wrong.append(line)
 	_check(wrong.is_empty(), "chaque réplique a une voix et un geste connus %s" % [wrong])
 	_check(StoryScene.CUES.all(func(c: Array) -> bool: return Sound.data.sounds.has(c[2])), "chaque geste a son bruit")
+	var view: StoryView = StoryView.new()
+	view.say({"who": "coach", "act": "jab"})
+	view.clock = 0.1
+	_check(view._story._bounce(0.1) >= 0.0 and view.since("jab") < 0.0, "Rocco fait rebondir sa balle, puis la rattrape avant de boxer")
+	view.clock = 1.5
+	_check(view._story._bounce(1.5) < 0.0 and view.since("jab") > 0.0, "et boxe les mains libres")
+	view.say({"who": "hero"})
+	_check(view._story._bounce(1.6) < 0.0, "il garde la balle en main quand l'autre parle")
+	view.free()
 	_check(d.scenes.keys() == d.scene_names.keys(), "cinq scènes, toutes accessibles en relecture")
 	_check(StoryScreen.scene_of({}) == "none" and StoryScreen.scene_of({"nation": 3, "continent": 0, "world": 0}) == "nation"
 		and StoryScreen.scene_of({"nation": 1, "continent": 1, "world": 1}) == "world", "la scène suit le plus haut titre")

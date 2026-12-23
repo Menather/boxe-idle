@@ -102,7 +102,7 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 
 Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle, le soir, juste après la création du boxeur. Un clic fait défiler, « Passer » saute tout.
 
-- Premier boxeur : Rocco, ancien boxeur en bonnet, cherchait un plombier. Il explique le jeu en trois leçons (s'entraîner, gagner des sous, choisir ses combats) et lance les clés, que le nouveau prend en pleine figure. Rocco est une parodie : il ne ressemble à aucun acteur.
+- Premier boxeur : Rocco, ancien boxeur en chapeau noir et veste en cuir, cherchait un plombier. Il fait rebondir une balle à chaque réplique. Il explique le jeu en trois leçons (s'entraîner, gagner des sous, choisir ses combats) et lance les clés, que le nouveau prend en pleine figure. Rocco parodie un boxeur de cinéma par le costume et les gestes ; son visage, moustache et sparadrap, reste à lui.
 - Boxeurs suivants : l'ancien, cheveux blancs et survêtement, passe les clés. Quatre scènes selon son plus haut titre : aucun, national, continental, mondial. Cette fois, le nouveau attrape les clés.
 - Gisèle, la tortue, est de toutes les générations. La fuite d'eau aussi.
 - « Revoir l'introduction » sur l'accueil rejoue la scène sans toucher à la partie. Avec les outils de test, les cinq scènes y sont accessibles.

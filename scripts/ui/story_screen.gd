@@ -132,9 +132,7 @@ func advance() -> void:
 		return
 	_index += 1
 	_shown = 0.0
-	if line().has("act"):
-		_view.act(line().act)
-	_view.speaker = line().who
+	_view.say(line())
 	if _index + 1 == data.scenes[scene].size():
 		_next.text = "Entrer dans la salle" if not replay else "Fin"
 	_place()

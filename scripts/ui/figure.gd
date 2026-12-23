@@ -88,7 +88,7 @@ static func paint(ci: CanvasItem, f: Dictionary, colors: Poster, only: Array = [
 
 
 ## Tenue de ville, par-dessus l'encre habituelle. outfit : `top` et `legs`, noms d'encres de
-## Poster ; `hat`, bonnet ; `old`, cheveux blancs ; `belly`, de 0 à 1.
+## Poster ; `jacket`, tricot sous une veste ouverte ; `hat`, chapeau mou ; `old`, cheveux blancs ; `belly`, de 0 à 1.
 static func _cloth(id: String, outfit: Dictionary, colors: Poster, usual: Color) -> Color:
 	if id in ["torso", "arm_f", "arm_b"] and outfit.has("top"):
 		return colors.get(outfit.top)
@@ -96,8 +96,12 @@ static func _cloth(id: String, outfit: Dictionary, colors: Poster, usual: Color)
 		return colors.get(outfit.legs)
 	if id in ["hair", "beard"] and outfit.get("old", false):
 		return colors.paper
-	if id == "hat":
+	if id in ["hat", "brim"]:
 		return colors.get(outfit.hat)
+	if id == "shirt":
+		return colors.get(outfit.jacket)
+	if id in ["hem", "collar"]:
+		return colors.get(outfit.top)
 	return usual
 
 
@@ -159,6 +163,10 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 	if belly > 0.0:
 		torso = Press.union(torso, Press.ellipse(tr.call(16, 26), 34 * belly, 38))
 	add.call("torso", Press.union(torso, neck), "skin")
+	var jacket: bool = look.get("outfit", {}).has("jacket")
+	if jacket:
+		add.call("shirt", Press.smooth([tr.call(18, 90), tr.call(33, 80), tr.call(37, 66), tr.call(31, 52), tr.call(18 + 30 * belly, 36), tr.call(18 + 32 * belly, 16),
+			tr.call(24, -6), tr.call(16, 14), tr.call(20, 50)]), "wrap")
 	# Modelé : pectoral, sternum, abdominaux.
 	add.call("mark", Press.smooth([tr.call(36, 64), tr.call(25, 57), tr.call(8, 58), tr.call(-3, 66), tr.call(8, 61.5), tr.call(25, 61)]), "mark")
 	for k in 3:
@@ -176,6 +184,10 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 		add.call("belt", Press.smooth([tr.call(-28, -2), tr.call(-27.5, 8), tr.call(-26, 19), tr.call(0, 16.5), tr.call(24, 19), tr.call(26, 8), tr.call(27, -2), tr.call(0, -5)], 3), "trim")
 	else:
 		add.call("belt", Press.smooth([tr.call(-28, 5), tr.call(-27.5, 11), tr.call(-26, 17), tr.call(0, 14.5), tr.call(24, 17), tr.call(26, 11), tr.call(26.5, 5), tr.call(0, 2.5)], 3), "trim")
+	if jacket:
+		# Le bas de la veste passe par-dessus la ceinture, le col par-dessus la nuque.
+		add.call("hem", Press.smooth([tr.call(-31, 24), tr.call(-33, -14), tr.call(-6, -22), tr.call(19, -14), tr.call(17, 22), tr.call(-6, 28)], 3), "wrap")
+		add.call("collar", Press.smooth([tr.call(-22, 98), tr.call(-14, 112), tr.call(8, 104), tr.call(27, 88), tr.call(27, 66), tr.call(14, 80), tr.call(-4, 92)], 3), "wrap")
 	_arm(add, points, "f", sf, p.gf, b)
 	var chest: Vector2 = tr.call(8, 74)
 	for key: String in points:
@@ -236,7 +248,12 @@ static func _leg(add: Callable, points: Dictionary, k: String, h: Vector2, foot:
 	var n: Vector2 = Vector2(-d.y, d.x)
 	var r: float = maxf(m, 1.0)
 	var hem: Vector2 = h + d * 60
-	add.call("shorts_" + k, Press.smooth([h + n * 25 * r - d * 12, h + n * 28 * r + d * 20, hem + n * 28 * r, hem + d * 3, hem - n * 28 * r, h - n * 28 * r + d * 20, h - n * 24 * r - d * 12], 4), "shorts")
+	var cloth: PackedVector2Array = Press.smooth([h + n * 25 * r - d * 12, h + n * 28 * r + d * 20, hem + n * 28 * r, hem + d * 3, hem - n * 28 * r, h - n * 28 * r + d * 20, h - n * 24 * r - d * 12], 4)
+	if b.look.get("outfit", {}).has("legs"):
+		# Un vrai pantalon, d'une pièce, qui tombe sur la chaussure.
+		cloth = Press.union(Press.union(cloth, limb(h, j[0], [[0.0, 24, 24], [0.5, 26, 26], [1.1, 21, 21]], r)),
+			limb(j[0], j[1], [[-0.12, 21, 21], [0.4, 21, 20], [0.9, 18, 18], [1.02, 18, 18]], r))
+	add.call("shorts_" + k, cloth, "shorts")
 	var style: int = int(b.look.get("shorts", 0))
 	for x: float in ([0.0] if style == 1 and k == "f" else ([-14.0, 2.0, 18.0] if style == 3 else [])):
 		var w: float = 6.0 if style == 1 else 3.4
@@ -292,10 +309,10 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "dye")
 			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "dye")
 	if b.look.get("outfit", {}).has("hat"):
-		# Bonnet à revers et pompon, et un sparadrap sur le nez.
-		add.call("pompom", sh.call([-22, 48, -14, 58, -4, 54, -2, 44, -10, 36, -20, 39], 3), "wrap")
-		add.call("hat", sh.call([-28, 14, -29, 30, -18, 43, 0, 45, 18, 36, 25, 20, 0, 14]), "hat")
-		add.call("brim", sh.call([-31, 6, -32, 17, -2, 21, 26, 23, 28, 14, 0, 11], 3), "wrap")
+		# Chapeau mou à ruban, un peu de travers, et un sparadrap sur le nez.
+		add.call("hat", sh.call([-28, 14, -30, 36, -20, 51, -6, 47, 6, 53, 19, 47, 26, 20, 0, 14]), "hat")
+		add.call("ribbon", sh.call([-30, 15, -30, 26, -2, 29, 25, 31, 27, 21, 0, 18], 3), "dye")
+		add.call("brim", sh.call([-42, 10, -36, 18, -4, 21, 26, 25, 44, 22, 50, 14, 28, 15, 0, 12, -26, 5], 3), "hat")
 		add.call("plaster", sh.call([19, 5, 25, 2, 27, -4, 21, -2], 2), "wrap")
 
 
