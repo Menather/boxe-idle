@@ -78,6 +78,7 @@ func show_create(notice: String = "") -> void:
 	var create: CreateScreen = CreateScreen.new()
 	create.colors = colors
 	create.prestige = _lineage.size()
+	create.mentor = _lineage[-1].name if not _lineage.is_empty() else ""
 	create.notice = notice
 	create.confirmed.connect(start_career)
 	_show(create)

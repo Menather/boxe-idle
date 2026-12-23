@@ -71,6 +71,29 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 - Chaque retrouvaille a son nom (« La revanche », « La belle », « Acte 5 »), un face-à-face avant le combat, une pique selon le passé commun et un commentaire après.
 - La rivalité ne change ni la bourse ni les chances. À la retraite, le jeu nomme le grand rival de la carrière.
 
+## La gazette du ring
+
+- Une nouvelle à la une, avec portrait et gros titre : la plus forte des douze dernières semaines, et le joueur passe avant tout le monde. Dessous, les brèves par rubrique : toi et tes rivaux, les titres, le ring, les échos.
+- Elle raconte ce que la simulation fait vraiment : ceintures, surprises, séries, jeunes invaincus, anciens qui résistent, nouveau n° 1, retraites. Chaque genre a plusieurs phrases. Les échos du vestiaire, eux, sont inventés et ne se répètent pas avant près de quatre ans.
+- Chaque année, elle élit le boxeur de l'année : la plus longue série en cours parmi les trente premiers mondiaux, joueur compris.
+- Les ceintures nationales des autres pays n'y figurent pas : elles prendraient toute la place.
+
+## La vie autour du ring
+
+- Après un combat ou une mission, une fois sur trois environ, un imprévu : une carte illustrée se pose sur l'affiche du camp. Une lettre de Roger, un vase cassé, un conseil de l'ancien boxeur devenu entraîneur.
+- Aucun choix à faire : les seules décisions du joueur restent l'adversaire, la stat et le matériel. La carte raconte, l'effet est déjà appliqué, on la range quand on veut.
+- Les effets sont petits : moins d'un tiers de paie, un peu de popularité, une récupération plus courte ou plus longue, quelques minutes d'entraînement. Gains et pertes d'argent s'annulent à peu près.
+- Les imprévus dépendent de la situation (célébrité, âge, ceinture, rivaux, défaites de suite, lignée), et ceux que la lignée n'a pas encore vus passent d'abord.
+- Quatorze étapes marquent chaque carrière : première victoire, premier K.-O. subi, premier autographe, trente ans, titres.
+- Tout est écrit dans le carnet du boxeur, qu'on peut relire, même après sa retraite.
+
+## Lignée et salle des trophées
+
+- L'onglet Trophées remplace l'affiche du camp par la salle : les portraits de la lignée au mur, les trois ceintures, et 21 trophées en vitrine. Ce qui manque est une ombre tramée.
+- Un trophée se gagne une fois pour toute la lignée, porte le nom de celui qui l'a rapporté et n'a aucun effet sur le jeu.
+- La lignée montre chaque ancien : portrait, pays, bilan, ceintures, grand rival, mot de la fin et carnet.
+- L'ancien boxeur reste présent : la gazette l'annonce dans le coin de son élève, et il a ses propres imprévus.
+
 ## Travail
 
 Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paient pas ou une raclée ».
@@ -97,7 +120,7 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 - Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
 - Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 4 au continent, 8 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
-- Fil d'actualité, où ressortent le joueur et ses rivaux.
+- La gazette du ring, voir plus bas.
 - Le champion du monde doit atteindre 95+ par la simulation seule.
 
 ## Temps
@@ -150,14 +173,14 @@ Demandé par le directeur créatif le 23 décembre 2026. Cela remplace le titre 
 
 Trois réglages le font : le dernier matériel mène à 75, le prestige ajoute 10 %, et les champions restent vers 78, 88 et 98.
 
-Mesures (`tools/sim_careers.gd`, 8 lignées de six boxeurs par type de joueur). « Bon joueur » réunit `equilibre` et `expert`, 16 carrières par ligne ; « moyen » choisit ses combats au flair. Carrières ayant gagné le titre au moins une fois :
+Mesures refaites avec les imprévus de carrière, qui ne déplacent pas l'équilibre (`tools/sim_careers.gd`, 8 lignées de six boxeurs par type de joueur). « Bon joueur » réunit `equilibre` et `expert`, 16 carrières par ligne ; « moyen » choisit ses combats au flair. Carrières ayant gagné le titre au moins une fois :
 
 | Boxeur | Pays, bon | Pays, moyen | Continent, bon | Continent, moyen | Monde, bon | Monde, moyen |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1er | 8 sur 16 | 1 sur 8 | 0 | 0 | 0 | 0 |
-| 2e | 16 | 3 | 3 | 0 | 0 | 0 |
-| 3e | 16 | 8 | 16 | 7 | 0 | 0 |
-| 4e | 16 | 8 | 16 | 8 | 15 | 6 |
+| 1er | 9 sur 16 | 0 sur 8 | 0 | 0 | 0 | 0 |
+| 2e | 16 | 6 | 5 | 0 | 0 | 0 |
+| 3e | 16 | 8 | 15 | 6 | 0 | 0 |
+| 4e | 16 | 8 | 16 | 8 | 14 | 5 |
 | 5e | 16 | 8 | 16 | 8 | 16 | 8 |
 | 6e | 16 | 8 | 16 | 8 | 16 | 8 |
 
@@ -165,16 +188,16 @@ Championnats et défenses réellement disputés par le bon joueur, part gagnée.
 
 | Boxeur | Pays : prendre, garder | Continent : prendre, garder | Monde : prendre, garder |
 | --- | --- | --- | --- |
-| 1er | **21 %, 79 %** | - | - |
-| 2e | **39 %, 90 %** | 3 sur 8, 10 sur 13 | - |
-| 3e | 44 %, 94 % | **46 %, 86 %** | - |
-| 4e | 53 %, 97 % | 64 %, 95 % | **51 %, 62 %** |
-| 5e | 54 %, 98 % | 75 %, 91 % | **61 %, 88 %** |
-| 6e | 59 %, 100 % | 80 %, 93 % | **64 %, 96 %** |
+| 1er | **32 %, 74 %** | - | - |
+| 2e | **46 %, 90 %** | 6 sur 11, 2 sur 8 | - |
+| 3e | 43 %, 94 % | **44 %, 83 %** | - |
+| 4e | 56 %, 95 % | 82 %, 95 % | **38 %, 66 %** |
+| 5e | 56 %, 98 % | 76 %, 93 % | **60 %, 90 %** |
+| 6e | 48 %, 100 % | 77 %, 95 % | **73 %, 96 %** |
 
 « Prendre » compte les essais tentés trop tôt, encore mal équipé. Entre 26 et 33 ans, le 6e a 95 % de chances de prendre le titre mondial et 99 % de le garder à chaque défense.
 
-Durée réelle d'une carrière : 13 h, puis 9,8, 7,8, 6,5, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
+Durée réelle d'une carrière : 13 h, puis 9,8, 7,7, 6,4, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
 
 Première carrière selon la façon de jouer, 8 carrières chacune :
 
