@@ -147,6 +147,44 @@ func test_reputation() -> void:
 	var known: float = foe.reputation
 	world.record_result(career.player, foe, true)
 	_check(career.player.reputation > 0.0 and foe.reputation < known, "battre plus connu que soi fait parler")
+	var fame: float = career.player.reputation
+	world.record_result(foe, career.player, false)
+	_check(career.player.reputation <= fame and career.player.reputation > 0.0, "une défaite n'efface pas tout")
+
+
+func test_popularite() -> void:
+	var career: Career = Career.start(_world(12, 104), _identity())
+	var levels: Array = Data.balance.reputation.levels
+	_check(career.popularity_name() == "Inconnu" and career.popularity_progress() == 0.0, "on débute inconnu")
+	var reached: Array = []
+	for level: Dictionary in levels:
+		career.player.reputation = level.from
+		reached.append(career.popularity_name() == level.name)
+	_check(false not in reached and career.popularity_name() == "Star mondiale", "sept niveaux jusqu'à star mondiale")
+	_check(career.popularity_progress() == 1.0 and career.popularity_name(levels.size()) == "", "rien au-dessus")
+	# Le défaut signalé par le directeur créatif : travailler sans combattre gonflait les bourses.
+	career.player.reputation = 0.0
+	var purse: Callable = func(chance: float) -> float: return career._popular_purse() * career._risk_factor(chance)
+	var before: float = purse.call(0.4)
+	career.refresh_offers()
+	var top: float = career.offers.map(func(o: Dictionary) -> float: return o.purse).max()
+	career.gear.fill(15)
+	for i in 30:
+		career.work()
+		career.live(3600.0)
+	var ceiling: float = purse.call(Data.balance.career.purse_chance_range[0])
+	_check(career.player.level() > 60.0 and career.player.reputation == 0.0 and purse.call(0.4) == before,
+		"trente missions rendent fort, pas connu, et la bourse ne bouge pas")
+	_check(career.offers.all(func(o: Dictionary) -> bool: return o.belt >= 0 or o.purse <= maxf(top, ceiling)),
+		"les affiches non plus : %s" % [career.offers.map(func(o: Dictionary) -> float: return o.purse)])
+	career.player.reputation = 50.0
+	_check(purse.call(0.4) > before * 5.0, "une vedette nationale est bien mieux payée")
+	var heir: Career = Career.start(_world(13), _identity(), 6.0)
+	_check(heir.popularity_level() > 0 and heir.popularity_level() < 4, "l'élève d'un ancien débute : %s" % heir.popularity_name())
+	var old: Dictionary = bytes_to_var(var_to_bytes(career.to_dict()))
+	old.erase("popularity")
+	var back: Career = Career.from_dict(old)
+	_check(back.player.reputation < 10.0 and back.offers.size() >= 3, "une ancienne sauvegarde retrouve la popularité de son rang")
 
 
 func _view(a: float, b: float) -> FightView:
@@ -308,12 +346,12 @@ func test_travail() -> void:
 	while not bot.career.is_finished():
 		bot.play_step()
 		for offer in bot.career.offers:
-			if offer.belt < 0 and offer.chance >= 0.7:
+			if offer.belt < 0 and offer.chance >= 0.74:
 				easy.append(offer.purse < bot.career.wage())
 			elif offer.belt < 0 and not offer.fair and offer.chance < 0.5:
 				hard.append(offer.purse > bot.career.wage())
-	_check(easy.count(true) > easy.size() * 0.75, "le travail paie mieux qu'un combat facile : %d fois sur %d" % [easy.count(true), easy.size()])
-	_check(hard.count(true) > hard.size() * 0.97, "et moins qu'un combat difficile : %d fois sur %d" % [hard.count(true), hard.size()])
+	_check(easy.count(true) == easy.size(), "le travail paie mieux qu'un combat facile : %d fois sur %d" % [easy.count(true), easy.size()])
+	_check(hard.count(true) == hard.size(), "et moins qu'un combat difficile : %d fois sur %d" % [hard.count(true), hard.size()])
 
 
 func test_age() -> void:

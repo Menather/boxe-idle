@@ -41,19 +41,23 @@ Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 2 à
 - 3 à 5 adversaires proposés, avec bourse, risque et chances. Si personne n'est à portée, un combat de kermesse hors classement est proposé : la partie ne bloque jamais.
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
-- La bourse monte avec le niveau adverse, et de plus en plus vite avec le risque. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
+- La bourse monte avec la popularité du joueur, et de plus en plus vite avec le risque. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
 - Les boxeurs s'abîment à mesure que leurs PV baissent : joue rouge, œil au beurre noir, nez qui coule, bosse, arcade ouverte, œil fermé. Les coups au corps laissent des bleus, le sang tache le tapis. Rien ne guérit pendant le combat, et le résumé garde les traces.
 - Récupération en temps réel (1 à 4 minutes) selon le niveau adverse et les coups reçus.
 - Deux moteurs : un détaillé pour le joueur, une formule rapide pour le monde. La formule est ajustée sur le moteur, donc les chances affichées sont vraies (écart contrôlé par les tests).
 - Le tenant d'une ceinture a un léger avantage, joueur compris.
 
-## Réputation
+## Popularité
 
-Chaque boxeur a une réputation de 0 à 100, cachée : le jeu n'en affiche jamais le chiffre, elle se voit dans la salle. Elle monte en battant plus connu que soi, un peu plus par K.-O. et beaucoup avec une ceinture. Elle baisse doucement avec les défaites. Elle n'a aucun effet sur l'argent ni sur les chances.
+Demandé par le directeur créatif : elle se voit, monte avec le classement et fixe les bourses.
 
-- Deux inconnus : des chaises vides, la famille, une bulle de temps en temps.
-- Une vedette contre un inconnu : la salle se remplit pour elle, ses supporters débordent chez l'autre et parlent bien plus.
-- Deux vedettes : salle comble, pancartes, bras levés, encouragements des deux côtés.
+- Sept niveaux, sans chiffre : inconnu, tête connue du quartier, gloire locale, espoir national, vedette nationale, star continentale, star mondiale. L'onglet Combats montre le niveau et une jauge vers le suivant, un bandeau annonce chaque changement.
+- Chaque victoire la rapproche de la place au classement, plus vite par K.-O. ou contre plus connu que soi. Une ceinture donne au moins vedette nationale, star continentale ou star mondiale. Une défaite la fait un peu baisser si elle dépasse le rang.
+- La bourse dépend de la popularité du joueur et du risque, jamais de son niveau. Travailler et s'entraîner rend plus fort, pas mieux payé : il faut combattre et gagner.
+- Tous les boxeurs du monde suivent la même règle, et la salle se remplit selon la popularité des deux :
+  - Deux inconnus : des chaises vides, la famille, une bulle de temps en temps.
+  - Une vedette contre un inconnu : la salle se remplit pour elle, ses supporters débordent chez l'autre et parlent bien plus.
+  - Deux vedettes : salle comble, pancartes, bras levés, encouragements des deux côtés.
 
 ## Rivaux
 
@@ -69,8 +73,8 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 
 - Chez Déménagements Lapoigne, une mission prend la place d'un combat : 10 semaines au calendrier, puis un temps de travail réel (1 min 30 à 2 min 40) au lieu de la récupération. L'entraînement continue à moitié vitesse. La paie tombe à la fin, jeu ouvert ou fermé.
 - Huit grades, du porteur de cartons à la légende qui porte la voiture du client, atteints après 1, 3, 6, 10, 15, 21 et 28 missions. Chacun paie mieux que le précédent.
-- La paie se cale entre la bourse d'un combat facile (74 % de chances) et celle d'un combat à 50 %, au niveau du joueur, de plus en plus près du second avec le grade. Un combat à moins de 50 % paie donc toujours plus. Seule exception : un adversaire facile grâce à un style favorable peut dépasser un peu la paie.
-- Travailler ne rapporte ni rang ni titre, et une ceinture non défendue se perd.
+- La paie se cale entre la bourse d'un combat facile (74 % de chances) et celle d'un combat à 50 %, à la popularité du joueur (les clients paient plus pour se faire livrer par une vedette), de plus en plus près du second avec le grade. Un combat à moins de 50 % paie donc toujours plus, un combat facile toujours moins.
+- Travailler ne rapporte ni rang, ni titre, ni popularité : seul le grade fait monter la paie, et une ceinture non défendue se perd.
 
 ## Monde vivant
 
@@ -88,7 +92,7 @@ Deux horloges :
 - **Le calendrier n'avance qu'en combattant** : 5 semaines pour une kermesse, 7 pour un combat classé, 10 pour un titre, plus la convalescence, ou en travaillant : 10 semaines par mission. Une carrière de 18 à 38 ans compte donc 100 à 125 combats. Retraite possible dès 34 ans.
 - **L'entraînement et la récupération suivent le temps réel**, jeu ouvert ou fermé (12 h au plus). Attendre ne coûte pas d'âge mais ne rapporte pas d'argent. Validé par le directeur créatif.
 - À partir de 33 ans, l'âge abaisse les plafonds : attendre ne rajeunit pas.
-- À la retraite, le boxeur devient entraîneur. Le suivant, dans le même monde, apprend plus vite, hérite de vieux matériel et paie le reste moins cher.
+- À la retraite, le boxeur devient entraîneur. Le suivant, dans le même monde, apprend plus vite, hérite de vieux matériel et paie le reste moins cher ; le nom de son entraîneur le fait déjà un peu connaître.
 
 ## Mesures du monde
 
@@ -115,15 +119,15 @@ Première carrière à six stats (`tools/sim_careers.gd`) :
 
 | Joueur automatique | Carrières | Combats | Missions | Niveau de pointe | National | Continental | Mondial |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Moyen (au flair, sans se préparer) | 8 | 85 | 29 | 61 | 0 | 0 | 0 |
-| Moyen (au flair, bien préparé) | 8 | 87 | 24 | 94 | 8 | 1 | 0 |
-| Farm, bien préparé | 8 | 121 | 0 | 84 | 5 | 0 | 0 |
-| Équilibre, bien préparé | 8 | 94 | 2 | 97 | 8 | 4 | 2 |
-| Risque, bien préparé | 8 | 101 | 0 | 94 | 8 | 3 | 1 |
-| Travail jusqu'à 26 ans, puis équilibre | 8 | 41 | 68 | 100 | 7 | 2 | 0 |
-| Expert | 24 | 86 | 13 | 99 | 24 | 16 | 5 |
+| Moyen (au flair, sans se préparer) | 8 | 85 | 30 | 60 | 0 | 0 | 0 |
+| Moyen (au flair, bien préparé) | 16 | 84 | 29 | 92 | 14 | 3 | 1 |
+| Farm, bien préparé | 8 | 116 | 0 | 96 | 7 | 4 | 1 |
+| Équilibre, bien préparé | 8 | 99 | 3 | 99 | 8 | 3 | 0 |
+| Risque, bien préparé | 8 | 100 | 0 | 98 | 7 | 4 | 1 |
+| Travail jusqu'à 26 ans, puis équilibre | 8 | 58 | 47 | 77 | 3 | 1 | 0 |
+| Expert | 24 | 92 | 8 | 96 | 21 | 13 | 7 |
 
-Travailler toute sa jeunesse donne un boxeur aussi fort mais sans classement, qui n'a plus le temps de monter jusqu'aux grandes ceintures. Une carrière préparée dure 12 à 14 h réelles.
+Travailler toute sa jeunesse laisse inconnu, donc mal payé : le boxeur prend du retard et vise au mieux le titre national. Le combat sûr fait grimper lentement mais sûrement, le risque paie plus tôt. Une carrière préparée dure 12 à 14 h réelles.
 
 Lignées de quatre boxeurs (3 mondes) : le joueur moyen bien préparé n'est jamais champion du monde à la première génération, et l'est presque toujours à partir de la troisième. L'élève a tout son matériel vers 24 ans, contre 34 pour le premier boxeur.
 

@@ -62,6 +62,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	for i in Boxer.STAT_COUNT:
 		b.stats[i] = career._c.start_stat + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)
 	b.points = new_world._starting_points(b)
+	b.reputation = minf(coach * career._c.heritage.fame_per_point, career._c.heritage.fame_max)
 	career.player = b
 	career.look = identity.get("look", {})
 	career.money = career._c.start_money + coach * career._c.heritage.money_per_point
@@ -366,20 +367,23 @@ func _add_offer(boxer: Boxer, belt: int, fair: bool = false) -> void:
 	var factor: float = (_c.fair_purse_factor if fair else 1.0) * _risk_factor(chance)
 	if belt >= 0:
 		factor = _c.purse_title_factor[world.belts[belt].scope]
-	var purse: float = _round_money(_level_purse(_capped_level(boxer)) * factor)
+	var purse: float = _round_money(_popular_purse() * factor)
 	var weeks: float = _c.weeks_title if belt >= 0 else (_c.weeks_fair if fair else _c.weeks_fight)
 	offers.append({"boxer": boxer, "chance": chance, "belt": belt, "holder": holder, "fair": fair,
 		"purse": purse, "purse_loss": _round_money(purse * _c.purse_loss_factor), "weeks": int(weeks),
 		"risk": risk_of(boxer), "rival": is_rival(boxer.id)})
 
 
-func _level_purse(level: float) -> float:
-	return _c.purse_base * exp(_c.purse_growth * level)
+## Ce que vaut l'affiche du joueur : seule sa popularité remplit la caisse, jamais son
+## niveau. Travailler et s'entraîner ne fait donc pas monter les bourses.
+func _popular_purse() -> float:
+	return _c.purse_unknown * pow(_c.purse_star / _c.purse_unknown, pow(player.reputation / 100.0, _c.purse_fame_power))
 
 
 ## Le risque paie de plus en plus : un combat à pile ou face vaut bien mieux qu'un facile.
 func _risk_factor(chance: float) -> float:
-	return 1.0 + _c.purse_risk_bonus * pow(1.0 - chance, _c.purse_risk_power)
+	var c: float = clampf(chance, _c.purse_chance_range[0], _c.purse_chance_range[1])
+	return pow((1.0 - c) / c, _c.purse_gap_power) * (1.0 + _c.purse_risk_bonus * pow(1.0 - c, _c.purse_risk_power))
 
 
 ## La bourse est signée, mais les chances suivent les progrès du joueur.
@@ -387,11 +391,6 @@ func _update_chances() -> void:
 	for offer in offers:
 		offer.chance = FightFormula.win_chance(player, offer.boxer, offer.holder)
 		offer.risk = risk_of(offer.boxer)
-
-
-## Un adversaire très au-dessus du joueur ne fait pas exploser la bourse.
-func _capped_level(boxer: Boxer) -> float:
-	return minf(boxer.level(), player.level() + 12.0)
 
 
 static func _round_money(value: float) -> float:
@@ -403,6 +402,33 @@ static func _round_money(value: float) -> float:
 func risk_of(boxer: Boxer) -> int:
 	var gap: float = boxer.stats[FightEngine.FORCE] - player.stats[FightEngine.CHIN] + (boxer.level() - player.level()) * 0.5
 	return 0 if gap < -4.0 else (1 if gap < 6.0 else 2)
+
+
+# --- Popularité --------------------------------------------------------------
+
+## Niveau de popularité, index dans balance.json > reputation > levels.
+func popularity_level() -> int:
+	var levels: Array = Data.balance.reputation.levels
+	var index: int = 0
+	for i in levels.size():
+		if player.reputation >= levels[i].from:
+			index = i
+	return index
+
+
+## Nom du niveau de popularité, par défaut l'actuel. Vide au-delà du dernier.
+func popularity_name(level: int = popularity_level()) -> String:
+	var levels: Array = Data.balance.reputation.levels
+	return levels[level].name if level < levels.size() else ""
+
+
+## Chemin parcouru vers le niveau suivant, de 0 à 1. Plein au sommet.
+func popularity_progress() -> float:
+	var levels: Array = Data.balance.reputation.levels
+	var level: int = popularity_level()
+	if level + 1 == levels.size():
+		return 1.0
+	return inverse_lerp(levels[level].from, levels[level + 1].from, player.reputation)
 
 
 # --- Rivaux ------------------------------------------------------------------
@@ -590,17 +616,14 @@ func shifts_to_promotion() -> int:
 
 
 ## Paie d'une mission : entre la bourse d'un combat facile et celle d'un combat difficile
-## au niveau du joueur, de plus en plus près du second avec le grade.
+## à sa popularité, de plus en plus près du second avec le grade.
 func wage() -> float:
 	return roundf(lerpf(_typical_purse(_c.work.easy_chance), _typical_purse(_c.work.hard_chance), job().share))
 
 
-## Bourse d'un adversaire classé contre qui le joueur aurait ces chances.
+## Bourse d'un combat classé que le joueur aurait ces chances de gagner.
 func _typical_purse(chance: float) -> float:
-	var total: float = 0.0
-	for weight: float in Data.balance.fight_formula.weights:
-		total += weight
-	return _level_purse(player.level() - log(chance / (1.0 - chance)) / total) * _risk_factor(chance)
+	return _popular_purse() * _risk_factor(chance)
 
 
 ## Le travail prend la place d'un combat : des semaines au calendrier, puis un temps de
@@ -654,7 +677,7 @@ func to_dict() -> Dictionary:
 		"training": training, "held": held, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
-		"lineage": lineage, "offers": offers.map(_pack_offer)}
+		"lineage": lineage, "popularity": true, "offers": offers.map(_pack_offer)}
 
 
 ## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
@@ -705,6 +728,10 @@ static func from_dict(d: Dictionary) -> Career:
 	for packed: Dictionary in d.offers:
 		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
 		career.offers.append(packed)
+	# Avant la popularité, les bourses suivaient le niveau : les affiches sont refaites.
+	if not d.get("popularity", false):
+		career.world.settle_reputations()
+		career.refresh_offers()
 	return career
 
 

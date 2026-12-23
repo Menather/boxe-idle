@@ -32,6 +32,11 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Rester sur l'onglet Combats après un combat ou un travail
 - [x] Choisir une stat au plafond, avec son animation
 
+## Jalon 2 ter : bourses et popularité
+
+- [x] Bourses liées à la popularité : travailler seul ne les fait plus monter
+- [x] Popularité visible, d'inconnu à star mondiale
+
 ## Jalon 3 : l'ambiance (en attente)
 
 - [ ] Musique et sons originaux

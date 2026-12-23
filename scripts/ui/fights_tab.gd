@@ -27,6 +27,7 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	var ready_: bool = career.can_fight()
+	add_child(_popularity_strip())
 	var info: Label = Poster.text("", 16, true)
 	add_child(info)
 	_live.append(func() -> void:
@@ -46,6 +47,35 @@ func _ready() -> void:
 	for offer in career.offers:
 		list.add_child(_offer_card(offer, ready_))
 	add_child(_work_card(ready_))
+
+
+## Popularité du joueur : son niveau, le chemin vers le suivant et ce qu'elle rapporte.
+func _popularity_strip() -> PanelContainer:
+	var panel: PanelContainer = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
+	var column: VBoxContainer = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	panel.add_child(column)
+	var line: HBoxContainer = HBoxContainer.new()
+	column.add_child(line)
+	var name_: Label = Poster.title(career.popularity_name(), 25)
+	name_.size_flags_horizontal = SIZE_EXPAND_FILL
+	name_.clip_text = true
+	line.add_child(name_)
+	var next: String = career.popularity_name(career.popularity_level() + 1)
+	line.add_child(Poster.text("Ensuite : %s" % next.to_lower() if next != "" else "Tout le monde connaît ton nom", 14))
+	var gauge: ProgressBar = ProgressBar.new()
+	gauge.show_percentage = false
+	gauge.max_value = 1.0
+	gauge.step = 0.0
+	gauge.value = career.popularity_progress()
+	gauge.custom_minimum_size.y = 12
+	column.add_child(gauge)
+	# L'explication laisse sa place aux affiches une fois la leçon apprise.
+	panel.tooltip_text = "Ta popularité fait tes bourses. Elle monte quand tu grimpes au classement."
+	if career.popularity_level() < 2:
+		column.add_child(Poster.text(panel.tooltip_text, 14))
+	return panel
 
 
 ## Le champion est pressé, les autres se préparent.

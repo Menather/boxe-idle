@@ -35,6 +35,7 @@ func _run() -> void:
 	career.player.stats.fill(72)
 	career.gear.fill(17)
 	career.player.points = career.world.nation_ranking[0][2].points + 1.0
+	career.player.reputation = 58.0
 	career.world.refresh()
 	var foes: Array = career.world.nation_ranking[0].slice(8, 12)
 	for i in 4:
@@ -85,6 +86,8 @@ func _run() -> void:
 	main.show_camp()
 	main.screen.show_tab(1)
 	await _shot("defense")
+	main.show_camp(main._popularity_news(0))
+	await _shot("popularite_en_hausse")
 	main.screen.show_tab(2)
 	await _tab(2, true)
 	await _shot("palmares_champion")
