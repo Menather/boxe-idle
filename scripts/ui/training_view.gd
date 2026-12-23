@@ -1,6 +1,11 @@
 class_name TrainingView
 extends Control
 ## Affiche d'entraînement : décor, matériel et animation selon la stat et le palier.
+## Le décor fixe n'est imprimé qu'une fois ; seul le calque des acteurs est animé.
+
+const SIZE: float = 1.18
+## Cadence de l'animation : quelques images par seconde, comme une affiche qui bouge.
+const FRAME: float = 1.0 / 30.0
 
 var colors: Poster
 var look: Dictionary = {}
@@ -9,42 +14,92 @@ var tier: int = 1
 ## 1 en pleine forme, moins en récupération, 0 quand le plafond est atteint.
 var tempo: float = 1.0
 var clock: float = 0.0
+## Hauteur réservée en bas à la légende.
+var margin: float = 70.0
 
-const SIZE: float = 1.02
+var _actors: Control
+var _scene: String = ""
+var _since: float = 0.0
 
 
 func _init() -> void:
 	clip_contents = true
+	material = Press.material()
+	_actors = Control.new()
+	_actors.use_parent_material = true
+	_actors.mouse_filter = MOUSE_FILTER_IGNORE
+	_actors.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_actors.draw.connect(_draw_actors)
+	add_child(_actors)
 
 
 func _process(delta: float) -> void:
 	clock += delta * tempo
-	queue_redraw()
+	_since += delta
+	var now: String = "%s%d" % [stat, tier]
+	if now != _scene:
+		_scene = now
+		queue_redraw()
+		_since = FRAME
+	if _since >= FRAME:
+		_since = fmod(_since, FRAME)
+		_actors.queue_redraw()
+
+
+func _ground() -> float:
+	return size.y - margin
+
+
+## Place du boxeur.
+func _at() -> Vector2:
+	return Vector2(size.x * {"force1": 0.55, "force2": 0.45, "vitesse1": 0.4, "vitesse2": 0.5}.get(_scene, 0.5), _ground() + 20)
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), colors.paper)
-	var ground: float = size.y - 70.0
-	_burst(Vector2(size.x * 0.5, ground - 190.0))
-	match "%s%d" % [stat, tier]:
-		"force1": _market(ground)
-		"force2": _woodcutting(ground)
-		"vitesse1": _chickens(ground)
-		"vitesse2": _rope(ground)
-		_: _shadow_boxing(ground)
-	draw_rect(Rect2(Vector2.ZERO, size), colors.ink, false, 6.0)
+	var g: float = _ground()
+	var sun: Vector2 = Vector2(_at().x, g - 270)
+	match _scene:
+		"vitesse2":
+			_yard(g)
+		_:
+			Press.sky(self, Rect2(Vector2.ZERO, size), sun, 250, colors)
+			match _scene:
+				"force1": _suburb(g)
+				"force2": _forest(g)
+				"vitesse1": pass
+				_: _suburb(g)
+	if _scene != "vitesse1":
+		_floor(self, g)
+	match _scene:
+		"force1":
+			Press.shadow(self, Vector2(150, g + 8), 190, colors)
+			Press.shadow(self, Vector2(size.x - 80, g + 24), 130, colors)
+			_stall(24, g)
+			_sack(self, Vector2(size.x - 72, g - 14), 0.95, 0.03)
+			_sack(self, Vector2(size.x - 50, g - 72), 0.88, -0.1)
+		"force2":
+			_log_pile(g)
+	Press.shadow(self, _at() + Vector2(6, 4), 125, colors)
 
 
-func _burst(center: Vector2) -> void:
-	var rays: int = 14
-	for i in rays:
-		var a: float = TAU * i / rays + 0.1
-		var b: float = a + TAU / rays * 0.5
-		draw_colored_polygon([center, center + Vector2.from_angle(a) * 900, center + Vector2.from_angle(b) * 900], colors.second)
+func _draw_actors() -> void:
+	match _scene:
+		"force1": _market()
+		"force2": _woodcutting()
+		"vitesse1": _chickens()
+		"vitesse2": _rope()
+		_: _shadow_boxing()
 
 
-func _floor(ground: float, color: Color) -> void:
-	draw_rect(Rect2(0, ground, size.x, size.y - ground), color)
+func _floor(ci: CanvasItem, g: float) -> void:
+	ci.draw_rect(Rect2(0, g - 8, size.x, size.y), colors.second)
+	ci.draw_rect(Rect2(0, g - 8, size.x, 4), colors.ink)
+	for i in 3:
+		Press.fill(ci, Press.box(0, g + 34 + i * 26, size.x, 26 if i < 2 else 400), Press.dots(colors.main, 0.2 + i * 0.17))
+
+
+func _form(poly: PackedVector2Array, color: Color, k: float = 0.55, ci: CanvasItem = _actors) -> void:
+	Press.form(ci, poly, color, colors, k)
 
 
 func _idle_pose() -> Dictionary:
@@ -53,245 +108,336 @@ func _idle_pose() -> Dictionary:
 	return p
 
 
-# --- Force -------------------------------------------------------------------
-
-func _market(ground: float) -> void:
-	_floor(ground, colors.ink)
-	# Étal du maraîcher : store rayé et cageots.
-	var left: float = size.x * 0.05
-	draw_rect(Rect2(left + 10, ground - 300, 10, 300), colors.ink)
-	draw_rect(Rect2(left + 220, ground - 300, 10, 300), colors.ink)
-	for i in 6:
-		var x: float = left - 6 + i * 42
-		var c: Color = colors.main if i % 2 == 0 else colors.paper
-		draw_rect(Rect2(x, ground - 340, 42, 58), c)
-		draw_circle(Vector2(x + 21, ground - 282), 21, c, true, -1.0, true)
-	draw_rect(Rect2(left - 6, ground - 344, 252, 8), colors.ink)
-	for i in 2:
-		_crate(Vector2(left + 24 + i * 100, ground - 66))
-	_crate(Vector2(left + 70, ground - 132))
-	for i in 3:
-		_sack(Vector2(size.x * 0.84 + (i % 2) * 48 - i * 14, ground - 30 - (i / 2) * 58), 1.0, colors.paper)
-	var at: Vector2 = Vector2(size.x * 0.55, ground)
-	if tempo <= 0.0:
-		_sack(at + Vector2(90, -30), 1.0, colors.main)
-		Figure.draw(self, at, SIZE, 1, _idle_pose(), look, colors, false)
-		return
-	var lift: float = smoothstep(-0.55, 0.75, sin(clock * 2.6))
-	var p: Dictionary = Figure.pose("stand")
-	p.merge({"hip": Vector2(-10, 44).lerp(Vector2(0, 0), lift), "lean": lerpf(0.62, -0.05, lift), "ff": Vector2(34, 0), "fb": Vector2(-34, 0),
-		"gf": Vector2(72, -118).lerp(Vector2(38, -330), lift), "gb": Vector2(44, -112).lerp(Vector2(-22, -330), lift)}, true)
-	var middle: Vector2 = Vector2(p.gf + p.gb) * 0.5
-	_sack(at + (middle + Vector2(8, lerpf(0.0, -34.0, lift))) * SIZE, 1.15, colors.main)
-	Figure.draw(self, at, SIZE, 1, p, look, colors, false)
+func _draw_idle() -> Dictionary:
+	return Figure.draw(_actors, _at(), SIZE, 1, _idle_pose(), look, colors, false)
 
 
-func _crate(at: Vector2) -> void:
-	draw_rect(Rect2(at, Vector2(90, 64)), colors.paper)
-	draw_rect(Rect2(at, Vector2(90, 64)), colors.ink, false, 4)
-	for k in 2:
-		draw_line(at + Vector2(0, 22 + k * 21), at + Vector2(90, 22 + k * 21), colors.ink, 4)
-	for k in 4:
-		draw_circle(at + Vector2(14 + k * 21, -3), 11, colors.main, true, -1.0, true)
+# --- Décors ------------------------------------------------------------------
+
+## Faubourg : toits et cheminées d'usine.
+func _suburb(g: float) -> void:
+	var x: float = -20
+	var i: int = 0
+	while x < size.x:
+		var w: float = 54 + Press.noise(i) * 54
+		var y: float = g - 66 - Press.noise(i + 30) * 80
+		Press.flat(self, [Vector2(x, g), Vector2(x, y), Vector2(x + w * 0.5, y - 26), Vector2(x + w, y), Vector2(x + w, g)], colors.ink)
+		if i % 4 == 2:
+			Press.flat(self, [Vector2(x + 12, y - 110), Vector2(x + 30, y - 110), Vector2(x + 34, y), Vector2(x + 8, y)], colors.ink)
+			for s in 4:
+				Press.fill(self, Press.ellipse(Vector2(x + 26 + s * 20, y - 126 - s * 16), 13 + s * 6, 10 + s * 5), colors.ink if s == 0 else Press.dots(colors.ink, 0.6 - s * 0.12))
+		for r in 2:
+			if Press.noise(i * 7 + r) > 0.35:
+				draw_rect(Rect2(x + 14 + r * 22, y + 18 + r * 8, 10, 15), colors.second)
+		x += w
+		i += 1
 
 
-func _sack(at: Vector2, s: float, color: Color) -> void:
-	var shape: PackedVector2Array = []
-	for v: Vector2 in [Vector2(-46, 26), Vector2(-54, 4), Vector2(-40, -22), Vector2(-10, -28), Vector2(28, -26), Vector2(48, -30),
-			Vector2(58, -38), Vector2(60, -14), Vector2(50, 2), Vector2(50, 24), Vector2(30, 32), Vector2(-24, 32)]:
-		shape.append(at + v * s)
-	Figure._shape(self, shape, color, colors.ink, 2.5)
-	draw_line(at + Vector2(46, -30) * s, at + Vector2(48, -4) * s, colors.ink, 4)
-	for k in 3:
-		draw_circle(at + Vector2(-24 + k * 20, 4 + (k % 2) * 8) * s, 3.5, colors.ink)
+func _forest(g: float) -> void:
+	for row in 2:
+		for i in 9 - row * 2:
+			var x: float = size.x * (0.0 + i * (0.13 if row == 0 else 0.17)) + Press.noise(i + row * 9) * 30
+			# Le bûcheron reste détaché sur le soleil.
+			if row == 1 and absf(x - _at().x) < 110:
+				continue
+			var tall: float = (210.0 if row == 0 else 330.0) + Press.noise(i * 3 + row) * 70
+			var tree: PackedVector2Array = [Vector2(x, g - tall)]
+			for k in 4:
+				var half: float = tall * (0.09 + k * 0.05)
+				var y: float = g - tall * (0.76 - k * 0.2)
+				tree.append(Vector2(x + half, y))
+				if k < 3:
+					tree.append(Vector2(x + half * 0.5, y - 6))
+			tree.append(Vector2(x + 8, g - tall * 0.14))
+			tree.append(Vector2(x + 8, g))
+			var left: PackedVector2Array = []
+			for q: Vector2 in tree:
+				left.append(Vector2(2 * x - q.x, q.y))
+			left.reverse()
+			tree.append_array(left.slice(0, -1))
+			if row == 0:
+				Press.fill(self, tree, colors.second)
+				Press.fill(self, tree, Press.dots(colors.ink, 0.5))
+			else:
+				Press.flat(self, tree, colors.ink)
+				for q: PackedVector2Array in Geometry2D.clip_polygons(tree, Transform2D(0.0, Vector2(-7, 5)) * tree):
+					Press.fill(self, q, Press.dots(colors.second, 0.55))
 
 
-func _woodcutting(ground: float) -> void:
-	# Lisière de sapins, tas de bûches, souche.
-	for i in 7:
-		var x: float = size.x * (0.02 + i * 0.165)
-		var tall: float = 300.0 + (i * 83 % 5) * 26
-		for k in 3:
-			var y: float = ground - tall * (0.25 + 0.25 * k)
-			var half: float = 74.0 - k * 17
-			draw_colored_polygon([Vector2(x - half, y), Vector2(x, y - tall * 0.42), Vector2(x + half, y)], colors.ink if i % 2 == 0 else colors.second)
-		draw_rect(Rect2(x - 7, ground - tall * 0.26, 14, tall * 0.26), colors.ink)
-	_floor(ground, colors.ink)
+func _log_pile(g: float) -> void:
+	Press.shadow(self, Vector2(90, g + 14), 130, colors)
 	for row in 3:
 		for k in 4 - row:
-			var c: Vector2 = Vector2(size.x * 0.08 + k * 46 + row * 23, ground - 22 - row * 40)
-			draw_circle(c, 23, colors.ink, true, -1.0, true)
-			draw_circle(c, 19, colors.paper, true, -1.0, true)
-			draw_arc(c, 11, 0, TAU, 24, colors.main, 3, true)
-	var at: Vector2 = Vector2(size.x * 0.5, ground)
-	var stump: Vector2 = at + Vector2(172, 0)
-	draw_rect(Rect2(stump + Vector2(-46, -52), Vector2(92, 56)), colors.paper)
-	draw_rect(Rect2(stump + Vector2(-46, -52), Vector2(92, 56)), colors.ink, false, 4)
+			var c: Vector2 = Vector2(28 + k * 50 + row * 25, g - 14 - row * 43)
+			_form(Press.ellipse(c, 25, 25), colors.paper, 0.5, self)
+			draw_arc(c, 15, 0.3, TAU, 24, colors.main, 3, true)
+			draw_arc(c, 7, 0, 5.0, 16, colors.main, 3, true)
+
+
+func _stall(x: float, y: float) -> void:
+	for dx: float in [14.0, 238.0]:
+		_form(Press.box(x + dx, y - 330, 12, 330), colors.ink, 0.6, self)
+	_form(Press.box(x + 4, y - 122, 258, 14), colors.second, 0.5, self)
+	_crate(x + 24, y - 122, 104, 44, colors.main)
+	_crate(x + 138, y - 122, 104, 44, colors.paper)
+	_crate(x + 18, y, 112, 56, colors.second)
+	_crate(x + 138, y, 112, 56, colors.main)
+	for i in 7:
+		var a: float = x - 16 + i * 42.0
+		var top: float = x + 14 + i * 34.0
+		var strip: PackedVector2Array = [Vector2(top, y - 392), Vector2(top + 34, y - 392), Vector2(a + 42, y - 326)]
+		for k in 7:
+			strip.append(Vector2(a + 21 + cos(PI * k / 6.0) * 21, y - 324 + sin(PI * k / 6.0) * 17))
+		strip.append(Vector2(a, y - 326))
+		_form(strip, colors.main if i % 2 == 0 else colors.paper, 0.6, self)
+	_form(Press.box(x + 8, y - 400, 250, 11), colors.ink, 0.6, self)
+
+
+func _crate(x: float, y: float, w: float, h: float, fruit: Color) -> void:
+	for row in 2:
+		for i in int(w / 22):
+			_form(Press.ellipse(Vector2(x + 14 + i * 22 + row * 5, y - h - 10 + row * 11), 12.5, 12, 0, 18), fruit, 0.5, self)
+	draw_rect(Rect2(x + 3, y - h, w - 6, h), colors.ink)
+	for i in 3:
+		_form(Press.box(x, y - h + i * h / 3.0 + 1, w, h / 3.0 - 5), colors.second, 0.3, self)
+	for dx: float in [5.0, w - 17.0]:
+		_form(Press.box(x + dx, y - h - 1, 12, h + 1), colors.second, 0.4, self)
+
+
+## Cour d'école : mur de briques, horloge, fenêtre et marelle.
+func _yard(g: float) -> void:
+	var sun: Vector2 = Vector2(_at().x, g - 270)
+	Press.sky(self, Rect2(Vector2.ZERO, size), sun, 250, colors)
+	var wall: float = g - 236
+	_form([Vector2(-20, g), Vector2(-20, wall), Vector2(size.x + 20, wall), Vector2(size.x + 20, g)], colors.main, 0.8, self)
+	for row in 8:
+		var y: float = wall + row * 30
+		draw_rect(Rect2(0, y, size.x, 2.5), colors.ink)
+		for k in int(size.x / 70.0) + 1:
+			var x: float = k * 70 + (35 if row % 2 else 0)
+			draw_rect(Rect2(x, y, 2.5, 30), colors.ink)
+			if Press.noise(row * 31 + k) > 0.72:
+				Press.fill(self, Press.box(x + 3, y + 3, 67, 27), Press.dots(colors.ink, 0.35))
+	draw_circle(sun + Vector2(0, 110), 172, colors.second, true, -1.0, true)
+	draw_arc(sun + Vector2(0, 110), 184, 0, TAU, 80, colors.second, 4, true)
+	_form(Press.box(-20, wall - 16, size.x + 40, 16), colors.ink, 0.6, self)
+	var c: Vector2 = Vector2(size.x * 0.14, wall + 76)
+	_form(Press.ellipse(c, 48, 48, 0, 40), colors.ink, 0.8, self)
+	Press.flat(self, Press.ellipse(c, 38, 38, 0, 36), colors.paper)
+	for i in 12:
+		draw_line(c + Vector2.from_angle(TAU * i / 12) * 30, c + Vector2.from_angle(TAU * i / 12) * 35, colors.ink, 3, true)
+	draw_line(c, c + Vector2(0, -25), colors.ink, 5, true)
+	draw_line(c, c + Vector2(17, 8), colors.main, 5, true)
+	var w: Rect2 = Rect2(size.x * 0.77, wall + 34, 118, 134)
+	draw_rect(w, colors.ink)
+	for i in 4:
+		var pane: Rect2 = Rect2(w.position + Vector2(8 + (i % 2) * 54, 8 + int(i / 2.0) * 61), Vector2(48, 57))
+		draw_rect(pane, colors.paper)
+		Press.fill(self, [pane.position, pane.position + Vector2(48, 0), pane.position + Vector2(0, 57)], Press.dots(colors.second, 0.6))
+	_form(Press.box(w.position.x - 8, w.end.y, w.size.x + 16, 12), colors.paper, 0.5, self)
+
+
+# --- Accessoires -------------------------------------------------------------
+
+func _sack(ci: CanvasItem, at: Vector2, s: float, turn: float = 0.0, squash: float = 1.0) -> void:
+	var f: Transform2D = Transform2D(turn, Vector2(s, s * squash), 0.0, at)
+	_form(f * Press.smooth([Vector2(66, -34), Vector2(86, -62), Vector2(102, -52), Vector2(92, -22), Vector2(80, -14)]), colors.paper, 0.75, ci)
+	_form(f * Press.smooth([Vector2(-78, 4), Vector2(-74, -28), Vector2(-44, -42), Vector2(0, -38), Vector2(44, -44), Vector2(78, -30), Vector2(84, 2), Vector2(74, 32), Vector2(30, 40), Vector2(-24, 37), Vector2(-68, 34)]), colors.paper, 0.75, ci)
+	Press.flat(ci, f * PackedVector2Array([Vector2(66, -38), Vector2(72, -42), Vector2(88, -14), Vector2(81, -11)]), colors.ink)
+	ci.draw_set_transform_matrix(f)
+	ci.draw_string(Poster.FONT, Vector2(-Poster.FONT.get_string_size("Patates", HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x / 2, 13), "Patates", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, colors.ink)
+	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## La poule. nod : elle lève la tête. step : phase de course, négatif à l'arrêt.
+func _hen(at: Vector2, s: float, facing: float, nod: float = 0.0, step: float = -1.0) -> void:
+	var run: bool = step >= 0.0
+	var hop: float = absf(sin(step)) * 9.0 if run else 0.0
+	var f: Transform2D = Transform2D(0.12 * facing if run else 0.0, Vector2(s * facing, s), 0.0, at + Vector2(0, -hop * s))
+	for i in 2:
+		var x: float = -6.0 + i * 14
+		var swing: float = sin(step + i * PI) * 16.0 if run else 0.0
+		_actors.draw_line(f * Vector2(x, -24), f * Vector2(x + swing, -3), colors.ink, 6 * s, true)
+		_actors.draw_line(f * Vector2(x + swing - 2, -2), f * Vector2(x + swing + 11, -2), colors.ink, 5 * s, true)
+	var k: float = 0.5
+	_form(f * Press.smooth([Vector2(-30, -46), Vector2(-54, -78), Vector2(-46, -86), Vector2(-52, -98), Vector2(-34, -92), Vector2(-20, -62)]), colors.second, k)
+	_form(f * Press.smooth([Vector2(-34, -48), Vector2(-16, -62), Vector2(8, -62), Vector2(16, -84), Vector2(22, -100 - nod * 5), Vector2(36, -100 - nod * 5), Vector2(40, -84), Vector2(36, -50), Vector2(20, -24), Vector2(-8, -18), Vector2(-28, -28)]), colors.paper, k)
+	var flap: float = sin(step * 2.0) * 0.5 if run else 0.0
+	_form(f * Transform2D(flap, Vector2(8, -48)) * Press.smooth([Vector2(-26, -2), Vector2(0, -2), Vector2(-2, 14), Vector2(-22, 16), Vector2(-36, 8)]), colors.second, k * 0.8)
+	var h: Transform2D = f * Transform2D(-0.55 * nod, Vector2(28, -96 - nod * 5))
+	_form(h * Press.smooth([Vector2(-6, -8), Vector2(-7, -20), Vector2(0, -15), Vector2(3, -23), Vector2(8, -14), Vector2(13, -16), Vector2(10, -6)]), colors.main, 0.3)
+	_form(h * PackedVector2Array([Vector2(8, -6), Vector2(25, 1), Vector2(8, 7)]), colors.second, 0.25)
+	Press.flat(_actors, h * Press.ellipse(Vector2(2, 0), 11.5, 10.5), colors.paper)
+	Press.flat(_actors, h * Press.ellipse(Vector2(6, -2), 2.8, 2.8, 0, 12), colors.ink)
+
+
+# --- Force -------------------------------------------------------------------
+
+func _market() -> void:
+	var at: Vector2 = _at()
+	if tempo <= 0.0:
+		_draw_idle()
+		_sack(_actors, at + Vector2(118, -30), 1.0)
+		_hen(at + Vector2(118, -66), 0.9, -1.0)
+		return
+	var lift: float = smoothstep(-0.55, 0.75, sin(clock * 2.6))
+	_hen(at + Vector2(128, 14), 0.92, -1.0, lift)
+	var p: Dictionary = Figure.pose("stand")
+	p.merge({"hip": Vector2(0, 28).lerp(Vector2.ZERO, lift), "lean": lerpf(0.04, -0.03, lift), "head": Vector2(6, -6), "ff": Vector2(42, 0), "fb": Vector2(-44, 0),
+		"gf": Vector2(84, -240).lerp(Vector2(76, -318), lift), "gb": Vector2(-62, -240).lerp(Vector2(-66, -318), lift)}, true)
+	var f: Dictionary = Figure.build(at, SIZE, 1, p, look, false)
+	Figure.paint(_actors, f, colors)
+	_sack(_actors, (f.points.front + f.points.back) * 0.5 + Vector2(2, -44), 1.2, sin(clock * 2.6) * 0.03, 1.0 - 0.06 * lift)
+	Figure.paint(_actors, f, colors, ["fist_f"])
+
+
+func _woodcutting() -> void:
+	var at: Vector2 = _at()
+	var stump: Vector2 = at + Vector2(196, 0)
+	Press.shadow(_actors, stump + Vector2(0, 4), 90, colors)
+	_form(Press.smooth([stump + Vector2(-56, 4), stump + Vector2(-46, -20), stump + Vector2(-46, -56), stump + Vector2(46, -56), stump + Vector2(46, -20), stump + Vector2(58, 4), stump + Vector2(0, 8)], 3), colors.second, 0.8)
+	_form(Press.ellipse(stump + Vector2(0, -56), 47, 11, 0, 30), colors.paper, 0.3)
+	_actors.draw_arc(stump + Vector2(0, -56), 6, 0, TAU, 16, colors.main, 3, true)
 	var phase: float = fmod(clock * 0.62, 1.0)
 	# Montée lente, frappe sèche, reprise.
 	var up: float = smoothstep(0.0, 0.55, phase) if phase < 0.6 else 1.0 - smoothstep(0.6, 0.68, phase)
-	var split: float = clampf((phase - 0.67) / 0.33, 0.0, 1.0) if phase > 0.67 else 0.0
+	var split: float = clampf((phase - 0.67) / 0.33, 0.0, 1.0) if phase > 0.67 and tempo > 0.0 else 0.0
 	if tempo <= 0.0:
-		split = 0.0
-	if split <= 0.0:
-		_log(stump + Vector2(0, -90), 0.0, 1.0)
-	else:
-		var fly: float = split * 130.0
-		var fall: float = split * split * 150.0
-		_log(stump + Vector2(-14 - fly * 0.5, -90 - split * 60 + fall), -split * 2.6, 0.5)
-		_log(stump + Vector2(14 + fly, -90 - split * 80 + fall), split * 3.0, 0.5)
-	if tempo <= 0.0:
-		_axe(at + Vector2(66, -6), at + Vector2(80, -150))
-		Figure.draw(self, at, SIZE, 1, _idle_pose(), look, colors, false)
+		_log(stump + Vector2(0, -98), 0.0, 1.0)
+		var points: Dictionary = Figure.build(at, SIZE, 1, _idle_pose(), look, false).points
+		_axe(at + Vector2(points.front.x - at.x + 8, -2), points.front + Vector2(6, -30))
+		_draw_idle()
 		return
 	var p: Dictionary = Figure.pose("stand")
-	p.merge({"hip": Vector2(10, 26).lerp(Vector2(-4, 0), up), "lean": lerpf(0.55, -0.16, up), "ff": Vector2(40, 0), "fb": Vector2(-36, 0),
-		"gf": Vector2(98, -146).lerp(Vector2(6, -338), up), "gb": Vector2(78, -138).lerp(Vector2(-26, -318), up)}, true)
-	var hand: Vector2 = at + Vector2(p.gf) * SIZE
-	_axe(hand + Vector2.from_angle(lerpf(2.7, 1.2, up)) * 34, hand + Vector2.from_angle(lerpf(0.12, -2.3, up)) * 92)
-	Figure.draw(self, at, SIZE, 1, p, look, colors, false)
+	p.merge({"hip": Vector2(12, 28).lerp(Vector2(-4, 0), up), "lean": lerpf(0.55, -0.12, up), "head": Vector2(2, -2), "ff": Vector2(46, 0), "fb": Vector2(-42, 0),
+		"gf": Vector2(118, -156).lerp(Vector2(38, -322), up), "gb": Vector2(98, -146).lerp(Vector2(18, -306), up)}, true)
+	var f: Dictionary = Figure.build(at, SIZE, 1, p, look, false)
+	var along: float = lerpf(0.25, -2.2, up)
+	_axe(f.points.front - Vector2.from_angle(along) * 40, f.points.front + Vector2.from_angle(along) * 96)
+	Figure.paint(_actors, f, colors)
+	if split <= 0.0:
+		_log(stump + Vector2(0, -98), 0.0, 1.0)
+		return
+	var fall: float = split * split * 170.0
+	_log(stump + Vector2(-12 - split * 60, -98 - split * 70 + fall), -split * 2.6, 0.5)
+	_log(stump + Vector2(14 + split * 130, -98 - split * 90 + fall), split * 3.0, 0.5)
+	if split < 0.35:
+		var blast: Vector2 = stump + Vector2(-4, -74)
+		Press.flat(_actors, Press.star(blast, 9, 46 + split * 60, 0.45, 0.2, 0.6), colors.ink)
+		Press.flat(_actors, Press.star(blast, 9, 38 + split * 60, 0.42, 0.2, 0.6), colors.paper)
+	for i in 7:
+		var d: Vector2 = Vector2.from_angle(-0.4 - i * 0.36) * (50 + 130 * split * (0.5 + Press.noise(i)))
+		var c: Vector2 = stump + Vector2(0, -74 + fall * 0.7) + d
+		Press.flat(_actors, Transform2D(i + split * 7, c) * PackedVector2Array([Vector2(-7, 0), Vector2(0, -3), Vector2(8, 1), Vector2(0, 4)]), colors.paper if i % 2 else colors.ink)
 
 
 func _log(at: Vector2, angle: float, half: float) -> void:
-	draw_set_transform(at, angle)
-	draw_rect(Rect2(-21 * half, -38, 42 * half, 76), colors.main)
-	draw_rect(Rect2(-21 * half, -38, 42 * half, 76), colors.ink, false, 4)
-	draw_set_transform(Vector2.ZERO)
+	var f: Transform2D = Transform2D(angle, at)
+	_form(f * Press.box(-24 * half, -40, 48 * half, 80), colors.main, 0.6)
+	_form(f * Press.ellipse(Vector2(0, -40), 24 * half, 7, 0, 20), colors.paper, 0.2)
 
 
 func _axe(grip: Vector2, head: Vector2) -> void:
-	draw_line(grip, head, colors.paper, 15, true)
-	draw_line(grip, head, colors.ink, 9, true)
 	var along: Vector2 = (head - grip).normalized()
-	var blade: Vector2 = Vector2(-along.y, along.x)
-	if grip.x > head.x and along.y < 0:
-		blade = blade * 1.0
-	Figure._shape(self, [head - along * 16 - blade * 8, head + along * 10 - blade * 8, head + along * 20 + blade * 38, head - along * 28 + blade * 38],
-		colors.main, colors.ink, 2.5)
+	var n: Vector2 = along.orthogonal()
+	_form([grip + n * 5, head + n * 4, head - n * 4, grip - n * 5], colors.second, 0.4)
+	var b: Vector2 = -n
+	_form(Press.smooth([head - along * 13 - b * 10, head + along * 11 - b * 10, head + along * 11 + b * 8, head + along * 25 + b * 44, head + along * 2 + b * 49, head - along * 25 + b * 42, head - along * 13 + b * 8], 3), colors.paper, 0.55)
 
 
 # --- Vitesse -----------------------------------------------------------------
 
-func _chickens(ground: float) -> void:
-	var speed: float = clock * 330.0
-	# Ferme au loin, clôture et mottes qui défilent.
-	var far: float = fposmod(-speed * 0.15, size.x + 420) - 300
-	draw_rect(Rect2(far, ground - 220, 210, 220), colors.main)
-	draw_colored_polygon([Vector2(far - 24, ground - 214), Vector2(far + 105, ground - 320), Vector2(far + 234, ground - 214)], colors.ink)
-	draw_rect(Rect2(far + 70, ground - 120, 72, 120), colors.ink)
-	draw_line(Vector2(far + 70, ground - 120), Vector2(far + 142, ground), colors.paper, 5)
-	draw_line(Vector2(far + 142, ground - 120), Vector2(far + 70, ground), colors.paper, 5)
-	var shift: float = fposmod(-speed * 0.5, 90.0)
-	for y in [86.0, 48.0]:
-		draw_rect(Rect2(0, ground - y, size.x, 12), colors.paper)
-		draw_rect(Rect2(0, ground - y, size.x, 12), colors.ink, false, 2)
-	for i in int(size.x / 90.0) + 3:
-		var post: Rect2 = Rect2(shift + (i - 1) * 90, ground - 108, 16, 108)
-		draw_rect(post, colors.paper)
-		draw_rect(post, colors.ink, false, 3)
-	_floor(ground, colors.ink)
-	for i in 9:
+func _chickens() -> void:
+	var g: float = _ground()
+	var speed: float = clock * 360.0
+	# Collines, ferme au loin, clôture et mottes qui défilent.
+	var hills: PackedVector2Array = [Vector2(-10, g)]
+	for i in 25:
+		var x: float = i * size.x / 23.0 - 10
+		hills.append(Vector2(x, g - 96 - sin((x + speed * 0.05) * 0.013) * 28 - sin((x + speed * 0.05) * 0.031) * 10))
+	hills.append(Vector2(size.x + 30, g))
+	Press.fill(_actors, hills, colors.ink)
+	var far: float = fposmod(-speed * 0.15 + 520, size.x + 420) - 300
+	_form(Press.box(far, g - 178, 190, 178), colors.main, 0.9)
+	_form([Vector2(far - 24, g - 172), Vector2(far + 14, g - 236), Vector2(far + 95, g - 268), Vector2(far + 176, g - 236), Vector2(far + 214, g - 172)], colors.ink, 1.0)
+	_form(Press.box(far + 62, g - 108, 66, 108), colors.paper, 0.5)
+	_actors.draw_line(Vector2(far + 62, g - 108), Vector2(far + 128, g), colors.ink, 5, true)
+	_actors.draw_line(Vector2(far + 128, g - 108), Vector2(far + 62, g), colors.ink, 5, true)
+	_floor(_actors, g)
+	var shift: float = fposmod(-speed * 0.5, 96.0)
+	for y: float in [82.0, 46.0]:
+		_form(Press.box(-10, g - y, size.x + 20, 13), colors.paper, 0.4)
+	for i in int(size.x / 96.0) + 3:
+		var x: float = shift + (i - 1) * 96
+		_form([Vector2(x, g), Vector2(x, g - 100), Vector2(x + 9, g - 112), Vector2(x + 18, g - 100), Vector2(x + 18, g)], colors.paper, 0.5)
+	for i in 10:
 		var x: float = fposmod(i * 131.0 - speed, size.x + 80) - 40
-		draw_line(Vector2(x, ground + 20 + (i * 37) % 36), Vector2(x + 34, ground + 20 + (i * 37) % 36), colors.paper, 4)
-	var at: Vector2 = Vector2(size.x * 0.4, ground)
+		var y: float = g + 18 + (i * 37) % 60
+		Press.fill(_actors, [Vector2(x, y), Vector2(x + 14, y - 7), Vector2(x + 40, y)], colors.ink)
+	var at: Vector2 = _at()
+	Press.shadow(_actors, at + Vector2(6, 4), 115, colors)
 	if tempo <= 0.0:
-		_chicken(at + Vector2(130, 0), 0.0, 1.1)
-		_chicken(at + Vector2(230, 0), 1.0, 0.9)
-		Figure.draw(self, at, SIZE, 1, _idle_pose(), look, colors, false)
+		_draw_idle()
+		_hen(at + Vector2(140, 4), 1.1, -1.0)
+		_hen(at + Vector2(262, 0), 0.9, 1.0)
 		return
 	var c: float = clock * 11.0
 	var p: Dictionary = Figure.pose("stand")
-	p.merge({"hip": Vector2(6, 6 - absf(sin(c)) * 12), "lean": 0.34, "ff": _stride(c), "fb": _stride(c + PI),
-		"gf": Vector2(56 - cos(c) * 44, -186 - cos(c) * 26), "gb": Vector2(46 + cos(c) * 44, -186 + cos(c) * 26)}, true)
-	Figure.draw(self, at, SIZE, 1, p, look, colors, false)
-	_chicken(at + Vector2(212 + sin(clock * 1.7) * 30, 0), clock * 17.0, 1.15)
-	_chicken(at + Vector2(330 + sin(clock * 1.1 + 2.0) * 24, 0), clock * 19.0 + 1, 0.9)
-	for i in 3:
-		var age: float = fposmod(clock * 0.8 + i * 0.33, 1.0)
-		var f: Vector2 = at + Vector2(200 - age * 330 + i * 20, -90 - sin(age * 3.0) * 70 + i * 16)
-		draw_line(f, f + Vector2.from_angle(age * 9 + i) * 16, colors.paper, 6, true)
+	p.merge({"hip": Vector2(6, 6 - absf(sin(c)) * 12), "lean": 0.34, "head": Vector2(4, 0), "ff": _stride(c), "fb": _stride(c + PI),
+		"gf": Vector2(64 - cos(c) * 48, -186 - cos(c) * 28), "gb": Vector2(48 + cos(c) * 48, -186 + cos(c) * 28)}, true)
+	Figure.draw(_actors, at, SIZE, 1, p, look, colors, false)
+	var near: Vector2 = at + Vector2(222 + sin(clock * 1.7) * 30, 6)
+	var ahead: Vector2 = at + Vector2(338 + sin(clock * 1.1 + 2.0) * 24, -4)
+	Press.shadow(_actors, ahead, 46, colors)
+	_hen(ahead, 0.95, 1.0, 0.0, clock * 19.0 + 1)
+	Press.shadow(_actors, near, 54, colors)
+	_hen(near, 1.2, 1.0, 0.0, clock * 17.0)
+	for i in 4:
+		var age: float = fposmod(clock * 0.8 + i * 0.25, 1.0)
+		var o: Vector2 = at + Vector2(230 - age * 380 + i * 20, -90 - sin(age * 3.0) * 90 + i * 16)
+		_form(Transform2D(age * 7 + i, o) * Press.smooth([Vector2(-13, 0), Vector2(0, -5), Vector2(14, -1), Vector2(0, 5)], 3), colors.paper, 0.2)
 
 
 func _stride(phase: float) -> Vector2:
-	return Vector2(cos(phase) * 62.0 - 6, minf(0.0, sin(phase) * 52.0))
+	return Vector2(cos(phase) * 66.0 - 6, minf(0.0, sin(phase) * 56.0))
 
 
-func _chicken(at: Vector2, step: float, s: float) -> void:
-	var hop: float = absf(sin(step)) * 8.0
-	var o: Vector2 = at + Vector2(0, -hop) * s
-	for k in 2:
-		var swing: float = sin(step + k * PI) * 14.0
-		draw_line(o + Vector2(-4 + k * 8, -24) * s, at + Vector2(swing, 0) * s, colors.main, 5, true)
-	var body: PackedVector2Array = []
-	for v: Vector2 in [Vector2(-46, -72), Vector2(-30, -58), Vector2(-4, -56), Vector2(16, -66), Vector2(20, -88), Vector2(34, -92), Vector2(42, -80),
-			Vector2(34, -56), Vector2(26, -34), Vector2(6, -20), Vector2(-18, -22), Vector2(-36, -40)]:
-		body.append(o + v * s)
-	Figure._shape(self, body, colors.paper, colors.ink, 3.0)
-	Figure._shape(self, [o + Vector2(18, -92) * s, o + Vector2(20, -106) * s, o + Vector2(27, -97) * s, o + Vector2(34, -106) * s, o + Vector2(36, -92) * s], colors.main, colors.ink, 1.5)
-	Figure._shape(self, [o + Vector2(41, -86) * s, o + Vector2(56, -79) * s, o + Vector2(41, -75) * s], colors.second, colors.ink, 1.5)
-	draw_circle(o + Vector2(32, -83) * s, 3.0 * s, colors.ink)
-	draw_line(o + Vector2(-20, -46) * s, o + Vector2(8, -40 + sin(step * 2) * 8) * s, colors.ink, 4, true)
-
-
-func _rope(ground: float) -> void:
-	# Cour d'école : mur de briques, fenêtre, panier, marelle.
-	var wall: float = ground - 250.0
-	draw_rect(Rect2(0, wall, size.x, 250), colors.second)
-	draw_rect(Rect2(0, wall - 14, size.x, 16), colors.ink)
-	for row in 8:
-		var y: float = wall + 6 + row * 31
-		draw_line(Vector2(0, y), Vector2(size.x, y), colors.paper, 2)
-		for k in int(size.x / 74.0) + 1:
-			var x: float = k * 74 + (37 if row % 2 else 0)
-			draw_line(Vector2(x, y), Vector2(x, y + 31), colors.paper, 2)
-	var clock_at: Vector2 = Vector2(size.x * 0.15, wall + 74)
-	draw_circle(clock_at, 44, colors.ink, true, -1.0, true)
-	draw_circle(clock_at, 37, colors.paper, true, -1.0, true)
-	draw_line(clock_at, clock_at + Vector2(0, -26), colors.ink, 5, true)
-	draw_line(clock_at, clock_at + Vector2.from_angle(clock * 0.2) * 20, colors.main, 5, true)
-	draw_rect(Rect2(size.x * 0.76, wall + 40, 120, 130), colors.ink)
-	for k in 4:
-		draw_rect(Rect2(size.x * 0.76 + 8 + (k % 2) * 54, wall + 48 + (k / 2) * 59, 50, 55), colors.paper)
-	_floor(ground, colors.ink)
-	for k in 5:
-		draw_rect(Rect2(size.x * 0.66 + k * 44, ground + 22, 40, 26), colors.paper, false, 3)
-	var at: Vector2 = Vector2(size.x * 0.47, ground)
+func _rope() -> void:
+	var at: Vector2 = _at()
+	for i in 5:
+		_actors.draw_rect(Rect2(size.x * 0.68 + i * 44, _ground() + 26, 40, 26), colors.ink, false, 3)
 	if tempo <= 0.0:
-		var idle: Dictionary = Figure.draw(self, at, SIZE, 1, _idle_pose(), look, colors, false)
-		draw_polyline([idle.front, idle.front + Vector2(20, 60), at + Vector2(80, -8), at + Vector2(130, -6)], colors.main, 6, true)
+		var idle: Dictionary = _draw_idle()
+		_cord([idle.front, idle.front + Vector2(24, 60), at + Vector2(84, -8), at + Vector2(140, -2)])
 		return
 	var turn: float = clock * 9.0
 	# Le saut culmine quand la corde passe sous les pieds.
-	var air: float = maxf(0.0, cos(turn)) * 26.0
+	var air: float = maxf(0.0, cos(turn)) * 28.0
 	var p: Dictionary = Figure.pose("stand")
 	var kick: float = 10.0 if int(turn / TAU) % 2 == 0 else -10.0
-	p.merge({"hip": Vector2(0, 8 - air), "lean": 0.05, "ff": Vector2(16 + kick, -air), "fb": Vector2(-12 + kick, -air),
-		"gf": Vector2(58, -150 - air * 0.6) + Vector2.from_angle(turn) * 7, "gb": Vector2(-44, -150 - air * 0.6) + Vector2.from_angle(turn) * 7}, true)
-	var front: bool = sin(turn) > 0.0
-	if not front:
-		_rope_arc(at, p, turn)
-	Figure.draw(self, at, SIZE, 1, p, look, colors, false)
-	if front:
-		_rope_arc(at, p, turn)
-
-
-func _rope_arc(at: Vector2, p: Dictionary, turn: float) -> void:
-	var a: Vector2 = at + (p.gb + Vector2(-6, 0)) * SIZE
-	var b: Vector2 = at + (p.gf + Vector2(6, 0)) * SIZE
-	var reach: float = (156.0 if cos(turn) > 0.0 else 205.0) * cos(turn) * SIZE
+	p.merge({"hip": Vector2(0, 8 - air), "lean": 0.05, "ff": Vector2(22 + kick, -air), "fb": Vector2(-18 + kick, -air),
+		"gf": Vector2(76, -152 - air * 0.6) + Vector2.from_angle(turn) * 7, "gb": Vector2(-66, -152 - air * 0.6) + Vector2.from_angle(turn) * 7}, true)
+	var f: Dictionary = Figure.build(at, SIZE, 1, p, look, false)
+	var reach: float = (182.0 if cos(turn) > 0.0 else 232.0) * cos(turn) * SIZE
 	var points: PackedVector2Array = []
 	for i in 25:
 		var t: float = i / 24.0
 		var bulge: float = pow(sin(t * PI), 0.55)
-		points.append(a.lerp(b, t) + Vector2((t - 0.5) * 90.0 * bulge, reach * bulge))
-	draw_polyline(points, colors.paper, 11, true)
-	draw_polyline(points, colors.main, 6, true)
+		points.append(f.points.back.lerp(f.points.front, t) + Vector2((t - 0.5) * 70.0 * bulge, reach * bulge))
+	if sin(turn) <= 0.0:
+		_cord(points)
+	Figure.paint(_actors, f, colors)
+	if sin(turn) > 0.0:
+		_cord(points)
 
 
-func _shadow_boxing(ground: float) -> void:
-	_floor(ground, colors.ink)
+func _cord(points: PackedVector2Array) -> void:
+	_actors.draw_polyline(points, colors.ink, 11, true)
+	_actors.draw_polyline(points, colors.paper, 5, true)
+
+
+func _shadow_boxing() -> void:
 	var names: Array[String] = ["jab", "cross", "slip", "hook", "uppercut"]
 	var phase: float = clock * 1.6
 	var w: float = pow(maxf(0.0, sin(fmod(phase, 1.0) * PI)), 0.7)
-	Figure.draw(self, Vector2(size.x * 0.48, ground), SIZE, 1,
-		Figure.blend(Figure.GUARD, Figure.pose(names[int(phase) % names.size()]), w), look, colors, true)
+	Figure.draw(_actors, _at(), SIZE, 1, Figure.blend(Figure.GUARD, Figure.pose(names[int(phase) % names.size()]), w), look, colors, true)

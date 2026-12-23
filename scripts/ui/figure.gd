@@ -1,35 +1,33 @@
 class_name Figure
 extends RefCounted
-## Boxeur articulé dessiné par code : aplats d'encre découpés par un filet de papier.
-## Repère : origine entre les pieds, y vers le haut négatif, environ 300 px de haut,
-## regard vers la droite.
-
-const UPPER_ARM: float = 52.0
-const FOREARM: float = 50.0
-const THIGH: float = 74.0
-const SHIN: float = 74.0
-const EDGE: float = 3.5
+## Boxeur articulé de l'affiche : contours galbés construits par code, puis modelés
+## par la presse. Repère : origine entre les pieds, y vers le haut négatif, environ
+## 300 px de haut, regard vers la droite.
 
 ## hip : décalage du bassin. lean : inclinaison du buste. head : décalage de la tête.
-## gf, gb : gants avant et arrière. ff, fb : pieds avant et arrière. rot, drop : chute.
-const GUARD: Dictionary = {"hip": Vector2(0, 0), "lean": 0.1, "head": Vector2(0, 0), "gf": Vector2(56, -226),
-	"gb": Vector2(34, -232), "ff": Vector2(38, 0), "fb": Vector2(-38, 0), "rot": 0.0, "drop": 0.0}
+## gf, gb : poings avant et arrière. ff, fb : pieds avant et arrière. rot, drop : chute.
+const GUARD: Dictionary = {"hip": Vector2(0, 4), "lean": 0.12, "head": Vector2(2, 2), "gf": Vector2(64, -218),
+	"gb": Vector2(44, -230), "ff": Vector2(44, 0), "fb": Vector2(-44, 0), "rot": 0.0, "drop": 0.0}
 const POSES: Dictionary = {
-	"jab": {"hip": Vector2(8, 2), "lean": 0.18, "gf": Vector2(122, -236), "ff": Vector2(48, 0)},
-	"cross": {"hip": Vector2(16, 6), "lean": 0.34, "gb": Vector2(134, -230), "gf": Vector2(40, -214), "fb": Vector2(-30, 0), "ff": Vector2(48, 0)},
-	"hook": {"hip": Vector2(12, 6), "lean": 0.22, "gf": Vector2(98, -250), "head": Vector2(-4, 2), "ff": Vector2(46, 0)},
-	"uppercut": {"hip": Vector2(16, -6), "lean": 0.02, "gb": Vector2(92, -272), "gf": Vector2(38, -212), "ff": Vector2(46, 0)},
-	"body": {"hip": Vector2(14, 26), "lean": 0.5, "gb": Vector2(126, -166), "gf": Vector2(66, -196), "ff": Vector2(56, 0)},
-	"hit": {"hip": Vector2(-12, 4), "lean": -0.26, "head": Vector2(-14, 4), "gf": Vector2(44, -200), "gb": Vector2(16, -204), "fb": Vector2(-50, 0)},
-	"hit_body": {"hip": Vector2(-14, 8), "lean": 0.46, "head": Vector2(4, 8), "gf": Vector2(46, -176), "gb": Vector2(36, -170), "fb": Vector2(-50, 0)},
-	"block": {"hip": Vector2(-6, 10), "lean": 0.16, "head": Vector2(-6, 8), "gf": Vector2(40, -244), "gb": Vector2(28, -244)},
-	"slip": {"hip": Vector2(-8, 26), "lean": 0.34, "head": Vector2(-12, 12), "gf": Vector2(48, -200), "gb": Vector2(30, -206)},
-	"down": {"hip": Vector2(0, 0), "lean": -0.1, "head": Vector2(-6, 2), "gf": Vector2(50, -160), "gb": Vector2(-46, -170), "ff": Vector2(34, -4), "fb": Vector2(2, 0), "rot": -1.5, "drop": -34.0},
-	"kneel": {"hip": Vector2(-6, 62), "lean": 0.42, "head": Vector2(4, 8), "gf": Vector2(64, -76), "gb": Vector2(10, -120), "ff": Vector2(44, 0), "fb": Vector2(-74, 0)},
-	"win": {"hip": Vector2(0, 0), "lean": -0.08, "head": Vector2(0, -2), "gf": Vector2(48, -336), "gb": Vector2(-42, -334), "ff": Vector2(30, 0), "fb": Vector2(-30, 0)},
-	"tired": {"hip": Vector2(-4, 10), "lean": 0.3, "head": Vector2(4, 8), "gf": Vector2(46, -150), "gb": Vector2(24, -152)},
-	"stand": {"hip": Vector2(0, 0), "lean": 0.0, "gf": Vector2(26, -132), "gb": Vector2(-22, -134), "ff": Vector2(20, 0), "fb": Vector2(-20, 0)},
+	"jab": {"hip": Vector2(18, 8), "lean": 0.26, "head": Vector2(-2, 5), "gf": Vector2(152, -236), "gb": Vector2(50, -226), "ff": Vector2(64, 0), "fb": Vector2(-54, 0)},
+	"cross": {"hip": Vector2(26, 10), "lean": 0.4, "head": Vector2(-2, 6), "gb": Vector2(160, -236), "gf": Vector2(58, -196), "ff": Vector2(66, 0), "fb": Vector2(-58, 0)},
+	"hook": {"hip": Vector2(24, 10), "lean": 0.32, "head": Vector2(-6, 6), "gf": Vector2(140, -246), "gb": Vector2(56, -220), "ff": Vector2(66, 0), "fb": Vector2(-56, 0)},
+	"uppercut": {"hip": Vector2(26, -2), "lean": 0.06, "gf": Vector2(118, -262), "gb": Vector2(46, -216), "ff": Vector2(62, 0), "fb": Vector2(-50, 0)},
+	"body": {"hip": Vector2(22, 32), "lean": 0.52, "head": Vector2(-4, 6), "gf": Vector2(152, -168), "gb": Vector2(72, -190), "ff": Vector2(72, 0), "fb": Vector2(-58, 0)},
+	"hit": {"hip": Vector2(-16, 6), "lean": -0.27, "head": Vector2(-10, 2), "gf": Vector2(44, -160), "gb": Vector2(6, -146), "ff": Vector2(46, 0), "fb": Vector2(-62, 0)},
+	"hit_body": {"hip": Vector2(-18, 14), "lean": 0.5, "head": Vector2(6, 10), "gf": Vector2(58, -160), "gb": Vector2(44, -152), "fb": Vector2(-60, 0)},
+	"block": {"hip": Vector2(-8, 12), "lean": 0.18, "head": Vector2(-6, 8), "gf": Vector2(52, -238), "gb": Vector2(40, -240), "fb": Vector2(-52, 0)},
+	"slip": {"hip": Vector2(-6, 26), "lean": 0.42, "head": Vector2(-8, 8), "gf": Vector2(66, -188), "gb": Vector2(48, -196), "ff": Vector2(50, 0), "fb": Vector2(-50, 0)},
+	"down": {"hip": Vector2(0, 0), "lean": -0.08, "head": Vector2(-6, 2), "gf": Vector2(66, -170), "gb": Vector2(-26, -152), "ff": Vector2(38, -4), "fb": Vector2(-2, 0), "rot": -1.5, "drop": -46.0},
+	"kneel": {"hip": Vector2(-6, 62), "lean": 0.42, "head": Vector2(4, 6), "gf": Vector2(72, -84), "gb": Vector2(30, -120), "ff": Vector2(48, 0), "fb": Vector2(-78, 0)},
+	"win": {"hip": Vector2(0, 0), "lean": -0.06, "head": Vector2(2, -4), "gf": Vector2(78, -312), "gb": Vector2(-70, -312), "ff": Vector2(40, 0), "fb": Vector2(-40, 0)},
+	"tired": {"hip": Vector2(-4, 12), "lean": 0.34, "head": Vector2(6, 10), "gf": Vector2(54, -146), "gb": Vector2(34, -144)},
+	"stand": {"hip": Vector2(0, 0), "lean": 0.0, "gf": Vector2(38, -136), "gb": Vector2(-36, -138), "ff": Vector2(28, 0), "fb": Vector2(-28, 0)},
 }
+## Carrure de l'affiche.
+const BODY: Dictionary = {"bulk": 1.12, "leg_bulk": 1.08, "chest": 1.12, "head": 1.06, "glove": 1.0, "boot": 1.0}
+## Détails trop petits pour être modelés : simples aplats.
+const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face"]
 
 
 static func pose(name: String) -> Dictionary:
@@ -47,111 +45,213 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 
 
 ## Dessine le boxeur. Renvoie les points utiles aux accessoires, en repère écran.
+
+
+## Dessine le boxeur. Renvoie les points utiles aux accessoires, en repère écran.
 static func draw(ci: CanvasItem, at: Vector2, size: float, facing: float, p: Dictionary, look: Dictionary,
 		colors: Poster, gloves: bool = true) -> Dictionary:
-	var frame: Transform2D = Transform2D(0.0, Vector2(facing * size, size), 0.0, at + Vector2(0, p.drop * size))
-	frame = frame * Transform2D(p.rot, Vector2.ZERO)
-	ci.draw_set_transform_matrix(frame)
+	var f: Dictionary = build(at, size, facing, p, look, gloves)
+	paint(ci, f, colors)
+	return f.points
+
+
+## Peint un boxeur construit, ou seulement certaines de ses parties.
+static func paint(ci: CanvasItem, f: Dictionary, colors: Poster, only: Array = []) -> void:
+	var k: float = f.size * 0.7
+	for part: Dictionary in f.parts:
+		if not only.is_empty() and not part.id in only:
+			continue
+		var color: Color = _ink(part.mat, f.look, colors)
+		if part.id in FLAT:
+			Press.flat(ci, part.poly, color)
+			continue
+		Press.form(ci, part.poly, color, colors, k, f.facing)
+		if part.mat in ["glove", "shorts"] and part.id != "shorts_b":
+			for q: PackedVector2Array in Geometry2D.offset_polygon(part.poly, -4.0 * f.size):
+				Press.shade(ci, q, colors.paper if color == colors.main else colors.second if color == colors.paper else colors.paper, Vector2(-3.0 * f.facing, 3.6) * f.size)
+
+
+## Quelle encre pour quelle matière. L'adversaire est imprimé dans la seconde encre.
+static func _ink(mat: String, look: Dictionary, colors: Poster) -> Color:
+	var foe: bool = int(look.get("skin", 0)) == 1
+	var trunk: Color = colors.main if int(look.get("color", 0)) == 0 else (colors.paper if foe else colors.second)
+	match mat:
+		"skin":
+			return colors.second if foe else colors.paper
+		"glove", "shorts":
+			return trunk
+		"trim":
+			return colors.paper if trunk != colors.paper else colors.main
+		"wrap", "sole":
+			return colors.paper
+		"dye":
+			return colors.main
+		"shine":
+			return colors.second
+	return colors.ink
+
+
+## Membre galbé : profil [position, épaisseur côté gauche, épaisseur côté droit].
+static func limb(a: Vector2, b: Vector2, profile: Array, k: float) -> PackedVector2Array:
+	var d: Vector2 = b - a
+	var n: Vector2 = Vector2(-d.y, d.x).normalized() * k
+	var pts: PackedVector2Array = []
+	for row: Array in profile:
+		pts.append(a + d * row[0] + n * row[1])
+	for i in range(profile.size() - 1, -1, -1):
+		pts.append(a + d * profile[i][0] - n * profile[i][2])
+	return Press.smooth(pts, 4)
+
+
+## Construit les parties, de l'arrière vers l'avant, en repère écran.
+static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: Dictionary, gloves: bool = true) -> Dictionary:
+	var frame: Transform2D = Transform2D(0.0, Vector2(facing * size, size), 0.0, at + Vector2(0, p.drop * size)) * Transform2D(p.rot, Vector2.ZERO)
+	var b: Dictionary = BODY.merged({"gloves": gloves, "look": look})
+	var parts: Array[Dictionary] = []
+	var points: Dictionary = {}
+	var add: Callable = func(id: String, poly: PackedVector2Array, mat: String) -> void:
+		parts.append({"id": id, "poly": frame * poly, "mat": mat})
 	var hip: Vector2 = Vector2(0, -146) + p.hip
 	var up: Vector2 = Vector2(sin(p.lean), -cos(p.lean))
 	var side: Vector2 = Vector2(-up.y, up.x)
-	var chest: Vector2 = hip + up * 82.0
-	var neck: Vector2 = hip + up * 102.0
-	var head: Vector2 = hip + up * 130.0 + side * 6.0 + p.head
-	var shoulder_f: Vector2 = chest + side * 12.0 + up * 8.0
-	var shoulder_b: Vector2 = chest - side * 16.0 + up * 8.0
-	var trunk: Color = colors.main if int(look.get("color", 0)) == 0 else colors.second
-	var hand_b: Vector2 = _arm(ci, shoulder_b, p.gb, trunk, colors, gloves)
-	_leg(ci, hip - side * 9.0, p.fb, trunk, colors, look)
-	# Buste en V, taille marquée.
-	var torso: PackedVector2Array = [hip - side * 21, hip - side * 23 + up * 30, chest - side * 35 + up * 4, chest - side * 28 + up * 22,
-		neck - side * 11, neck + side * 13, chest + side * 27 + up * 20, chest + side * 33 - up * 4, hip + side * 24 + up * 34, hip + side * 21]
-	_shape(ci, torso, colors.ink, colors.paper)
-	_limb(ci, neck - up * 6, head, 12.0, 11.0, colors.ink, colors.paper, false)
-	_head(ci, head, up, side, look, colors)
-	_leg(ci, hip + side * 8.0, p.ff, trunk, colors, look)
-	# Ceinture du short par-dessus les deux cuisses.
-	var wide: bool = int(look.get("shorts", 0)) == 2
-	var waist: PackedVector2Array = [hip - side * 28 - up * (4 if wide else 14), hip - side * 25 + up * 18, hip + side * 27 + up * 18, hip + side * 30 - up * (4 if wide else 14)]
-	if wide:
-		_shape(ci, waist, colors.paper, colors.ink, 2.0)
+	var w: float = b.chest
+	var tr: Callable = func(s: float, u: float) -> Vector2: return hip + side * s * w + up * u
+	var sf: Vector2 = tr.call(14, 86)
+	var sb: Vector2 = tr.call(-20, 86)
+	_arm(add, points, "b", sb, p.gb, b)
+	_leg(add, points, "b", hip - side * 11, p.fb, b)
+	# Buste.
+	var torso: PackedVector2Array = Press.smooth([tr.call(23, -8), tr.call(24, 14), tr.call(23, 34), tr.call(31, 52), tr.call(39, 68), tr.call(36, 84), tr.call(24, 96),
+		tr.call(4, 102), tr.call(-20, 101), tr.call(-34, 90), tr.call(-39, 72), tr.call(-33, 46), tr.call(-25, 24), tr.call(-24, -8)])
+	var hc: Vector2 = tr.call(10 / w, 130 + (b.head - 1.0) * 24) + p.head
+	var neck: PackedVector2Array = limb(tr.call(0, 90), hc + Vector2(-4, 0), [[0.0, 24, 22], [0.35, 16, 14], [0.7, 13, 12], [1.0, 12, 11]], b.bulk)
+	add.call("torso", Press.union(torso, neck), "skin")
+	# Modelé : pectoral, sternum, abdominaux.
+	add.call("mark", Press.smooth([tr.call(36, 64), tr.call(25, 57), tr.call(8, 58), tr.call(-3, 66), tr.call(8, 61.5), tr.call(25, 61)]), "mark")
+	for k in 3:
+		var u: float = 46 - k * 13
+		add.call("mark", Press.smooth([tr.call(21, u + 1), tr.call(14, u - 2), tr.call(5, u), tr.call(14, u + 1)], 3), "mark")
+	add.call("mark", Press.smooth([tr.call(3, 54), tr.call(1.5, 34), tr.call(3, 14), tr.call(4.5, 34)], 3), "mark")
+	_head(add, points, hc, p.lean * 0.45, b)
+	_leg(add, points, "f", hip + side * 10, p.ff, b)
+	# Taille du short, élastique.
+	var waist: PackedVector2Array = Press.smooth([tr.call(-26, 15), tr.call(-29, -4), tr.call(-28, -26), tr.call(0, -40), tr.call(28, -26), tr.call(29, -4), tr.call(26, 15)], 3)
+	var last: Dictionary = parts.filter(func(q: Dictionary) -> bool: return q.id == "shorts_f")[0]
+	last.poly = Press.union(last.poly, frame * waist)
+	if int(look.get("shorts", 0)) == 2:
+		add.call("belt", Press.smooth([tr.call(-28, -2), tr.call(-27.5, 8), tr.call(-26, 19), tr.call(0, 16.5), tr.call(24, 19), tr.call(26, 8), tr.call(27, -2), tr.call(0, -5)], 3), "trim")
 	else:
-		_fill(ci, waist, trunk)
-		ci.draw_line(waist[1] - up * 9, waist[2] - up * 9, colors.ink, 2.5, true)
-	var hand_f: Vector2 = _arm(ci, shoulder_f, p.gf, trunk, colors, gloves)
-	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
-	return {"front": frame * hand_f, "back": frame * hand_b, "head": frame * head, "chest": frame * chest,
-		"shoulder": frame * (shoulder_b + up * 16)}
+		add.call("belt", Press.smooth([tr.call(-28, 5), tr.call(-27.5, 11), tr.call(-26, 17), tr.call(0, 14.5), tr.call(24, 17), tr.call(26, 11), tr.call(26.5, 5), tr.call(0, 2.5)], 3), "trim")
+	_arm(add, points, "f", sf, p.gf, b)
+	var chest: Vector2 = tr.call(8, 74)
+	for key: String in points:
+		points[key] = frame * points[key]
+	points["front"] = points.hand_f
+	points["back"] = points.hand_b
+	points["chest"] = frame * chest
+	return {"parts": parts, "points": points, "look": look, "size": size, "facing": facing}
 
 
-static func _arm(ci: CanvasItem, shoulder: Vector2, target: Vector2, trunk: Color, colors: Poster, gloves: bool) -> Vector2:
-	var joint: Array[Vector2] = _bend(shoulder, target, UPPER_ARM, FOREARM, 1.0)
-	_limb(ci, shoulder, joint[0], 15.5, 11.5, colors.ink, colors.paper)
-	_limb(ci, joint[0], joint[1], 11.5, 8.5, colors.ink, colors.paper)
-	_disc(ci, joint[0], 10.5, colors.ink)
-	var along: Vector2 = (joint[1] - joint[0]).normalized()
-	if gloves:
-		_limb(ci, joint[1] - along * 6, joint[1] + along * 2, 11.0, 11.0, colors.paper, colors.ink, true, 2.0)
-		_limb(ci, joint[1] + along * 9, joint[1] + along * 19, 17.0, 15.0, trunk, colors.ink, true, 2.5)
-		_disc(ci, joint[1] + along * 11 + Vector2(along.y, -along.x) * 13.0, 7.0, trunk)
-		return joint[1] + along * 16
-	_limb(ci, joint[1] - along * 7, joint[1], 9.0, 9.5, colors.paper, colors.ink, true, 1.5)
-	_disc(ci, joint[1] + along * 9, 11.5, colors.ink)
-	return joint[1] + along * 9
+static func _arm(add: Callable, points: Dictionary, k: String, s: Vector2, hand: Vector2, b: Dictionary) -> void:
+	var j: Array[Vector2] = _bend(s, hand, 54, 52, -1.0 if k == "b" and hand.y < s.y and hand.x < s.x else 1.0)
+	var m: float = b.bulk
+	var upper: PackedVector2Array = limb(s, j[0], [[-0.12, 13, 13], [0.1, 20, 18], [0.45, 17, 20], [0.8, 13, 14], [1.08, 9, 10]], m)
+	var fore: PackedVector2Array = limb(j[0], j[1], [[-0.14, 9, 9], [0.18, 16, 15], [0.45, 15, 13], [0.8, 10, 10], [1.05, 9, 9]], m)
+	var delt: PackedVector2Array = Press.ellipse(s + (j[0] - s) * 0.08, 22 * m, 20 * m)
+	add.call("arm_" + k, Press.union(Press.union(upper, delt), fore), "skin")
+	var d: Vector2 = (j[1] - j[0]).normalized()
+	var n: Vector2 = Vector2(d.y, -d.x)
+	# Pouce toujours du côté de la tête.
+	if n.y > 0.35:
+		n = -n
+	var z: float = b.glove
+	var at: Callable = func(x: float, y: float) -> Vector2: return j[1] + (d * x + n * y) * z
+	if b.gloves:
+		add.call("cuff_" + k, Press.smooth([at.call(-15, -12), at.call(-15, 12), at.call(-4, 13.5), at.call(5, 12), at.call(5, -12), at.call(-4, -13.5)], 3), "trim")
+		add.call("glove_" + k, Press.smooth([at.call(1, -12), at.call(9, -18), at.call(25, -20), at.call(39, -14), at.call(43, 0), at.call(38, 13), at.call(24, 18), at.call(9, 15), at.call(1, 12)]), "glove")
+		add.call("thumb_" + k, Press.smooth([at.call(4, 10), at.call(7, 19), at.call(19, 22), at.call(29, 17), at.call(27, 10), at.call(15, 9)]), "glove")
+		points["hand_" + k] = at.call(38, 0)
+	else:
+		add.call("wrap_" + k, Press.smooth([at.call(-16, -10), at.call(-16, 10), at.call(3, 11), at.call(3, -11)], 3), "wrap")
+		add.call("fist_" + k, Press.smooth([at.call(1, -11), at.call(14, -14), at.call(23, -9), at.call(24, 7), at.call(15, 13), at.call(1, 11)]), "skin")
+		points["hand_" + k] = at.call(14, 0)
+	points["elbow_" + k] = j[0]
+	points["shoulder_" + k] = s
 
 
-static func _leg(ci: CanvasItem, hip: Vector2, foot: Vector2, trunk: Color, colors: Poster, look: Dictionary) -> void:
-	var ankle: Vector2 = foot + Vector2(-4, -14)
-	var joint: Array[Vector2] = _bend(hip, ankle, THIGH, SHIN, -1.0)
-	_limb(ci, joint[0], joint[1], 13.5, 8.0, colors.ink, colors.paper)
-	_limb(ci, hip, joint[0], 21.0, 13.5, colors.ink, colors.paper)
-	_disc(ci, joint[0], 12.5, colors.ink)
-	# Chaussure montante.
-	var a: Vector2 = joint[1]
-	_shape(ci, [a + Vector2(-10, -22), a + Vector2(9, -22), a + Vector2(11, -2), a + Vector2(27, 6), a + Vector2(28, 14), a + Vector2(-12, 14)],
-		colors.ink, colors.paper, 2.5)
-	ci.draw_line(a + Vector2(-11, -17), a + Vector2(9, -17), colors.paper, 3.0)
-	# Jambe de short.
-	var down: Vector2 = (joint[0] - hip).normalized()
-	var out: Vector2 = Vector2(-down.y, down.x)
-	var hem: Vector2 = hip + down * 58.0
-	var cloth: PackedVector2Array = [hip + out * 22 - down * 8, hem + out * 25, hem - out * 24, hip - out * 22 - down * 8]
-	_shape(ci, cloth, trunk, colors.ink, 2.0)
-	match int(look.get("shorts", 0)):
-		1:
-			ci.draw_line(hip - down * 6, hem, colors.paper, 7.0)
-		3:
-			for k in [-13.0, 1.0, 15.0]:
-				ci.draw_line(hip + out * k * 0.9 - down * 4, hem + out * k, colors.paper, 4.0)
+static func _leg(add: Callable, points: Dictionary, k: String, h: Vector2, foot: Vector2, b: Dictionary) -> void:
+	var ankle: Vector2 = foot + Vector2(-4, -16)
+	var j: Array[Vector2] = _bend(h, ankle, 74, 72, -1.0)
+	var m: float = b.leg_bulk
+	var thigh: PackedVector2Array = limb(h, j[0], [[-0.08, 20, 20], [0.2, 25, 26], [0.6, 19, 23], [0.92, 14, 16], [1.08, 11, 12]], m)
+	var shin: PackedVector2Array = limb(j[0], j[1], [[-0.1, 11, 13], [0.25, 20, 14], [0.5, 17, 12], [0.8, 10, 9], [1.05, 8, 8]], m)
+	add.call("leg_" + k, Press.union(thigh, shin), "skin")
+	var z: float = b.boot
+	var a: Vector2 = foot
+	var at: Callable = func(x: float, y: float) -> Vector2: return a + Vector2(-4, 0) + Vector2(x, y) * z
+	add.call("boot_" + k, Press.smooth([at.call(-12, -48), at.call(0, -45), at.call(12, -48), at.call(12, -28), at.call(20, -17), at.call(34, -12), at.call(38, -2), at.call(30, 0), at.call(-10, 0), at.call(-16, -4), at.call(-14, -22)], 4), "boot")
+	add.call("sole_" + k, PackedVector2Array([at.call(-16, -4), at.call(38, -4), at.call(37, 1), at.call(-15, 1)]), "sole")
+	for i in 3:
+		add.call("lace", PackedVector2Array([at.call(3, -41 + i * 8), at.call(13, -43 + i * 8), at.call(13, -40 + i * 8), at.call(3, -38 + i * 8)]), "sole")
+	points["knee_" + k] = j[0]
+	points["foot_" + k] = foot
+	var d: Vector2 = (j[0] - h).normalized()
+	var n: Vector2 = Vector2(-d.y, d.x)
+	var r: float = maxf(m, 1.0)
+	var hem: Vector2 = h + d * 60
+	add.call("shorts_" + k, Press.smooth([h + n * 25 * r - d * 12, h + n * 28 * r + d * 20, hem + n * 28 * r, hem + d * 3, hem - n * 28 * r, h - n * 28 * r + d * 20, h - n * 24 * r - d * 12], 4), "shorts")
+	var style: int = int(b.look.get("shorts", 0))
+	for x: float in ([0.0] if style == 1 and k == "f" else ([-14.0, 2.0, 18.0] if style == 3 else [])):
+		var w: float = 6.0 if style == 1 else 3.4
+		add.call("stripe", PackedVector2Array([h + n * (x * 0.8 + w) - d * 4, hem + n * (x + w * 1.3) + d, hem + n * (x - w * 1.3) + d, h + n * (x * 0.8 - w) - d * 4]), "trim")
 
 
-static func _head(ci: CanvasItem, c: Vector2, up: Vector2, side: Vector2, look: Dictionary, colors: Poster) -> void:
-	var at: Callable = func(x: float, y: float) -> Vector2: return c + (side * x + up * y) * 1.12
-	var hair: int = int(look.get("hair", 0))
+static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b: Dictionary) -> void:
+	var up: Vector2 = Vector2(sin(tilt), -cos(tilt))
+	var sd: Vector2 = Vector2(-up.y, up.x)
+	var z: float = b.head
+	var sh: Callable = func(list: Array, steps: int = 4) -> PackedVector2Array:
+		var pts: PackedVector2Array = []
+		for i in range(0, list.size(), 2):
+			pts.append(c + (sd * list[i] + up * list[i + 1]) * z)
+		return Press.smooth(pts, steps)
+	points["head"] = c
+	points["face"] = c + (sd * 24 - up * 4) * z
+	var hair: int = int(b.look.get("hair", 0))
 	if hair == 2:
-		_disc(ci, at.call(-5, 12), 31.0, colors.paper)
-		_disc(ci, at.call(-5, 12), 28.0, colors.ink)
-	if hair == 4:
-		_shape(ci, [at.call(-14, 22), at.call(-24, 24), at.call(-44, 4), at.call(-46, -20), at.call(-34, -8), at.call(-18, 6)], colors.ink, colors.paper)
-	# Profil : front, nez, menton volontaire.
-	var skull: PackedVector2Array = [at.call(-17, -8), at.call(-20, 6), at.call(-16, 19), at.call(-4, 25), at.call(9, 23), at.call(17, 14),
-		at.call(18, 6), at.call(25, -2), at.call(18, -5), at.call(19, -11), at.call(17, -20), at.call(4, -22), at.call(-8, -15)]
-	_shape(ci, skull, colors.ink, colors.paper)
-	# Silhouette pure : aucun trait de visage, seul le profil parle.
-	match hair:
+		add.call("hair", sh.call([-20, -14, -38, -4, -44, 16, -36, 38, -14, 50, 12, 48, 30, 36, 30, 18, 10, 6]), "hair")
+	elif hair == 4:
+		add.call("hair", sh.call([-14, 22, -26, 24, -44, 14, -54, -6, -56, -30, -44, -16, -34, -2, -20, 6]), "hair")
+	# Profil : front, arcade, nez, menton volontaire.
+	add.call("head", sh.call([-14, -20, -23, -6, -25, 9, -18, 22, -5, 28, 9, 27, 18, 20, 21, 12, 23, 8, 21, 4, 26, -3, 29, -7, 22, -10, 24, -14, 21, -17, 23, -23, 19, -30, 9, -31, -2, -25]), "skin")
+	add.call("face", sh.call([12, 9, 23, 10, 24, 6, 15, 5], 2), "hair")
+	add.call("face", sh.call([14, 4.5, 21, 5, 20, 1.5, 16, 1], 2), "mark")
+	add.call("face", sh.call([15, -15, 23, -13.5, 22, -16, 16, -17], 2), "mark")
+	add.call("face", sh.call([5, 0, 8, -10, 2, -24, 12, -29, 4, -29, -3, -23, 3, -10], 3), "mark")
+	match int(b.look.get("face", 0)):
 		1:
-			_shape(ci, [at.call(-20, 8), at.call(-20, 24), at.call(-2, 32), at.call(24, 38), at.call(30, 26), at.call(16, 17), at.call(-8, 18)], colors.ink, colors.paper, 2.0)
-		3:
-			_shape(ci, [at.call(-22, 10), at.call(-26, 26), at.call(-12, 40), at.call(8, 42), at.call(18, 28), at.call(8, 22), at.call(-10, 20)], colors.main, colors.ink, 2.0)
-		5:
-			_shape(ci, [at.call(-21, 8), at.call(-19, 16), at.call(17, 17), at.call(18, 10)], colors.paper, colors.ink, 1.5)
-	match int(look.get("face", 0)):
-		1:
-			_shape(ci, [at.call(14, -4), at.call(27, -5), at.call(32, -13), at.call(24, -10), at.call(15, -9)], colors.ink, colors.paper, 1.5)
+			add.call("beard", sh.call([12, -10, 24, -8, 31, -14, 34, -11, 31, -19, 22, -17, 12, -20, 7, -15], 3), "hair")
 		2:
-			_shape(ci, [at.call(-10, -8), at.call(6, -11), at.call(23, -10), at.call(27, -26), at.call(12, -38), at.call(-6, -26)], colors.ink, colors.paper, 2.0)
+			add.call("beard", sh.call([-9, 2, -1, -4, 4, -14, 13, -17, 23, -16, 27, -26, 21, -37, 8, -38, -6, -28, -13, -14], 3), "hair")
 		3:
-			_shape(ci, [at.call(9, -17), at.call(21, -16), at.call(25, -34), at.call(13, -29)], colors.ink, colors.paper, 2.0)
+			add.call("beard", sh.call([14, -21, 24, -20, 27, -32, 19, -41, 11, -31], 3), "hair")
+	match hair:
+		0:
+			add.call("face", sh.call([-9, 5, -2, 6, -1, -2, -5, -9, -10, -4], 3), "mark")
+			add.call("face", sh.call([-7, 3, -3.5, 4, -3, -1, -5.5, -5, -8, -2], 3), "skin")
+		1:
+			add.call("hair", sh.call([-9, 2, -17, -10, -25, -8, -29, 8, -25, 26, -10, 37, 10, 43, 28, 42, 35, 33, 30, 24, 18, 21, 6, 20, -2, 14, -5, 5]), "hair")
+			add.call("shine", sh.call([-16, 25, -2, 34, 16, 37, 27, 35, 14, 33, 0, 28]), "shine")
+		2:
+			add.call("hair", sh.call([-8, -2, -20, -8, -30, 6, -28, 24, -14, 35, 8, 36, 22, 28, 20, 20, 6, 18, -3, 10], 3), "hair")
+		3:
+			add.call("hair", sh.call([-20, 6, -32, 22, -28, 28, -24, 40, -16, 40, -8, 51, 0, 46, 12, 50, 16, 40, 27, 38, 19, 24, 6, 27, -10, 23], 2), "dye")
+		4:
+			add.call("hair", sh.call([-8, 0, -18, -6, -28, 8, -23, 25, -6, 32, 12, 31, 21, 22, 8, 19, -2, 12], 3), "hair")
+		5:
+			add.call("hair", sh.call([-8, -4, -19, -12, -28, 6, -23, 25, -6, 33, 12, 32, 22, 21, 8, 17, -3, 10], 3), "hair")
+			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "dye")
+			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "dye")
 
 
 ## Cinématique inverse à deux os. Renvoie l'articulation et l'extrémité atteinte.
@@ -162,37 +262,3 @@ static func _bend(from: Vector2, to: Vector2, a: float, b: float, way: float) ->
 	var along: float = (a * a - b * b + d * d) / (2.0 * d)
 	var out: float = sqrt(maxf(0.0, a * a - along * along))
 	return [from + dir * along + Vector2(-dir.y, dir.x) * out * way, from + dir * d]
-
-
-static func _limb(ci: CanvasItem, a: Vector2, b: Vector2, ra: float, rb: float, fill: Color, edge: Color, outlined: bool = true, width: float = EDGE) -> void:
-	if outlined:
-		_capsule(ci, a, b, ra + width, rb + width, edge)
-	_capsule(ci, a, b, ra, rb, fill)
-
-
-static func _capsule(ci: CanvasItem, a: Vector2, b: Vector2, ra: float, rb: float, color: Color) -> void:
-	var dir: Vector2 = (b - a).normalized()
-	if dir != Vector2.ZERO:
-		var n: Vector2 = Vector2(-dir.y, dir.x)
-		_fill(ci, [a + n * ra, b + n * rb, b - n * rb, a - n * ra], color)
-	_disc(ci, a, ra, color)
-	_disc(ci, b, rb, color)
-
-
-static func _disc(ci: CanvasItem, c: Vector2, r: float, color: Color) -> void:
-	ci.draw_circle(c, r, color, true, -1.0, true)
-
-
-static func _shape(ci: CanvasItem, points: PackedVector2Array, fill: Color, edge: Color, width: float = EDGE) -> void:
-	var loop: PackedVector2Array = points.duplicate()
-	loop.append(points[0])
-	loop.append(points[1])
-	ci.draw_polyline(loop, edge, width * 2.0, true)
-	_fill(ci, points, fill)
-
-
-static func _fill(ci: CanvasItem, points: PackedVector2Array, color: Color) -> void:
-	ci.draw_colored_polygon(points, color)
-	var loop: PackedVector2Array = points.duplicate()
-	loop.append(points[0])
-	ci.draw_polyline(loop, color, 1.2, true)

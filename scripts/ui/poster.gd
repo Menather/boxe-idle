@@ -37,6 +37,14 @@ static func box(fill: Color, border: Color = Color.TRANSPARENT, width: int = 0, 
 	return s
 
 
+## Carte mise en avant : épais filet rouge à gauche.
+func active_box() -> StyleBoxFlat:
+	var s: StyleBoxFlat = box(paper.lightened(0.35), main, 4, 12)
+	s.border_width_left = 12
+	s.content_margin_left = 24
+	return s
+
+
 func theme() -> Theme:
 	var t: Theme = Theme.new()
 	t.default_font_size = 17
@@ -61,6 +69,14 @@ func theme() -> Theme:
 	t.set_color("font_hover_color", "Primary", paper)
 	t.set_stylebox("normal", "Primary", box(main, ink, 3))
 	t.set_stylebox("hover", "Primary", box(ink, ink, 3))
+	# Onglets : simple filet sous le mot, bloc d'encre pour l'onglet ouvert.
+	t.set_type_variation("Tab", "Button")
+	var under: StyleBoxFlat = box(Color.TRANSPARENT, ink, 0)
+	under.border_width_bottom = 4
+	t.set_stylebox("normal", "Tab", under)
+	var hover: StyleBoxFlat = box(second, ink, 0)
+	hover.border_width_bottom = 4
+	t.set_stylebox("hover", "Tab", hover)
 	t.set_stylebox("normal", "LineEdit", box(paper, ink, 3))
 	t.set_stylebox("focus", "LineEdit", box(Color.TRANSPARENT, main, 3))
 	t.set_font("font", "LineEdit", FONT)
@@ -132,4 +148,4 @@ static func money(value: float) -> String:
 static func look_of(b: Boxer) -> Dictionary:
 	var h: int = hash(b.last_name + str(b.id))
 	return {"hair": h % looks.hair.size(), "face": (h >> 5) % looks.face.size(),
-		"shorts": (h >> 9) % looks.shorts.size(), "color": 1}
+		"shorts": (h >> 9) % looks.shorts.size(), "color": 1, "skin": 1}

@@ -168,3 +168,8 @@ func _process(_delta: float) -> void:
 	identity.first_name = parts[0]
 	identity.last_name = parts[1] if parts.size() > 1 else ""
 	confirmed.emit(identity)
+
+
+## Zone illustrée, où l'impression est usée.
+func picture() -> Rect2:
+	return _poster.get_rect()
