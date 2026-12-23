@@ -31,6 +31,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Événements, étapes et trophées : `data/life.json`, règles dans `scripts/sim/life.gd`. Une condition (`when`) compare un fait de `Life.facts` à un minimum. Aucun choix demandé au joueur. Les `money` doivent s'annuler à peu près (contrôlé par les tests). Un nouveau `art` ou `shape` se dessine dans `scripts/ui/prop_art.gd`.
 - La lignée est la liste des `entry` de `Career.retire()`. Les plus anciennes n'ont pas tous les champs : les lire par `TrophyTab.family` ou `Life.tally`.
 - Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
+- Son : tout passe par `Sound` (`scripts/ui/sound.gd`), avec niveaux, cadences et playlists dans `data/sounds.json`. `Sound.play("id")` de partout ; `Ear` sonorise achats, paie, promotions et choisit la musique de l'écran ; les boutons cliquent seuls. Changer la vitesse d'une animation d'entraînement impose de recaler son `rate` dans `sounds.json`. Chaque son a un `gap` : à ×300, rien ne doit crépiter.
+- Les fichiers de `assets/audio/` sont générés par `tools/make_audio.py`, jamais retouchés à la main. Pas d'effet de bus (réverbération, limiteur) : l'export web les ignore, donc `check_audio` doit rester sous -1 dB, volumes à fond.
 
 ## Commandes
 
@@ -43,6 +45,8 @@ mkdir -p build/web build/windows
 godot --headless --path . --export-release Web build/web/index.html
 godot --headless --path . --export-release Windows build/windows/boxe-idle.exe
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium
+python3 tools/make_audio.py combat cloche                            # refaire des sons (sans nom : tous, une minute)
+godot --headless --path . --script res://tools/check_audio.gd -- build/audio stars   # mesure du son ; aussi titre, camp, camp300, travail300, combat
 ```
 
 Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_training.gd -- build/shots [stat] [palier]`

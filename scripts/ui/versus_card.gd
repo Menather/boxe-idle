@@ -46,6 +46,10 @@ func _layer(action: Callable) -> Control:
 func _process(delta: float) -> void:
 	var before: float = clock
 	clock += delta * speed
+	if before == 0.0:
+		Sound.play("esquive", 6.0)
+	if before < SLIDE and clock >= SLIDE:
+		Sound.play("tampon")
 	if before < 1.2:
 		_faces.queue_redraw()
 		_center.queue_redraw()

@@ -65,6 +65,8 @@ var _said: Dictionary = {}
 var _boxers: Control
 var _words: Control
 var _since: float = 0.0
+## Sons à venir, calés sur l'image : at, id, db.
+var _cues: Array[Dictionary] = []
 
 
 func skip() -> void:
@@ -85,6 +87,11 @@ func _process(delta: float) -> void:
 		_next += 1
 	for i in 2:
 		_shown[i] = lerpf(_shown[i], maxf(0.0, _health[i]), 1.0 - exp(-delta * 9.0 * speed))
+	if clock >= result.duration and clock - delta * speed < result.duration:
+		_cue("cloche_fin")
+		_react("clameur")
+	_play_cues()
+	Sound.crowd(_filled() * (0.45 + 0.55 * _fervor))
 	if clock > result.duration + 2.6:
 		skip()
 	_fervor = maxf(0.0, _fervor - delta * speed * 0.7)
@@ -107,6 +114,9 @@ func _play(e: Dictionary) -> void:
 			_round = e.round
 			_round_at = clock
 			_down = [{}, {}]
+			_cue("cloche")
+			if e.round > 1 and _filled() == 0.0:
+				_cue("toux" if e.round % 2 == 0 else "deux_fideles", 0.0, 1.2)
 			if e.round > 1:
 				_say(_pick("round" if attendance() > 0.35 else "round_empty"))
 		"punch":
@@ -116,6 +126,7 @@ func _play(e: Dictionary) -> void:
 			_moves[e.who] = {"name": e.kind, "at": clock, "length": 0.36}
 			var reply: String = ("hit_body" if e.kind == "body" else "hit") if e.hit else ("slip" if _next % 2 == 0 else "block")
 			_bruise(e)
+			_punch_sound(e, reply)
 			_moves[foe] = {"name": reply, "at": clock + 0.08, "length": 0.4}
 			if e.hit:
 				_impact = {"at": clock + 0.08, "on": foe, "body": e.kind == "body", "big": e.damage > 5.0, "word": _pick("impact"),
@@ -136,6 +147,7 @@ func _play(e: Dictionary) -> void:
 			_down[e.who] = {"at": clock, "up": e.up}
 			_fervor = attendance()
 			_burst = _filled()
+			_fall_sound(e.up)
 			_shout(e.who, "cheer_down")
 			_shout(1 - e.who, "cheer_hit")
 			_say(_pick("down").format({"nom": fighters[e.who].first_name}))
@@ -149,6 +161,49 @@ func _pick(kind: String) -> String:
 func _say(line: String) -> void:
 	_comment = line
 	_comment_at = clock
+
+
+# --- Sons --------------------------------------------------------------------
+
+func _cue(id: String, db: float = 0.0, after: float = 0.0) -> void:
+	_cues.append({"at": clock + after, "id": id, "db": db})
+
+
+func _play_cues() -> void:
+	for c: Dictionary in _cues:
+		# Trop en retard, le combat est en accéléré : tant pis pour ce son.
+		if clock >= c.at and clock - c.at < 0.4:
+			Sound.play(c.id, c.db)
+	_cues = _cues.filter(func(c: Dictionary) -> bool: return clock < c.at)
+
+
+## La salle réagit : rien si elle est vide, de plus en plus fort quand elle se remplit.
+func _react(id: String) -> void:
+	if _filled() > 0.0:
+		_cue(id, linear_to_db(0.25 + 0.75 * _filled()), 0.12)
+	elif id == "clameur":
+		_cue("deux_fideles", 4.0, 0.5)
+
+
+## Le bruit tombe avec l'impact à l'image, plus fort et plus grave avec les dégâts.
+func _punch_sound(e: Dictionary, reply: String) -> void:
+	var f: Dictionary = Sound.data.fight
+	if not e.hit:
+		_cue("garde" if reply == "block" else "esquive", 0.0, 0.08)
+		return
+	var loud: float = lerpf(f.quietest_db, 0.0, clampf(e.damage / f.loudest, 0.0, 1.0))
+	var id: String = "coup_lourd" if e.damage > f.heavy else ("coup_moyen" if e.damage > f.medium else "coup_leger")
+	_cue("coup_corps" if e.kind == "body" else id, loud, 0.08)
+	if e.damage > f.loudest * 0.8:
+		_react("ooh")
+
+
+## Chute, clameur, puis l'arbitre qui frappe le tapis à chaque chiffre affiché.
+func _fall_sound(up: bool) -> void:
+	_cue("chute", 0.0, 0.3)
+	_react("clameur")
+	for i in 6 if up else 8:
+		_cue("compte", 0.0, 0.5 + i / 3.2)
 
 
 # --- Blessures ---------------------------------------------------------------
@@ -249,6 +304,7 @@ func _shoot(delta: float) -> void:
 	_flashes = _flashes.filter(func(f: Dictionary) -> bool: return clock - f.at < FLASH_TIME)
 	if _filled() > 0.2 and clock > _next_flash:
 		_next_flash = clock + randf_range(0.6, 1.4) / (1.0 + 11.0 * _filled() + 20.0 * _burst)
+		Sound.play("flash")
 		_flashes.append({"at": clock, "spot": _people.pick_random().at + Vector2(14, -4), "r": randf_range(18, 36), "turn": randf_range(-0.3, 0.3)})
 
 

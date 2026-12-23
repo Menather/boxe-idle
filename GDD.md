@@ -9,6 +9,15 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 - Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros est imprimé couleur papier, ses adversaires dans la seconde encre. L'humour passe par les poses, les décors et les textes.
 - Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets.
 
+## Musique et sons
+
+- Un seul thème, original, que toute la carrière décline. L'écran titre le joue en grand. À l'entraînement, il suit le matériel : kazoo, cuillères et tuba aux paliers 1 et 2, guitares et caisse claire des années 80 aux paliers 3 et 4, synthétiseurs aux paliers 5 et 6. La retraite le reprend au piano, dans une salle vide.
+- Le travail a sa polka de déménageur, les combats un riff qui laisse la place aux coups, les championnats le refrain du thème avec timbales et cuivres.
+- Au camp, où l'on reste des heures, les morceaux débloqués tournent, et chacun reprend où il s'était arrêté.
+- Chaque entraînement a ses bruits, calés sur le geste à l'image : la hache, la poule, le chien du facteur, le yack. Le piano livré par les déménageurs atterrit comme on le craint.
+- Les coups s'entendent selon leurs dégâts, l'arbitre compte au tapis, la foule gronde selon l'affluence. Devant deux inconnus, on entend quelqu'un tousser.
+- Trois volumes (musique, bruitages, entraînement), tout couper avec M, réglages avec Échap ou le bouton « Son ». En arrière-plan, le jeu se tait, sauf si on le lui demande.
+
 ## Boucle
 
 1. Choisir la stat à travailler. Le boxeur s'entraîne seul jusqu'au plafond de son matériel.

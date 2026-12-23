@@ -8,6 +8,7 @@ var checks: int = 0
 
 func _initialize() -> void:
 	SaveGame.path = "user://tests.save"
+	Sound.path = "user://tests.cfg"
 	_run()
 
 
@@ -822,3 +823,96 @@ func test_ecrans() -> void:
 	_check(main.screen is CreateScreen and main.screen.notice != "", "une ancienne sauvegarde mène à une création expliquée")
 	main.queue_free()
 	DirAccess.remove_absolute(SaveGame.path)
+
+
+func test_sons() -> void:
+	var d: Dictionary = Sound.data
+	var missing: Array = []
+	var files: Array = ["foule"]
+	for id: String in d.sounds:
+		files.append(d.sounds[id].get("file", id))
+	for list: Array in d.moods.values():
+		files.append_array(list)
+	for file: String in files:
+		if not ResourceLoader.exists("res://assets/audio/%s.ogg" % file) and not ResourceLoader.exists("res://assets/audio/%s.wav" % file):
+			missing.append(file)
+	_check(missing.is_empty(), "chaque son a son fichier %s" % [missing])
+	var unknown: Array = []
+	var silent: Array = []
+	for stat: String in Data.stat_ids + ["travail"]:
+		var wanted: int = Data.work.jobs.size() if stat == "travail" else Data.equipment.tiers.size()
+		if d.training[stat].size() != wanted:
+			silent.append(stat)
+		for beats: Array in d.training[stat]:
+			if beats.is_empty():
+				silent.append(stat)
+			for beat: Dictionary in beats:
+				if not d.sounds.has(beat.sound):
+					unknown.append(beat.sound)
+	_check(silent.is_empty() and unknown.is_empty(), "un bruit connu par palier et par métier %s %s" % [silent, unknown])
+
+	Sound.play("clic")
+	Sound.mood("combat")
+	Sound.training("force", 0, 0.0, 9.0)
+	_check(Sound.node() == null, "sans nœud, les appels ne font rien")
+	Sound.path = "user://tests_son.cfg"
+	DirAccess.remove_absolute(Sound.path)
+	var host: Node = Node.new()
+	root.add_child(host)
+	Sound.start(host)
+	await process_frame
+	var sound: Sound = Sound.node()
+	Sound.history.clear()
+	for i in 50:
+		Sound.play("paie")
+	_check(Sound.history.size() == 1, "cinquante paies d'affilée ne sonnent qu'une fois")
+	Sound.history.clear()
+	var button: Button = Button.new()
+	host.add_child(button)
+	button.pressed.emit()
+	_check("clic" in Sound.history, "un bouton clique sans rien demander")
+	Sound.history.clear()
+	Sound.training("force", 1, 1.0, 1.05)
+	var before: int = Sound.history.size()
+	Sound.training("force", 1, 1.05, 1.1)
+	_check(before == 0 and "hache" in Sound.history, "la hache sonne à l'instant du coup")
+
+	sound._wish = "camp_1"
+	sound._follow_mood(0.02)
+	var tracks: Dictionary = {}
+	for i in 300:
+		# À ×300, une mission dure moins d'une seconde.
+		sound._wish = "travail" if (i / 20) % 2 == 0 else "camp_1"
+		sound._follow_mood(0.02)
+		tracks[sound._track] = true
+	_check(tracks.keys() == ["systeme_d"], "à ×300, la musique ne change pas à chaque mission %s" % [tracks.keys()])
+	for i in 200:
+		sound._wish = "travail"
+		sound._follow_mood(0.02)
+	_check(sound._track == "travail", "une vraie mission a sa musique")
+	for i in 200:
+		sound._wish = "camp_1"
+		sound._follow_mood(0.02)
+	_check(sound._track == "systeme_d" and sound._played > 5.0, "de retour au camp, le morceau reprend où il en était")
+	sound._played = 1e6
+	sound._wish = "camp_1"
+	sound._follow_mood(0.02)
+	_check(sound._track == "titre", "un long séjour fait tourner les morceaux")
+
+	sound.set_volume("music", 0.3)
+	sound.set_volume("effects", 0.0)
+	sound.set_muted(true)
+	_check(AudioServer.is_bus_mute(0) and AudioServer.is_bus_mute(AudioServer.get_bus_index("effects")), "couper et mettre à zéro rendent muet")
+	sound.volumes = {}
+	sound.muted = false
+	sound._load_settings()
+	_check(is_equal_approx(sound.volumes.music, 0.3) and sound.volumes.effects == 0.0 and sound.muted, "les réglages sont gardés")
+	sound.set_muted(false)
+	sound._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	var away: bool = AudioServer.is_bus_mute(0)
+	sound._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	_check(away and not AudioServer.is_bus_mute(0), "en arrière-plan le jeu se tait, puis reprend")
+	host.queue_free()
+	await process_frame
+	_check(Sound.node() == null, "le nœud parti, tout se tait")
+	DirAccess.remove_absolute(Sound.path)

@@ -35,6 +35,10 @@ func _ready() -> void:
 	_new = Poster.button("Nouvelle carrière", _on_new, not can_continue)
 	_new.custom_minimum_size.y = 64
 	column.add_child(_new)
+	var sound: Button = SettingsPanel.button()
+	sound.custom_minimum_size.x = 150
+	sound.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	column.add_child(sound)
 	column.add_child(_gap(10))
 	column.add_child(Poster.text("Six stats, trois ceintures, des rivaux rancuniers. Prototype en cours.", 15, true))
 

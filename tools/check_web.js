@@ -21,6 +21,35 @@ const server = http.createServer((req, res) => {
   let code = 1;
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    // Écoute à la sortie : tout ce qui part vers les haut-parleurs passe aussi par une sonde.
+    await page.addInitScript(() => {
+      const connect = AudioNode.prototype.connect;
+      window.sonde = { peak: 0, power: 0, blocks: 0, state: () => window.sonde.context?.state ?? 'absent' };
+      AudioNode.prototype.connect = function (to, ...rest) {
+        if (to instanceof AudioDestinationNode && !this.sonde) {
+          const context = this.context, probe = context.createScriptProcessor(4096, 2, 2);
+          probe.sonde = true;
+          probe.onaudioprocess = (e) => {
+            for (let c = 0; c < 2; c++) for (const v of e.inputBuffer.getChannelData(c)) {
+              window.sonde.peak = Math.max(window.sonde.peak, Math.abs(v)); window.sonde.power += v * v / 8192;
+            }
+            window.sonde.blocks++;
+          };
+          window.sonde.context = context;
+          connect.call(this, probe);
+          connect.call(probe, context.destination);
+        }
+        return connect.call(this, to, ...rest);
+      };
+    });
+    const listen = async (label, ms) => {
+      await page.evaluate(() => Object.assign(window.sonde, { peak: 0, power: 0, blocks: 0 }));
+      await page.waitForTimeout(ms);
+      const s = await page.evaluate(() => ({ peak: window.sonde.peak, rms: Math.sqrt(window.sonde.power / Math.max(1, window.sonde.blocks)), state: window.sonde.state() }));
+      const db = (v) => (20 * Math.log10(v + 1e-9)).toFixed(1);
+      console.log(`Son, ${label} : ${s.state}, crête ${db(s.peak)} dB, moyenne ${db(s.rms)} dB`);
+      return s;
+    };
     page.on('console', (m) => {
       logs.push(m.text());
       if (m.type() === 'error') errors.push(m.text());
@@ -43,20 +72,33 @@ const server = http.createServer((req, res) => {
       await page.waitForTimeout(400);
     };
     const snap = (name) => page.screenshot({ path: shot.replace(/\.png$/, `_${name}.png`) });
+    await listen('avant le premier clic', 500);
+    await click(640, 20); // Dans le vide : le navigateur autorise enfin le son
+    await page.waitForTimeout(1500);
+    if ((await listen('après le premier clic', 1500)).rms < 1e-4) throw new Error('Pas de musique après un clic');
+    await page.keyboard.press('m');
+    await page.waitForTimeout(300);
+    if ((await listen('coupé avec M', 800)).peak > 1e-4) throw new Error('M ne coupe pas le son');
+    await page.keyboard.press('m');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await snap('son');
+    await page.keyboard.press('Escape');
     await click(927, 482); // Nouvelle carrière
     await waitLog('SCREEN CreateScreen');
     const start = Date.now();
     await click(917, 592); // Monter sur le ring
     await waitLog('SCREEN CampScreen');
     console.log(`Monde prêt en ${Date.now() - start} ms`);
-    for (let i = 0; i < 3; i++) await click(1085, 33); // Vitesse ×300
-    await click(1222, 33); // Argent de test
+    for (let i = 0; i < 3; i++) await click(1020, 33); // Vitesse ×300
+    await click(1157, 33); // Argent de test
     const fps = await page.evaluate(() => new Promise((ok) => {
       let n = 0; const t0 = performance.now();
       const tick = () => { n++; performance.now() - t0 > 4000 ? ok(n / 4) : requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }));
     console.log(`${fps.toFixed(0)} images par seconde en ×300 (rendu logiciel)`);
+    await listen('camp en ×300', 2500);
     await snap('camp');
     await click(933, 101); // Onglet Combats
     await click(1178, 665); // Travailler
@@ -64,7 +106,8 @@ const server = http.createServer((req, res) => {
     await page.waitForTimeout(1500); // La mission passe en ×300, l'onglet Combats reste ouvert
     await click(1183, 358); // Combattre
     await waitLog('SCREEN FightScreen');
-    await page.waitForTimeout(4000);
+    const fight = await listen('combat', 4000);
+    if (fight.peak >= 1) throw new Error('Le son sature en combat');
     await snap('combat');
     await click(1200, 684); // Passer
     await page.waitForTimeout(500);

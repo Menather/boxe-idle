@@ -81,6 +81,7 @@ func _build() -> void:
 	gift.size_flags_vertical = SIZE_SHRINK_CENTER
 	gift.tooltip_text = "De l'argent tombé du ciel, pour les tests."
 	line.add_child(gift)
+	line.add_child(SettingsPanel.button())
 	for tool: Button in [_speed, gift]:
 		tool.visible = Data.balance.test.enabled
 
@@ -243,6 +244,7 @@ func _deal_card() -> void:
 		_card.queue_free()
 		_card = null)
 	add_child(_card)
+	Sound.play("trophee" if career.cards[0].trophy else "evenement")
 
 
 ## Ce qui, en changeant, oblige à reconstruire l'onglet.

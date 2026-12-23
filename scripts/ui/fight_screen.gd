@@ -32,11 +32,12 @@ func _ready() -> void:
 		_show_versus()
 	_controls = HBoxContainer.new()
 	_controls.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	_controls.offset_left = -270
+	_controls.offset_left = -350
 	_controls.offset_top = -58
 	_controls.offset_right = -16
 	_controls.offset_bottom = -12
 	add_child(_controls)
+	_controls.add_child(SettingsPanel.button())
 	var fast: Button = Poster.button("Vitesse ×2", Callable())
 	fast.toggle_mode = true
 	fast.toggled.connect(func(on: bool) -> void:
@@ -80,6 +81,7 @@ func _skip() -> void:
 
 func _show_summary() -> void:
 	_controls.queue_free()
+	Sound.play({"won": "ceinture"}.get(outcome.title, "victoire") if outcome.won else "defaite")
 	_view.set_process(false)
 	var won: bool = outcome.won
 	var r: FightEngine.Result = outcome.result
@@ -159,6 +161,13 @@ func _stakes() -> Array[String]:
 		lines.append(("Un rival est né. Lui : « %s »" % outcome.reply) if outcome.new_rival
 			else "Toi %d, lui %d. Son commentaire : « %s »" % [s[0], s[1], outcome.reply])
 	return lines
+
+
+## Musique du combat ; le résumé la coupe pour laisser la place à la fanfare.
+func mood() -> String:
+	if not _view.is_processing() and _versus == null:
+		return ""
+	return "championnat" if outcome.offer.belt >= 0 else "combat"
 
 
 ## Zone illustrée, où l'impression est usée. Le résumé, lui, se lit au propre.

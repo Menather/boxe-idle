@@ -22,9 +22,13 @@ var _world: World
 var _warmup_left: int = 0
 var _coach: float = 0.0
 var _lineage: Array = []
+var _ear: Ear = Ear.new()
+var _settings: SettingsPanel
 
 
 func _ready() -> void:
+	add_to_group("main")
+	Sound.start(self)
 	_background = ColorRect.new()
 	_background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_background)
@@ -47,6 +51,8 @@ func _ready() -> void:
 func _show(next: Control) -> void:
 	if screen != null:
 		screen.queue_free()
+	if is_instance_valid(_settings):
+		_settings.queue_free()
 	screen = next
 	add_child(screen)
 	print("SCREEN ", next.get_script().get_global_name())
@@ -170,6 +176,27 @@ func retire() -> void:
 	_show(farewell)
 
 
+## Réglages du son, ouverts par un bouton « Son » ou par Échap.
+func toggle_settings() -> void:
+	if is_instance_valid(_settings) and not _settings.is_queued_for_deletion():
+		_settings.queue_free()
+		return
+	_settings = SettingsPanel.new()
+	_settings.colors = colors
+	add_child(_settings)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	if event.keycode == KEY_ESCAPE:
+		toggle_settings()
+	elif event.keycode == KEY_M:
+		Sound.node().set_muted(not Sound.node().muted)
+		if is_instance_valid(_settings):
+			_settings.refresh()
+
+
 func _remember_camp() -> void:
 	_speed = screen.speed
 	_tab = screen.tab
@@ -178,8 +205,10 @@ func _remember_camp() -> void:
 # --- Temps -------------------------------------------------------------------
 
 func _process(delta: float) -> void:
-	var area: Rect2 = screen.picture()
+	# Les réglages se lisent au propre, même par-dessus une affiche.
+	var area: Rect2 = Rect2() if is_instance_valid(_settings) else screen.picture()
 	_print.set_shader_parameter("picture", Vector4(area.position.x / size.x, area.position.y / size.y, area.end.x / size.x, area.end.y / size.y))
+	Sound.mood(Ear.mood_of(screen), Sound.data.fight.music_db if screen is FightScreen else 0.0)
 	if screen is CreateScreen:
 		_warm_up()
 		return
@@ -199,6 +228,7 @@ func _process(delta: float) -> void:
 		show_camp(_catch_up(gap))
 		return
 	career.live(delta * screen.speed)
+	_ear.follow(career)
 	if career.is_finished():
 		retire()
 
