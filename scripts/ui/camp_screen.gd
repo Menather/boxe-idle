@@ -5,7 +5,6 @@ extends Control
 signal fight_requested(offer: Dictionary)
 signal work_requested
 signal retire_requested
-signal palette_changed(tier: int)
 
 ## Hauteur du cartouche sous l'affiche.
 const CAPTION: float = 112.0
@@ -43,15 +42,6 @@ func _ready() -> void:
 	_build()
 	career.shift_ended.connect(_on_shift_ended)
 	career.title_expired.connect(func(of: String) -> void: announce("Ceinture %s perdue : pas défendue à temps" % of))
-
-
-## Reconstruit tout, après un changement de palette par exemple.
-func rebuild(palette: Poster) -> void:
-	colors = palette
-	for child in get_children():
-		child.queue_free()
-	_tab_buttons.clear()
-	_build()
 
 
 func _build() -> void:
@@ -212,10 +202,6 @@ func _process(delta: float) -> void:
 	_money.text = Poster.money(career.money)
 	_header.text = player.full_name() + (", champion %s" % career.world.belts[player.belt].of if player.belt >= 0 else "")
 	_speed.text = "Vitesse ×%d" % int(speed)
-	# L'entraînement enchaîne seul les stats : l'encre suit, sans déranger un autre onglet.
-	if tab == 0 and career.tier(career.training) != colors.tier:
-		palette_changed.emit(career.tier(career.training))
-		return
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
 	var improving: int = career.improving_stat()
@@ -376,5 +362,4 @@ func _stat_row(stat: int) -> HBoxContainer:
 
 
 func _after_choice() -> void:
-	palette_changed.emit(career.tier(career.training))
 	show_tab(0)

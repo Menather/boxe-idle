@@ -71,6 +71,12 @@ func test_donnees() -> void:
 	_check(missing == "", "la police d'affiche couvre tous les noms %s" % missing)
 
 
+func test_palette() -> void:
+	var colors: Poster = Poster.palette()
+	for color: Color in [colors.paper, colors.ink, colors.main, colors.second]:
+		_check(color.h < 0.17, "encre chaude, entre rouge et jaune : %s" % color.to_html(false))
+
+
 func test_formule_rapide() -> void:
 	# Les chances affichées doivent être celles du moteur détaillé.
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -244,7 +250,7 @@ func _view(a: float, b: float) -> FightView:
 		boxer.stats.fill(40)
 		view.fighters.append(boxer)
 		view.looks.append({"hair": 0, "face": 0, "shorts": 0, "color": i, "skin": i})
-	view.colors = Poster.palette(1)
+	view.colors = Poster.palette()
 	view.fame = [a, b]
 	view.result = FightEngine.simulate(view.fighters[0], view.fighters[1], 6, rng)
 	view.size = Vector2(1280, 720)

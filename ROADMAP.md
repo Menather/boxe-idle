@@ -38,7 +38,11 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Bourses liées à la popularité : travailler seul ne les fait plus monter
 - [x] Popularité visible, d'inconnu à star mondiale
 
-## Jalon 2 quater : des adversaires au niveau stable
+## Jalon 2 quater : une seule palette
+
+- [x] Jaune, orange et rouge partout, quel que soit l'entraînement
+
+## Jalon 2 quinquies : des adversaires au niveau stable
 
 - [x] Chaque boxeur garde son niveau toute sa carrière, dans une fourchette de 10 points par stat
 

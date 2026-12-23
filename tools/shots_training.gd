@@ -36,7 +36,7 @@ func _sheet(path: String, stat: String, tiers: Array, moments: int) -> void:
 		var view: TrainingView = TrainingView.new()
 		view.stat = stat
 		view.tier = tiers[i / maxi(1, moments)]
-		view.colors = Poster.palette(view.tier)
+		view.colors = Poster.palette()
 		view.look = {"hair": 1, "face": 0, "shorts": 1, "color": 0}
 		view.margin = 154
 		view.tempo = 1.0 if moments > 0 else 0.0

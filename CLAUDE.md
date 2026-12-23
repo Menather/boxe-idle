@@ -13,7 +13,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Toucher aux prix, aux bourses ou à la paie (`career.work`, `data/work.json`) impose de comparer les stratégies `farm`, `equilibre`, `risque` et `travail` : aucune ne doit dominer. La paie reste entre un combat facile et un combat à moins de 50 %. `expert` doit parfois être champion du monde en première carrière, `moyen presse` jamais.
 - Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
-- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
+- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`, les mêmes partout (`data/palette.json`) : jaune, orange, rouge et brun, jamais de couleur froide ni de palette par palier. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
 - Entraînements : une classe par stat dans `scripts/ui/training/`, outils et lieux partagés dans `scene.gd`. Enseignes et répliques dans `signs` de `data/equipment.json`.
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
