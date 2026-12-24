@@ -53,8 +53,10 @@ func _ready() -> void:
 			return Data.life.trophies.filter(func(d: Dictionary) -> bool: return d.id == t.id)[0].name)
 		var more: int = names.size() - TROPHIES_SHOWN
 		column.add_child(Poster.text(Lang.t("Dans la vitrine : %s%s.") % [", ".join(names.slice(-TROPHIES_SHOWN)), Lang.t(" et %d de plus") % more if more > 0 else ""], 18, true))
-	column.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [summary.prestige, Career.prestige_text(summary.prestige)], Phone.pick(30, 26), colors.main))
-	column.add_child(Poster.text(Lang.t("Il devient entraîneur. Son élève sera plus fort que lui à matériel égal, et tout ira plus vite (%s).") % Career.tempo_text(summary.prestige), 18, true))
+	column.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [summary.prestige, Career.bonus_text(Career.lineage_bonus(summary.lineage))], Phone.pick(30, 26), colors.main))
+	var merit: String = Career.merit_name(entry.merit, entry.places)
+	var gift: String = Lang.t("%s : il lègue %s à son élève.") % [merit, Career.bonus_text(entry.bonus)] if entry.bonus > 0.0 else Lang.t("%s : il ne lègue aucun bonus.") % merit
+	column.add_child(Poster.text("%s %s" % [gift, Lang.t("Il devient entraîneur, et tout ira plus vite (%s).") % Career.tempo_text(summary.prestige)], 18, true))
 	var next: Button = Poster.button(Lang.t("Former le suivant"), func() -> void: next_requested.emit(), true)
 	next.custom_minimum_size.y = 64
 	foot.add_child(next)

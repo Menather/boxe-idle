@@ -11,6 +11,8 @@ signal shift_ended(pay: float, promoted: bool)
 signal title_expired(of: String)
 
 const SAVE_VERSION: int = 2
+## Paliers d'une carrière : dans les premiers, puis champion, de son pays, de son continent, du monde.
+const MERIT_TOP: int = 6
 
 var world: World
 var player: Boxer
@@ -37,6 +39,8 @@ var titles_won: Dictionary = {"nation": 0, "continent": 0, "world": 0}
 var best_nation_rank: int = 9999
 var best_world_rank: int = 9999
 var peak_level: float = 0.0
+## Meilleur palier de la carrière, de 0 à MERIT_TOP, voir _merit_now().
+var best_merit: int = 0
 ## Points d'entraîneur hérités des boxeurs précédents, et leur palmarès.
 var coach_points: float = 0.0
 var lineage: Array = []
@@ -103,20 +107,24 @@ func prestige() -> int:
 	return lineage.size()
 
 
-## Part ajoutée à chaque stat après tant de retraites : 0.2 pour +20 %.
-static func prestige_bonus(count: int) -> float:
-	return count * float(Data.balance.career.heritage.stat_bonus_per_prestige)
+## Part ajoutée à chaque stat par une lignée : 0.2 pour +20 %. Chaque ancien lègue ce que
+## sa carrière a mérité ; ceux d'avant cette règle gardent le bonus entier.
+static func lineage_bonus(past: Array) -> float:
+	var total: float = 0.0
+	for entry: Dictionary in past:
+		total += entry.get("bonus", Data.balance.career.heritage.merit.record)
+	return total
 
 
-## Le bonus tel qu'il s'affiche : « +20 % ».
-static func prestige_text(count: int) -> String:
-	return "+" + Lang.percent(roundi(prestige_bonus(count) * 100.0))
+## Un bonus tel qu'il s'affiche : « +20 % ».
+static func bonus_text(bonus: float) -> String:
+	return "+" + Lang.percent(roundi(bonus * 100.0))
 
 
 ## Les stats du joueur contiennent déjà le bonus : départ, rythme et plafonds sont
 ## multipliés ensemble. Atteindre un plafond prend donc le même temps, et 100 se dépasse.
 func prestige_factor() -> float:
-	return 1.0 + prestige_bonus(prestige())
+	return 1.0 + lineage_bonus(lineage)
 
 
 ## Rythme de la lignée : entraînement, récupération et travail prennent moins de temps réel
@@ -224,9 +232,15 @@ func training_rate(stat: int) -> float:
 	return rate * (1.0 + minf(coach_points * _c.heritage.training_per_point, _c.heritage.training_max))
 
 
-## Plafond actuel : celui du matériel, moins l'usure de l'âge, plus le bonus de prestige.
+## Plafond actuel : celui du matériel, un peu mieux exploité avec un entraîneur
+## d'expérience, moins l'usure de l'âge, plus le bonus de prestige.
 func stat_cap(stat: int) -> float:
-	return maxf(1.0, gear_cap(gear[stat]) - age_loss(stat)) * prestige_factor()
+	return maxf(1.0, gear_cap(gear[stat]) + coaching() - age_loss(stat)) * prestige_factor()
+
+
+## Points de plafond dus à l'expérience de l'entraîneur, 0 pour un premier boxeur.
+func coaching() -> float:
+	return minf(coach_points * _c.heritage.cap_per_point, _c.heritage.cap_max)
 
 
 func age_loss(stat: int) -> float:
@@ -777,6 +791,9 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	_follow_rivals()
 	world.refresh()
 	_note_progress()
+	# Un palier se gagne sur le ring : ni en travaillant, ni à la kermesse.
+	if won and not offer.fair:
+		best_merit = maxi(best_merit, _merit_now())
 	var after: int = world.rank_nation(player)
 	var world_after: int = world.rank_world(player)
 	var purse: float = offer.purse if won else offer.purse_loss
@@ -864,6 +881,92 @@ func _end_shift() -> void:
 	Life.step(self, {"work": 1})
 
 
+# --- Mérite ------------------------------------------------------------------
+
+## Dernière place du pays qui compte pour le premier palier : dans un petit pays, être
+## dixième sur douze ne demande aucun combat.
+func nation_places() -> int:
+	var m: Dictionary = _c.heritage.merit
+	return mini(int(m.places), int(world.nation_ranking[player.country].size() * m.nation_share))
+
+
+## Palier que vaut la carrière à cet instant. Les places se comptent parmi ceux qui se
+## disputent la ceinture, comme pour y prétendre.
+func _merit_now() -> int:
+	if titles_won.world > 0:
+		return 6
+	var belts: PackedInt32Array = world.belts_for(player)
+	var places: int = int(_c.heritage.merit.places)
+	if world.title_rank(player, belts[2]) <= places:
+		return 5
+	if titles_won.continent > 0:
+		return 4
+	if world.title_rank(player, belts[1]) <= places:
+		return 3
+	if titles_won.nation > 0:
+		return 2
+	return int(world.title_rank(player, belts[0]) <= nation_places())
+
+
+## Palier d'un ancien. Avant les paliers, seuls ses titres et ses meilleurs rangs sont connus.
+static func merit_of(entry: Dictionary) -> int:
+	if entry.has("merit"):
+		return entry.merit
+	var places: int = int(Data.balance.career.heritage.merit.places)
+	if entry.titles.world > 0:
+		return 6
+	if entry.best_world <= places:
+		return 5
+	if entry.titles.continent > 0:
+		return 4
+	if entry.titles.nation > 0:
+		return 2
+	return int(entry.best_nation <= places)
+
+
+## Meilleur palier des anciens de la lignée, 0 si aucun.
+func family_merit() -> int:
+	return lineage.reduce(func(best: int, entry: Dictionary) -> int: return maxi(best, merit_of(entry)), 0)
+
+
+## Ce que l'élève gagnerait si la carrière s'arrêtait là, demandé par le directeur créatif :
+## battre le record de la lignée paie plein, l'égaler moitié, le reste rien. Au sommet, il
+## n'y a plus rien à battre : l'égaler paie plein.
+func merit_bonus() -> float:
+	var record: int = family_merit()
+	if best_merit == 0 or best_merit < record:
+		return 0.0
+	return _c.heritage.merit.record if best_merit > record or best_merit == MERIT_TOP else _c.heritage.merit.equal
+
+
+## places : la dernière place qui comptait dans son pays, voir nation_places().
+static func merit_name(merit: int, places: int) -> String:
+	var top: int = int(Data.balance.career.heritage.merit.places)
+	match merit:
+		1: return Lang.t("Top %d du pays") % places
+		2: return Lang.t("Champion du pays")
+		3: return Lang.t("Top %d du continent") % top
+		4: return Lang.t("Champion du continent")
+		5: return Lang.t("Top %d mondial") % top
+		6: return Lang.t("Champion du monde")
+	return Lang.t("Aucun palier")
+
+
+## Ce qu'il reste à faire pour léguer davantage.
+func merit_hint() -> String:
+	var m: Dictionary = _c.heritage.merit
+	var record: int = family_merit()
+	var full: String = bonus_text(m.record)
+	if merit_bonus() == m.record:
+		return Lang.t("%s : ton élève aura %s partout, le maximum.") % [merit_name(best_merit, nation_places()), full]
+	if best_merit == record:
+		return Lang.t("Encore un palier pour léguer %s : %s.") % [full, merit_name(record + 1, nation_places())]
+	var best: String = merit_name(record, nation_places())
+	if record == MERIT_TOP:
+		return Lang.t("Record de la lignée : %s. L'égaler lègue %s.") % [best, full]
+	return Lang.t("Record de la lignée : %s. L'égaler lègue %s, le battre %s.") % [best, bonus_text(m.equal), full]
+
+
 # --- Fin de carrière ---------------------------------------------------------
 
 func heritage_points() -> float:
@@ -882,10 +985,12 @@ func retire() -> Dictionary:
 		"nemesis": nemesis().duplicate(), "look": look, "country": player.country, "style": player.style,
 		"wins": player.wins, "losses": player.losses, "kos": player.kos, "shifts": shifts,
 		"from": player.birth_week + int(_time.start_age * _time.weeks_per_year), "to": world.week,
-		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self)}
+		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self),
+		"merit": best_merit, "bonus": merit_bonus(), "places": nation_places()}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
-	var gained: float = heritage_points()
+	# Une carrière qui ne mérite rien ne lègue rien, ni bonus ni expérience d'entraîneur.
+	var gained: float = heritage_points() if entry.bonus > 0.0 else 0.0
 	world.retire(player)
 	world.refresh()
 	return {"entry": entry, "gained": gained, "coach": coach_points + gained, "lineage": past, "prestige": past.size(), "auto": auto}
@@ -897,7 +1002,7 @@ func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "world": world.to_dict(), "look": look, "money": money, "gear": gear,
 		"training": training, "held": held, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
-		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
+		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival}
 
@@ -971,6 +1076,8 @@ static func from_dict(d: Dictionary) -> Career:
 	career.cards = d.get("cards", [])
 	career.journal = d.get("journal", [])
 	career.trophies = d.get("trophies", [])
+	# Avant les paliers : les titres et les meilleurs rangs, pour qui a déjà gagné un combat.
+	career.best_merit = d.get("merit", merit_of({"titles": d.titles, "best_nation": d.best_nation, "best_world": d.best_world}) if career.player.wins > 0 else 0)
 	career.steps = d.get("steps", 0)
 	career.arrival = d.get("arrival", false)
 	career.auto = AutoMode.from_dict(d.get("auto", {}))
