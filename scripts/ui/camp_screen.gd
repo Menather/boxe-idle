@@ -9,6 +9,10 @@ signal retire_requested
 ## Hauteur du cartouche sous l'affiche.
 const CAPTION: float = 112.0
 const TROPHIES: int = 4
+## Largeur pour laquelle les affiches d'entraînement sont dessinées.
+const POSTER_WIDTH: float = 716.0
+## Hauteur qu'il leur faut pour montrer le boxeur de la tête aux pieds.
+const POSTER_HEIGHT: float = 470.0
 const TABS: Array[String] = ["Camp", "Combats", "Classement", "Actus", "Trophées"]
 
 var career: Career
@@ -41,6 +45,11 @@ var _throttle: float = 0.0
 var _room: TrophyRoom
 var _card: EventCard
 var _auto: AutoButton
+var _plate: PanelContainer
+var _phone_bar: Control
+## Place des listes sur téléphone, où acheter ou travailler reconstruit tout l'onglet.
+var _places: Dictionary = {}
+var _side: VBoxContainer
 var _auto_gear: GearButton
 var _recovering_lines: Array = Data._load("phrases").recovering
 
@@ -53,6 +62,9 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	if Phone.on:
+		_build_phone()
+		return
 	var bar: ColorRect = ColorRect.new()
 	bar.color = colors.ink
 	bar.anchor_right = 1.0
@@ -64,37 +76,20 @@ func _build() -> void:
 	line.offset_right = -14
 	line.add_theme_constant_override("separation", 18)
 	bar.add_child(line)
-	_header = Poster.title(career.player.full_name(), 34, colors.paper)
-	_header.size_flags_horizontal = SIZE_EXPAND_FILL
-	_header.clip_text = true
+	_make_header_labels()
 	line.add_child(_header)
 	if career.prestige() > 0:
 		line.add_child(Poster.title(Lang.t("Prestige %d : %s") % [career.prestige(), Career.prestige_text(career.prestige())], 24, colors.second))
-	_date = Poster.title("", 24, colors.paper)
 	line.add_child(_date)
-	_money = Poster.title("", 30, colors.second)
 	line.add_child(_money)
-	_speed = Poster.button("", _cycle_speed)
-	_speed.custom_minimum_size = Vector2(150, 0)
-	_speed.size_flags_vertical = SIZE_SHRINK_CENTER
-	_speed.tooltip_text = Lang.t("Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant.")
-	line.add_child(_speed)
-	var gift: Button = Poster.button("+%s" % career.cash(Data.balance.test.money), career.add_test_money)
-	gift.size_flags_vertical = SIZE_SHRINK_CENTER
-	gift.tooltip_text = Lang.t("De l'argent tombé du ciel, pour les tests.")
-	line.add_child(gift)
+	_add_tools(line)
 	line.add_child(SettingsPanel.button())
-	for tool: Button in [_speed, gift]:
-		tool.visible = Data.workshop
 
-	_view = TrainingView.new()
-	_view.colors = colors
-	_view.look = career.look
+	_make_view()
 	_view.anchor_right = 0.56
 	_view.anchor_bottom = 1.0
 	_view.offset_top = 66
 	_view.margin = CAPTION + 42
-	add_child(_view)
 	for place: Rect2 in [Rect2(0, 0, 1, 0), Rect2(0.56, 0, 0, 1)]:
 		var rule: ColorRect = ColorRect.new()
 		rule.color = colors.main if place.size.x > 0 else colors.ink
@@ -105,43 +100,13 @@ func _build() -> void:
 		rule.offset_bottom = 67 if place.size.x > 0 else 0
 		rule.offset_right = 0 if place.size.x > 0 else 6
 		add_child(rule)
-	var plate: PanelContainer = PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", Poster.box(colors.ink, colors.ink, 0, 18))
-	plate.anchor_top = 1.0
-	plate.anchor_right = 0.56
-	plate.anchor_bottom = 1.0
-	plate.offset_top = -CAPTION
-	add_child(plate)
-	var caption: VBoxContainer = VBoxContainer.new()
-	caption.add_theme_constant_override("separation", 0)
-	plate.add_child(caption)
-	_caption = Poster.title("", 28, colors.second)
-	_caption_text = Poster.text("", 16)
-	_status = Poster.text("", 16)
-	for l: Label in [_caption_text, _status]:
-		l.add_theme_color_override("font_color", colors.paper)
-	_recovery_bar = ProgressBar.new()
-	_recovery_bar.show_percentage = false
-	_recovery_bar.custom_minimum_size.y = 12
-	var top: HBoxContainer = HBoxContainer.new()
-	top.add_theme_constant_override("separation", 8)
-	caption.add_child(top)
-	var words: VBoxContainer = VBoxContainer.new()
-	words.size_flags_horizontal = SIZE_EXPAND_FILL
-	words.add_theme_constant_override("separation", 0)
-	top.add_child(words)
-	for l: Label in [_caption, _caption_text]:
-		l.clip_text = true
-		words.add_child(l)
-	_build_auto(top)
-	caption.add_child(_status)
-	caption.add_child(_recovery_bar)
-	_notice = Poster.title(notice, 20, colors.paper)
-	_notice.add_theme_stylebox_override("normal", Poster.box(colors.main, colors.ink, 3))
+	_make_plate()
+	_plate.anchor_top = 1.0
+	_plate.anchor_right = 0.56
+	_plate.anchor_bottom = 1.0
+	_plate.offset_top = -CAPTION
+	_make_notice()
 	_notice.position = Vector2(36, 100)
-	_notice.z_index = 1
-	add_child(_notice)
-	announce(notice)
 
 	var side: VBoxContainer = VBoxContainer.new()
 	side.anchor_left = 0.56
@@ -153,8 +118,98 @@ func _build() -> void:
 	side.offset_bottom = -16
 	side.add_theme_constant_override("separation", 12)
 	add_child(side)
+	side.add_child(_make_tabs())
+	side.add_child(_make_body())
+	show_tab(tab)
+
+
+func _make_header_labels() -> void:
+	_header = Poster.title(career.player.full_name(), Phone.pick(34, 28, 24), colors.paper)
+	_header.size_flags_horizontal = SIZE_EXPAND_FILL
+	_header.clip_text = true
+	_date = Poster.title("", Phone.pick(24, 20), colors.paper)
+	_money = Poster.title("", Phone.pick(30, 28, 26), colors.second)
+
+
+## Vitesse et argent, dans l'atelier seulement.
+func _add_tools(line: Container) -> void:
+	_speed = Poster.button("", _cycle_speed)
+	_speed.custom_minimum_size = Vector2(150, 0)
+	_speed.size_flags_vertical = SIZE_SHRINK_CENTER
+	_speed.tooltip_text = Lang.t("Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant.")
+	line.add_child(_speed)
+	var gift: Button = Poster.button("+%s" % career.cash(Data.balance.test.money), career.add_test_money)
+	gift.size_flags_vertical = SIZE_SHRINK_CENTER
+	gift.tooltip_text = Lang.t("De l'argent tombé du ciel, pour les tests.")
+	line.add_child(gift)
+	for tool: Button in [_speed, gift]:
+		tool.visible = Data.workshop
+
+
+func _make_view() -> void:
+	_view = TrainingView.new()
+	_view.colors = colors
+	_view.look = career.look
+	add_child(_view)
+
+
+## Le cartouche : ce que fait le boxeur, où il en est, et les combats auto.
+func _make_plate() -> void:
+	_plate = PanelContainer.new()
+	_plate.add_theme_stylebox_override("panel", Poster.box(colors.ink, colors.ink, 0, Phone.pick(18, 12)))
+	add_child(_plate)
+	var caption: VBoxContainer = VBoxContainer.new()
+	caption.add_theme_constant_override("separation", Phone.pick(0, 5))
+	_plate.add_child(caption)
+	_caption = Poster.title("", Phone.pick(28, 25, 22), colors.second)
+	_caption_text = Poster.text("", 16)
+	_status = Poster.text("", 16)
+	for l: Label in [_caption_text, _status]:
+		l.add_theme_color_override("font_color", colors.paper)
+	_recovery_bar = ProgressBar.new()
+	_recovery_bar.show_percentage = false
+	_recovery_bar.custom_minimum_size.y = 12
+	var top: HBoxContainer = HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	var words: VBoxContainer = VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	for l: Label in [_caption, _caption_text]:
+		l.clip_text = true
+		words.add_child(l)
+	if Phone.on:
+		# Trop étroit pour tout mettre de front ; deux lignes réservées, pour que rien ne saute.
+		_caption_text.visible = false
+		_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_status.custom_minimum_size.y = 46
+		_status.max_lines_visible = 2
+		_status.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption.add_child(words)
+		caption.add_child(_status)
+		caption.add_child(_recovery_bar)
+		caption.add_child(top)
+		_build_auto(top)
+		_auto.size_flags_horizontal = SIZE_EXPAND_FILL
+		_auto.custom_minimum_size.y = 50
+		_auto_gear.custom_minimum_size = Vector2(60, 50)
+		return
+	caption.add_child(top)
+	top.add_child(words)
+	_build_auto(top)
+	caption.add_child(_status)
+	caption.add_child(_recovery_bar)
+
+
+func _make_notice() -> void:
+	_notice = Poster.title(notice, 20, colors.paper)
+	_notice.add_theme_stylebox_override("normal", Poster.box(colors.main, colors.ink, 3))
+	_notice.z_index = 1
+	add_child(_notice)
+	announce(notice)
+
+
+func _make_tabs() -> HBoxContainer:
 	var tabs: HBoxContainer = HBoxContainer.new()
-	side.add_child(tabs)
 	var group: ButtonGroup = ButtonGroup.new()
 	for i in TABS.size():
 		var b: Button = Poster.button(Lang.t(TABS[i]), show_tab.bind(i))
@@ -165,11 +220,123 @@ func _build() -> void:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		tabs.add_child(b)
 		_tab_buttons.append(b)
+	return tabs
+
+
+func _make_body() -> VBoxContainer:
 	_body = VBoxContainer.new()
 	_body.size_flags_vertical = SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 10)
-	side.add_child(_body)
+	return _body
+
+
+# --- Téléphone ---------------------------------------------------------------
+
+## Debout : affiche et cartouche au-dessus du camp seulement, onglets sous le pouce.
+## Couché : comme sur PC, affiche à gauche et onglets à droite.
+func _build_phone() -> void:
+	_phone_bar = PanelContainer.new()
+	_phone_bar.add_theme_stylebox_override("panel", Poster.box(colors.ink, colors.ink, 0, 12))
+	add_child(_phone_bar)
+	var rows: VBoxContainer = VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 2)
+	_phone_bar.add_child(rows)
+	_make_header_labels()
+	var first: HBoxContainer = HBoxContainer.new()
+	var second: HBoxContainer = HBoxContainer.new() if Phone.tall else first
+	for line: HBoxContainer in ([first, second] if Phone.tall else [first]):
+		line.add_theme_constant_override("separation", 12)
+		rows.add_child(line)
+	first.add_child(_header)
+	if Phone.tall:
+		first.add_child(_money)
+		_date.size_flags_horizontal = SIZE_EXPAND_FILL
+		second.add_child(_date)
+	else:
+		first.add_child(_date)
+		first.add_child(_money)
+	_add_tools(second)
+	for tool: Button in [_speed, second.get_child(-1)]:
+		tool.custom_minimum_size.x = 0
+		tool.add_theme_font_size_override("font_size", 16)
+	second.add_child(SettingsPanel.button())
+	_make_view()
+	_view.margin = 56.0
+	_make_plate()
+	_make_notice()
+	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_side = VBoxContainer.new()
+	_side.add_theme_constant_override("separation", 8)
+	add_child(_side)
+	var tabs: HBoxContainer = _make_tabs()
+	tabs.add_theme_constant_override("separation", 0)
+	if not Phone.tall:
+		_side.add_child(tabs)
+	_side.add_child(_make_body())
+	if Phone.tall:
+		_side.add_child(tabs)
+	for b: Button in _tab_buttons:
+		b.add_theme_font_size_override("font_size", 19)
+		b.clip_text = true
+		b.custom_minimum_size.y = Phone.pick(0, 58, 48)
+		for state: String in ["normal", "hover", "pressed"]:
+			var style: StyleBoxFlat = b.get_theme_stylebox(state).duplicate()
+			style.content_margin_left = 2
+			style.content_margin_right = 2
+			b.add_theme_stylebox_override(state, style)
+	resized.connect(_place_phone)
+	_phone_bar.minimum_size_changed.connect(_place_phone)
+	_plate.minimum_size_changed.connect(_place_phone)
 	show_tab(tab)
+
+
+func _place_phone() -> void:
+	if size.x <= 0.0:
+		return
+	var top: float = _phone_bar.get_combined_minimum_size().y
+	var caption: float = _plate.get_combined_minimum_size().y
+	_phone_bar.position = Vector2.ZERO
+	_phone_bar.size = Vector2(size.x, top)
+	_notice.position = Vector2(10, top + 8)
+	var art: Rect2
+	if Phone.tall:
+		var trophies: bool = tab == TROPHIES
+		art = Rect2(0, top, size.x, clampf(size.y * (0.34 if trophies else 0.29), 190.0, 340.0))
+		_plate.position = Vector2(0, art.end.y)
+		_plate.size = Vector2(size.x, caption)
+		var from: float = top if tab != 0 else _plate.position.y + caption
+		if trophies:
+			from = art.end.y
+		elif tab != 0 and _notice.visible:
+			# Rien à cacher sous l'annonce : la liste lui fait de la place.
+			from = _notice.position.y + _notice.size.y
+		_side.position = Vector2(12, from + 8)
+	else:
+		var wide: float = roundf(size.x * 0.42)
+		art = Rect2(0, top, wide, size.y - top - caption)
+		_plate.position = Vector2(0, art.end.y)
+		_plate.size = Vector2(wide, caption)
+		_side.position = Vector2(wide + 12, top + 6)
+	_side.size = Vector2(size.x - _side.position.x - 12, size.y - _side.position.y - 6)
+	for drawing: Control in [_view, _room]:
+		if drawing != null:
+			Phone.shrink(drawing, art, POSTER_WIDTH, POSTER_HEIGHT if drawing == _view else 0.0)
+	_view.visible = tab == 0 or (not Phone.tall and tab != TROPHIES)
+	_plate.visible = tab == 0 or not Phone.tall
+	if _card != null:
+		_place_card()
+
+
+## Debout, une carte attend qu'on revienne au camp : ailleurs, elle cacherait la liste.
+func _place_card() -> void:
+	_card.visible = _view.visible
+	var wide: float = (size.x if Phone.tall else _side.position.x - 12.0) - 16.0
+	_card.anchor_top = 0.0
+	_card.anchor_right = 0.0
+	_card.anchor_bottom = 0.0
+	_card.grow_vertical = GROW_DIRECTION_END
+	_card.size = Vector2(wide, 0)
+	_card.position = Vector2(8, maxf(_phone_bar.size.y + 6.0, _plate.position.y + _plate.size.y - _card.get_combined_minimum_size().y - 8.0))
 
 
 ## Lancer ou mettre en pause les combats auto, et leurs réglages.
@@ -202,6 +369,10 @@ func announce(message: String) -> void:
 	notice = message
 	_notice.text = message
 	_notice.reset_size()
+	if Phone.on:
+		_notice.size = Vector2(size.x - 20.0, 0) if Phone.tall else Vector2(size.x * 0.42 - 20.0, 0)
+		if _side != null:
+			_place_phone()
 	_notice.visible = message != ""
 	if message != "":
 		get_tree().create_timer(8.0).timeout.connect(func() -> void:
@@ -218,6 +389,13 @@ func picture() -> Rect2:
 	if not is_instance_valid(_view):
 		return Rect2()
 	# Une carte se lit : l'usure s'arrête au-dessus d'elle.
+	if Phone.on:
+		if not _view.visible:
+			return Rect2()
+		var art: Rect2 = Rect2(_view.position, _view.size * _view.scale)
+		if _card != null and _card.visible:
+			art.size.y = clampf(_card.position.y - art.position.y, 0.0, art.size.y)
+		return art
 	var bottom: float = _card.position.y if _card != null and _card.visible else _view.position.y + _view.size.y - CAPTION
 	return Rect2(_view.position, Vector2(_view.size.x, bottom - _view.position.y))
 
@@ -232,12 +410,15 @@ func show_tab(index: int) -> void:
 	_live.clear()
 	_seen = _signature()
 	_show_room(tab == TROPHIES)
+	if Phone.on:
+		_place_phone()
 	match tab:
 		0: _build_camp()
 		1:
 			var fights: FightsTab = FightsTab.create(career, colors)
 			fights.fight_requested.connect(func(offer: Dictionary) -> void: fight_requested.emit(offer))
 			fights.work_requested.connect(func() -> void: work_requested.emit())
+			fights.places = _places
 			_body.add_child(fights)
 		2: _body.add_child(RankingTab.create(career, colors, _ranking_view))
 		3: _body.add_child(NewsTab.create(career, colors, _news_view))
@@ -254,6 +435,11 @@ func _show_room(on: bool) -> void:
 		_card.visible = not on
 	if on:
 		_room = TrophyRoom.create(career, colors)
+		if Phone.on:
+			_room.margin = 0.0
+			add_child(_room)
+			move_child(_room, _view.get_index() + 1)
+			return
 		_room.anchor_right = _view.anchor_right
 		_room.anchor_bottom = _view.anchor_bottom
 		_room.offset_top = _view.offset_top
@@ -264,7 +450,7 @@ func _show_room(on: bool) -> void:
 
 ## Pose la prochaine carte sur le bas de l'affiche, si aucune n'est déjà là.
 func _deal_card() -> void:
-	if career.cards.is_empty() or _card != null or tab == TROPHIES:
+	if career.cards.is_empty() or _card != null or tab == TROPHIES or (Phone.tall and tab != 0):
 		return
 	_card = EventCard.create(colors, career.cards[0], career.cards.size() - 1)
 	_card.anchor_top = 1.0
@@ -282,6 +468,9 @@ func _deal_card() -> void:
 		career.cards.clear()
 		_clear_card())
 	add_child(_card)
+	if Phone.on:
+		_card.minimum_size_changed.connect(_place_card)
+		_place_card()
 	Sound.play("trophee" if career.cards[0].trophy else "evenement")
 
 
@@ -345,6 +534,8 @@ func _process(delta: float) -> void:
 		_caption.text = Lang.t("La salle des trophées")
 		_caption_text.text = Lang.t("Vitrine d'occasion. Le verre a déjà encaissé un crochet.") if won > 0 else Lang.t("Pour l'instant, on y range surtout la poussière.")
 	_deal_card()
+	if Phone.tall:
+		_tab_buttons[0].text = Lang.t("Camp") if career.cards.is_empty() or tab == 0 else Lang.t("Camp (%d)") % career.cards.size()
 	_throttle -= delta
 	if _throttle <= 0.0:
 		_throttle = 0.4
@@ -363,10 +554,17 @@ func _cycle_speed() -> void:
 
 func _build_camp() -> void:
 	_body.add_theme_constant_override("separation", 6)
+	var list: VBoxContainer = _body
+	if Phone.on:
+		var parts: Array = Phone.list(6)
+		_body.add_child(parts[0])
+		list = parts[1]
+		Phone.keep_scroll(parts[0], _places, "camp")
 	for stat in Boxer.STAT_COUNT:
-		_body.add_child(_stat_row(stat))
-	var foot: HBoxContainer = HBoxContainer.new()
-	_body.add_child(foot)
+		list.add_child(_stat_row(stat))
+	var foot: BoxContainer = BoxContainer.new()
+	foot.vertical = Phone.on
+	list.add_child(foot)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
 	panel.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -375,9 +573,12 @@ func _build_camp() -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(label)
 	_live.append(func() -> void: label.text = _goal_text())
-	_body.add_child(Poster.text(Lang.t("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre."), 14, true))
+	list.add_child(Poster.text(Lang.t("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre."), 14, true))
 	if career.can_retire():
 		foot.add_child(Poster.button(Lang.t("Raccrocher les gants\nLe suivant : %s partout") % Career.prestige_text(career.prestige() + 1), func() -> void: retire_requested.emit()))
+		# La liste est plus longue que l'écran : la retraite passe devant.
+		if Phone.on:
+			list.move_child(foot, 0)
 
 
 func _goal_text() -> String:
@@ -399,7 +600,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 	var train: Button = Poster.button("", func() -> void:
 		career.train(stat)
 		_after_choice())
-	train.custom_minimum_size = Vector2(0, 74)
+	train.custom_minimum_size = Vector2(0, Phone.pick(74, 70))
 	train.size_flags_horizontal = SIZE_EXPAND_FILL
 	train.tooltip_text = career.gear_name(stat)
 	train.disabled = active
@@ -419,13 +620,13 @@ func _stat_row(stat: int) -> HBoxContainer:
 	var top: HBoxContainer = HBoxContainer.new()
 	top.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_child(top)
-	var name_: Label = Poster.title(Data.stat_labels[stat], 27)
+	var name_: Label = Poster.title(Data.stat_labels[stat], Phone.pick(27, 22))
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	name_.clip_text = true
 	top.add_child(name_)
-	var value: Label = Poster.title("", 27, colors.main)
+	var value: Label = Poster.title("", Phone.pick(27, 22), colors.main)
 	top.add_child(value)
-	var cap: Label = Poster.title("/ %s" % Lang.decimal(("%.1f" % career.stat_cap(stat)).trim_suffix(".0")), 20)
+	var cap: Label = Poster.title("/ %s" % Lang.decimal(("%.1f" % career.stat_cap(stat)).trim_suffix(".0")), Phone.pick(20, 17))
 	cap.size_flags_vertical = SIZE_SHRINK_END
 	top.add_child(cap)
 	var gauge: ProgressBar = ProgressBar.new()
@@ -450,7 +651,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 		if career.buy(stat):
 			career.train(stat)
 			_after_choice())
-	buy.custom_minimum_size = Vector2(238, 74)
+	buy.custom_minimum_size = Phone.pick(Vector2(238, 74), Vector2(186, 70))
 	row.add_child(buy)
 	if cost < 0.0:
 		buy.text = Lang.t("Rien de mieux n'existe")

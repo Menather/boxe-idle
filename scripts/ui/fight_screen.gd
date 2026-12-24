@@ -14,6 +14,8 @@ var auto_close: float = 0.0
 var _view: FightView
 var _versus: VersusCard
 var _controls: HBoxContainer
+var _summary: Control
+var _countdown: Tween
 
 
 func _ready() -> void:
@@ -34,10 +36,6 @@ func _ready() -> void:
 		_show_versus()
 	_controls = HBoxContainer.new()
 	_controls.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
-	_controls.offset_left = -350
-	_controls.offset_top = -58
-	_controls.offset_right = -16
-	_controls.offset_bottom = -12
 	add_child(_controls)
 	_controls.add_child(SettingsPanel.button())
 	var fast: Button = Poster.button(Lang.t("Vitesse ×2"), Callable())
@@ -51,6 +49,34 @@ func _ready() -> void:
 	var skip: Button = Poster.button(Lang.t("Passer"), _skip)
 	skip.size_flags_horizontal = SIZE_EXPAND_FILL
 	_controls.add_child(skip)
+	resized.connect(adapt)
+	adapt()
+
+
+## Sur téléphone, la salle et le face-à-face sont réduits. Le combat continue si l'écran tourne.
+func adapt() -> void:
+	if _summary != null:
+		if _summary.get_meta("page") != [Phone.on, Phone.tall]:
+			_build_summary()
+		return
+	_controls.offset_left = Phone.pick(-350, 12.0 - size.x, -370)
+	_controls.offset_top = Phone.pick(-58, -62, -60)
+	_controls.offset_right = Phone.pick(-16, -12)
+	_controls.offset_bottom = Phone.pick(-12, -8)
+	for drawing: Control in [_view, _versus]:
+		if drawing == null:
+			continue
+		if not Phone.on:
+			drawing.scale = Vector2.ONE
+			drawing.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+			continue
+		drawing.set_anchors_preset(PRESET_TOP_LEFT)
+		var area: Rect2 = Rect2(Vector2.ZERO, size - Vector2(0, 66.0 if Phone.tall else 0.0))
+		Phone.shrink(drawing, area, Phone.pick(0, 600.0 if drawing == _view else size.x, size.x * 640.0 / size.y))
+	_view.reserve = 374.0 if not Phone.on else 385.0 / _view.scale.x
+	if _versus != null:
+		_versus.reserve = _view.reserve if Phone.on and not Phone.tall else 0.0
+	_view.queue_redraw()
 
 
 ## Titre ou rival : l'affiche du face-à-face d'abord, le combat ensuite.
@@ -73,6 +99,12 @@ func _show_versus() -> void:
 	add_child(_versus)
 
 
+## La zone illustrée d'un dessin peut-être réduit.
+func _area(drawing: Control) -> Rect2:
+	var area: Rect2 = drawing.picture()
+	return Rect2(area.position * drawing.scale, area.size * drawing.scale)
+
+
 ## Passe l'affiche si elle est là, sinon le combat.
 func _skip() -> void:
 	if _versus != null:
@@ -85,32 +117,54 @@ func _show_summary() -> void:
 	_controls.queue_free()
 	Sound.play({"won": "ceinture"}.get(outcome.title, "victoire") if outcome.won else "defaite")
 	_view.set_process(false)
+	_build_summary()
+
+
+func _build_summary() -> void:
+	if _summary != null:
+		_summary.queue_free()
+	_summary = Control.new()
+	_summary.set_meta("page", [Phone.on, Phone.tall])
+	_summary.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_summary)
 	var won: bool = outcome.won
 	var r: FightEngine.Result = outcome.result
 	var veil: ColorRect = ColorRect.new()
 	veil.color = Color(colors.ink, 0.72)
 	veil.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(veil)
+	_summary.add_child(veil)
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(center)
+	_summary.add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size.x = 860
-	panel.add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.ink, 6, 26))
-	center.add_child(panel)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 26)
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.ink, 6, Phone.pick(26, 14)))
+	if Phone.on:
+		panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 8)
+		panel.custom_minimum_size.x = 0
+		_summary.add_child(panel)
+	else:
+		center.add_child(panel)
+	var row: BoxContainer = BoxContainer.new()
+	row.vertical = Phone.tall
+	row.add_theme_constant_override("separation", Phone.pick(26, 12))
 	panel.add_child(row)
 	var picture: Portrait = Portrait.create(colors, _view.battered(0), true)
 	picture.pose_name = "win" if won else "tired"
 	if outcome.title in ["won", "kept"]:
 		picture.celebrate(career.world.belts[outcome.offer.belt].scope, Data.countries[career.player.country].id)
-	picture.custom_minimum_size = Vector2(270, 430)
+	picture.custom_minimum_size = Phone.pick(Vector2(270, 430), Vector2(0, size.y * 0.27), Vector2(210, 0))
 	row.add_child(picture)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 9)
-	row.add_child(column)
+	var foot: VBoxContainer = column
+	if Phone.on:
+		foot.size_flags_vertical = SIZE_EXPAND_FILL
+		var parts: Array = Phone.list(9)
+		foot.add_child(parts[0])
+		column = parts[1]
+	row.add_child(foot)
 	column.add_child(_verdict())
 	var how: String = {"ko": Lang.t("par K.-O. au round %d") % r.last_round, "tko": Lang.t("par arrêt de l'arbitre au round %d") % r.last_round, "points": Lang.t("aux points")}[r.method]
 	column.add_child(Poster.text((Lang.t("Contre %s, %s.") if not won else Lang.t("Face à %s, %s.")) % [outcome.offer.boxer.full_name(), how], 18, true))
@@ -139,11 +193,13 @@ func _show_summary() -> void:
 	column.add_child(Poster.text(Lang.t("Récupération : %s. Tu as %d ans.") % [Poster.duration(career.recovery), int(career.age())], 17, true))
 	var back: Button = Poster.button(Lang.t("Retour aux affiches"), func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
-	column.add_child(back)
+	foot.add_child(back)
 	if auto_close > 0.0:
-		var countdown: Tween = create_tween()
-		countdown.tween_method(func(left: float) -> void: back.text = Lang.t("Retour aux affiches (%d)") % ceili(left), auto_close, 0.0, auto_close)
-		countdown.tween_callback(closed.emit)
+		if _countdown != null:
+			_countdown.kill()
+		_countdown = create_tween()
+		_countdown.tween_method(func(left: float) -> void: back.text = Lang.t("Retour aux affiches (%d)") % ceili(left), auto_close, 0.0, auto_close)
+		_countdown.tween_callback(closed.emit)
 
 
 ## Le mot de la fin, à la taille qui tient dans la colonne.
@@ -153,8 +209,9 @@ func _verdict() -> Label:
 		var of: String = career.world.belts[outcome.offer.belt].of
 		words = {"won": Lang.t("Champion %s !"), "kept": Lang.t("Toujours champion %s !"), "lost": Lang.t("Titre %s perdu"), "missed": Lang.t("Le titre %s attendra")}[outcome.title] % of
 		words = Lang.cap(words)
-	var fit: int = 76
-	while fit > 30 and Poster.FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > 505:
+	var fit: int = Phone.pick(76, 60)
+	var room: float = Phone.pick(505.0, size.x - 70.0, size.x - 300.0)
+	while fit > 24 and Poster.FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > room:
 		fit -= 2
 	return Poster.title(words, fit, colors.main)
 
@@ -196,5 +253,5 @@ func mood() -> String:
 ## Zone illustrée, où l'impression est usée. Le résumé, lui, se lit au propre.
 func picture() -> Rect2:
 	if _versus != null:
-		return _versus.picture()
-	return _view.picture() if _view.is_processing() else Rect2()
+		return _area(_versus)
+	return _area(_view) if _view.is_processing() else Rect2()

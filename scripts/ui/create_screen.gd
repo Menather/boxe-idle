@@ -30,41 +30,54 @@ var _flag: Control
 ## Vrai quand le joueur a tapé son nom : changer de pays n'y touche plus.
 var _own_name: bool = false
 var _start: Button
+## Bouton du continent, sur téléphone : une vraie liste à toucher remplace les menus.
+var _continent_button: Button
+var _country_button: Button
 var _waiting: bool = false
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_poster = Portrait.create(colors, identity.look, true)
-	_poster.position = Vector2(36, 36)
-	_poster.anchor_right = 0.42
-	_poster.anchor_bottom = 1.0
-	_poster.offset_left = 32
-	_poster.offset_top = 32
-	_poster.offset_bottom = -132
-	add_child(_poster)
 	_poster_name = Poster.title("", 54)
-	_poster_name.anchor_top = 1.0
-	_poster_name.anchor_bottom = 1.0
-	_poster_name.anchor_right = 0.42
-	_poster_name.offset_left = 32
-	_poster_name.offset_top = -122
-	_poster_name.offset_bottom = -30
 	_poster_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_poster_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_poster_name.clip_text = true
-	add_child(_poster_name)
-
-	var form: VBoxContainer = VBoxContainer.new()
-	form.anchor_left = 0.47
-	form.anchor_right = 0.965
-	form.anchor_bottom = 1.0
-	form.offset_top = 20
-	form.offset_bottom = -20
-	form.alignment = BoxContainer.ALIGNMENT_CENTER
-	form.add_theme_constant_override("separation", 9)
-	add_child(form)
-	form.add_child(Poster.title(Lang.t("Qui monte sur le ring ?"), 46))
+	var form: VBoxContainer
+	var foot: VBoxContainer
+	if Phone.on:
+		foot = Phone.split(self, _poster, Phone.pick(0.0, 0.27, 0.34))
+		var parts: Array = Phone.list(9)
+		foot.add_child(parts[0])
+		_poster_name.visible = false
+		add_child(_poster_name)
+		form = parts[1]
+	else:
+		_poster.position = Vector2(36, 36)
+		_poster.anchor_right = 0.42
+		_poster.anchor_bottom = 1.0
+		_poster.offset_left = 32
+		_poster.offset_top = 32
+		_poster.offset_bottom = -132
+		add_child(_poster)
+		_poster_name.anchor_top = 1.0
+		_poster_name.anchor_bottom = 1.0
+		_poster_name.anchor_right = 0.42
+		_poster_name.offset_left = 32
+		_poster_name.offset_top = -122
+		_poster_name.offset_bottom = -30
+		add_child(_poster_name)
+		form = VBoxContainer.new()
+		form.anchor_left = 0.47
+		form.anchor_right = 0.965
+		form.anchor_bottom = 1.0
+		form.offset_top = 20
+		form.offset_bottom = -20
+		form.alignment = BoxContainer.ALIGNMENT_CENTER
+		form.add_theme_constant_override("separation", 9)
+		add_child(form)
+		foot = form
+	form.add_child(Poster.title(Lang.t("Qui monte sur le ring ?"), Phone.pick(46, 34)))
 	if notice != "":
 		form.add_child(Poster.text(notice, 17, true))
 	if prestige > 0:
@@ -104,7 +117,10 @@ func _ready() -> void:
 	_flag.custom_minimum_size = Vector2(62, 40)
 	_flag.draw.connect(func() -> void:
 		FlagArt.paint(_flag, Data.countries[identity.country].id, Transform2D(0.0, Vector2.ONE * 1.8, 0.0, Vector2(5, 2)), 0.0, colors))
-	_row(form, Lang.t("Pays"), [continents, _countries, _flag])
+	if Phone.on:
+		_add_country_buttons(form, continents)
+	else:
+		_row(form, Lang.t("Pays"), [continents, _countries, _flag])
 	continents.size_flags_stretch_ratio = 0.62
 	_country_text = Poster.text("", 15, true)
 	form.add_child(_country_text)
@@ -120,18 +136,54 @@ func _ready() -> void:
 		b.button_pressed = i == identity.style
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		styles.add_child(b)
-	_row(form, Lang.t("Style"), [styles])
+	if Phone.on:
+		styles.add_theme_constant_override("separation", 6)
+		form.add_child(styles)
+	else:
+		_row(form, Lang.t("Style"), [styles])
 	_style_text = Poster.text("", 15, true)
 	_style_text.custom_minimum_size.y = 44
 	form.add_child(_style_text)
-	_row(form, Lang.t("Peau"), _swatches("tone", "skins"))
+	if Phone.on:
+		form.add_child(Poster.title(Lang.t("Peau"), 24))
+		form.add_child(_swatches("tone", "skins")[0])
+	else:
+		_row(form, Lang.t("Peau"), _swatches("tone", "skins"))
 	_cycler(form, Lang.t("Cheveux"), "hair", Poster.looks.hair, _swatches("tint", "tints"))
 	_cycler(form, Lang.t("Barbe"), "face", Poster.looks.face)
 	_cycler(form, Lang.t("Short"), "shorts", Poster.looks.shorts, _swatches("color", "colors"))
 	_start = Poster.button(Lang.t("Monter sur le ring"), _on_start, true)
 	_start.custom_minimum_size.y = 62
-	form.add_child(_start)
+	foot.add_child(_start)
 	_refresh()
+
+
+## Sur téléphone : un bouton par choix, qui ouvre une liste en plein écran.
+func _add_country_buttons(form: VBoxContainer, continents: OptionButton) -> void:
+	for menu: OptionButton in [continents, _countries]:
+		menu.visible = false
+		add_child(menu)
+	_continent_button = Poster.button("", func() -> void: _pick_from(Lang.t("Continent"), continents))
+	_country_button = Poster.button("", func() -> void: _pick_from(Lang.t("Pays"), _countries))
+	_flag.size_flags_vertical = SIZE_SHRINK_CENTER
+	for b: Button in [_continent_button, _country_button]:
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.clip_text = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_row(form, Lang.t("Continent"), [_continent_button])
+	_row(form, Lang.t("Pays"), [_country_button, _flag])
+
+
+func _pick_from(title: String, menu: OptionButton) -> void:
+	var panel: PickPanel = PickPanel.new()
+	panel.title = title
+	panel.chosen = menu.selected
+	for i in menu.item_count:
+		panel.items.append(menu.get_item_text(i))
+	panel.picked.connect(func(i: int) -> void:
+		menu.select(i)
+		menu.item_selected.emit(i))
+	get_tree().call_group("main", "_open", panel)
 
 
 ## Les pays d'un continent, par ordre alphabétique, accents compris.
@@ -163,7 +215,8 @@ func _row(form: VBoxContainer, label: String, controls: Array) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var l: Label = Poster.title(label, 24)
-	l.custom_minimum_size.x = 110
+	l.custom_minimum_size.x = Phone.pick(110, 104)
+	l.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(l)
 	for c: Control in controls:
 		if c is LineEdit or c is OptionButton:
@@ -186,13 +239,20 @@ func _cycler(form: VBoxContainer, label: String, key: String, options: Array, ex
 	if not extra.is_empty():
 		value.add_theme_font_size_override("font_size", 20)
 		value.clip_text = true
-	_row(form, label, [before, value, after] + extra)
+	if Phone.on:
+		for b: Button in [before, after]:
+			b.custom_minimum_size.x = 64
+		_row(form, label, [before, value, after])
+		for row: Control in extra:
+			form.add_child(row)
+	else:
+		_row(form, label, [before, value, after] + extra)
 
 
 ## Une pastille par couleur de data/looks.json ; celle qui est choisie s'entoure de rouge.
 func _swatches(key: String, list: String) -> Array:
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8 if key == "tone" else 2)
+	row.add_theme_constant_override("separation", 8 if key == "tone" or Phone.on else 2)
 	var group: ButtonGroup = ButtonGroup.new()
 	for i in Poster.looks[list].size():
 		var ink: Color = colors.dye(list, i)
@@ -202,6 +262,9 @@ func _swatches(key: String, list: String) -> Array:
 		b.button_pressed = i == int(identity.look[key])
 		b.tooltip_text = Poster.looks[list][i][0]
 		b.custom_minimum_size = Vector2(57 if key == "tone" else 32, 38)
+		if Phone.on:
+			b.custom_minimum_size = Vector2(36, 48)
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.add_theme_stylebox_override("normal", Poster.box(ink, colors.ink, 3))
 		b.add_theme_stylebox_override("hover", Poster.box(ink, colors.second, 5))
 		for state: String in ["pressed", "hover_pressed"]:
@@ -228,12 +291,25 @@ func _refresh() -> void:
 	var country: Dictionary = Data.countries[identity.country]
 	var continent: Dictionary = Data.continents[Data.continent_of[identity.country]]
 	var crowd: String = Lang.t("Grande nation de boxe") if country.weight >= 60 else (Lang.t("Nation de boxe") if country.weight >= 32 else Lang.t("Petite nation de boxe"))
+	if Phone.on:
+		_continent_button.text = continent.name
+		_country_button.text = country.name
 	_country_text.text = Lang.t("%s. Monnaie : %s. Titres visés : champion %s, puis champion %s.") % [crowd, Money.of(identity.country).name, country.of, continent.of]
 
 
 ## Le nom tapé par le joueur, vide s'il vient du hasard.
 func typed_name() -> String:
 	return _name.text if _own_name else ""
+
+
+## Remet un nom tiré au hasard, quand l'écran est refait.
+func suggest(drawn: String) -> void:
+	_name.text = drawn
+	_refresh()
+
+
+func drawn_name() -> String:
+	return "" if _own_name else _name.text
 
 
 func is_waiting() -> bool:

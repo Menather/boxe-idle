@@ -17,24 +17,33 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_hero = Portrait.create(colors, look, true)
 	_hero.pose_name = "win"
-	_hero.anchor_right = 0.42
-	_hero.anchor_bottom = 1.0
-	add_child(_hero)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.anchor_left = 0.47
-	column.anchor_right = 0.95
-	column.anchor_bottom = 1.0
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 9)
-	add_child(column)
+	var column: VBoxContainer
+	var foot: VBoxContainer
+	if Phone.on:
+		foot = Phone.split(self, _hero, Phone.pick(0.0, 0.33, 0.34))
+		var parts: Array = Phone.list(9)
+		foot.add_child(parts[0])
+		column = parts[1]
+	else:
+		_hero.anchor_right = 0.42
+		_hero.anchor_bottom = 1.0
+		add_child(_hero)
+		column = VBoxContainer.new()
+		column.anchor_left = 0.47
+		column.anchor_right = 0.95
+		column.anchor_bottom = 1.0
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		column.add_theme_constant_override("separation", 9)
+		add_child(column)
+		foot = column
 	var entry: Dictionary = summary.entry
 	column.add_child(Poster.title(Lang.t("Dernier coup de cloche"), 30, colors.main))
-	var name_: Label = Poster.title(entry.name, 68 if entry.name.length() < 20 else 46)
+	var name_: Label = Poster.title(entry.name, Phone.pick(68, 48) if entry.name.length() < 20 else Phone.pick(46, 36))
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(name_)
 	column.add_child(Poster.text(Lang.t("Il raccroche les gants à %d ans. %s") % [entry.age, Data.twin(entry.farewell)], 18, true))
 	column.add_child(Poster.title(Life.record_of(entry), 30))
-	column.add_child(Poster.title(Lang.t("Au mieux n° %d de son pays, n° %d mondial") % [entry.best_nation, entry.best_world], 26))
+	column.add_child(Poster.title(Lang.t("Au mieux n° %d de son pays, n° %d mondial") % [entry.best_nation, entry.best_world], Phone.pick(26, 22)))
 	column.add_child(_cabinet(entry.titles))
 	var foe: Dictionary = entry.nemesis
 	if not foe.is_empty():
@@ -44,28 +53,28 @@ func _ready() -> void:
 			return Data.life.trophies.filter(func(d: Dictionary) -> bool: return d.id == t.id)[0].name)
 		var more: int = names.size() - TROPHIES_SHOWN
 		column.add_child(Poster.text(Lang.t("Dans la vitrine : %s%s.") % [", ".join(names.slice(-TROPHIES_SHOWN)), Lang.t(" et %d de plus") % more if more > 0 else ""], 18, true))
-	column.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [summary.prestige, Career.prestige_text(summary.prestige)], 30, colors.main))
+	column.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [summary.prestige, Career.prestige_text(summary.prestige)], Phone.pick(30, 26), colors.main))
 	column.add_child(Poster.text(Lang.t("Il devient entraîneur. Son élève sera plus fort que lui à matériel égal, et tout ira plus vite (%s).") % Career.tempo_text(summary.prestige), 18, true))
 	var next: Button = Poster.button(Lang.t("Former le suivant"), func() -> void: next_requested.emit(), true)
 	next.custom_minimum_size.y = 64
-	column.add_child(next)
+	foot.add_child(next)
 
 
 ## Les ceintures gagnées, ou l'étagère vide.
 func _cabinet(titles: Dictionary) -> Control:
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", Phone.pick(22, 10))
 	for scope: String in ["nation", "continent", "world"]:
 		if titles[scope] == 0:
 			continue
 		var cell: VBoxContainer = VBoxContainer.new()
-		cell.add_child(BeltArt.create(colors, scope, Vector2(164, 62)))
+		cell.add_child(BeltArt.create(colors, scope, Phone.pick(Vector2(164, 62), Vector2(132, 50))))
 		var label: Label = Poster.title(Lang.t("%s × %d") % [{"nation": Lang.t("National"), "continent": Lang.t("Continental"), "world": Lang.t("Mondial")}[scope], titles[scope]], 20)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.add_child(label)
 		row.add_child(cell)
 	if row.get_child_count() == 0:
-		row.add_child(Poster.text(Lang.t("Pas de ceinture. Son pantalon a toujours tenu quand même."), 18))
+		row.add_child(Poster.text(Lang.t("Pas de ceinture. Son pantalon a toujours tenu quand même."), 18, Phone.on))
 	return row
 
 

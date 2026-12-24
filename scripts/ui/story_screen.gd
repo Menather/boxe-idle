@@ -5,6 +5,8 @@ extends Control
 
 signal closed
 
+## Largeur de salle montrée sur un téléphone debout.
+const NARROW: float = 700.0
 ## Barre du bas, et hauteur réservée aux bulles.
 const BAR: float = 72.0
 const TALK: float = 216.0
@@ -63,13 +65,30 @@ func _ready() -> void:
 	_talk.draw.connect(_draw_bubble)
 	add_child(_talk)
 	_name = Poster.title("", 25, colors.main)
-	_text = Poster.text("", 23)
+	_text = Poster.text("", _letters())
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 	for label: Label in [_name, _text]:
 		_talk.add_child(label)
 	_add_bar()
-	resized.connect(_place)
+	resized.connect(adapt)
+	adapt()
 	advance()
+
+
+## Sur téléphone, la salle est réduite pour garder les deux boxeurs à l'image.
+func adapt() -> void:
+	if Phone.on:
+		_view.set_anchors_preset(PRESET_TOP_LEFT)
+		_view.margin = 70.0
+		var area: Rect2 = Rect2(0, 0, size.x, size.y - BAR)
+		Phone.shrink(_view, area, NARROW if Phone.tall else area.size.x / minf(1.0, area.size.y / 740.0))
+	else:
+		_view.scale = Vector2.ONE
+		_view.margin = 112.0
+		_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_view.queue_redraw()
+	_text.add_theme_font_size_override("font_size", _letters())
+	_place()
 
 
 func _add_bar() -> void:
@@ -91,7 +110,7 @@ func _add_bar() -> void:
 	row.add_child(gap)
 	row.add_child(_button(Lang.t("Passer"), close))
 	_next = _button(Lang.t("Suite"), advance, true)
-	_next.custom_minimum_size.x = 190
+	_next.custom_minimum_size.x = Phone.pick(190, 150)
 	row.add_child(_next)
 
 
@@ -159,16 +178,20 @@ func _place() -> void:
 	_text.text = line().text
 	_text.visible_characters = int(_shown)
 	var font: Font = _text.get_theme_font("font")
-	var room: float = 600.0
-	var wide: float = minf(room, font.get_string_size(_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 23).x + 6)
+	var room: float = minf(600.0, size.x - 80.0)
+	var wide: float = minf(room, font.get_string_size(_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _letters()).x + 6)
 	wide = maxf(wide, _name.get_combined_minimum_size().x if who != "" else 0.0)
-	var tall: float = font.get_multiline_string_size(_text.text, HORIZONTAL_ALIGNMENT_LEFT, wide, 23).y + 6
+	var tall: float = font.get_multiline_string_size(_text.text, HORIZONTAL_ALIGNMENT_LEFT, wide, _letters()).y + 6
 	var head: float = 34.0 if who != "" else 0.0
 	var pad: Vector2 = Vector2(26, 14)
 	var box: Vector2 = Vector2(wide, tall + head) + pad * 2.0
-	var mouth: Vector2 = _view.mouth(who)
+	var mouth: Vector2 = _view.mouth(who) * _view.scale
 	var x: float = size.x * 0.5 if who == "" else mouth.x
-	var at: Vector2 = Vector2(clampf(x - box.x * 0.5, 20.0, size.x - box.x - 20.0), maxf(18.0, (TALK - 26.0 - box.y) * 0.5))
+	# Sur téléphone, la bulle descend jusqu'à celui qui parle.
+	var top: float = maxf(18.0, (TALK - 26.0 - box.y) * 0.5)
+	if Phone.on:
+		top = maxf(10.0, mouth.y - 60.0 - box.y if who != "" else 40.0)
+	var at: Vector2 = Vector2(clampf(x - box.x * 0.5, 20.0, size.x - box.x - 20.0), top)
 	_name.position = at + pad + Vector2(0, -4)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.position = at + pad + Vector2(0, head)
@@ -179,6 +202,11 @@ func _place() -> void:
 		var root_: Vector2 = Vector2(mouth.x + side * 46, at.y + box.y)
 		_bubble = Press.union(_bubble, [root_ + Vector2(-17, -6), root_ + Vector2(17, -6), Vector2(mouth.x + side * 30, mouth.y - 14)])
 	_talk.queue_redraw()
+
+
+## Couché, une bulle trop haute cacherait celui qui parle.
+func _letters() -> int:
+	return Phone.pick(23, 23, 20)
 
 
 func _draw_bubble() -> void:
@@ -203,4 +231,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Zone illustrée, où l'impression est usée : sous les bulles, au-dessus de la barre.
 func picture() -> Rect2:
-	return Rect2(0, TALK, size.x, size.y - TALK - BAR)
+	var top: float = TALK
+	if Phone.on:
+		top = _view.mouth("coach").y * _view.scale.y - 30.0
+	return Rect2(0, top, size.x, size.y - top - BAR)

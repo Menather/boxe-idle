@@ -54,7 +54,7 @@ func _toggle(content: String, on: bool, action: Callable) -> Button:
 	var b: Button = Poster.button(content, action)
 	b.toggle_mode = true
 	b.set_pressed_no_signal(on)
-	b.add_theme_font_size_override("font_size", 19)
+	b.add_theme_font_size_override("font_size", Phone.pick(19, 18))
 	return b
 
 
@@ -62,6 +62,7 @@ func _scroll() -> ScrollContainer:
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = Phone.SLACK
 	add_child(scroll)
 	return scroll
 
@@ -111,7 +112,7 @@ func _build_belt(index: int) -> void:
 			list.rivals[rival.id] = true
 		list.show_ranking(ranked)
 	scroll.add_child(list)
-	var start: float = kept.get("scroll", 0.0 if history else maxf(0.0, (rank - 6) * RankingList.ROW))
+	var start: float = kept.get("scroll", 0.0 if history else maxf(0.0, (rank - 6) * RankingList.row_height()))
 	# La barre ne connaît sa longueur qu'après la mise en page.
 	await get_tree().process_frame
 	if is_instance_valid(scroll):
@@ -128,10 +129,17 @@ func _champion_card(index: int) -> PanelContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	panel.add_child(row)
+	if Phone.on and not Phone.tall:
+		# Couché, une seule ligne : la place va au classement.
+		var line: Label = Poster.title("%s : %s" % [belt.name, Lang.t("Titre vacant") if holder == null else holder.full_name()], 21)
+		line.size_flags_horizontal = SIZE_EXPAND_FILL
+		Poster.fit(line, 14)
+		row.add_child(line)
+		return panel
 	if holder != null:
 		var look: Dictionary = career.look if holder.is_player else Poster.look_of(holder)
 		var face: Portrait = Portrait.create(colors, look)
-		face.custom_minimum_size = Vector2(74, 88)
+		face.custom_minimum_size = Phone.pick(Vector2(74, 88), Vector2(64, 76))
 		row.add_child(face)
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -146,7 +154,7 @@ func _champion_card(index: int) -> PanelContainer:
 		middle.add_child(Poster.text(Lang.t("Les deux premiers vont se le disputer."), 14, true))
 	else:
 		middle.add_child(_clipped(Lang.t("Depuis %s, %s") % [Poster.span(world.week - belt.since, true), Poster.defenses(belt.defenses)]))
-	row.add_child(BeltArt.create(colors, belt.scope, Vector2(176, 88)))
+	row.add_child(BeltArt.create(colors, belt.scope, Phone.pick(Vector2(176, 88), Vector2(116, 58))))
 	return panel
 
 

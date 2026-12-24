@@ -50,6 +50,8 @@ func active_box() -> StyleBoxFlat:
 
 func theme() -> Theme:
 	var t: Theme = Theme.new()
+	# Un doigt demande des boutons plus hauts qu'une souris.
+	var high: float = Phone.pick(0.0, 6.0)
 	t.default_font_size = 17
 	t.set_color("font_color", "Label", ink)
 	for type: String in ["Button", "OptionButton"]:
@@ -66,12 +68,16 @@ func theme() -> Theme:
 		t.set_stylebox("pressed", type, box(ink, ink, 3))
 		t.set_stylebox("disabled", type, box(paper, Color(ink, 0.35), 3))
 		t.set_stylebox("focus", type, box(Color.TRANSPARENT, main, 3))
+		for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+			_heighten(t.get_stylebox(state, type), high)
 	t.set_type_variation("Primary", "Button")
 	t.set_color("font_color", "Primary", paper)
 	t.set_color("font_focus_color", "Primary", paper)
 	t.set_color("font_hover_color", "Primary", paper)
 	t.set_stylebox("normal", "Primary", box(main, ink, 3))
 	t.set_stylebox("hover", "Primary", box(ink, ink, 3))
+	for state: String in ["normal", "hover"]:
+		_heighten(t.get_stylebox(state, "Primary"), high)
 	# Onglets : simple filet sous le mot, bloc d'encre pour l'onglet ouvert.
 	t.set_type_variation("Tab", "Button")
 	var under: StyleBoxFlat = box(Color.TRANSPARENT, ink, 0)
@@ -80,6 +86,10 @@ func theme() -> Theme:
 	var hover: StyleBoxFlat = box(second, ink, 0)
 	hover.border_width_bottom = 4
 	t.set_stylebox("hover", "Tab", hover)
+	if Phone.on:
+		# Au doigt, le survol resterait allumé sur le dernier bouton touché.
+		for type: String in ["Button", "OptionButton", "Primary", "Tab"]:
+			t.set_stylebox("hover", type, t.get_stylebox("normal", type))
 	t.set_stylebox("normal", "LineEdit", box(paper, ink, 3))
 	t.set_stylebox("focus", "LineEdit", box(Color.TRANSPARENT, main, 3))
 	t.set_font("font", "LineEdit", FONT)
@@ -93,6 +103,8 @@ func theme() -> Theme:
 	t.set_color("font_color", "PopupMenu", ink)
 	t.set_color("font_hover_color", "PopupMenu", ink)
 	t.set_font_size("font_size", "PopupMenu", 18)
+	for state: String in ["normal", "focus"]:
+		_heighten(t.get_stylebox(state, "LineEdit"), high)
 	t.set_stylebox("background", "ProgressBar", box(paper, ink, 3, 0))
 	t.set_stylebox("fill", "ProgressBar", box(main, ink, 3, 0))
 	t.set_stylebox("panel", "TooltipPanel", box(paper, ink, 3, 8))
@@ -105,8 +117,14 @@ func theme() -> Theme:
 	return t
 
 
-## Texte courant.
+static func _heighten(style: StyleBox, by: float) -> void:
+	style.content_margin_top += by
+	style.content_margin_bottom += by
+
+
+## Texte courant. Jamais plus petit que 16 sur un téléphone.
 static func text(content: String, size: int = 17, wrap: bool = false) -> Label:
+	size = maxi(size, Phone.pick(0, 16))
 	var l: Label = Label.new()
 	l.text = content
 	l.add_theme_font_size_override("font_size", size)
@@ -127,6 +145,7 @@ static func title(content: String, size: int = 32, color: Variant = null) -> Lab
 
 ## Rétrécit une ligne trop longue pour sa place, plutôt que d'en couper la fin.
 static func fit(label: Label, smallest: int) -> void:
+	smallest = maxi(smallest, Phone.pick(0, 14))
 	var full: int = label.get_theme_font_size("font_size")
 	label.clip_text = true
 	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS

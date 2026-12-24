@@ -13,6 +13,10 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français et en anglais. Le
 - Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros a la peau choisie à sa création, ses adversaires sont toujours imprimés dans la seconde encre. L'humour passe par les poses, les décors et les textes.
 - Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets. Exceptions : les drapeaux, qui gardent leurs vraies couleurs pour être reconnus, et les peaux, cheveux et shorts du héros, plus nuancés mais toujours chauds.
 
+## Sur téléphone
+
+Demandé par les premiers joueurs d'itch.io. Le même jeu, au doigt, debout ou couché : textes lisibles, gros boutons, listes qui défilent. Debout, le camp range ses onglets en bas de l'écran, et le boxeur garde le sien. L'écran suit le téléphone quand on le tourne, même en plein combat. Sur ordinateur, rien ne change. C'est la base de la future version Android.
+
 ## Écran de chargement
 
 Demandé par le directeur créatif, d'après son image : le boxeur de dos, accoudé aux cordes, regarde au loin la ceinture au bout de la route. Sur le web, une barre suit le vrai téléchargement et 24 conseils défilent, mélangés à chaque visite ; un clic passe au suivant. Sous Windows, le jeu démarre trop vite pour une barre : la même affiche, sans conseils.

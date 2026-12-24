@@ -5,6 +5,8 @@ shader_type canvas_item;
 uniform sampler2D scr : hint_screen_texture, repeat_disable, filter_linear;
 /// Zone illustrée, en fraction de l'écran : début puis fin.
 uniform vec4 picture = vec4(0.0);
+/// Hauteur de l'écran en pixels du jeu : le grain garde sa taille sur un téléphone.
+uniform float lines = 720.0;
 uniform vec3 paper : source_color = vec3(0.95, 0.88, 0.74);
 
 float hash(vec2 p) {
@@ -21,7 +23,7 @@ float noise(vec2 p) {
 }
 
 void fragment() {
-	float unit = 1.0 / (SCREEN_PIXEL_SIZE.y * 720.0);
+	float unit = 1.0 / (SCREEN_PIXEL_SIZE.y * lines);
 	vec2 f = FRAGCOORD.xy / unit;
 	vec3 col;
 	vec2 uv = SCREEN_UV;

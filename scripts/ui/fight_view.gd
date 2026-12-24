@@ -32,6 +32,9 @@ var at_home: bool = false
 var speed: float = 1.0
 var clock: float = -1.6
 
+## Place des boutons de FightScreen, en bas à droite.
+var reserve: float = 374.0
+
 var _phrases: Dictionary = Data._load("phrases")
 var _next: int = 0
 var _health: PackedFloat32Array = [100, 100]
@@ -268,12 +271,22 @@ func _filled() -> float:
 	return clampf((attendance() - QUIET) / (0.93 - QUIET), 0.0, 1.0)
 
 
+## Téléphone debout : la salle est plus haute que large, le commentaire passe sous le ring.
+func _narrow() -> bool:
+	return size.x < size.y
+
+
+## Agrandit les gradins d'une salle tout en hauteur.
+func _rise() -> float:
+	return clampf((_ground() - 130.0) / 456.0, 1.0, 1.4) if _narrow() else 1.0
+
+
 func _tier_y(row: int) -> float:
-	return _ground() - 456.0 + row * 34.0 + row * row * 1.3
+	return _ground() + (-456.0 + row * 34.0 + row * row * 1.3) * _rise()
 
 
 func _tier_g(row: int) -> float:
-	return 11.0 + row * 1.25
+	return (11.0 + row * 1.25) * _rise()
 
 
 ## Installe le public. Même devant une salle vide, chacun a amené quelqu'un.
@@ -281,8 +294,9 @@ func _seat_people() -> void:
 	_people.clear()
 	var filled: float = _filled()
 	for i in 2:
-		var row: int = 4 + i
-		_people.append({"at": Vector2(size.x * 0.5 + (-428.0 if i == 0 else 408.0), _tier_y(row)), "g": lerpf(25.0, _tier_g(row), minf(1.0, filled * 3.0)),
+		var row: int = (2 if _narrow() else 4) + i
+		var side: float = minf(428.0 - i * 20.0, size.x * 0.5 - 70.0)
+		_people.append({"at": Vector2(size.x * 0.5 + (-side if i == 0 else side), _tier_y(row)), "g": lerpf(25.0, _tier_g(row), minf(1.0, filled * 3.0)),
 			"s": 43 if i == 0 else 2, "side": i, "row": row})
 	var share: float = (fame[0] + 4.0) / (fame[0] + fame[1] + 8.0)
 	for row in TIERS:
@@ -354,7 +368,8 @@ func _speak(side: int, kind: String) -> void:
 		var x: float = clampf(seat.x - wide * 0.5, 14.0, size.x - wide - 14.0)
 		var box: Rect2 = Rect2(x, seat.y - 90.0, wide, 41.0)
 		# Jamais derrière les boxeurs, ni sur une autre bulle.
-		if seat.x < 24.0 or seat.x > size.x - 24.0 or (box.end.x > size.x * 0.5 - 285.0 and box.position.x < size.x * 0.5 + 285.0):
+		var beside: bool = _narrow() and box.end.y < _ground() - 330.0
+		if seat.x < 24.0 or seat.x > size.x - 24.0 or (not beside and box.end.x > size.x * 0.5 - 285.0 and box.position.x < size.x * 0.5 + 285.0):
 			continue
 		if _bubbles.any(func(b: Dictionary) -> bool: return b.box.grow(8.0).intersects(box)):
 			continue
@@ -440,15 +455,18 @@ func _layer(action: Callable) -> Control:
 
 
 func _ground() -> float:
-	return size.y - 132.0
+	return size.y - (240.0 if _narrow() else 132.0)
 
 
 ## Au milieu de l'écran si possible, décalé ou rétréci sinon : les boutons du bas (FightScreen)
-## prennent 350 px à droite.
+## prennent `reserve` à droite.
 func _draw_comment() -> void:
 	var font: Font = ThemeDB.fallback_font
-	var right: float = size.x - 374.0
-	var fit: int = 22
+	if _narrow():
+		_words.draw_multiline_string(font, Vector2(24, _ground() + 122), _comment, HORIZONTAL_ALIGNMENT_CENTER, size.x - 48.0, 26, 3, colors.paper)
+		return
+	var right: float = size.x - reserve
+	var fit: int = Phone.pick(22, 27)
 	var width: float = font.get_string_size(_comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x
 	while width > right - 24.0 and fit > 12:
 		fit -= 1
@@ -468,11 +486,28 @@ func _draw() -> void:
 	for row in TIERS:
 		var y: float = _tier_y(row) + _tier_g(row) * 1.6
 		draw_rect(Rect2(0, y, size.x, 4), colors.main)
-		draw_rect(Rect2(0, y + 4, size.x, 60), colors.ink)
-		Press.fill(self, Press.box(0, y + 4, size.x, 60), Press.dots(colors.main, 0.12 + row * 0.05))
+		var tall: float = 60.0 * _rise()
+		draw_rect(Rect2(0, y + 4, size.x, tall), colors.ink)
+		Press.fill(self, Press.box(0, y + 4, size.x, tall), Press.dots(colors.main, 0.12 + row * 0.05))
 	var c: float = size.x * 0.5
+	if _narrow():
+		_draw_lamps()
+		return
 	for x: float in [-1.0, 1.0]:
 		Press.fill(self, [Vector2(c + x * 300, 97), Vector2(c + x * 326, 97), Vector2(c + x * 470, _ground() - 68), Vector2(c + x * 424, _ground() - 68)], colors.ink)
+
+
+## Projecteurs au plafond d'une salle tout en hauteur, au-dessus des gradins.
+func _draw_lamps() -> void:
+	var roof: float = _tier_y(0) - 40.0
+	if roof < 150.0:
+		return
+	draw_rect(Rect2(0, 118, size.x, 7), colors.main)
+	for i in 3:
+		var x: float = size.x * (0.2 + i * 0.3)
+		Press.fill(self, [Vector2(x - 26, 150), Vector2(x + 26, 150), Vector2(x + 105, roof + 40), Vector2(x - 105, roof + 40)], Press.dots(colors.second, 0.42))
+		Press.form(self, [Vector2(x - 20, 122), Vector2(x + 20, 122), Vector2(x + 32, 154), Vector2(x - 32, 154)], colors.main, colors, 0.5)
+		Press.flat(self, Press.ellipse(Vector2(x, 154), 27, 7), colors.paper)
 
 
 ## Un rang de spectateurs, imprimé une fois d'un seul bloc, puis il sautille.
@@ -567,7 +602,7 @@ func _draw_impact(built: Array[Dictionary]) -> void:
 		Figure.paint(_boxers, built[foe], colors, Figure.HEAD)
 	Figure.paint(_boxers, built[1 - foe], colors, ["cuff_f", "glove_f", "thumb_f"] if _impact.arm == "f" else ["cuff_b", "glove_b", "thumb_b"])
 	if _impact.big:
-		_boxers.draw_set_transform(Vector2(size.x * 0.5 - facing * 410, _ground() - 330), -0.13)
+		_boxers.draw_set_transform(Vector2(size.x * 0.5 - facing * minf(410.0, size.x * 0.5 - 130.0), _ground() - (440.0 if _narrow() else 330.0)), -0.13)
 		_center_text(_impact.word, Vector2.ZERO, 92, colors.paper, colors.ink, _boxers, 20)
 		_boxers.draw_set_transform(Vector2.ZERO)
 
@@ -584,7 +619,10 @@ func _draw_bars() -> void:
 	for i in 2:
 		var x: float = 28.0 if i == 0 else size.x - 28.0 - width
 		var align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
-		_words.draw_string(Poster.FONT, Vector2(x, 36), fighters[i].full_name(), align, width, 30, colors.paper)
+		var fit: int = 30
+		while Phone.on and fit > 17 and Poster.FONT.get_string_size(fighters[i].full_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > width:
+			fit -= 1
+		_words.draw_string(Poster.FONT, Vector2(x, 36), fighters[i].full_name(), align, width, fit, colors.paper)
 		var ratio: float = clampf(_shown[i] / 100.0, 0.0, 1.0)
 		_words.draw_rect(Rect2(x, 46, width, 22), colors.paper)
 		_words.draw_rect(Rect2(x + 3, 49, width - 6, 16), colors.ink)
@@ -606,7 +644,7 @@ func _draw_words(center: float) -> void:
 		if not _down[i].is_empty():
 			var since: float = clock - _down[i].at
 			if since > 0.5 and (since < 2.4 or (not _down[i].up and since < 3.0)):
-				_center_text(Lang.t("%d !") % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), 260), 120, colors.paper, colors.ink, _words, 22)
+				_center_text(Lang.t("%d !") % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), _ground() - 420.0 if _narrow() else 260.0), 120, colors.paper, colors.ink, _words, 22)
 	if clock > result.duration + 0.5:
 		_banner({"ko": Lang.t("K.-O. !"), "tko": Lang.t("Arrêt de l'arbitre"), "points": Lang.t("Décision des juges")}[result.method], center, _ground() + 6)
 		_center_text(Lang.t("Vainqueur : %s") % fighters[result.winner].full_name(), Vector2(center, _ground() - 66), 34, colors.paper, colors.ink)
@@ -615,10 +653,13 @@ func _draw_words(center: float) -> void:
 
 
 func _banner(content: String, center: float, y: float) -> void:
-	var width: float = Poster.FONT.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, 72).x
+	var fit: int = 72
+	while fit > 30 and Poster.FONT.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > size.x - 150.0:
+		fit -= 2
+	var width: float = Poster.FONT.get_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x
 	var flag: PackedVector2Array = [Vector2(center - width / 2 - 46, y - 48), Vector2(center + width / 2 + 60, y - 58), Vector2(center + width / 2 + 40, y + 46), Vector2(center - width / 2 - 60, y + 54)]
 	Press.form(_words, flag, colors.main, colors, 1.0)
-	_center_text(content, Vector2(center, y + 25), 72, colors.paper)
+	_center_text(content, Vector2(center, y + fit * 0.35), fit, colors.paper)
 
 
 func _center_text(content: String, at: Vector2, font_size: int, color: Color, outline: Variant = null, ci: Control = _words, thick: int = 14) -> void:

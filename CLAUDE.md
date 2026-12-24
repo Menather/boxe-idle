@@ -50,6 +50,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - Les fichiers de `assets/audio/` sont générés par `tools/make_audio.py`, jamais retouchés à la main. Pas d'effet de bus (réverbération, limiteur) : l'export web les ignore, donc `check_audio` doit rester sous -1 dB, volumes à fond.
 - Écran de chargement : `web/shell.html`, `assets/splash/boot.png` (démarrage du `.exe`) et `icon.png` sont fabriqués par `tools/make_splash.gd`, jamais retouchés à la main. Le relancer après un changement de `web/shell.template.html`, `data/tips.json` ou `data/palette.json`. Un conseil doit être vrai dans la version en ligne : relire `tips.json` quand une règle change. Le jeu lève l'affiche par `gameReady` (`main._lift_curtain`).
 
+- Téléphone : `Phone` (`scripts/ui/phone.gd`) choisit la mise en page (`Phone.on`, `Phone.tall`), `main` refait l'écran quand elle change ; un écran qui ne peut pas être refait en cours de route a une fonction `adapt()`. Une valeur qui dépend du téléphone s'écrit `Phone.pick(pc, debout, couché)`. Un dessin réglé pour PC se réduit par `Phone.shrink`, une liste se crée par `Phone.list`. Le PC ne doit pas bouger. Tout nouvel écran ou bouton passe par `test_telephone` (rien ne dépasse, boutons assez grands) et `tools/shots_phone.gd`.
 - Saisie de texte : un champ du jeu n'ouvre pas le clavier d'un téléphone. Sur le web, `TouchName` (`scripts/ui/touch_name.gd`) passe par un champ de la page (`nameField`, `web/shell.template.html`), ouvert pendant le toucher même (exigé par iPhone). Jamais `prompt()` : interdit dans le cadre d'itch.io.
 
 ## Commandes
@@ -75,5 +76,6 @@ Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/sho
 Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`
 Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`
 Couleurs du boxeur, seul, blessé, à l'entraînement, à la création (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_looks.gd -- build/shots`
+Téléphone, tous les écrans en quatre tailles (`debout`, `petit`, `couche`, `bas`) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_phone.gd -- build/shots [taille]`
 Page itch.io, images (rapide) puis captures publiques en 1920 × 1080 (trois minutes, sans outils de test ni invités) : `xvfb-run -a godot --path . --script res://tools/make_itch.gd -- build/itch` et `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 --script res://tools/shots_itch.gd -- build/itch 4 --lang=en` (graine, puis langue)
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

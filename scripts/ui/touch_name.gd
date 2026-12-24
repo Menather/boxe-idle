@@ -62,6 +62,12 @@ func _area() -> Rect2:
 		return Rect2()
 	var whole: Vector2 = view.get_visible_rect().size
 	var area: Rect2 = _field.get_global_rect()
+	# Seulement ce qui dépasse de la liste qui défile.
+	var parent: Control = _field.get_parent_control()
+	while parent != null:
+		if parent is ScrollContainer:
+			area = area.intersection(parent.get_global_rect())
+		parent = parent.get_parent_control()
 	return Rect2(area.position / whole, area.size / whole)
 
 

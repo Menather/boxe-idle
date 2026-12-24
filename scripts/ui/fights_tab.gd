@@ -8,6 +8,9 @@ signal work_requested
 var career: Career
 var colors: Poster
 
+## Où en était la liste, voir Phone.keep_scroll.
+var places: Dictionary = {}
+
 var _live: Array[Callable] = []
 
 
@@ -27,26 +30,25 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	var ready_: bool = career.can_fight()
-	add_child(_popularity_strip())
+	var parts: Array = Phone.list(8)
+	var list: VBoxContainer = parts[1]
+	# Téléphone couché : pas la place de garder quoi que ce soit hors de la liste.
+	var top: VBoxContainer = list if Phone.on and not Phone.tall else self
+	top.add_child(_popularity_strip())
 	var info: Label = Poster.text("", 16, true)
-	add_child(info)
+	top.add_child(info)
 	_live.append(func() -> void:
 		if ready_:
 			info.text = _advice()
 		else:
 			info.text = (Lang.t("Tu travailles encore %s. Tu peux déjà étudier les affiches.") if career.shift > 0.0 else Lang.t("Tu récupères encore %s. Tu peux déjà étudier les affiches.")) % [
 				Poster.duration(maxf(career.shift, career.recovery))])
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var list: VBoxContainer = VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 8)
-	scroll.add_child(list)
+	add_child(parts[0])
+	if Phone.on:
+		Phone.keep_scroll(parts[0], places, "fights")
 	for offer in career.offers:
 		list.add_child(_offer_card(offer, ready_))
-	add_child(_work_card(ready_))
+	top.add_child(_work_card(ready_))
 
 
 ## Popularité du joueur : son niveau, le chemin vers le suivant et ce qu'elle rapporte.
@@ -74,7 +76,7 @@ func _popularity_strip() -> PanelContainer:
 	# L'explication laisse sa place aux affiches une fois la leçon apprise.
 	panel.tooltip_text = Lang.t("Ta popularité fait tes bourses. Elle monte quand tu grimpes au classement.")
 	if career.popularity_level() < 2:
-		column.add_child(Poster.text(panel.tooltip_text, 14))
+		column.add_child(Poster.text(panel.tooltip_text, 14, Phone.on))
 	return panel
 
 
@@ -95,7 +97,7 @@ func _work_card(ready_: bool) -> PanelContainer:
 	row.add_theme_constant_override("separation", 12)
 	panel.add_child(row)
 	var icon: Loads = Loads.create(colors, job.load)
-	icon.custom_minimum_size = Vector2(96, 88)
+	icon.custom_minimum_size = Phone.pick(Vector2(96, 88), Vector2(76, 88))
 	row.add_child(icon)
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -105,20 +107,21 @@ func _work_card(ready_: bool) -> PanelContainer:
 	Poster.fit(name_, 16)
 	middle.add_child(name_)
 	var left: int = career.shifts_to_promotion()
-	for line: String in [Lang.t("Ni gloire, ni bleus"),
+	var facts: Array[String] = [Lang.t("Ni gloire, ni bleus"),
 			Lang.t("Promotion dans %d mission%s") % [left, Lang.s(left)] if left > 0 else Lang.t("Au sommet du métier"),
-			Lang.t("%d semaines, %s de travail") % [int(Data.balance.career.work.weeks), Poster.duration(career.shift_seconds())]]:
+			Lang.t("%d semaines, %s de travail") % [int(Data.balance.career.work.weeks), Poster.duration(career.shift_seconds())]]
+	for line: String in facts.slice(Phone.pick(0, 1)):
 		var label: Label = Poster.text(line, 14)
 		Poster.fit(label, 11)
 		middle.add_child(label)
 	var right: VBoxContainer = VBoxContainer.new()
-	right.custom_minimum_size.x = 140
+	right.custom_minimum_size.x = Phone.pick(140, 132)
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
 	var pay: Label = Poster.title("", 24, colors.main)
 	_live.append(func() -> void: pay.text = career.cash(career.wage()))
 	pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned(Lang.t("Paie sûre"), pay))
+	right.add_child(_captioned(Lang.t("Paie sûre") if not Phone.on else "", pay))
 	var go: Button = Poster.button(Lang.t("Travailler"), func() -> void: work_requested.emit(), true)
 	go.disabled = not ready_
 	right.add_child(go)
@@ -168,22 +171,44 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	var words: String = career.taunt(b.id)
 	if words != "":
 		middle.add_child(Poster.text(Lang.t("« %s »") % words, 14, true))
+	var odds: Label = Poster.title("", Phone.pick(32, 28), colors.main if offer.belt < 0 else colors.ink)
+	_live.append(func() -> void: odds.text = Lang.percent(roundi(offer.chance * 100)))
+	var purse: Label = Poster.title(career.cash(offer.purse), 21)
+	var loss: Label = Poster.text(career.cash(offer.purse_loss), 14)
+	var go: Button = Poster.button(Lang.t("Combattre"), func() -> void: fight_requested.emit(offer), true)
+	go.disabled = not ready_
+	if Phone.on:
+		# Les chiffres et le bouton sous le portrait, pour laisser le nom respirer.
+		var foot: HBoxContainer = HBoxContainer.new()
+		foot.add_theme_constant_override("separation", 14)
+		card.add_child(foot)
+		for cell: Array in [["Chances", odds], ["Bourse", purse], ["Si défaite", loss]]:
+			foot.add_child(_cell(Lang.t(cell[0]), cell[1]))
+		go.size_flags_horizontal = SIZE_EXPAND_FILL
+		go.size_flags_vertical = SIZE_SHRINK_END
+		foot.add_child(go)
+		return panel
 	var right: VBoxContainer = VBoxContainer.new()
 	right.custom_minimum_size.x = 140
 	right.add_theme_constant_override("separation", 0)
 	row.add_child(right)
-	var odds: Label = Poster.title("", 32, colors.main if offer.belt < 0 else colors.ink)
-	_live.append(func() -> void: odds.text = Lang.percent(roundi(offer.chance * 100)))
-	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	for label: Label in [odds, purse]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_captioned(Lang.t("Chances"), odds))
-	var purse: Label = Poster.title(career.cash(offer.purse), 21)
-	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_captioned(Lang.t("Bourse"), purse))
-	right.add_child(_captioned(Lang.t("Si défaite"), Poster.text(career.cash(offer.purse_loss), 14)))
-	var go: Button = Poster.button(Lang.t("Combattre"), func() -> void: fight_requested.emit(offer), true)
-	go.disabled = not ready_
+	right.add_child(_captioned(Lang.t("Si défaite"), loss))
 	right.add_child(go)
 	return panel
+
+
+## Un chiffre sous son titre, pour les cartes de téléphone.
+func _cell(caption: String, value: Label) -> VBoxContainer:
+	var cell: VBoxContainer = VBoxContainer.new()
+	cell.add_theme_constant_override("separation", -2)
+	cell.add_child(Poster.text(caption, 16))
+	value.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_END
+	cell.add_child(value)
+	return cell
 
 
 ## Bandeau d'un combat qui compte : la ceinture en jeu, ou les comptes avec un rival.
