@@ -72,6 +72,10 @@ var _since: float = 0.0
 var _cues: Array[Dictionary] = []
 
 
+func wounds(who: int) -> Dictionary:
+	return _wounds[who]
+
+
 func skip() -> void:
 	if not _done:
 		_done = true

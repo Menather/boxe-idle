@@ -123,8 +123,19 @@ Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle,
 
 - Premier boxeur : Rocco, ancien boxeur en chapeau noir et veste en cuir, cherchait un plombier. Il fait rebondir une balle à chaque réplique. Il explique le jeu en trois leçons (s'entraîner, gagner des sous, choisir ses combats) et lance les clés, que le nouveau prend en pleine figure. Rocco parodie un boxeur de cinéma par le costume et les gestes ; son visage, moustache et sparadrap, reste à lui.
 - Boxeurs suivants : l'ancien, cheveux blancs et survêtement, passe les clés. Quatre scènes selon son plus haut titre : aucun, national, continental, mondial. Cette fois, le nouveau attrape les clés.
-- Gisèle, la tortue, est de toutes les générations. La fuite d'eau aussi.
+- Gisèle, la tortue, est de toutes les générations. La fuite d'eau aussi, mais elle tombe dans de plus en plus beau.
 - « Revoir l'introduction » sur l'accueil rejoue la scène sans toucher à la partie. Dans l'atelier, les cinq scènes y sont accessibles.
+
+## L'entraîneur et la vieille salle
+
+Demandé par le directeur créatif : l'entraîneur est toujours là, dans un coin de l'entraînement et du travail.
+
+- Rocco pour le premier boxeur, puis l'ancien boxeur du joueur, cheveux blancs et survêtement, avec sa peau et son visage. Il suit partout : au bord du bassin, à mobylette, à dos de yack, sur la Lune. Gisèle aussi, dans les mêmes tenues.
+- Aucun bonus de stats, aucun effet sur le jeu : il est là pour la compagnie.
+- Il tient le chronomètre, s'endort après deux minutes sans geste du joueur, se réveille en sursaut, saute de joie quand une stat atteint son plafond et le dit.
+- Il parle de temps en temps, jamais longtemps. Ses répliques dépendent de sa propre carrière : Rocco, sans titre, champion du pays, du continent ou du monde.
+- Après chaque combat, 25 secondes dans la vieille salle : le boxeur souffle, une poche de glace sur la tête, avec ses marques, et l'entraîneur commente le résultat. Choisir une stat y met fin. L'entraînement n'attend pas : il continue pendant ce temps.
+- La salle s'arrange avec la lignée. Au début, des cartons, un seau sous la fuite et une annonce pour un plombier. Ensuite les photos des anciens, les ceintures de la lignée en vitrine, un coussin pour Gisèle, puis un abat-jour, un aquarium sous la fuite, un tapis, un fauteuil, un lustre. Le plombier n'est jamais venu.
 
 ## Lignée et salle des trophées
 

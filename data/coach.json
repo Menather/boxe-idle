@@ -1,0 +1,15 @@
+{
+	"times": {"talk": 4.2, "between": 17.0, "sleep": 120.0, "joy": 2.8, "rest": 25.0},
+	"lines": {
+		"rocco": ["Plus vite ! Enfin, plus vite que moi.", "Respire. C'est gratuit.", "Je compte. J'en étais à combien ?", "Gisèle a une meilleure garde que toi.", "Souffle par le nez. S'il marche encore.", "De mon temps, on s'échauffait en tombant.", "C'est pas beau, mais c'est bien.", "Et les fuites ? Tu t'y connais ?"],
+		"none": ["J'ai perdu à cause du vent. En salle.", "L'arbitre était le cousin de l'autre.", "Mes lacets étaient trop serrés. Dix ans de suite.", "Fais pas comme moi. C'est tout le programme.", "J'ai failli gagner. Souvent. Presque.", "Le soleil me gênait. Oui, la nuit aussi.", "Perdre, c'est un métier. J'étais très pro.", "Personne n'a perdu avec autant d'élégance."],
+		"nation": ["Ma ceinture tient toujours la porte.", "Champion du pays ! Mon boucher m'offrait l'os.", "J'ai une rue à mon nom. Enfin, une impasse.", "On m'a reconnu à la boulangerie. Deux fois.", "Vise plus loin. Moi, j'avais le mal des transports.", "De mon temps, tout le pays tenait dans la salle.", "Je signe encore des autographes. Au facteur."],
+		"continent": ["Je ne boite pas. Je danse.", "J'ai gagné dans douze langues. Et perdu douze valises.", "À l'étranger, on m'appelait monsieur.", "Le monde ? Je l'ai raté d'un orteil.", "J'ai signé des autographes à la douane.", "Mon ancien rival m'écrit encore. Des menaces.", "Tout un continent, et pas une place de parking."],
+		"world": ["Quand j'étais champion du monde... Tu notes ?", "J'ai mis le monde à genoux. Puis mon genou a lâché.", "Même mon ombre signait des autographes.", "Fais comme moi, en moins bien. Continue.", "J'ai ma statue. Les pigeons m'adorent.", "Je t'ai parlé de mon titre mondial ? Je recommence.", "Le sommet, c'est venteux. Prends un pull."],
+		"capped": ["Plafond ! On casse la tirelire ?", "Au maximum ! Il te faut du matériel !", "Parfait ! Au suivant, maintenant !", "Tu as fini le matériel. Bravo !"],
+		"wake": ["Je dormais pas ! Je réfléchissais.", "Hein ? Quoi ? Quel round ?", "Je reposais mes yeux. Et mes bras.", "J'ai rien raté ? Tant mieux."],
+		"won": ["Tu vois, quand tu m'écoutes ?", "On a gagné ! Surtout moi.", "Beau travail. Va t'asseoir, champion.", "Il cherche encore d'où c'est venu."],
+		"lost": ["C'est rien. Ça se recolle.", "Tu as bien encaissé. Un peu trop.", "Compte tes dents. Je fais la moyenne.", "On dira que l'arbitre était flou."],
+		"work": ["Attention, c'est fragile ! C'était.", "Plie les genoux ! Pas le frigo !", "Doucement, il y a mamie dedans !", "Moi, je supervise. C'est épuisant."]
+	}
+}

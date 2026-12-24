@@ -37,6 +37,10 @@ func _sheet(path: String, stat: String, tiers: Array, moments: int) -> void:
 		view.stat = stat
 		view.tier = tiers[i / maxi(1, moments)]
 		view.colors = Poster.palette()
+		view.coach = StoryScreen.data.rocco.look
+		view.corner._idle = 0.0
+		if i % 2 == 0:
+			view.corner.say(["rocco", "none", "nation", "world"][i / 2 % 4])
 		view.look = {"hair": 1, "face": 0, "shorts": 1, "color": 0}
 		view.margin = 154
 		view.tempo = 1.0 if moments > 0 else 0.0

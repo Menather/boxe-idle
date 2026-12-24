@@ -36,9 +36,20 @@ var _shown: float = 0.0
 func follow(entry: Dictionary) -> void:
 	scene = scene_of(entry.get("titles", {}))
 	coach_name = entry.name
-	coach = entry.look.duplicate()
-	coach.erase("wounds")
-	coach.outfit = data.retired_outfit
+	coach = retired(entry.look)
+
+
+## Un ancien en tenue d'entraîneur, les cheveux blancs.
+static func retired(look: Dictionary) -> Dictionary:
+	var old: Dictionary = look.duplicate()
+	old.erase("wounds")
+	old.outfit = data.retired_outfit
+	return old
+
+
+## L'entraîneur d'une carrière : Rocco pour le premier boxeur, son ancien ensuite.
+static func coach_of(career: Career) -> Dictionary:
+	return data.rocco.look if career.lineage.is_empty() else retired(TrophyTab.family(career)[-2].look)
 
 
 ## La scène d'un palmarès : son plus haut titre.

@@ -109,6 +109,14 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Quatre affiches aux rôles clairs, dont toujours un combat de niveau égal
 - [x] Un rival trop dominé devient un ancien rival
 
+## Version 1.4.0 : la compagnie
+
+- [x] L'entraîneur dans un coin de l'entraînement et du travail, Rocco puis l'ancien boxeur, sans bonus
+- [x] La vieille salle après chaque combat, qui s'arrange avec la lignée, et Gisèle partout
+- [ ] Bilan au retour
+- [ ] Sauvegarde à emporter
+- [ ] Affiche à partager
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

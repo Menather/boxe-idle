@@ -79,6 +79,11 @@ func adapt() -> void:
 	_view.queue_redraw()
 
 
+## Les blessures du joueur, qu'il ramène à la salle.
+func marks() -> Dictionary:
+	return _view.wounds(0)
+
+
 ## Titre ou rival : l'affiche du face-à-face d'abord, le combat ensuite.
 func _show_versus() -> void:
 	var offer: Dictionary = outcome.offer

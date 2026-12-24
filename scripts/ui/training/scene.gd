@@ -109,6 +109,25 @@ func hen(at: Vector2, s: float, facing: float, nod: float = 0.0, step: float = -
 	Press.flat(fg, h * Press.ellipse(Vector2(6, -2), 2.8, 2.8, 0, 12), colors.ink)
 
 
+## Gisèle, tortue. at : sous ses pattes. rate : son appétit. facing : 1 vers la gauche.
+func gisele(at: Vector2, s: float, rate: float = 2.5, facing: float = 1.0) -> void:
+	var f: Transform2D = Transform2D(0.0, Vector2(-s * facing, s), 0.0, at)
+	var chew: float = absf(sin(clock * rate))
+	for x: float in [-30.0, 22.0]:
+		form(f * Press.smooth([Vector2(x - 9, -16), Vector2(x + 9, -16), Vector2(x + 13, 0), Vector2(x - 9, 0)]), colors.paper, 0.35)
+	form(f * Press.smooth([Vector2(-40, -14), Vector2(-60, -5), Vector2(-40, -6)]), colors.paper, 0.3)
+	# La salade, puis la tête qui y va.
+	var leaf: Vector2 = Vector2(90, -26)
+	form(f * Press.smooth([leaf + Vector2(-10, 10), leaf + Vector2(-2, -14), leaf + Vector2(12, -20), leaf + Vector2(20, -6), leaf + Vector2(30, 2), leaf + Vector2(18, 16), leaf + Vector2(8, 26)]), colors.second, 0.35)
+	line(f * PackedVector2Array([leaf + Vector2(-4, 6), leaf + Vector2(18, 0)]), colors.ink, 2.5 * s)
+	form(f * Press.smooth([Vector2(28, -14), Vector2(44, -34), Vector2(56, -50 + chew * 3), Vector2(74, -50 + chew * 3), Vector2(85, -38 + chew * 4), Vector2(80, -26 + chew * 5), Vector2(62, -24 + chew * 3), Vector2(46, -8)]), colors.paper, 0.45)
+	Press.flat(fg, f * Press.ellipse(Vector2(70, -41 + chew * 3), 3.4, 4.2, 0, 12), colors.ink)
+	line(f * PackedVector2Array([Vector2(85, -32 + chew * 4), Vector2(72, -30 + chew * 2)]), colors.ink, 2.5 * s)
+	form(f * Press.smooth([Vector2(-46, -10), Vector2(-42, -36), Vector2(-20, -58), Vector2(8, -60), Vector2(32, -42), Vector2(42, -12), Vector2(0, -6)]), colors.main, 0.7)
+	for c: Vector2 in [Vector2(-22, -30), Vector2(-2, -42), Vector2(18, -28)]:
+		form(f * Press.ellipse(c, 10, 9, 0.0, 6), colors.second, 0.3)
+
+
 # --- Outils de dessin --------------------------------------------------------
 
 ## Forme modelée dans le décor.
@@ -182,6 +201,12 @@ func bubble(at: Vector2, text: String, side: float = 1.0) -> void:
 	words(fg, at, text, 26, colors.ink)
 
 
+## Serviette sur l'épaule.
+func towel(shoulder: Vector2, s: float = SCALE) -> void:
+	var k: float = s / SCALE
+	form(Press.smooth([shoulder + Vector2(-8, -24) * k, shoulder + Vector2(28, -26) * k, shoulder + Vector2(36, 48) * k, shoulder + Vector2(12, 52) * k], 3), colors.paper, 0.6 * k)
+
+
 ## Gouttes de sueur qui giclent de la tête.
 func sweat(head: Vector2, rate: float = 1.3) -> void:
 	for i in 3:
@@ -238,6 +263,8 @@ func club() -> void:
 		for i in 3:
 			bg.draw_rect(Rect2(x + 27 + i * 30, 20, 6, 62), colors.ink)
 		Press.fill(bg, [Vector2(x, 20), Vector2(x + 60, 20), Vector2(x, 70)], Press.dots(colors.paper, 0.6))
+	# Les anciens de la salle, entre les soupiraux.
+	GymScene.hang(self, Vector2(size.x * 0.27, 18), Vector2(56, 66), 68, 5)
 	deco(Press.box(-10, 104, size.x + 20, 14), colors.paper, 0.5)
 	for x: float in [size.x * 0.24, size.x * 0.7]:
 		deco(Press.box(x, 98, 22, 26), colors.paper, 0.5)
