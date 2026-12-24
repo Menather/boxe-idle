@@ -22,7 +22,7 @@ func _run() -> void:
 	var poster: Image = await _print(art, WEB_SIZE, 720.0)
 	art.standalone = true
 	art.queue_redraw()
-	(await _print(art, BOOT_SIZE, 720.0)).save_png("res://assets/splash/boot.png")
+	_lighten(await _print(art, BOOT_SIZE, 720.0)).save_png("res://assets/splash/boot.png")
 	var icon: SplashArt = SplashArt.new()
 	icon.icon = true
 	(await _print(icon, ICON_SIZE, 256.0)).save_png("res://assets/splash/icon.png")
@@ -35,6 +35,15 @@ func _run() -> void:
 	FileAccess.open("res://web/shell.html", FileAccess.WRITE).store_string(page)
 	print("Page web : %d Ko" % (page.length() / 1024))
 	quit()
+
+
+## Moins de teintes : le grain du papier pèse sinon trois fois plus lourd en PNG, et le
+## moteur glisse cette image jusque dans l'export web.
+func _lighten(image: Image) -> Image:
+	var bytes: PackedByteArray = image.get_data()
+	for i in bytes.size():
+		bytes[i] = mini(255, roundi(bytes[i] / 14.0) * 14)
+	return Image.create_from_data(image.get_width(), image.get_height(), false, Image.FORMAT_RGB8, bytes)
 
 
 ## Une image à la taille voulue, usure de l'impression comprise. unit : hauteur de référence.
