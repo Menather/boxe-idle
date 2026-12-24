@@ -8,8 +8,8 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 
 - L'outsider qui part de rien, façon montage d'entraînement des années 80, avec de l'humour.
 - Univers original : aucun nom, personnage ou musique de film existant, aucun vrai boxeur. `data/names.json` contient une liste de noms interdits, vérifiée par les tests.
-- Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros est imprimé couleur papier, ses adversaires dans la seconde encre. L'humour passe par les poses, les décors et les textes.
-- Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets. Seule exception, les drapeaux, qui gardent leurs vraies couleurs pour être reconnus.
+- Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros a la peau choisie à sa création, ses adversaires sont toujours imprimés dans la seconde encre. L'humour passe par les poses, les décors et les textes.
+- Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets. Exceptions : les drapeaux, qui gardent leurs vraies couleurs pour être reconnus, et les peaux, cheveux et shorts du héros, plus nuancés mais toujours chauds.
 
 ## Écran de chargement
 
@@ -37,7 +37,7 @@ L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, 
 
 ## Personnage
 
-- Nom, apparence, pays, style de départ. Le pays fixe les titres national et continental accessibles, aussi durs partout : on choisit son drapeau, pas sa difficulté.
+- Nom, apparence, pays, style de départ. Huit couleurs de peau, de cheveux et de short, visibles partout où le boxeur apparaît ; chaque élève choisit les siennes. L'adversaire prend un short qui tranche avec celui du héros. Le pays fixe les titres national et continental accessibles, aussi durs partout : on choisit son drapeau, pas sa difficulté.
 - Six stats de 0 à 100 : force, vitesse, endurance, défense, technique, encaissement. Seul le prestige permet de dépasser 100.
 - Quatre styles en cycle : cogneur gêne fonceur, qui gêne styliste, qui gêne contreur, qui gêne cogneur. Un style favorise deux stats.
 

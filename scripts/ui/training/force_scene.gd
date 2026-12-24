@@ -124,7 +124,7 @@ func _barbell() -> void:
 		p = idle_pose()
 	# Le reflet, plus petit et de l'autre côté du miroir.
 	var ghost: Dictionary = look.duplicate()
-	ghost.skin = 1
+	ghost.mirror = true
 	for twin in 2:
 		var s: float = 0.72 if twin == 0 else SCALE
 		var at: Vector2 = Vector2(size.x * 0.84, g - 14) if twin == 0 else spot()

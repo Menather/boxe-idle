@@ -105,23 +105,35 @@ static func _cloth(id: String, outfit: Dictionary, colors: Poster, usual: Color)
 	return usual
 
 
-## Quelle encre pour quelle matière. L'adversaire est imprimé dans la seconde encre.
+## Quelle encre pour quelle matière. L'adversaire est imprimé dans la seconde encre, comme
+## le reflet (`mirror`) d'un héros couleur papier, qui se perdrait dans la glace.
 static func _ink(mat: String, look: Dictionary, colors: Poster) -> Color:
 	var foe: bool = int(look.get("skin", 0)) == 1
-	var trunk: Color = colors.main if int(look.get("color", 0)) == 0 else (colors.paper if foe else colors.second)
+	var trunk: Color = colors.dye("colors", int(look.get("color", 0)))
+	if foe:
+		trunk = colors.main if int(look.get("color", 0)) == 0 else colors.paper
 	match mat:
 		"skin":
-			return colors.second if foe else colors.paper
+			var tone: int = int(look.get("tone", 0))
+			return colors.second if foe or (tone == 0 and look.has("mirror")) else colors.dye("skins", tone)
+		"hair":
+			return colors.dye("tints", int(look.get("tint", 0)))
+		"brow":
+			# Un sourcil trop proche de la peau disparaîtrait.
+			var hair: Color = _ink("hair", look, colors)
+			return hair if absf(hair.get_luminance() - _ink("skin", look, colors).get_luminance()) > 0.2 else colors.ink
 		"glove", "shorts":
 			return trunk
 		"trim":
 			return colors.paper if trunk != colors.paper else colors.main
 		"wrap", "sole":
 			return colors.paper
+		"band":
+			return colors.paper if _ink("hair", look, colors) == colors.main else colors.main
 		"dye", "blood":
 			return colors.main
 		"shine":
-			return colors.second
+			return colors.second if _ink("hair", look, colors).get_luminance() < 0.3 else colors.paper
 	return colors.ink
 
 
@@ -278,7 +290,7 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 		add.call("hair", sh.call([-14, 22, -26, 24, -44, 14, -54, -6, -56, -30, -44, -16, -34, -2, -20, 6]), "hair")
 	# Profil : front, arcade, nez, menton volontaire.
 	add.call("head", sh.call([-14, -20, -23, -6, -25, 9, -18, 22, -5, 28, 9, 27, 18, 20, 21, 12, 23, 8, 21, 4, 26, -3, 29, -7, 22, -10, 24, -14, 21, -17, 23, -23, 19, -30, 9, -31, -2, -25]), "skin")
-	add.call("face", sh.call([12, 9, 23, 10, 24, 6, 15, 5], 2), "hair")
+	add.call("face", sh.call([12, 9, 23, 10, 24, 6, 15, 5], 2), "brow")
 	add.call("face", sh.call([14, 4.5, 21, 5, 20, 1.5, 16, 1], 2), "mark")
 	add.call("face", sh.call([15, -15, 23, -13.5, 22, -16, 16, -17], 2), "mark")
 	add.call("face", sh.call([5, 0, 8, -10, 2, -24, 12, -29, 4, -29, -3, -23, 3, -10], 3), "mark")
@@ -301,13 +313,13 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 		2:
 			add.call("hair", sh.call([-8, -2, -20, -8, -30, 6, -28, 24, -14, 35, 8, 36, 22, 28, 20, 20, 6, 18, -3, 10], 3), "hair")
 		3:
-			add.call("hair", sh.call([-20, 6, -32, 22, -28, 28, -24, 40, -16, 40, -8, 51, 0, 46, 12, 50, 16, 40, 27, 38, 19, 24, 6, 27, -10, 23], 2), "dye")
+			add.call("hair", sh.call([-20, 6, -32, 22, -28, 28, -24, 40, -16, 40, -8, 51, 0, 46, 12, 50, 16, 40, 27, 38, 19, 24, 6, 27, -10, 23], 2), "hair" if b.look.has("tint") else "dye")
 		4:
 			add.call("hair", sh.call([-8, 0, -18, -6, -28, 8, -23, 25, -6, 32, 12, 31, 21, 22, 8, 19, -2, 12], 3), "hair")
 		5:
 			add.call("hair", sh.call([-8, -4, -19, -12, -28, 6, -23, 25, -6, 33, 12, 32, 22, 21, 8, 17, -3, 10], 3), "hair")
-			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "dye")
-			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "dye")
+			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "band")
+			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "band")
 	if b.look.get("outfit", {}).has("hat"):
 		# Chapeau mou à ruban, un peu de travers, et un sparadrap sur le nez.
 		add.call("hat", sh.call([-28, 14, -30, 36, -20, 51, -6, 47, 6, 53, 19, 47, 26, 20, 0, 14]), "hat")

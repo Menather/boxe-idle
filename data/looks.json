@@ -2,5 +2,7 @@
   "hair": ["Rasé", "Banane", "Afro", "Crête", "Queue de cheval", "Bandeau"],
   "face": ["Aucune", "Moustache", "Barbe", "Bouc"],
   "shorts": ["Unis", "Bande latérale", "Ceinture large", "Rayés"],
-  "colors": ["Rouge d'affiche", "Seconde encre"]
+  "skins": [["Papier", "paper"], ["Rosée", "f2c39c"], ["Dorée", "dfae78"], ["Miel", "c58a55"], ["Caramel", "a9683c"], ["Cuivre", "8f4d2c"], ["Brune", "7a4329"], ["Ébène", "5f3525"]],
+  "tints": [["Noir", "ink"], ["Brun", "6b3518"], ["Châtain", "9a5a2c"], ["Roux", "d0601f"], ["Rouge", "main"], ["Blond", "f0bc55"], ["Platine", "fbeecb"], ["Gris", "a8957c"]],
+  "colors": [["Rouge", "main", 1], ["Or", "second", 0], ["Crème", "paper", 0], ["Noir", "ink", 0], ["Bordeaux", "7d1f1a", 1], ["Corail", "ea7452", 1], ["Citron", "f7d553", 0], ["Brun", "84482a", 1]]
 }

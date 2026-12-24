@@ -22,6 +22,12 @@ static func palette() -> Poster:
 	return p
 
 
+## Couleur d'un boxeur : `skins`, `tints` (cheveux) ou `colors` (short) de data/looks.json.
+func dye(list: String, i: int) -> Color:
+	var value: String = looks[list][clampi(i, 0, looks[list].size() - 1)][1]
+	return get(value) if value in inks else Color(value)
+
+
 static func box(fill: Color, border: Color = Color.TRANSPARENT, width: int = 0, margin: int = 10) -> StyleBoxFlat:
 	var s: StyleBoxFlat = StyleBoxFlat.new()
 	s.bg_color = fill

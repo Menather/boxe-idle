@@ -21,7 +21,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - `heritage.tempo_per_prestige` accélère le temps réel (entraînement, récupération, travail), jamais le calendrier.
 - Changer `fight_engine` dans `balance.json` impose de relancer `tools/calibrate.gd` et de recopier ses poids dans `fight_formula`.
 - Le web n'a pas de polices système : dans le texte courant, seulement les caractères d'Open Sans. `★` n'existe que dans la police d'affiche.
-- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`, les mêmes partout (`data/palette.json`) : jaune, orange, rouge et brun, jamais de couleur froide ni de palette par palier. Seule exception : les drapeaux (`FlagArt`, `data/flags.json`), en vraies couleurs, un par pays. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
+- Tout dessin passe par `Press` (`scripts/ui/press.gd`) et les quatre encres de `Poster`, les mêmes partout (`data/palette.json`) : jaune, orange, rouge et brun, jamais de couleur froide ni de palette par palier. Exceptions : les drapeaux (`FlagArt`, `data/flags.json`), en vraies couleurs, un par pays, et les couleurs du héros (`data/looks.json`), chaudes elles aussi. `Press.dots(couleur, densité)` donne une trame ; le nœud doit porter `Press.material()`.
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
 - Entraînements : une classe par stat dans `scripts/ui/training/`, outils et lieux partagés dans `scene.gd`. Enseignes et répliques dans `signs` de `data/equipment.json`.
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
@@ -40,6 +40,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
 - Mode auto : règles dans `scripts/sim/auto_mode.gd`, nombres dans `auto` de `balance.json`. Version simple jusqu'à `full_from_prestige`, complète ensuite. Il compte en vraies secondes (jamais multipliées par la vitesse de test) et ne tourne qu'au camp, sans panneau ouvert. Y toucher impose de relancer `sim_careers` avec `lignee=6 auto=60`, avec et sans `presse`.
 - Dialogues d'arrivée : répliques et gestes (`act`) dans `data/story.json`, textes du directeur créatif, à ne pas réécrire. `StoryScreen` tient les bulles, `StoryScene` dessine la salle et les gestes. Un nouveau geste s'ajoute aussi à `test_histoire`. `Career.arrival` dit que le dialogue reste à voir : il passe avant le camp, donc avant l'annonce du mode auto.
+- Couleurs du héros : `look.tone` (peau), `tint` (cheveux), `color` (short et gants), numéros des listes `skins`, `tints`, `colors` de `data/looks.json`. Ajouter seulement à la fin : les sauvegardes gardent le numéro, et un champ absent donne l'apparence d'origine. Le troisième champ de `colors` est le short de l'adversaire (0 rouge, 1 crème). `look.skin` à 1 marque un adversaire, `look.mirror` un reflet.
 - Tenue de ville d'un boxeur : `look.outfit` (`Figure._cloth`).
 - Panneaux par-dessus un écran : hériter de `Modal` et passer par `main._open`.
 - Son : tout passe par `Sound` (`scripts/ui/sound.gd`), avec niveaux, cadences et playlists dans `data/sounds.json`. `Sound.play("id")` de partout ; `Ear` sonorise achats, paie, promotions et choisit la musique de l'écran ; les boutons cliquent seuls. Changer la vitesse d'une animation d'entraînement impose de recaler son `rate` dans `sounds.json`. Chaque son a un `gap` : à ×300, rien ne doit crépiter.
@@ -69,4 +70,5 @@ Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --scri
 Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/shots_auto.gd -- build/shots`
 Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`
 Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`
+Couleurs du boxeur, seul, blessé, à l'entraînement, à la création (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_looks.gd -- build/shots`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`

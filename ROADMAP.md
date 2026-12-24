@@ -82,7 +82,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Les 193 pays de l'ONU, choisis par continent, et 4 000 boxeurs
 - [x] Montants dans la monnaie du pays
 - [x] Écran de chargement du jeu à la place de celui de Godot, avec 24 conseils en ordre aléatoire
-- [ ] Couleurs de peau, de short et de cheveux
+- [x] Couleurs de peau, de short et de cheveux, choisies à la création de chaque boxeur
 
 ## Écarté pour l'instant
 

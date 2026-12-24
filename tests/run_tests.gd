@@ -104,6 +104,38 @@ func test_palette() -> void:
 		_check(color.h < 0.17, "encre chaude, entre rouge et jaune : %s" % color.to_html(false))
 
 
+func test_apparence() -> void:
+	var colors: Poster = Poster.palette()
+	for list: String in ["skins", "tints", "colors"]:
+		var all: Array = range(Poster.looks[list].size()).map(func(i: int) -> Color: return colors.dye(list, i))
+		_check(all.size() >= 8 and all.all(func(c: Color) -> bool: return c.h < 0.17), "au moins huit couleurs, toutes chaudes : %s" % list)
+	# Une partie d'avant le choix des couleurs garde son boxeur.
+	var old: Dictionary = {"hair": 3, "face": 0, "shorts": 1, "color": 0}
+	_check(Figure._ink("skin", old, colors) == colors.paper and Figure._ink("hair", old, colors) == colors.ink
+		and Figure._ink("shorts", old, colors) == colors.main, "un ancien boxeur garde ses couleurs")
+	var crest: Callable = func(look: Dictionary) -> String:
+		return Figure.build(Vector2.ZERO, 1.0, 1.0, Figure.pose(""), look).parts.filter(func(q: Dictionary) -> bool: return q.id == "hair")[0].mat
+	_check(crest.call(old) == "dye" and crest.call(old.merged({"tint": 5})) == "hair", "l'ancienne crête reste rouge, la nouvelle se teint")
+	var gap: Callable = func(a: Color, b: Color) -> float: return Vector3(a.r - b.r, a.g - b.g, a.b - b.b).length()
+	for i in Poster.looks.skins.size():
+		_check(gap.call(colors.dye("skins", i), colors.second) > 0.2, "peau distincte de l'adversaire : %s" % Poster.looks.skins[i][0])
+	for i in Poster.looks.colors.size():
+		var foe: Color = Figure._ink("shorts", {"skin": 1, "color": Poster.looks.colors[i][2]}, colors)
+		_check(gap.call(colors.dye("colors", i), foe) > 0.4, "shorts opposés : %s" % Poster.looks.colors[i][0])
+	var create: CreateScreen = CreateScreen.new()
+	create.colors = colors
+	root.add_child(create)
+	await process_frame
+	var peach: Array = create.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.tooltip_text == "Cuivre")
+	peach[0].button_pressed = true
+	peach[0].pressed.emit()
+	_check(create.identity.look.tone == 5 and create._poster.look.tone == 5, "une pastille change le boxeur et son aperçu")
+	var career: Career = Career.start(_world(3), {"first_name": "Jean", "last_name": "Essai", "country": 0, "style": 0, "look": create.identity.look}, 0.0, [])
+	_check(Career.from_dict(career.to_dict()).look.tone == 5, "la sauvegarde garde les couleurs")
+	_check(career.retire().entry.look.tone == 5, "la lignée aussi")
+	create.free()
+
+
 func test_dossier_de_sauvegarde() -> void:
 	# Le jeu a changé de nom, pas le dossier des parties en cours.
 	var key: String = "application/config/custom_user_dir_name"
