@@ -71,4 +71,5 @@ Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/sho
 Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`
 Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`
 Couleurs du boxeur, seul, blessé, à l'entraînement, à la création (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_looks.gd -- build/shots`
+Page itch.io, images (rapide) puis captures publiques en 1920 × 1080 (trois minutes, sans outils de test ni invités) : `xvfb-run -a godot --path . --script res://tools/make_itch.gd -- build/itch` et `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 --script res://tools/shots_itch.gd -- build/itch`
 Captures de tous les écrans : `xvfb-run -a godot --path . --script res://tools/shots.gd -- build/shots`
