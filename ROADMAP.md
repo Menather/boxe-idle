@@ -102,6 +102,13 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Écrire le nom du boxeur au doigt, Android et iPhone (1.1.1)
 - [x] Tous les écrans lisibles et confortables sur téléphone, debout et couché, sans rien changer sur PC (1.2.0)
 
+## Version 1.3.0 : le style, les prix et les affiches
+
+- [x] Le style de départ se sent toute la carrière : deux stats deux fois plus rapides et un tiers moins chères
+- [x] Prix du matériel en hausse régulière, sans mur à chaque palier
+- [x] Quatre affiches aux rôles clairs, dont toujours un combat de niveau égal
+- [x] Un rival trop dominé devient un ancien rival
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

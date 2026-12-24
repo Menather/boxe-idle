@@ -286,8 +286,9 @@ func _refresh() -> void:
 	var style: Dictionary = Data.styles[identity.style]
 	var ids: Array = Data.stat_ids
 	var beaten: String = Data.styles[Data.style_beats[identity.style]].name.to_lower()
-	_style_text.text = Lang.t("%s Départ en avance et progrès plus rapides en %s et %s. Gêne les %ss.") % [style.text,
-		Data.stat_labels[ids.find(style.stats[0])].to_lower(), Data.stat_labels[ids.find(style.stats[1])].to_lower(), beaten]
+	_style_text.text = Lang.t("%s %s et %s : progrès %s, matériel %s, départ en avance. Gêne les %ss.") % [style.text,
+		Data.stat_labels[ids.find(style.stats[0])], Data.stat_labels[ids.find(style.stats[1])].to_lower(),
+		Career.style_speed_text(), Career.style_discount_text(), beaten]
 	var country: Dictionary = Data.countries[identity.country]
 	var continent: Dictionary = Data.continents[Data.continent_of[identity.country]]
 	var crowd: String = Lang.t("Grande nation de boxe") if country.weight >= 60 else (Lang.t("Nation de boxe") if country.weight >= 32 else Lang.t("Petite nation de boxe"))

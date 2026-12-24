@@ -8,6 +8,7 @@
   },
   "after": {
     "won": ["I demand a rematch. And some ice.", "Enjoy it. I know where you live.", "You got lucky. For quite a while.", "Fine. Thursday, same time?"],
+    "quit": ["That's it, I'm done. I'm taking up lawn bowls.", "You win. I'm returning my gloves to the store.", "I give up. My nose took a vote.", "Find yourself another rival, I have a mortgage."],
     "lost": ["Come back anytime, I have tickets.", "No hard feelings. Not on my side.", "You're improving. I saw it from up there.", "I'm keeping your mouthguard as a souvenir."]
   }
 }

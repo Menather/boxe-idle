@@ -643,6 +643,10 @@ func _stat_row(stat: int) -> HBoxContainer:
 	bottom.add_theme_constant_override("separation", 8)
 	bottom.add_child(gauge)
 	column.add_child(bottom)
+	# Les deux stats du style : l'étoile et leur rythme, puis la remise à côté du prix.
+	var gifted: bool = Career.favored(career.player.style, stat)
+	if gifted:
+		bottom.add_child(Poster.title("★ " + Career.style_speed_text(), 18, colors.main))
 	# Le bonus est déjà compté dans la valeur et le plafond affichés.
 	if career.prestige() > 0:
 		bottom.add_child(Poster.title(Career.prestige_text(career.prestige()), 18, colors.main))
@@ -673,7 +677,18 @@ func _stat_row(stat: int) -> HBoxContainer:
 		item.add_theme_constant_override("line_spacing", -1)
 		lines.add_child(item)
 		var price: Label = Poster.title(career.cash(cost), 23, colors.main)
-		lines.add_child(price)
+		if gifted:
+			var pay: HBoxContainer = HBoxContainer.new()
+			pay.alignment = BoxContainer.ALIGNMENT_CENTER
+			pay.add_theme_constant_override("separation", 8)
+			pay.mouse_filter = MOUSE_FILTER_IGNORE
+			pay.add_child(price)
+			var off: Label = Poster.title(Career.style_discount_text(), 17)
+			off.size_flags_vertical = SIZE_SHRINK_CENTER
+			pay.add_child(off)
+			lines.add_child(pay)
+		else:
+			lines.add_child(price)
 		for label: Label in [item, price]:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_live.append(func() -> void:

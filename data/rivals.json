@@ -3,6 +3,7 @@
   "after_fights": 2,
   "return_chance": 0.5,
   "return_places": 15,
+  "quit": {"lead": 3, "chance": 0.75},
   "heat": {"fight": 1.0, "loss": 1.5, "ko": 1.0, "title": 2.0, "cooling_per_year": 0.5},
   "versus_seconds": 5.0,
   "before": {
@@ -14,6 +15,7 @@
   },
   "after": {
     "won": ["Je demande une revanche. Et de la glace.", "Profite. Je connais ton adresse.", "Tu as eu de la chance. Longtemps.", "Bon. Jeudi, même heure ?"],
+    "quit": ["C'est bon, j'arrête. Je me mets à la pétanque.", "Tu as gagné. Je rends mes gants au magasin.", "Je lâche l'affaire. Mon nez a voté.", "Trouve-toi un autre rival, j'ai un crédit."],
     "lost": ["Reviens quand tu veux, j'ai des tickets.", "Sans rancune. Enfin, sans la mienne.", "Tu progresses. De là-haut, ça se voyait bien.", "Je garde ton protège-dents en souvenir."]
   }
 }

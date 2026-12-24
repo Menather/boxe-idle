@@ -220,7 +220,8 @@ func _record_line(reigns: Array[Dictionary]) -> String:
 
 func _build_rivals() -> void:
 	var found: Array[Boxer] = career.rivals().slice(0, int(Data.rivals.shown))
-	if found.is_empty():
+	var former: Array[Boxer] = career.former_rivals().slice(0, int(Data.rivals.shown))
+	if found.is_empty() and former.is_empty():
 		add_child(Poster.title(Lang.t("Personne ne t'en veut"), 30))
 		add_child(Poster.text(Lang.t("Un rival, c'est quelqu'un qui t'a battu, ou que tu as croisé deux fois. Ça viendra vite."), 16, true))
 		return
@@ -230,6 +231,11 @@ func _build_rivals() -> void:
 	list.add_theme_constant_override("separation", 8)
 	scroll.add_child(list)
 	for boxer in found:
+		list.add_child(_rival_card(boxer))
+	if not former.is_empty():
+		list.add_child(Poster.title(Lang.t("Anciens rivaux"), 24))
+		list.add_child(Poster.text(Lang.t("Trop souvent battus, ils ne te défient plus."), 14, true))
+	for boxer in former:
 		list.add_child(_rival_card(boxer))
 
 
@@ -255,7 +261,9 @@ func _rival_card(b: Boxer) -> PanelContainer:
 		status = Lang.t("%s, %d ans") % [world.belts[b.belt].name, int(b.age(world.week))]
 	middle.add_child(_clipped(status))
 	middle.add_child(_clipped(Lang.t("Il y a %s : %s") % [Poster.span(world.week - tally.week, true), [[Lang.t("défaite aux points"), Lang.t("défaite avant la limite")], [Lang.t("victoire aux points"), Lang.t("victoire avant la limite")]][int(tally.won)][int(tally.ko)]]))
-	middle.add_child(Poster.text(Lang.t("« %s »") % career.taunt(b.id), 15, true))
+	var words: String = career.taunt(b.id)
+	if words != "":
+		middle.add_child(Poster.text(Lang.t("« %s »") % words, 15, true))
 	var right: VBoxContainer = VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.custom_minimum_size.x = 92

@@ -3,12 +3,13 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [auto=60]
 ## strategie : equilibre, farm, risque, travail, moyen ou expert. presse : combat sans attendre le plafond.
 ## auto : chances minimales du mode auto, qui joue dès qu'il est débloqué (0 : jamais).
+## style : numéro du style de départ pour toute la lignée, dans l'ordre de data/styles.json (sinon au hasard).
 ## lignee : nombre de carrières successives dans chaque monde, avec l'héritage.
 ## Pour essayer un réglage sans toucher aux données : world.drift_step=1, career.gear_cost.growth=0.1, equipment.tiers=[...]
 
 
 func _initialize() -> void:
-	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2, "auto": 0}
+	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2, "auto": 0, "style": -1}
 	var strategy: String = "equilibre"
 	var patient: bool = true
 	for arg in Lang.args():
@@ -36,6 +37,8 @@ func _initialize() -> void:
 			# L'expert lit l'écran de création : il choisit un petit pays.
 			while strategy == "expert" and Data.countries[identity.country].weight >= 32:
 				identity.country = world.rng.randi() % Data.countries.size()
+			if int(o.style) >= 0:
+				identity.style = int(o.style)
 			var career: Career = Career.start(world, identity, coach, past)
 			var bot: Bot = Bot.new()
 			bot.strategy = strategy
@@ -46,5 +49,6 @@ func _initialize() -> void:
 			coach = end.coach
 			past = end.lineage
 			m.generation = generation + 1
+			m.style = Data.styles[identity.style].id
 			print("CARRIERE ", JSON.stringify(m))
 	quit()

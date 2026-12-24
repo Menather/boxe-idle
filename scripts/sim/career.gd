@@ -77,7 +77,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	b.birth_week = new_world.week - int(career._time.start_age * career._time.weeks_per_year)
 	career.gear.fill(int(minf(coach * career._c.heritage.gear_per_point, career._c.heritage.gear_max)))
 	for i in Boxer.STAT_COUNT:
-		b.stats[i] = (career._c.start_stat + (career._c.style_start_bonus if career._favored(b.style, i) else 0.0)) * career.prestige_factor()
+		b.stats[i] = (career._c.start_stat + (career._c.style_start_bonus if favored(b.style, i) else 0.0)) * career.prestige_factor()
 	b.points = new_world._starting_points(b.level())
 	b.reputation = minf(coach * career._c.heritage.fame_per_point, career._c.heritage.fame_max)
 	career.player = b
@@ -130,8 +130,19 @@ static func tempo_text(count: int) -> String:
 	return "×" + Lang.decimal(("%.1f" % tempo(count)).trim_suffix(".0"))
 
 
-func _favored(style: int, stat: int) -> bool:
+## Vrai si le style favorise cette stat : elle progresse plus vite et s'équipe moins cher.
+static func favored(style: int, stat: int) -> bool:
 	return Data.stat_ids[stat] in Data.styles[style].stats
+
+
+## Rythme des deux stats du style, tel qu'il s'affiche : « ×2 ».
+static func style_speed_text() -> String:
+	return "×" + Lang.decimal(("%.1f" % Data.balance.career.style_training_factor).trim_suffix(".0"))
+
+
+## Remise du style sur le matériel de ses deux stats : « -33 % ».
+static func style_discount_text() -> String:
+	return "-" + Lang.percent(roundi(Data.balance.career.style_gear_discount * 100.0))
 
 
 # --- Temps -------------------------------------------------------------------
@@ -208,8 +219,8 @@ func _pass_weeks(weeks: int) -> void:
 ## Points gagnés par minute réelle de pleine forme.
 func training_rate(stat: int) -> float:
 	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute * prestige_factor() * tempo(prestige())
-	if _favored(player.style, stat):
-		rate *= 1.0 + _c.style_training_bonus
+	if favored(player.style, stat):
+		rate *= _c.style_training_factor
 	return rate * (1.0 + minf(coach_points * _c.heritage.training_per_point, _c.heritage.training_max))
 
 
@@ -314,13 +325,12 @@ func gear_name(stat: int, level: int = -1) -> String:
 ## Prix du niveau suivant, ou -1 s'il n'y en a plus.
 func upgrade_cost(stat: int) -> float:
 	var next: int = gear[stat] + 1
-	var per_tier: int = int(Data.equipment.levels_per_tier)
-	if next >= Data.equipment.tiers.size() * per_tier:
+	if next >= Data.equipment.tiers.size() * int(Data.equipment.levels_per_tier):
 		return -1.0
-	var cost: Dictionary = _c.gear_cost
-	var price: float = cost.base * exp(cost.growth * gear_cap(next))
-	if next % per_tier == 0:
-		price *= cost.new_tier_factor
+	# Même hausse à chaque niveau, changement de palier compris.
+	var price: float = _c.gear_cost.base * pow(_c.gear_cost.growth, next)
+	if favored(player.style, stat):
+		price *= 1.0 - _c.style_gear_discount
 	return _round_money(price)
 
 
@@ -357,42 +367,93 @@ func buy(stat: int) -> bool:
 
 # --- Adversaires -------------------------------------------------------------
 
-## Les adversaires sont choisis à leur place au classement, au-dessus et au-dessous du
-## joueur, sans regarder leurs stats : à lui de lire les chances et le risque.
+## Quatre places, demandées par le directeur créatif : un niveau à peu près égal, un
+## classement à peu près égal, un combat difficile mais jouable, et le rival ou une affiche
+## libre. Un combat accessible s'ajoute quand aucun des autres ne l'est.
 func refresh_offers() -> void:
 	offers.clear()
+	_retire_rivals()
 	_add_title_offers()
 	var used: Array = offers.map(func(o: Dictionary) -> int: return o.boxer.id)
-	var pool: Array[Boxer] = []
-	# Place du joueur dans la liste : le boxeur à cet index est juste derrière lui.
-	var place: int = 0
 	var circuit: Array[Boxer] = _opponent_pool()
 	# Dans un classement plus long, les mêmes écarts de niveau couvrent plus de places.
 	var spread: float = maxf(1.0, circuit.size() / float(_c.offer_pool[_circuit_scope()]))
-	for boxer in circuit:
-		if boxer.is_player:
-			place = pool.size()
-		elif boxer.belt < 0 and boxer.id != player.last_opponent and boxer.id not in used:
-			pool.append(boxer)
-	var free: Array = range(pool.size())
-	var rival: int = _pick_rival(pool, place)
-	if rival >= 0:
-		_add_offer(pool[rival], -1)
-		free.erase(rival)
-	for slot: Array in _c.offer_places:
-		if free.is_empty() or offers.size() >= 4:
-			break
-		var gap: int = roundi(world.rng.randi_range(slot[0], slot[1]) * spread)
-		var target: int = place + (gap - 1 if gap > 0 else gap)
-		var pick: int = free.reduce(func(best: int, i: int) -> int: return i if absi(i - target) < absi(best - target) else best)
-		_add_offer(pool[pick], -1)
-		free.erase(pick)
-	# Jamais bloqué : quand tout le monde est trop fort, un combat de kermesse, hors
-	# classement, reste jouable.
-	var best_chance: float = offers.reduce(func(best: float, o: Dictionary) -> float: return maxf(best, o.chance), 0.0)
-	if best_chance < _c.fair_offer_min_chance or offers.size() < 3:
-		_add_offer(_fair_opponent(), -1, true)
+	var roles: Dictionary = _c.offer_roles
+	for chances: Array in [roles.even, roles.hard]:
+		var found: Boxer = _search(circuit, chances, used)
+		_offer_to(found if found != null else _closest_chance(circuit, (chances[0] + chances[1]) / 2.0, used), used)
+	if offers.size() < 5:
+		_offer_to(_neighbor(circuit, -roles.rank_places, roles.rank_places, spread, used), used)
+	if offers.size() < 5:
+		_offer_to(_pick_rival(circuit, used), used)
+	# Toujours un combat accessible, sinon le mode auto attendrait pour rien. Quand tout le
+	# monde est trop fort, c'est une kermesse, hors classement.
+	if offers.all(func(o: Dictionary) -> bool: return o.chance < roles.easy[0]):
+		var easy: Boxer = _search(circuit, roles.easy, used)
+		if easy != null:
+			_offer_to(easy, used)
+		else:
+			_add_offer(_fair_opponent(), -1, true)
+	elif offers.size() < 4:
+		var slot: Array = _c.offer_places[world.rng.randi() % _c.offer_places.size()]
+		_offer_to(_neighbor(circuit, slot[0], slot[1], spread, used), used)
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.chance > b.chance)
+
+
+## Le plus proche au classement dans une fourchette de chances, de plus en plus loin du pays.
+func _search(circuit: Array[Boxer], chances: Array, used: Array) -> Boxer:
+	for list: Array in [circuit, world.continent_ranking[Data.continent_of[player.country]], world.ranking]:
+		var found: Boxer = _nearest_within(list, chances, used)
+		if found != null:
+			return found
+	return null
+
+
+func _offer_to(boxer: Boxer, used: Array) -> void:
+	if boxer != null:
+		_add_offer(boxer, -1)
+		used.append(boxer.id)
+
+
+func _is_available(boxer: Boxer, used: Array) -> bool:
+	return not boxer.is_player and boxer.belt < 0 and boxer.id != player.last_opponent and boxer.id not in used and not is_former_rival(boxer.id)
+
+
+## Boxeur libre le plus proche au classement dont les chances tombent dans la fourchette.
+func _nearest_within(list: Array, chances: Array, used: Array) -> Boxer:
+	var place: int = list.find(player)
+	for gap in range(1, list.size()):
+		for i: int in [place + gap, place - gap]:
+			if i < 0 or i >= list.size():
+				continue
+			var chance: float = FightFormula.win_chance(player, list[i])
+			if chance >= chances[0] and chance <= chances[1] and _is_available(list[i], used):
+				return list[i]
+	return null
+
+
+## Boxeur libre dont les chances approchent le plus d'une valeur.
+func _closest_chance(list: Array, wanted: float, used: Array) -> Boxer:
+	var best: Boxer = null
+	var best_gap: float = INF
+	for boxer: Boxer in list:
+		var gap: float = absf(FightFormula.win_chance(player, boxer) - wanted)
+		if gap < best_gap and _is_available(boxer, used):
+			best = boxer
+			best_gap = gap
+	return best
+
+
+## Voisin tiré au sort entre deux écarts de places, sans regarder ses stats. Négatif : mieux classé.
+func _neighbor(list: Array, from: int, to: int, spread: float, used: Array) -> Boxer:
+	var target: int = list.find(player) + roundi(world.rng.randi_range(from, to) * spread)
+	var best: Boxer = null
+	var best_gap: int = list.size() * 2
+	for i in list.size():
+		if absi(i - target) < best_gap and _is_available(list[i], used):
+			best = list[i]
+			best_gap = absi(i - target)
+	return best
 
 
 ## Où se cherchent les adversaires : au pays, puis sur le continent, puis dans le monde.
@@ -438,13 +499,14 @@ func _add_title_offers() -> void:
 				_add_offer(holder, index)
 
 
-## Un rival revient tant qu'il reste dans les parages au classement.
-func _pick_rival(pool: Array[Boxer], place: int) -> int:
+## Un rival revient tant qu'il reste dans les parages au classement et qu'il y croit encore.
+func _pick_rival(list: Array, used: Array) -> Boxer:
+	var place: int = list.find(player)
 	for boxer in rivals():
-		var i: int = pool.find(boxer)
-		if i >= 0 and absi(i - place) <= int(Data.rivals.return_places) and world.rng.randf() < Data.rivals.return_chance:
-			return i
-	return -1
+		var i: int = list.find(boxer)
+		if i >= 0 and absi(i - place) <= int(Data.rivals.return_places) and _is_available(boxer, used) and world.rng.randf() < Data.rivals.return_chance:
+			return boxer
+	return null
 
 
 func _fair_opponent() -> Boxer:
@@ -543,6 +605,10 @@ static func _new_tally(foe_name: String) -> Dictionary:
 
 
 func is_rival(id: int) -> bool:
+	return _has_history(id) and not is_former_rival(id)
+
+
+func _has_history(id: int) -> bool:
 	return met.has(id) and (met[id].fights >= int(Data.rivals.after_fights) or met[id].losses > 0)
 
 
@@ -574,6 +640,36 @@ func _follow_rivals() -> void:
 func score(id: int) -> PackedInt32Array:
 	var tally: Dictionary = met.get(id, _new_tally(""))
 	return [tally.fights - tally.losses, tally.losses]
+
+
+## Trop dominé, un rival devient un ancien rival, demandé par le directeur créatif : il n'est
+## plus proposé, sauf pour une ceinture. Il ne redevient rival qu'en battant le joueur.
+func _retire_rivals() -> void:
+	for boxer in rivals():
+		var s: PackedInt32Array = score(boxer.id)
+		if s[0] - s[1] >= int(Data.rivals.quit.lead) and FightFormula.win_chance(player, boxer) >= Data.rivals.quit.chance:
+			met[boxer.id].former = true
+
+
+func is_former_rival(id: int) -> bool:
+	return met.has(id) and met[id].get("former", false)
+
+
+## Anciens rivaux encore en activité, du plus récent au plus lointain.
+func former_rivals() -> Array[Boxer]:
+	var list: Array[Boxer] = []
+	for id: int in met:
+		if is_former_rival(id) and world.by_id.has(id):
+			list.append(world.by_id[id])
+	list.sort_custom(func(a: Boxer, b: Boxer) -> bool: return met[a.id].week > met[b.id].week)
+	return list
+
+
+## Réaction de l'adversaire après le combat, vide s'il n'est pas un rival.
+func _reply(foe: Boxer, won: bool, was_rival: bool) -> String:
+	if was_rival and is_former_rival(foe.id):
+		return _line(Data.rivals.after.quit, foe.id)
+	return _line(Data.rivals.after["won" if won else "lost"], foe.id) if is_rival(foe.id) else ""
 
 
 ## Ce qu'un rival a à dire avant le prochain combat. Stable tant qu'on ne s'est pas revus.
@@ -616,14 +712,17 @@ func _note_meeting(foe: Boxer, won: bool, ko: bool, is_title: bool) -> void:
 	tally.won = won
 	tally.ko = ko
 	tally.week = world.week
+	if not won:
+		tally.erase("former")
 	met[foe.id] = tally
+	_retire_rivals()
 
 
 ## Le rival d'une vie, même déjà retraité. Vide si personne n'a compté.
 func nemesis() -> Dictionary:
 	var best: Dictionary = {}
 	for id: int in met:
-		if is_rival(id) and (best.is_empty() or _heat(met[id]) > _heat(best)):
+		if _has_history(id) and (best.is_empty() or _heat(met[id]) > _heat(best)):
 			best = met[id]
 	return best
 
@@ -700,7 +799,7 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 		"bill": headline, "taunt": words, "score_before": tally, "score": score(foe.id), "title": title, "given_up": given_up,
 		"expired": world.belts[now_held].of if now_held >= 0 and player.belt < 0 else "",
 		"new_rival": is_rival(foe.id) and not was_rival,
-		"reply": _line(Data.rivals.after["won" if won else "lost"], foe.id) if is_rival(foe.id) else ""}
+		"reply": _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)}
 
 
 # --- Travail -----------------------------------------------------------------
@@ -799,7 +898,7 @@ func to_dict() -> Dictionary:
 		"training": training, "held": held, "recovery": recovery,
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "coach": coach_points,
-		"lineage": lineage, "popularity": true, "prestige": true, "offers": offers.map(_pack_offer),
+		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival}
 
 
@@ -865,8 +964,8 @@ static func from_dict(d: Dictionary) -> Career:
 	# Avant la popularité, les bourses suivaient le niveau : les affiches sont refaites.
 	if not d.get("popularity", false):
 		career.world.settle_reputations()
-	# De même quand le monde vient de changer de courbe des niveaux.
-	if not d.get("popularity", false) or career.world.redealt:
+	# De même quand le monde vient de changer de courbe des niveaux, ou avant les quatre places.
+	if not d.get("popularity", false) or not d.get("roles", false) or career.world.redealt:
 		career.refresh_offers()
 	career._update_chances()
 	career.cards = d.get("cards", [])

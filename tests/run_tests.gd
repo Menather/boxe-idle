@@ -335,31 +335,35 @@ func test_fourchettes() -> void:
 
 
 func test_affiches() -> void:
-	# Demandé par le directeur créatif : les adversaires suivent le classement, pas les stats.
+	# Demandé par le directeur créatif : un niveau égal, un classement égal, un difficile, un libre.
 	var career: Career = Career.start(_world(15, 260), _identity())
 	var world: World = career.world
-	career.player.points = world.nation_ranking[0][25].points + 0.5
+	var roles: Dictionary = Data.balance.career.offer_roles
+	var count: Callable = func(chances: Array) -> int:
+		return career.offers.filter(func(o: Dictionary) -> bool: return o.chance >= chances[0] and o.chance <= chances[1]).size()
+	var small: int = range(Data.countries.size()).reduce(func(a: int, b: int) -> int: return b if world.nation_ranking[b].size() < world.nation_ranking[a].size() else a)
+	for country: int in [0, small]:
+		career.player.country = country
+		for level: float in [30.0, 55.0, 75.0]:
+			for from: float in [0.2, 0.8]:
+				career.player.stats.fill(level)
+				var list: Array = world.nation_ranking[country]
+				career.player.points = list[int(list.size() * from)].points + 0.5
+				world.refresh()
+				career.refresh_offers()
+				var close: int = career.offers.map(func(o: Dictionary) -> int: return absi(world.rank_world(o.boxer) - world.rank_world(career.player))).min()
+				_check(count.call(roles.even) >= 1 and count.call(roles.hard) >= 1 and count.call([roles.easy[0], 1.0]) >= 1 and career.offers.size() >= 4 and career.offers.size() <= 5 and close < 400,
+					"%s, niveau %d : chances %s, voisin à %d places du monde" % [Data.countries[country].id, level, career.offers.map(func(o: Dictionary) -> int: return roundi(o.chance * 100.0)), close])
+	career.player.country = 0
+	career.player.stats.fill(6)
 	world.refresh()
-	var reach: int = ceili(14.0 * world.nation_ranking[0].size() / Data.balance.career.offer_pool.nation)
-	var ids: Array = []
-	for level: float in [5.0, 55.0, 100.0]:
-		career.player.stats.fill(level)
-		world.rng.seed = 9
-		career.refresh_offers()
-		ids.append(career.offers.filter(func(o: Dictionary) -> bool: return not o.fair).map(func(o: Dictionary) -> int: return o.boxer.id))
-		ids[-1].sort()
-		var far: int = 0
-		for o in career.offers:
-			if not o.fair:
-				far = maxi(far, absi(world.rank_nation(o.boxer) - world.rank_nation(career.player)))
-		_check(ids[-1].size() == 4 and far <= reach, "au niveau %d, quatre voisins au classement, à %d places au plus" % [level, far])
-		_check(career.offers.any(func(o: Dictionary) -> bool: return o.chance >= 0.5), "et toujours un combat jouable")
-	_check(ids[0] == ids[1] and ids[1] == ids[2], "les mêmes adversaires, quelles que soient les stats")
+	career.refresh_offers()
+	_check(career.offers.any(func(o: Dictionary) -> bool: return o.fair and o.chance >= 0.5), "trop faible pour tous : la kermesse")
 	for rank: int in [0, world.nation_ranking[0].size() - 1]:
 		career.player.points = 9000.0 if rank == 0 else 0.0
 		world.refresh()
 		career.refresh_offers()
-		_check(career.offers.size() >= 3, "au rang %d aussi, %d affiches" % [rank + 1, career.offers.size()])
+		_check(career.offers.size() >= 4 and career.offers.size() <= 6, "au rang %d aussi, %d affiches" % [rank + 1, career.offers.size()])
 	var money: float = career.money
 	career.add_test_money()
 	_check(career.money == money + Data.balance.test.money, "le bouton de test donne de l'argent")
@@ -784,6 +788,26 @@ func test_rivaux() -> void:
 	for i in 40:
 		career.world.tick()
 	_check(career.world.news.any(func(n: Dictionary) -> bool: return n.rival), "la gazette suit les rivaux")
+	career._retire_rivals()
+	_check(not career.is_former_rival(foe.id), "à égalité, il y croit encore")
+	var tally: Dictionary = career.met[foe.id].duplicate()
+	var stats: PackedFloat32Array = career.player.stats.duplicate()
+	career.player.stats.fill(100)
+	for i in 3:
+		career._note_meeting(foe, true, false, false)
+	_check(career.is_former_rival(foe.id) and career.former_rivals() == [foe] and career.rivals().is_empty() and career._reply(foe, true, true) in Data.rivals.after.quit,
+		"trop dominé, il devient un ancien rival : %s" % career._reply(foe, true, true))
+	_check(career.nemesis().name == foe.full_name(), "mais il compte encore dans la carrière")
+	var seen: bool = false
+	for i in 20:
+		career.refresh_offers()
+		seen = seen or career.offers.any(func(o: Dictionary) -> bool: return o.boxer == foe and o.belt < 0)
+	_check(not seen, "et on ne le revoit plus dans les affiches")
+	_check(Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict()))).is_former_rival(foe.id), "la sauvegarde s'en souvient")
+	career._note_meeting(foe, false, false, false)
+	_check(career.is_rival(foe.id), "s'il gagne enfin, la rivalité repart")
+	career.met[foe.id] = tally
+	career.player.stats = stats
 	career.refresh_offers()
 	SaveGame.write(career)
 	var loaded: Career = SaveGame.read().career
@@ -805,6 +829,27 @@ func test_partie_simulee() -> void:
 	_check(career.world.boxers.size() == int(Data.balance.world.population) and career.world.player == null, "la retraite libère la place")
 	var heir: Career = Career.start(career.world, _identity(), end.coach, end.lineage)
 	_check(heir.prestige() == 1 and heir.training_rate(0) > Career.start(_world(42), _identity()).training_rate(0) * 1.1, "l'élève profite de l'héritage")
+
+
+## Demandé par le directeur créatif : le style de départ doit se sentir toute la carrière.
+func test_style_de_depart() -> void:
+	var world: World = _world(44)
+	for style in Data.styles.size():
+		var career: Career = Career.start(world, _identity(0, style))
+		var gifted: Array = range(Boxer.STAT_COUNT).filter(func(i: int) -> bool: return Career.favored(style, i))
+		var other: int = range(Boxer.STAT_COUNT).filter(func(i: int) -> bool: return i not in gifted)[0]
+		var felt: bool = gifted.size() == 2
+		var smooth: bool = true
+		var before: float = 0.0
+		for level in Data.equipment.tiers.size() * int(Data.equipment.levels_per_tier) - 1:
+			career.gear.fill(level)
+			for i: int in gifted:
+				felt = felt and career.training_rate(i) > career.training_rate(other) * 1.5 and career.upgrade_cost(i) < career.upgrade_cost(other) * 0.75
+			var cost: float = career.upgrade_cost(other)
+			smooth = smooth and (before == 0.0 or (cost > before * 1.1 and cost < before * 1.35))
+			before = cost
+		_check(felt, "%s : deux stats plus rapides et moins chères à chaque niveau" % Data.styles[style].id)
+		_check(smooth, "%s : les prix montent sans mur ni baisse" % Data.styles[style].id)
 
 
 func test_prestige() -> void:

@@ -238,6 +238,9 @@ func _stakes() -> Array[String]:
 		lines.append(Lang.t("Pas défendue à temps, la ceinture %s est repartie.") % outcome.expired)
 	if outcome.reply != "":
 		var s: PackedInt32Array = outcome.score
+		if outcome.quit:
+			lines.append(Lang.t("Il devient un ancien rival. Lui : « %s »") % outcome.reply)
+			return lines
 		lines.append(Lang.t("Un rival est né. Lui : « %s »") % outcome.reply if outcome.new_rival
 			else Lang.t("Toi %d, lui %d. Son commentaire : « %s »") % [s[0], s[1], outcome.reply])
 	return lines

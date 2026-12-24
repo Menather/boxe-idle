@@ -45,7 +45,7 @@ L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, 
 
 - Nom, apparence, pays, style de départ. Huit couleurs de peau, de cheveux et de short, visibles partout où le boxeur apparaît ; chaque élève choisit les siennes. L'adversaire prend un short qui tranche avec celui du héros. Le pays fixe les titres national et continental accessibles, aussi durs partout : on choisit son drapeau, pas sa difficulté.
 - Six stats de 0 à 100 : force, vitesse, endurance, défense, technique, encaissement. Seul le prestige permet de dépasser 100.
-- Quatre styles en cycle : cogneur gêne fonceur, qui gêne styliste, qui gêne contreur, qui gêne cogneur. Un style favorise deux stats.
+- Quatre styles en cycle : cogneur gêne fonceur, qui gêne styliste, qui gêne contreur, qui gêne cogneur. Le style favorise deux stats, et cela se sent toute la carrière (demandé par le directeur créatif) : elles s'entraînent deux fois plus vite, leur matériel coûte un tiers de moins, et elles partent avec 4 points d'avance. Une étoile les marque au camp. Une fois tout le matériel acheté, seul le cycle des styles distingue encore les quatre.
 
 ## Entraînement
 
@@ -55,7 +55,7 @@ Le joueur choisit la stat à travailler. Arrivé à son plafond, l'entraînement
 
 Combattre ou travailler laisse sur l'onglet Combats, pour enchaîner.
 
-Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 1 à 3 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
+Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 1 à 3 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Chaque niveau coûte 21,5 % de plus que le précédent, changement de palier compris : plus de mur suivi d'une baisse. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
 
 ## Monnaie
 
@@ -66,8 +66,9 @@ Demandé par le directeur créatif : bourses, paie et prix s'affichent dans la m
 
 ## Combats
 
-- 3 à 5 adversaires proposés, avec bourse, risque et chances. Ils sont choisis à leur place au classement, juste au-dessus et juste au-dessous du joueur, sans regarder leurs stats (demandé par le directeur créatif). Les écarts s'élargissent dans les longs classements, et un petit pays complète ses galas avec des voisins du continent : on peut tomber sur un ancien facile ou sur un jeune prodige encore mal classé.
-- Quand tous les voisins sont trop forts, un combat de kermesse hors classement s'ajoute : la partie ne bloque jamais.
+- Quatre affiches aux rôles clairs, demandées par le directeur créatif : un adversaire de niveau à peu près égal (42 à 58 % de chances), un classé à peu près pareil, un difficile mais jouable (15 à 35 %), et le rival ou une affiche libre. Quand aucun ne passe 62 % de chances, un combat accessible (62 à 80 %) complète : le joueur prudent et le mode auto ont toujours de quoi faire.
+- Le niveau égal, le difficile et l'accessible se cherchent d'abord au plus près au classement, puis sur le continent, puis dans le monde : même un petit pays en a toujours. Les chances valent au moment où l'affiche est signée, s'entraîner les améliore.
+- Quand tout le monde est trop fort, un combat de kermesse hors classement s'ajoute : la partie ne bloque jamais. Un joueur plus fort que tout le monde n'a, lui, plus d'égal.
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
 - La bourse monte avec la popularité du joueur, et de plus en plus vite avec le risque, jusqu'à 20 % de chances : au-dessous elle ne monte plus, pour que se faire démolir ne soit pas un métier. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
@@ -97,6 +98,7 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 
 - Plus il y a eu de combats, de défaites, de K.-O. et de titres en jeu, plus la rivalité est brûlante, et plus il revient souvent dans les affiches. Le temps la refroidit.
 - Chaque retrouvaille a son nom (« La revanche », « La belle », « Acte 5 »), un face-à-face avant le combat, une pique selon le passé commun et un commentaire après.
+- Un rival trop dominé (trois victoires d'avance et au moins 75 % de chances pour le joueur) devient un ancien rival, demandé par le directeur créatif : il a sa section dans l'onglet Rivaux et n'est plus proposé, sauf pour une ceinture. S'il gagne ce jour-là, la rivalité repart.
 - La rivalité ne change ni la bourse ni les chances. À la retraite, le jeu nomme le grand rival de la carrière.
 
 ## La gazette du ring
@@ -155,7 +157,7 @@ Mesures (`sim_careers.gd` avec `auto=`, `equilibre`, 2 lignées), titres mondiau
 
 Laissé seul dès le début, l'auto simple ne gagne aucun titre avec les deux premiers boxeurs (4 carrières à 40 %, 4 à 60 %) et plafonne vers 45 à 60 de niveau, contre 75 à 82 à la main : il aide à jouer, il ne joue pas la première ceinture.
 
-Une barre haute sans entraînement mène surtout aux déménagements : à 80 %, de 26 à 98 missions par carrière, contre 4 à 51 en s'entraînant d'abord.
+Version 1.3.0, barre à 60 %, 2 lignées : l'auto trouve toujours un combat et ne reste jamais bloqué. En s'entraînant d'abord, il gagne le titre mondial aux 5e et 6e boxeurs ; sans attendre, jamais.
 
 ## Travail
 
@@ -251,42 +253,52 @@ Demandé par le directeur créatif le 23 décembre 2026. Cela remplace le titre 
 
 Trois réglages le font : le dernier matériel mène à 75, le prestige ajoute 10 %, et les champions restent vers 78, 88 et 98.
 
-Mesures avec 193 pays et 4 000 boxeurs (`tools/sim_careers.gd`, 3 lignées de six boxeurs par type de joueur). « Bon joueur » réunit `equilibre` et `expert`, 6 carrières par ligne ; « moyen » choisit ses combats au flair, 3 carrières. Carrières ayant gagné le titre au moins une fois :
+Mesures de la version 1.3.0 (`tools/sim_careers.gd`, lignées de six boxeurs). « Bon joueur » réunit `equilibre` et `expert`, 6 carrières par ligne ; « moyen » choisit ses combats au flair, 2 carrières. Carrières ayant gagné le titre au moins une fois :
 
 | Boxeur | Pays, bon | Pays, moyen | Continent, bon | Continent, moyen | Monde, bon | Monde, moyen |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1er | 4 sur 6 | 1 sur 3 | 0 | 0 | 0 | 0 |
+| 1er | 3 sur 6 | 0 sur 2 | 0 | 0 | 0 | 0 |
 | 2e | 6 | 2 | 0 | 0 | 0 | 0 |
-| 3e | 6 | 3 | 6 | 2 | 0 | 0 |
-| 4e | 6 | 3 | 6 | 3 | 4 | 1 |
-| 5e | 6 | 3 | 6 | 3 | 6 | 3 |
-| 6e | 6 | 3 | 6 | 3 | 6 | 3 |
+| 3e | 6 | 2 | 6 | 1 | 0 | 0 |
+| 4e | 6 | 2 | 6 | 2 | 6 | 1 |
+| 5e | 6 | 2 | 6 | 2 | 6 | 2 |
+| 6e | 6 | 2 | 6 | 2 | 6 | 2 |
 
 Championnats et défenses réellement disputés par le bon joueur, part gagnée. La ceinture visée par chaque génération est en gras :
 
 | Boxeur | Pays : prendre, garder | Continent : prendre, garder | Monde : prendre, garder |
 | --- | --- | --- | --- |
-| 1er | **25 %, 85 %** | - | - |
-| 2e | **46 %, 91 %** | - | - |
-| 3e | 53 %, 97 % | **37 %, 76 %** | - |
-| 4e | 64 %, 96 % | 85 %, 94 % | **42 %, 11 sur 21** |
-| 5e | 42 %, 100 % | 61 %, 95 % | **70 %, 91 %** |
-| 6e | 8 sur 12, 99 % | 88 %, 95 % | **70 %, 94 %** |
+| 1er | **50 %, 74 %** | - | - |
+| 2e | **44 %, 93 %** | - | - |
+| 3e | 35 %, 97 % | **42 %, 75 %** | - |
+| 4e | 46 %, 96 % | 63 %, 93 % | **55 %, 60 %** |
+| 5e | 42 %, 100 % | 60 %, 96 % | **71 %, 84 %** |
+| 6e | 54 %, 100 % | 60 %, 97 % | **67 %, 94 %** |
 
 « Prendre » compte les essais tentés trop tôt, encore mal équipé. Entraîné à fond, le 6e a 94 % de chances de prendre le titre mondial et 99 % de le garder à chaque défense.
 
-Durée réelle d'une carrière : 13 h, puis 9,7, 7,7, 6,5, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
+Durée réelle d'une carrière : 13,4 h, puis 9,8, 7,9, 6,5, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
 
-Première carrière selon la façon de jouer, 5 carrières pour les trois premiers, 3 pour les autres :
+Première carrière selon la façon de jouer, 2 carrières pour les trois premiers et le « moyen », 36 pour `equilibre` :
 
 | Joueur automatique | Combats | Missions | Niveau de pointe | Titre national |
 | --- | --- | --- | --- | --- |
-| Farm (combats sûrs) | 139 | 0 | 63 | 0 sur 5 |
-| Risque | 101 | 0 | 73 | 3 sur 5 |
-| Travail jusqu'à 26 ans, puis équilibre | 55 | 50 | 64 | 0 sur 5 |
-| Moyen (au flair) | 76 | 37 | 68 | 1 sur 3 |
-| Équilibre | 96 | 12 | 75 | 2 sur 3 |
-| Expert | 90 | 17 | 75 | 2 sur 3 |
+| Farm (combats sûrs) | 123 | 0 | 67 | 0 sur 2 |
+| Risque | 103 | 0 | 70 | 1 sur 2 |
+| Travail jusqu'à 26 ans, puis équilibre | 65 | 47 | 59 | 0 sur 2 |
+| Moyen (au flair) | 93 | 23 | 74 | 0 sur 2 |
+| Équilibre | 107 | 3 | 74 | 20 sur 36 |
+
+Les quatre styles, 9 premières carrières chacun, joueur `equilibre` :
+
+| Style | Matériel complet à | Niveau de pointe | Titre national |
+| --- | --- | --- | --- |
+| Cogneur | 32,7 ans | 73,7 | 6 sur 9 |
+| Fonceur | 31,8 ans | 74,8 | 5 sur 9 |
+| Styliste | 30,7 ans | 74,8 | 6 sur 9 |
+| Contreur | 33 ans | 73,8 | 3 sur 9 |
+
+Mêmes niveaux pour tous ; l'écart de titres du contreur reste dans le hasard de 9 carrières.
 
 Aucune voie unique ne suffit : il faut mêler travail, combats risqués et montée au classement.
 
