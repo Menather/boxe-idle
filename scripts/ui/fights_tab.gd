@@ -102,7 +102,7 @@ func _work_card(ready_: bool) -> PanelContainer:
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
 	var name_: Label = Poster.title(job.name, 25)
-	name_.clip_text = true
+	Poster.fit(name_, 16)
 	middle.add_child(name_)
 	var left: int = career.shifts_to_promotion()
 	for line: String in ["Ni gloire, ni bleus",
@@ -194,8 +194,7 @@ func _billing(offer: Dictionary) -> Control:
 	strip.add_child(line)
 	var name_: Label = Poster.title(career.bill(offer), 24, colors.paper)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
-	name_.clip_text = true
-	name_.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	Poster.fit(name_, 16)
 	line.add_child(name_)
 	if offer.rival:
 		var s: PackedInt32Array = career.score(offer.boxer.id)
