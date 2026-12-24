@@ -56,7 +56,7 @@ Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 1 à
 Demandé par le directeur créatif : bourses, paie et prix s'affichent dans la monnaie du pays du boxeur (142 monnaies, `data/currencies.json`).
 
 - Le jeu compte tout en euros et ne convertit qu'à l'affichage : aucun pays n'est plus riche qu'un autre.
-- Les cours sont fixes, arrondis à deux chiffres, relevés le 24 décembre 2026. Au-delà du million, « 1,7 M », puis « 3,4 Md ».
+- Les cours sont fixes, arrondis à deux chiffres, relevés le 24 décembre 2026. Dès 100 000, le montant s'abrège à trois chiffres utiles : « 850 K », « 1,73 M », « 3,4 Md », puis « 2,2 T » pour les milliers de milliards.
 
 ## Combats
 
@@ -116,7 +116,7 @@ Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle,
 - Premier boxeur : Rocco, ancien boxeur en chapeau noir et veste en cuir, cherchait un plombier. Il fait rebondir une balle à chaque réplique. Il explique le jeu en trois leçons (s'entraîner, gagner des sous, choisir ses combats) et lance les clés, que le nouveau prend en pleine figure. Rocco parodie un boxeur de cinéma par le costume et les gestes ; son visage, moustache et sparadrap, reste à lui.
 - Boxeurs suivants : l'ancien, cheveux blancs et survêtement, passe les clés. Quatre scènes selon son plus haut titre : aucun, national, continental, mondial. Cette fois, le nouveau attrape les clés.
 - Gisèle, la tortue, est de toutes les générations. La fuite d'eau aussi.
-- « Revoir l'introduction » sur l'accueil rejoue la scène sans toucher à la partie. Avec les outils de test, les cinq scènes y sont accessibles.
+- « Revoir l'introduction » sur l'accueil rejoue la scène sans toucher à la partie. Dans l'atelier, les cinq scènes y sont accessibles.
 
 ## Lignée et salle des trophées
 
@@ -290,4 +290,4 @@ Catégories de poids, multijoueur, 3D, gestion de salle.
 
 ## Outils de test
 
-Réunis sous `test` dans `data/balance.json`, et retirés ensemble avec `enabled` à `false` : la vitesse d'entraînement, le bouton « +10 000 € » et le bouton « Stats » du classement (stats du moment, fourchette et courbe des niveaux).
+Cachés aux joueurs depuis la version 1.0.0. Le directeur créatif les garde dans l'atelier, la page `atelier/` du site, qui partage ses parties avec la page normale. Ils comprennent la vitesse d'entraînement, le bouton « +10 000 € » et le bouton « Stats » du classement (stats du moment, fourchette et courbe des niveaux), et les cinq scènes de « Revoir l'introduction ».

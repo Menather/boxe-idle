@@ -82,7 +82,7 @@ func _add_bar() -> void:
 	row.add_theme_constant_override("separation", 12)
 	bar.add_child(row)
 	row.add_child(SettingsPanel.button())
-	if replay and Data.balance.test.enabled:
+	if replay and Data.workshop:
 		for id: String in data.scene_names:
 			row.add_child(_button(data.scene_names[id], _switch.bind(id)))
 	var gap: Control = Control.new()

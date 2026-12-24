@@ -15,7 +15,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Toucher aux prix, aux bourses ou à la paie (`career.work`, `data/work.json`) impose de comparer les stratégies `farm`, `equilibre`, `risque` et `travail` : aucune ne doit dominer. La paie reste entre un combat facile et un combat à moins de 50 %, sans dépasser le `max` du grade (5 000 € au dernier). Un titre par génération (tableau de GDD.md) : le vérifier avec `lignee=6` en `moyen`, `equilibre` et `expert`, en lisant `odds` (chances de prendre, de garder) et `bouts`. Réglages : dernier `cap` de `equipment.json`, `gear_cost.growth`, `titles.top_band` et `titles.contender_rank`.
 - `stat_bands` : le troisième champ (`nation`, `continent`) répartit la fourchette à égalité entre pays ou continents. `titles.top_band` : fourchette au-delà de laquelle un boxeur du monde ne dispute plus ce titre. Toujours passer par `World.title_rank` et `title_cut` pour savoir qui est prétendant.
 - Pays (`data/countries.json`) : ajouter seulement à la fin, les sauvegardes les rangent par numéro. Un pays demande aussi un drapeau (`flags.json`), des noms (`names`) et une monnaie (`currency`). Agrandir `world.population` ou la liste agrandit les parties en cours (`World._grow`), sans toucher aux anciens.
-- Argent : tout se compte en euros. À l'écran, toujours `career.cash(euros)` (ou `Money.text`), jamais un symbole écrit en dur.
+- Argent : tout se compte en euros. À l'écran, toujours `career.cash(euros)` (ou `Money.text`), jamais un symbole écrit en dur. Dès 100 000, `Money` abrège en K, M, Md, T, à trois chiffres utiles. Une ligne à côté d'un montant se rétrécit (`Poster.fit`), elle ne se coupe pas.
 - `World.tick` parcourt 4 000 boxeurs : pas de `filter` ni de lambda sur `boxers` là-dedans, tenir des comptes (`_crowd`, `_peers`, `Boxer.rank`). Viser moins de 20 ms par semaine.
 - `career.offer_pool` : taille de classement pour laquelle `offer_places` est réglé. Plus long, les écarts s'élargissent ; plus court au pays, des voisins complètent.
 - `heritage.tempo_per_prestige` accélère le temps réel (entraînement, récupération, travail), jamais le calendrier.
@@ -29,7 +29,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Les boxeurs du monde ne progressent ni ne déclinent : les six stats restent dans une dizaine (`Boxer.low` à `Boxer.caps`), tirée de la courbe `stat_bands`. Un retraité est remplacé dans la même dizaine. Changer `stat_bands` redistribue les sauvegardes au chargement (`World._redeal_bands`). Toucher à `stat_bands` ou `drift_*` impose de relancer `sim_world` (champion médian à 95+) et `sim_careers` en `expert` et `equilibre`.
 - Invités : une ligne dans `guests` de `data/names.json` suffit, ils entrent aussi dans les sauvegardes existantes (`World.welcome_guests`). Un nom, jamais un avantage. Ils sont présents en permanence, garanti par `test_invites`.
 - Les adversaires proposés dépendent de la place au classement (`offer_places`), jamais des stats. Seule la kermesse de secours se cale sur le joueur.
-- Outils de test : tout passe par `test` dans `balance.json` (`enabled` les cache tous).
+- Outils de test : visibles seulement si `Data.workshop`, jamais dans la version des joueurs. L'atelier les ouvre : page `atelier/` du web (même adresse, donc mêmes parties), `-- --atelier` pour le `.exe` et `godot`. `test.enabled` de `balance.json` reste à `false`.
 - Prestige : `Career.prestige()` compte la lignée. `player.stats` et `stat_cap` contiennent déjà le bonus et dépassent 100 dès le cinquième boxeur ; `gear_cap` et les prix, non. Toucher à `heritage` impose de relancer `sim_careers` avec `lignee=6` en `moyen` et `expert`.
 - Public : `Spectator` dessine une personne, `FightView` remplit les gradins. Un calque de centaines de formes se dessine entre `Press.gather()` et `Press.release(ci)`, en un seul envoi : seulement `Press.fill`, `flat`, `outline`, `shade` et `box` entre les deux, jamais `draw_*`.
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
@@ -54,10 +54,8 @@ godot --headless --path . --import                                   # une fois 
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
 godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
-mkdir -p build/web build/windows
-godot --headless --path . --export-release Web build/web/index.html
-godot --headless --path . --export-release Windows build/windows/boxe-idle.exe
-node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium
+sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, build/windows
+node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
 python3 tools/make_audio.py combat cloche                            # refaire des sons (sans nom : tous, une minute)
 godot --headless --path . --script res://tools/check_audio.gd -- build/audio stars   # mesure du son ; aussi titre, camp, camp300, travail300, combat
 ```

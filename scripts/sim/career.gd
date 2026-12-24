@@ -328,7 +328,7 @@ func cash(euros: float) -> String:
 	return Money.text(euros, player.country)
 
 
-## Outil de test, retiré avec les autres par test.enabled dans balance.json.
+## Outil de test, visible seulement dans la version atelier (Data.workshop).
 func add_test_money() -> void:
 	money += Data.balance.test.money
 

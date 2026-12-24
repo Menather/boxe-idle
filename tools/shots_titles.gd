@@ -53,11 +53,13 @@ func _run() -> void:
 		await _tab(scope, true)
 		await _shot("palmares_%d" % scope)
 	# L'outil de test : fourchettes et courbe.
+	Data.workshop = true
 	main.screen._body.get_child(0).kept.stats = true
 	for scope: int in [0, 2]:
 		await _tab(scope)
 		await _shot("stats_%d" % scope)
 	main.screen._body.get_child(0).kept.stats = false
+	Data.workshop = false
 	await _tab(3)
 	await _shot("rivaux")
 	main.screen.show_tab(3)
