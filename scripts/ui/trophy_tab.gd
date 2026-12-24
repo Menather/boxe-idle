@@ -52,7 +52,7 @@ func _build() -> void:
 	var page: int = kept.get("page", TROPHIES)
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
-	var labels: Array[String] = ["Vitrine", "Lignée", "Carnet"]
+	var labels: Array[String] = [Lang.t("Vitrine"), Lang.t("Lignée"), Lang.t("Carnet")]
 	for i in labels.size():
 		var b: Button = Poster.button(labels[i], select.bind(i))
 		b.toggle_mode = true
@@ -81,7 +81,7 @@ func _list() -> VBoxContainer:
 func _build_trophies() -> void:
 	var won: Dictionary = Life.room(career)
 	var all: Array = Data.life.trophies
-	add_child(Poster.title("%d trophée%s sur %d" % [won.size(), "s" if won.size() > 1 else "", all.size()], 27))
+	add_child(Poster.title((Lang.t("%d trophée sur %d") if Lang.s(won.size()) == "" else Lang.t("%d trophées sur %d")) % [won.size(), all.size()], 27))
 	var list: VBoxContainer = _list()
 	# Les trophées gagnés d'abord, puis ce qui reste à faire.
 	for got: bool in [true, false]:
@@ -104,15 +104,15 @@ func _trophy_row(trophy: Dictionary, winner: Dictionary) -> HBoxContainer:
 	if winner.is_empty():
 		column.modulate.a = 0.62
 	else:
-		column.add_child(Poster.title("%s, à %d ans" % [winner.name, winner.age], 17, colors.main))
+		column.add_child(Poster.title(Lang.t("%s, à %d ans") % [winner.name, winner.age], 17, colors.main))
 	return row
 
 
 func _build_family() -> void:
 	var all: Array = family(career)
-	add_child(Poster.title("Une lignée de %d boxeurs" % all.size() if all.size() > 1 else "Le premier de la lignée", 27))
+	add_child(Poster.title(Lang.t("Une lignée de %d boxeurs") % all.size() if all.size() > 1 else Lang.t("Le premier de la lignée"), 27))
 	if all.size() == 1:
-		add_child(Poster.text("Un jour, tu raccrocheras et tu formeras un élève. Vos portraits finiront au mur, côte à côte.", 15, true))
+		add_child(Poster.text(Lang.t("Un jour, tu raccrocheras et tu formeras un élève. Vos portraits finiront au mur, côte à côte."), 15, true))
 	var list: VBoxContainer = _list()
 	for i in range(all.size() - 1, -1, -1):
 		list.add_child(_ancestor_card(all[i], i))
@@ -133,17 +133,17 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
-	var name_: Label = Poster.title("%s. %s" % ["1er" if place == 0 else "%de" % (place + 1), entry.name], 24 if entry.name.length() < 20 else 18)
+	var name_: Label = Poster.title("%s. %s" % [Lang.ordinal(place + 1), entry.name], 24 if entry.name.length() < 20 else 18)
 	name_.clip_text = true
 	middle.add_child(name_)
 	var home: String = "" if entry.country < 0 else "%s, " % Data.countries[entry.country].name
-	middle.add_child(Poster.text("%s%s" % [home, "%d ans, en activité" % entry.age if entry.now else "retiré à %d ans" % entry.age], 14, true))
-	middle.add_child(Poster.text("%s. Au mieux n° %d au pays, n° %d mondial." % [entry.record, entry.best_nation, entry.best_world], 14, true))
+	middle.add_child(Poster.text("%s%s" % [home, Lang.t("%d ans, en activité") % entry.age if entry.now else Lang.t("retiré à %d ans") % entry.age], 14, true))
+	middle.add_child(Poster.text(Lang.t("%s. Au mieux n° %d au pays, n° %d mondial.") % [Life.record_of(entry), entry.best_nation, entry.best_world], 14, true))
 	var foe: Dictionary = entry.nemesis
 	if not foe.is_empty():
-		middle.add_child(Poster.text("Grand rival : %s, %d à %d." % [foe.name, foe.fights - foe.losses, foe.losses], 14, true))
+		middle.add_child(Poster.text(Lang.t("Grand rival : %s, %d à %d.") % [foe.name, foe.fights - foe.losses, foe.losses], 14, true))
 	if entry.farewell != "":
-		middle.add_child(Poster.text("« %s »" % entry.farewell, 14, true))
+		middle.add_child(Poster.text(Lang.t("« %s »") % Data.twin(entry.farewell), 14, true))
 	var right: VBoxContainer = VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.custom_minimum_size.x = 104
@@ -152,7 +152,7 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 		if entry.titles[scope] > 0:
 			right.add_child(BeltArt.create(colors, scope, Vector2(100, 34)))
 	if not entry.journal.is_empty():
-		right.add_child(Poster.button("Carnet", select.bind(DIARY, place)))
+		right.add_child(Poster.button(Lang.t("Carnet"), select.bind(DIARY, place)))
 	return panel
 
 
@@ -160,11 +160,11 @@ func _build_diary() -> void:
 	var all: Array = family(career)
 	var who: int = kept.get("who", -1)
 	var entry: Dictionary = all[who if who in range(all.size()) else -1]
-	var title: Label = Poster.title("Le carnet de %s" % entry.name if Gazette.VOWELS.find(entry.name[0].to_upper()) < 0 else "Le carnet d'%s" % entry.name, 27)
+	var title: Label = Poster.title(Lang.t("Le carnet de %s") % entry.name if Gazette.VOWELS.find(entry.name[0].to_upper()) < 0 else Lang.t("Le carnet d'%s") % entry.name, 27)
 	title.clip_text = true
 	add_child(title)
 	if entry.journal.is_empty():
-		add_child(Poster.text("Pages blanches. La vie d'un boxeur commence rarement un lundi.", 16, true))
+		add_child(Poster.text(Lang.t("Pages blanches. La vie d'un boxeur commence rarement un lundi."), 16, true))
 		return
 	var list: VBoxContainer = _list()
 	for i in range(entry.journal.size() - 1, -1, -1):
@@ -178,7 +178,7 @@ func _build_diary() -> void:
 		column.size_flags_horizontal = SIZE_EXPAND_FILL
 		column.add_theme_constant_override("separation", 0)
 		row.add_child(column)
-		var head: Label = Poster.title("%d ans : %s" % [line.age, line.title], 21)
+		var head: Label = Poster.title(Lang.t("%d ans : %s") % [line.age, line.title], 21)
 		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		column.add_child(head)
 		column.add_child(Poster.text(line.text, 15, true))

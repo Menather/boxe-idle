@@ -38,7 +38,7 @@ func _build() -> void:
 	var country: Dictionary = Data.countries[career.player.country]
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
-	var labels: Array[String] = [country.name if country.name.length() <= 14 else "Ton pays", Data.continents[Data.continent_of[career.player.country]].name, "Monde", "Rivaux"]
+	var labels: Array[String] = [country.name if country.name.length() <= 14 else Lang.t("Ton pays"), Data.continents[Data.continent_of[career.player.country]].name, Lang.t("Monde"), Lang.t("Rivaux")]
 	for i in labels.size():
 		var b: Button = _toggle(labels[i], scope == i, select.bind(i))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -83,12 +83,12 @@ func _build_belt(index: int) -> void:
 	var note: Label = Poster.text(_record_line(reigns) if history else _standing(index, rank), 15, true)
 	note.size_flags_vertical = SIZE_SHRINK_CENTER
 	line.add_child(note)
-	var flip: Button = _toggle("Classement" if history else "Palmarès", false, func() -> void: select(kept.get("scope", 0), not history))
+	var flip: Button = _toggle(Lang.t("Classement") if history else Lang.t("Palmarès"), false, func() -> void: select(kept.get("scope", 0), not history))
 	flip.custom_minimum_size.x = 130
 	flip.size_flags_vertical = SIZE_SHRINK_CENTER
 	line.add_child(flip)
 	if Data.workshop and not history:
-		var stats: Button = _toggle("Stats", detailed, func() -> void:
+		var stats: Button = _toggle(Lang.t("Stats"), detailed, func() -> void:
 			kept.stats = not detailed
 			_build())
 		stats.custom_minimum_size.x = 80
@@ -139,13 +139,13 @@ func _champion_card(index: int) -> PanelContainer:
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
 	middle.add_child(_clipped(belt.name))
-	var name_: Label = Poster.title("Titre vacant" if holder == null else holder.full_name(), 27)
+	var name_: Label = Poster.title(Lang.t("Titre vacant") if holder == null else holder.full_name(), 27)
 	name_.clip_text = true
 	middle.add_child(name_)
 	if holder == null:
-		middle.add_child(Poster.text("Les deux premiers vont se le disputer.", 14, true))
+		middle.add_child(Poster.text(Lang.t("Les deux premiers vont se le disputer."), 14, true))
 	else:
-		middle.add_child(_clipped("Depuis %s, %s" % [Poster.span(world.week - belt.since, true), Poster.defenses(belt.defenses)]))
+		middle.add_child(_clipped(Lang.t("Depuis %s, %s") % [Poster.span(world.week - belt.since, true), Poster.defenses(belt.defenses)]))
 	row.add_child(BeltArt.create(colors, belt.scope, Vector2(176, 88)))
 	return panel
 
@@ -179,7 +179,7 @@ func _stats_header() -> Control:
 		# La liste, au-dessous, laisse la place de la barre de défilement.
 		var width: float = header.size.x - 8.0
 		for i in Boxer.STAT_COUNT + 1:
-			var label: String = Data.balance.stats.labels[i].left(3) if i < Boxer.STAT_COUNT else "Min-max"
+			var label: String = Data.balance.stats.labels[i].left(3) if i < Boxer.STAT_COUNT else Lang.t("Min-max")
 			header.draw_string(font, Vector2(RankingList.column(width, i) - 70.0, 13), label, HORIZONTAL_ALIGNMENT_RIGHT, 70, 13, colors.ink))
 	return header
 
@@ -188,24 +188,24 @@ func _standing(index: int, rank: int) -> String:
 	var belt: Dictionary = career.world.belts[index]
 	var places: int = career.places_to_title(index)
 	if belt.holder == career.player.id:
-		return "La ceinture est à toi. Défends-la avant %s." % Poster.span(career.defense_weeks_left())
-	var place: String = "Tu es n° %d. " % rank
+		return Lang.t("La ceinture est à toi. Défends-la avant %s.") % Poster.span(career.defense_weeks_left())
+	var place: String = Lang.t("Tu es n° %d. ") % rank
 	if not career.world.can_challenge(career.player, index):
-		return place + "Tu portes déjà une ceinture au-dessus de celle-ci."
+		return place + Lang.t("Tu portes déjà une ceinture au-dessus de celle-ci.")
 	if places == 0:
-		return place + "Tu peux jouer le titre : l'affiche est dans Combats."
-	return place + "Encore %d place%s pour jouer le titre, au-dessus du trait%s." % [places, "s" if places > 1 else "",
-		"" if belt.scope == "world" else ". Les stars, elles, visent plus haut"]
+		return place + Lang.t("Tu peux jouer le titre : l'affiche est dans Combats.")
+	return place + Lang.t("Encore %d place%s pour jouer le titre, au-dessus du trait.") % [places, Lang.s(places)] \
+		+ ("" if belt.scope == "world" else Lang.t(" Les stars, elles, visent plus haut."))
 
 
 func _record_line(reigns: Array[Dictionary]) -> String:
 	if reigns.is_empty():
-		return "Personne n'a encore porté cette ceinture."
+		return Lang.t("Personne n'a encore porté cette ceinture.")
 	var best: Dictionary = reigns[0]
 	for r in reigns:
 		if r.defenses > best.defenses:
 			best = r
-	return "Record : %s, %s. En couleur, les tiens." % [best.name, Poster.defenses(best.defenses)]
+	return Lang.t("Record : %s, %s. En couleur, les tiens.") % [best.name, Poster.defenses(best.defenses)]
 
 
 # --- Rivaux ------------------------------------------------------------------
@@ -213,8 +213,8 @@ func _record_line(reigns: Array[Dictionary]) -> String:
 func _build_rivals() -> void:
 	var found: Array[Boxer] = career.rivals().slice(0, int(Data.rivals.shown))
 	if found.is_empty():
-		add_child(Poster.title("Personne ne t'en veut", 30))
-		add_child(Poster.text("Un rival, c'est quelqu'un qui t'a battu, ou que tu as croisé deux fois. Ça viendra vite.", 16, true))
+		add_child(Poster.title(Lang.t("Personne ne t'en veut"), 30))
+		add_child(Poster.text(Lang.t("Un rival, c'est quelqu'un qui t'a battu, ou que tu as croisé deux fois. Ça viendra vite."), 16, true))
 		return
 	var scroll: ScrollContainer = _scroll()
 	var list: VBoxContainer = VBoxContainer.new()
@@ -242,19 +242,19 @@ func _rival_card(b: Boxer) -> PanelContainer:
 	var name_: Label = Poster.title(b.full_name(), 25)
 	name_.clip_text = true
 	middle.add_child(name_)
-	var status: String = "%s, %d ans, n° %d %s" % [Data.styles[b.style].name, int(b.age(world.week)), world.rank_nation(b), Data.countries[b.country].of]
+	var status: String = Lang.t("%s, %d ans, n° %d %s") % [Data.styles[b.style].name, int(b.age(world.week)), world.rank_nation(b), Lang.among(Data.countries[b.country])]
 	if b.belt >= 0:
-		status = "%s, %d ans" % [world.belts[b.belt].name, int(b.age(world.week))]
+		status = Lang.t("%s, %d ans") % [world.belts[b.belt].name, int(b.age(world.week))]
 	middle.add_child(_clipped(status))
-	middle.add_child(_clipped("Il y a %s : %s%s" % [Poster.span(world.week - tally.week, true), "victoire" if tally.won else "défaite", " avant la limite" if tally.ko else " aux points"]))
-	middle.add_child(Poster.text("« %s »" % career.taunt(b.id), 15, true))
+	middle.add_child(_clipped(Lang.t("Il y a %s : %s") % [Poster.span(world.week - tally.week, true), [[Lang.t("défaite aux points"), Lang.t("défaite avant la limite")], [Lang.t("victoire aux points"), Lang.t("victoire avant la limite")]][int(tally.won)][int(tally.ko)]]))
+	middle.add_child(Poster.text(Lang.t("« %s »") % career.taunt(b.id), 15, true))
 	var right: VBoxContainer = VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.custom_minimum_size.x = 92
 	right.add_theme_constant_override("separation", 0)
 	row.add_child(right)
 	var s: PackedInt32Array = career.score(b.id)
-	for label: Label in [Poster.title("%d à %d" % [s[0], s[1]], 36, colors.main), Poster.text("toi, puis lui", 13)]:
+	for label: Label in [Poster.title(Lang.t("%d à %d") % [s[0], s[1]], 36, colors.main), Poster.text(Lang.t("toi, puis lui"), 13)]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		right.add_child(label)
 	return panel

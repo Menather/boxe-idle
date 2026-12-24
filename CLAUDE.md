@@ -1,6 +1,6 @@
 # Conventions
 
-Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en français, code en anglais.
+Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglais, commentaires en français, code en anglais.
 
 - `scenes/` scènes, `scripts/` code, `tests/` tests headless, `tools/` outils hors jeu.
 - Le jeu s'appelle One Round at a Time. Le dépôt, l'adresse web et le dossier de sauvegarde gardent l'ancien nom : ne jamais toucher à `custom_user_dir_name` dans `project.godot`, sinon les parties sont perdues.
@@ -15,7 +15,10 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Toucher aux prix, aux bourses ou à la paie (`career.work`, `data/work.json`) impose de comparer les stratégies `farm`, `equilibre`, `risque` et `travail` : aucune ne doit dominer. La paie reste entre un combat facile et un combat à moins de 50 %, sans dépasser le `max` du grade (5 000 € au dernier). Un titre par génération (tableau de GDD.md) : le vérifier avec `lignee=6` en `moyen`, `equilibre` et `expert`, en lisant `odds` (chances de prendre, de garder) et `bouts`. Réglages : dernier `cap` de `equipment.json`, `gear_cost.growth`, `titles.top_band` et `titles.contender_rank`.
 - `stat_bands` : le troisième champ (`nation`, `continent`) répartit la fourchette à égalité entre pays ou continents. `titles.top_band` : fourchette au-delà de laquelle un boxeur du monde ne dispute plus ce titre. Toujours passer par `World.title_rank` et `title_cut` pour savoir qui est prétendant.
 - Pays (`data/countries.json`) : ajouter seulement à la fin, les sauvegardes les rangent par numéro. Un pays demande aussi un drapeau (`flags.json`), des noms (`names`) et une monnaie (`currency`). Agrandir `world.population` ou la liste agrandit les parties en cours (`World._grow`), sans toucher aux anciens.
-- Argent : tout se compte en euros. À l'écran, toujours `career.cash(euros)` (ou `Money.text`), jamais un symbole écrit en dur. Dès 100 000, `Money` abrège en K, M, Md, T, à trois chiffres utiles. Une ligne à côté d'un montant se rétrécit (`Poster.fit`), elle ne se coupe pas.
+- Langues : le français s'écrit dans le code et dans `data/*.json`, l'anglais dans `data/en/` (`Lang`, `scripts/sim/lang.gd`). Un texte du code passe par `Lang.t("français")`, et sa traduction va dans `data/en/ui.json`. Un texte de `data/x.json` a la sienne au même endroit de `data/en/x.json` : mêmes listes, même ordre, mêmes `{mots}`. `test_langues`, `test_langue_des_parties` et `test_ecrans_anglais` repèrent un oubli ou un texte trop long. Un pays ou un conseil ajouté l'est dans les deux langues.
+- Une partie ne garde jamais une phrase seule : elle garde de quoi la récrire (`pick` et `words` pour la gazette, `words` pour le carnet, `effects` pour les cartes), et `Career.retell()` la récrit. Corriger une phrase française de `news.json` ou `life.json` empêche de traduire celles des parties d'avant la 1.1.0.
+- `-- --lang=en` ou `--lang=fr` impose la langue à tous les outils ci-dessous. Un outil lit ses arguments par `Lang.args()`, jamais `OS.get_cmdline_user_args()`. Sans ce choix, ici, les captures sont en anglais.
+- Argent : tout se compte en euros. À l'écran, toujours `career.cash(euros)` (ou `Money.text`), jamais un symbole écrit en dur. Dès 100 000, `Money` abrège en K, M, Md, T, à trois chiffres utiles (B au lieu de Md en anglais, et le symbole devant). Une ligne à côté d'un montant se rétrécit (`Poster.fit`), elle ne se coupe pas.
 - `World.tick` parcourt 4 000 boxeurs : pas de `filter` ni de lambda sur `boxers` là-dedans, tenir des comptes (`_crowd`, `_peers`, `Boxer.rank`). Viser moins de 20 ms par semaine.
 - `career.offer_pool` : taille de classement pour laquelle `offer_places` est réglé. Plus long, les écarts s'élargissent ; plus court au pays, des voisins complètent.
 - `heritage.tempo_per_prestige` accélère le temps réel (entraînement, récupération, travail), jamais le calendrier.

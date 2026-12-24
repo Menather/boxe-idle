@@ -1,0 +1,12 @@
+{
+  "jobs": [
+    {"name": "Box carrier", "text": "It says \"fragile\". So are you, at first."},
+    {"name": "Armchair carrier", "text": "No sitting in them. You asked."},
+    {"name": "Fridge tamer", "text": "Nobody had thought of emptying it."},
+    {"name": "Antique wardrobe carrier", "text": "A hundred kilos of oak and a spiral staircase."},
+    {"name": "Upright piano specialist", "text": "Fifth floor. The client plays the triangle now."},
+    {"name": "Safe carrier", "text": "A client in a hurry, in a balaclava."},
+    {"name": "Museum mover", "text": "The arms were already missing. You swear."},
+    {"name": "Moving legend", "text": "The client lost the keys. No big deal."}
+  ]
+}

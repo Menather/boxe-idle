@@ -96,5 +96,5 @@ static func paint(ci: CanvasItem, id: String, f: Transform2D, colors: Poster) ->
 			flat.call(Press.box(-8, -76, 16, 76), colors.paper)
 			flat.call(Press.box(-52, -56, 104, 3), colors.ink)
 			ci.draw_set_transform_matrix(f)
-			ci.draw_string(Poster.FONT, Vector2(-Poster.FONT.get_string_size("Fragile", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x / 2, -18), "Fragile", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, colors.ink)
+			ci.draw_string(Poster.FONT, Vector2(-Poster.FONT.get_string_size(Lang.t("Fragile"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x / 2, -18), Lang.t("Fragile"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, colors.ink)
 			ci.draw_set_transform_matrix(Transform2D.IDENTITY)

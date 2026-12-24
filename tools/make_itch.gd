@@ -16,7 +16,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await process_frame
-	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var args: PackedStringArray = Lang.args()
 	var folder: String = args[0] if args.size() > 0 else "build/itch"
 	DirAccess.make_dir_recursive_absolute(folder)
 	var cover: ItchArt = ItchArt.new()

@@ -91,6 +91,12 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Version web pour itch.io
 - [ ] Page itch.io en ligne
 
+## Version 1.1.0 : l'anglais
+
+- [x] Tout le jeu en anglais, écran de chargement compris
+- [x] Langue du navigateur ou de Windows, et choix sur l'accueil et dans les réglages
+- [x] Parties en cours relues dans l'autre langue
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

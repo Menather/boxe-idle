@@ -4,7 +4,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var args: PackedStringArray = Lang.args()
 	_run(args[0] if args.size() > 0 else "build/shots", args[1] if args.size() > 1 else "")
 
 

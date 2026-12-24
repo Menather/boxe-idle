@@ -1,8 +1,10 @@
 # One Round at a Time : vision du jeu
 
-Slogan : « From nobody to somebody. » Nom et slogan sont en anglais, choisis par le directeur créatif le 23 décembre 2026. Tout le reste du jeu est en français.
+Slogan : « From nobody to somebody. » Nom et slogan sont en anglais, choisis par le directeur créatif le 23 décembre 2026. Ils restent les mêmes dans les deux langues.
 
-Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarne un boxeur, de ses débuts à sa retraite. Ce document dit ce que le jeu doit être ; les valeurs sont dans `data/`, l'avancement dans `ROADMAP.md`.
+Deux langues, écrites à la main : le français d'origine et l'anglais, aux blagues adaptées plutôt que traduites mot à mot. Le jeu suit la langue du navigateur ou de Windows (anglais pour tout ce qui n'est pas francophone), et le joueur en change quand il veut, dès l'accueil ou dans les réglages, sauf en plein combat. Une partie en cours change de langue avec tout ce qu'elle a gardé d'écrit : gazette, carnet, surnoms.
+
+Simulation de carrière de boxeur, semi-idle, 2D, en français et en anglais. Le joueur incarne un boxeur, de ses débuts à sa retraite. Ce document dit ce que le jeu doit être ; les valeurs sont dans `data/`, l'avancement dans `ROADMAP.md`.
 
 ## Ton et style
 
@@ -22,7 +24,7 @@ Demandé par le directeur créatif, d'après son image : le boxeur de dos, accou
 - Au camp, où l'on reste des heures, les morceaux débloqués tournent, et chacun reprend où il s'était arrêté.
 - Chaque entraînement a ses bruits, calés sur le geste à l'image : la hache, la poule, le chien du facteur, le yack. Le piano livré par les déménageurs atterrit comme on le craint.
 - Les coups s'entendent selon leurs dégâts, l'arbitre compte au tapis, la foule gronde selon l'affluence. Devant deux inconnus, on entend quelqu'un tousser.
-- Trois volumes (musique, bruitages, entraînement), tout couper avec M, réglages avec Échap ou le bouton « Son ». En arrière-plan, le jeu se tait, sauf si on le lui demande.
+- Trois volumes (musique, bruitages, entraînement), tout couper avec M, réglages avec Échap ou le bouton « Réglages ». En arrière-plan, le jeu se tait, sauf si on le lui demande.
 
 ## Boucle
 

@@ -1,0 +1,104 @@
+{
+  "signs": {
+    "gravity": ["Moon", "Earth", "Saturn", "Jupiter", "Monday"],
+    "impact": ["Flick", "Football", "Moped", "Truck", "8:12"],
+    "coach": ["Faster!", "Hands up!", "Again!", "Not bad..."],
+    "tape": "Play",
+    "refuel": "Earth: 225,000,000 km",
+    "stay": "Yak Hotel"
+  },
+  "tiers": [
+    {"label": "Make do"},
+    {"label": "Neighborhood"},
+    {"label": "Club"},
+    {"label": "Professional"},
+    {"label": "Laboratory"},
+    {"label": "Science fiction"}
+  ],
+  "items": {
+    "force": [
+      {"name": "Potato sacks", "text": "The grocer pays in soup. The shoulders follow.",
+        "levels": ["10 kg potato sack", "25 kg potato sack", "45 kg potato sack", "45 kg sack, potatoes sprouting", "60 kg sack, grocer on top"]},
+      {"name": "Axe and logs", "text": "The neighbor has wood for three winters.",
+        "levels": ["Blunt axe", "Axe sharpened on the curb", "Grandpa's axe", "Logs of stubborn oak", "The stump nobody ever beat"]},
+      {"name": "Cast-iron dumbbells", "text": "One free kilo of rust with every pair.",
+        "levels": ["Rusty 8 kg dumbbells", "Less rusty 15 kg dumbbells", "Straight bar, well, almost", "40 kg iron, locker-room scent", "Plates stolen from a locomotive"]},
+      {"name": "Weight room", "text": "With mirrors, alas.",
+        "levels": ["Off-peak membership", "Bench that stopped squeaking", "Squat rack with a view of you", "300 kg press, bill to match", "The machine everyone waits for"]},
+      {"name": "Isokinetic press", "text": "It pushes as hard as you do, and it doesn't eat.",
+        "levels": ["Secondhand isokinetic press", "Press with a German manual", "Press that grades you", "Press with hurtful pep talks", "Press that's scared of you"]},
+      {"name": "Variable-gravity exoskeleton", "text": "Remove before opening a door.",
+        "levels": ["Exoskeleton set to Moon", "Exoskeleton set to Earth", "Exoskeleton set to Saturn", "Exoskeleton set to Jupiter", "Exoskeleton set to Monday morning"]}
+    ],
+    "vitesse": [
+      {"name": "Chicken chasing", "text": "The chickens are always ahead on points.",
+        "levels": ["Retired hen", "Laying hen in a hurry", "Three hens with a plan", "Offended rooster", "County champion hen"]},
+      {"name": "Jump rope", "text": "The whole schoolyard is watching, and judging.",
+        "levels": ["Recycled clothesline", "Jump rope with pink handles", "Leather rope that cracks", "Rope weighted with sand", "Rope that whips your calves"]},
+      {"name": "Running track", "text": "Flat ground at last.",
+        "levels": ["Dirt track, puddles included", "Cinder track", "Track with straight lanes", "Starting blocks, nearly set", "Stopwatch that stopped lying"]},
+      {"name": "Electronic speed bag", "text": "It counts your punches and sighs.",
+        "levels": ["Electronic speed bag, on sale", "Speed bag that counts to 1,000", "Speed bag that sighs", "Speed bag that hits back", "Speed bag with a scoreboard"]},
+      {"name": "Wind tunnel with sensors", "text": "Running against the wind, electricity bill edition.",
+        "levels": ["Desk fan, speed 3", "Wind tunnel, force 4", "Wind tunnel, force 7, with spray", "Wind tunnel, force 10, with gulls", "Wind that messes up bald heads"]},
+      {"name": "AI-driven MkV treadmill", "text": "It knows when you're cheating.",
+        "levels": ["MkI treadmill, no brakes", "MkII treadmill, brakes optional", "MkIII treadmill, it judges you", "MkIV treadmill, it reports you", "MkV treadmill, driven by AI"]}
+    ],
+    "endurance": [
+      {"name": "Groceries for the neighbor", "text": "No elevator, obviously.",
+        "levels": ["One water pack, first floor", "Two water packs, third floor", "Six water packs, sixth floor", "Washing machine, sixth floor", "The neighbor, sixth floor"]},
+      {"name": "The mailman's bike", "text": "One gear, twelve dogs.",
+        "levels": ["Mailman's bike, flat tires", "Mailman's bike, pumped up", "Bike and a bag of bills", "Bike and calendars to sell", "Full mail round, twelve dogs"]},
+      {"name": "Municipal pool", "text": "Swim cap mandatory.",
+        "levels": ["Kiddie pool, with noodle", "Deep end, no noodle", "Twenty laps behind a grandpa", "Forty laps ahead of the grandpa", "Fast lane, at last"]},
+      {"name": "Altitude camp", "text": "The air is thin, the cheese isn't.",
+        "levels": ["The local hill", "Hut at 1,500 m, fondue included", "Hut at 2,500 m, fondue optional", "Summit at 3,500 m, no fondue", "Base camp, personal yak"]},
+      {"name": "Hypoxic chamber", "text": "The most exhausting nap in the world.",
+        "levels": ["One-seat hypoxic chamber", "Chamber with a porthole", "Chamber with summit air", "Chamber with rush-hour subway air", "Nearly empty chamber, like you"]},
+      {"name": "Martian marathon simulator", "text": "Next water station: Earth.",
+        "levels": ["Lunar marathon, 10 km", "Martian marathon, 21 km", "Martian marathon, 42 km", "Martian marathon, headwind", "Martian marathon, leaky suit"]}
+    ],
+    "defense": [
+      {"name": "Laundry line dodging", "text": "A wet sheet shows no mercy.",
+        "levels": ["Socks on a line", "Dish towels in a light breeze", "Wet sheets in a gale", "Unpredictable fitted sheets", "Full laundry, stormy day"]},
+      {"name": "Ball on a rubber band", "text": "It always comes back. Always.",
+        "levels": ["Ball on an office rubber band", "Ball on a suspender strap", "Tennis ball with a grudge", "Two balls that get along", "Ball that knows your habits"]},
+      {"name": "Double-end bag", "text": "The first opponent that hits back.",
+        "levels": ["Double-end bag, one end broken", "Double-end bag, repaired", "Double-end bag, jumpy", "Double-end bag, touchy", "Double-end bag, triple revenge"]},
+      {"name": "Sparring partners", "text": "Paid to aim for the nose.",
+        "levels": ["Beginner sparring partner", "Sparring partner, paid hourly", "Sparring partner, paid per nose", "Two twin sparring partners", "Sparring partner and in-laws"]},
+      {"name": "Robotic ball launcher", "text": "The manual never mentions a beginner mode.",
+        "levels": ["Launcher set to \"grandma\"", "Launcher set to \"mailman\"", "Launcher set to \"angry neighbor\"", "Launcher set to \"hailstorm\"", "Launcher with no off button"]},
+      {"name": "Swarm of gloved drones", "text": "Straight punches from every direction.",
+        "levels": ["Three drones in mittens", "Six gloved drones", "Twelve gloved drones", "Twenty drones, one flying referee", "Full swarm, unionized"]}
+    ],
+    "technique": [
+      {"name": "Cracked garage mirror", "text": "Your reflection has a better guard than you.",
+        "levels": ["Cracked garage mirror", "Cracked mirror, dusted", "Mirror fixed with tape", "Grandma's wardrobe mirror", "Whole mirror, seven years' luck"]},
+      {"name": "Worn-out videotapes", "text": "The sound is gone, and the advice with it.",
+        "levels": ["Tape missing the end", "Tape missing the beginning", "Tape recorded over by a wedding", "Box set, kindly rewound", "VCR with slow motion"]},
+      {"name": "Focus mitts and old trainer", "text": "He yells, so he likes you.",
+        "levels": ["Old trainer, lost his voice", "Old trainer, found his voice", "Patched-up focus mitts", "Focus mitts and a megaphone", "Old trainer, almost happy"]},
+      {"name": "Video analysis", "text": "Every mistake in high definition.",
+        "levels": ["Video shot by your cousin", "Video without the thumb", "Video with red arrows", "Analyst with glasses", "Two analysts who bicker"]},
+      {"name": "Motion capture", "text": "The skintight suit is mandatory.",
+        "levels": ["Sensor suit, size S", "Sensor suit, your size", "Sensors down to the toes", "Digital double, boxes better", "Digital double, begs for mercy"]},
+      {"name": "Holographic master", "text": "Ten thousand fights, zero bruises.",
+        "levels": ["Black-and-white hologram", "Color hologram", "Strict holographic master", "Very strict holographic master", "Holographic master who bows"]}
+    ],
+    "encaissement": [
+      {"name": "Angry little brother", "text": "He aims for the belly and he holds a grudge.",
+        "levels": ["Little brother, age 6", "Little brother, after his snack", "Little brother and his schoolbag", "Little brother, yellow belt", "Little brother and his whole class"]},
+      {"name": "Medicine ball", "text": "Taken in the abs, returned with a smile.",
+        "levels": ["3 kg medicine ball", "5 kg medicine ball", "8 kg medicine ball, no warning", "Medicine ball from the balcony", "Medicine ball from Aunt Odile"]},
+      {"name": "Weighted plank", "text": "Planking, with the plumber sitting on top.",
+        "levels": ["Plank, one minute", "Plank, under a dictionary", "Plank, under the plumber", "Plank, plumber plus toolbox", "Plank, under the whole building"]},
+      {"name": "Neck and abs conditioner", "text": "He calls them caresses.",
+        "levels": ["Conditioner with warm hands", "Conditioner with heavy hands", "Conditioner, ex-mover", "Conditioner, ex-lumberjack", "Conditioner, ex-drawbridge"]},
+      {"name": "Programmable impact vest", "text": "Program number 7: truck.",
+        "levels": ["Vest, flick program", "Vest, stray football program", "Vest, moped program", "Vest, truck program", "Vest, 8:12 train program"]},
+      {"name": "Adjustable force field", "text": "We turn it down a little every day.",
+        "levels": ["Force field at 90%", "Force field at 70%", "Force field at 40%", "Force field at 10%", "Force field, unplugged"]}
+    ]
+  }
+}

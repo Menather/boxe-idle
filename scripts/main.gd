@@ -26,6 +26,9 @@ var _ear: Ear = Ear.new()
 ## Panneau ouvert par-dessus l'écran : réglages du son ou du mode auto.
 var _modal: Modal
 var _auto: AutoMode
+## Dernière carrière terminée, voir Career.retire(), et son boxeur.
+var _end: Dictionary = {}
+var _end_look: Dictionary = {}
 
 
 func _ready() -> void:
@@ -49,6 +52,7 @@ func _ready() -> void:
 	show_title()
 	_lift_curtain()
 	print("BOOT_OK")
+	print("LANG ", Lang.code)
 
 
 ## Sur le web, l'affiche de chargement (web/shell.template.html) reste jusqu'à la première image.
@@ -92,7 +96,8 @@ func _prepare_world() -> void:
 	_warmup_left = int(Data.balance.world.burn_in_years * Data.balance.time.weeks_per_year)
 
 
-func show_create(notice: String = "") -> void:
+## identity et draft reprennent une création en cours.
+func show_create(notice: String = "", identity: Dictionary = {}, draft: String = "") -> void:
 	var create: CreateScreen = CreateScreen.new()
 	create.colors = colors
 	create.prestige = _lineage.size()
@@ -101,6 +106,8 @@ func show_create(notice: String = "") -> void:
 	# L'élève vient d'abord du pays de son ancien ; les plus vieilles lignées ne le disent pas.
 	if not _lineage.is_empty():
 		create.identity.country = maxi(0, _lineage[-1].get("country", 0))
+	create.identity.merge(identity, true)
+	create.draft = draft
 	create.confirmed.connect(start_career)
 	_show(create)
 
@@ -120,7 +127,7 @@ func load_career() -> void:
 		_lineage = []
 		_auto = null
 		_prepare_world()
-		show_create("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais.")
+		show_create(Lang.t("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais."))
 		return
 	career = data.career
 	if career.arrival:
@@ -200,7 +207,7 @@ func _popularity_news(before: int) -> String:
 	var now: int = career.popularity_level()
 	if now == before:
 		return ""
-	return ("Popularité en hausse : %s !" if now > before else "On t'oublie un peu : %s") % career.popularity_name().to_lower()
+	return Lang.t("Popularité en hausse : %s !" if now > before else "On t'oublie un peu : %s") % career.popularity_name().to_lower()
 
 
 func start_work() -> void:
@@ -222,15 +229,62 @@ func retire() -> void:
 	_world = career.world
 	_warmup_left = 0
 	career = null
+	_end = end
+	_end_look = look
+	show_farewell()
+
+
+func show_farewell() -> void:
 	var farewell: RetireScreen = RetireScreen.new()
 	farewell.colors = colors
-	farewell.look = look
-	farewell.summary = end
-	farewell.next_requested.connect(show_create)
+	farewell.look = _end_look
+	farewell.summary = _end
+	farewell.next_requested.connect(func() -> void: show_create())
 	_show(farewell)
 
 
-## Réglages du son, ouverts par un bouton « Son » ou par Échap.
+# --- Langue ------------------------------------------------------------------
+
+## Un combat a déjà imprimé son affiche et son résumé : il se finit dans sa langue.
+func can_change_language() -> bool:
+	return not screen is FightScreen and not (screen is CreateScreen and screen.is_waiting())
+
+
+## Change la langue, y compris de ce que la partie garde d'écrit, puis refait l'écran.
+func change_language(code: String) -> void:
+	if code == Lang.code or not can_change_language():
+		return
+	var settings: bool = _has_modal() and _modal is SettingsPanel
+	Lang.choose(code)
+	if career != null:
+		career.retell()
+	else:
+		if _world != null:
+			_world.retell()
+		Life.retell_journals(_lineage)
+	_reprint()
+	if settings:
+		_open(SettingsPanel.new())
+
+
+func _reprint() -> void:
+	if screen is TitleScreen:
+		show_title()
+	elif screen is CampScreen:
+		_remember_camp()
+		show_camp()
+	elif screen is CreateScreen:
+		show_create("", screen.identity, screen.typed_name())
+	elif screen is StoryScreen:
+		if screen.replay:
+			replay_intro()
+		else:
+			show_arrival()
+	elif screen is RetireScreen:
+		show_farewell()
+
+
+## Réglages, ouverts par leur bouton ou par Échap.
 func toggle_settings() -> void:
 	if _has_modal():
 		_modal.queue_free()
@@ -327,7 +381,7 @@ func _play_auto(delta: float) -> void:
 		return
 	var bought: int = career.auto.shop(career, delta)
 	if bought >= 0 and screen.notice == "":
-		screen.announce("Achat auto : %s" % career.gear_name(bought))
+		screen.announce(Lang.t("Achat auto : %s") % career.gear_name(bought))
 	var offer: Dictionary = career.auto.next_fight(career, delta)
 	if not offer.is_empty():
 		start_fight(offer)
@@ -352,17 +406,17 @@ func _catch_up(seconds: float) -> String:
 	career.live_offline(seconds)
 	var pay: float = career.money - money
 	if seconds < 60.0:
-		return "Paie : +%s" % career.cash(pay) if pay > 0.0 else ""
+		return Lang.t("Paie : +%s") % career.cash(pay) if pay > 0.0 else ""
 	var gains: PackedStringArray = []
 	var total: float = 0.0
 	for i in Boxer.STAT_COUNT:
 		var gain: float = career.player.stats[i] - before[i]
 		total += gain
 		if gain >= 1.0:
-			gains.append("+%d en %s" % [int(gain), Data.stat_labels[i].to_lower()])
+			gains.append(Lang.t("+%d en %s") % [int(gain), Data.stat_labels[i].to_lower()])
 	# Au-delà de deux stats, le détail ne tient plus dans le bandeau.
-	var trained: String = ", ".join(gains) if gains.size() in [1, 2] else "+%d points d'entraînement" % int(total)
-	return "Pendant ton absence : %s%s" % [trained, " et %s de paie" % career.cash(pay) if pay > 0.0 else ""]
+	var trained: String = ", ".join(gains) if gains.size() in [1, 2] else Lang.t("+%d points d'entraînement") % int(total)
+	return Lang.t("Pendant ton absence : %s%s") % [trained, Lang.t(" et %s de paie") % career.cash(pay) if pay > 0.0 else ""]
 
 
 func save() -> void:

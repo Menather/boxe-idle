@@ -606,10 +606,10 @@ func _draw_words(center: float) -> void:
 		if not _down[i].is_empty():
 			var since: float = clock - _down[i].at
 			if since > 0.5 and (since < 2.4 or (not _down[i].up and since < 3.0)):
-				_center_text("%d !" % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), 260), 120, colors.paper, colors.ink, _words, 22)
+				_center_text(Lang.t("%d !") % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), 260), 120, colors.paper, colors.ink, _words, 22)
 	if clock > result.duration + 0.5:
-		_banner({"ko": "K.-O. !", "tko": "Arrêt de l'arbitre", "points": "Décision des juges"}[result.method], center, _ground() + 6)
-		_center_text("Vainqueur : %s" % fighters[result.winner].full_name(), Vector2(center, _ground() - 66), 34, colors.paper, colors.ink)
+		_banner({"ko": Lang.t("K.-O. !"), "tko": Lang.t("Arrêt de l'arbitre"), "points": Lang.t("Décision des juges")}[result.method], center, _ground() + 6)
+		_center_text(Lang.t("Vainqueur : %s") % fighters[result.winner].full_name(), Vector2(center, _ground() - 66), 34, colors.paper, colors.ink)
 	if clock - _comment_at < 4.0:
 		_draw_comment()
 

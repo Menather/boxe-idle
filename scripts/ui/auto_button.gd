@@ -23,8 +23,8 @@ static func create(palette: Poster, action: Callable) -> AutoButton:
 
 
 func _dress() -> void:
-	text = "Auto en marche" if running else "Combats auto"
-	tooltip_text = "Met les combats auto en pause." if running else "Ton entraîneur choisit et lance les combats à ta place."
+	text = Lang.t("Auto en marche") if running else Lang.t("Combats auto")
+	tooltip_text = Lang.t("Met les combats auto en pause.") if running else Lang.t("Ton entraîneur choisit et lance les combats à ta place.")
 	var ink: Color = colors.ink if running else colors.paper
 	for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
 		add_theme_color_override(state, ink)

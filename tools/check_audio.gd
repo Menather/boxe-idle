@@ -14,7 +14,7 @@ var failures: int = 0
 
 
 func _initialize() -> void:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var args: PackedStringArray = Lang.args()
 	if args.size() > 0:
 		folder = args[0]
 	DirAccess.make_dir_recursive_absolute(folder)

@@ -7,13 +7,16 @@ var checks: int = 0
 
 
 func _initialize() -> void:
+	# Les tests lisent les textes français, sauf ceux de test_langues et test_ecrans_anglais.
+	Lang.path = "user://tests.langue"
+	Lang.use("fr")
 	SaveGame.path = "user://tests.save"
 	Sound.path = "user://tests.cfg"
 	_run()
 
 
 func _run() -> void:
-	var filter: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else ""
+	var filter: String = Lang.args()[0] if Lang.args().size() > 0 else ""
 	for method in get_method_list():
 		if method.name.begins_with("test_") and (filter == "" or method.name.contains(filter)):
 			print(method.name.trim_prefix("test_"))
@@ -47,13 +50,13 @@ func _identity(country: int = 0, style: int = 0) -> Dictionary:
 
 ## La page web est fabriquée à l'avance : elle doit porter les conseils du moment.
 func test_chargement() -> void:
-	var tips: Array = Data._load("tips")
-	_check(tips.size() >= 20, "au moins vingt conseils")
+	var tips: Array = Data.read("tips", "fr") + Data.read("tips", "en")
+	_check(tips.size() >= 40, "au moins vingt conseils par langue")
 	var page: String = FileAccess.get_file_as_string("res://web/shell.html")
 	# Entre deux marques @@NOM@@, le modèle doit se retrouver tel quel dans la page.
 	var parts: PackedStringArray = FileAccess.get_file_as_string("res://web/shell.template.html").split("@@")
 	var kept: bool = range(0, parts.size(), 2).all(func(i: int) -> bool: return page.contains(parts[i]))
-	_check(kept and page.contains("const TIPS = %s;" % JSON.stringify(tips)),
+	_check(kept and Lang.CODES.all(func(code: String) -> bool: return page.contains(JSON.stringify(Data.read("tips", code)))),
 		"web/shell.html à jour, sinon relancer tools/make_splash.gd")
 	var missing: Array = tips.filter(func(tip: String) -> bool:
 		return Array(tip.split("")).any(func(c: String) -> bool: return not Poster.FONT.has_char(c.unicode_at(0))))
@@ -1310,3 +1313,309 @@ func test_histoire() -> void:
 	_check(d.scenes.keys() == d.scene_names.keys(), "cinq scènes, toutes accessibles en relecture")
 	_check(StoryScreen.scene_of({}) == "none" and StoryScreen.scene_of({"nation": 3, "continent": 0, "world": 0}) == "nation"
 		and StoryScreen.scene_of({"nation": 1, "continent": 1, "world": 1}) == "world", "la scène suit le plus haut titre")
+
+
+# --- Langue ------------------------------------------------------------------
+
+## Chaque texte français a son anglais, avec les mêmes trous à remplir.
+func test_langues() -> void:
+	var lost: Array[String] = []
+	for name_ in DirAccess.get_files_at("res://data"):
+		if name_.ends_with(".json"):
+			_compare(name_.get_basename(), Data.read(name_.get_basename(), "fr"), Data.read(name_.get_basename(), "en"), lost)
+	_check(lost.is_empty(), "data/en/ suit data/ %s" % [lost.slice(0, 8)])
+	var words: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/en/ui.json"))
+	var spoken: RegEx = RegEx.create_from_string("Lang\\.t\\((\"(?:[^\"\\\\]|\\\\.)*\")")
+	var said: int = 0
+	lost = []
+	for path in _scripts("res://scripts"):
+		for found in spoken.search_all(FileAccess.get_file_as_string(path)):
+			said += 1
+			if not words.has(found.get_string(1).c_unescape().trim_prefix("\"").trim_suffix("\"")):
+				lost.append(found.get_string(1))
+	_check(said > 200 and lost.is_empty(), "%d textes du code, tous dans data/en/ui.json %s" % [said, lost])
+	lost.assign(words.keys().filter(func(k: String) -> bool: return words[k] == "" or _holes(k) != _holes(words[k])))
+	_check(lost.is_empty(), "mêmes trous dans les deux langues %s" % [lost])
+	_check(Lang.guess("fr") == "fr" and Lang.guess("en") == "en" and Lang.guess("de") == "en", "le français aux francophones, l'anglais aux autres")
+	_check(JSON.stringify(Data.read("story", "en")).contains("Gisèle"), "Gisèle garde son nom")
+
+	var before: Array = [Data.countries[0].name, Data.names.nicknames[3], Data.stat_labels[0], Data.work.jobs[1].name, Data.countries.map(func(c: Dictionary) -> String: return c.of)]
+	Lang.use("en")
+	for key: String in ["id", "name", "of"]:
+		var seen: Dictionary = {}
+		for country: Dictionary in Data.countries:
+			seen[country[key]] = true
+		_check(seen.size() == 193, "pays tous différents en anglais : %s" % key)
+	_check(Data.countries[0].of == "French" and Lang.among(Data.countries[1]) == "in the United Kingdom", "French, in the United Kingdom")
+	_check([Lang.ordinal(1), Lang.ordinal(2), Lang.ordinal(3), Lang.ordinal(11), Lang.ordinal(22)] == ["1st", "2nd", "3rd", "11th", "22nd"], "1st, 2nd, 3rd, 11th, 22nd")
+	_check([Money.text(1234.0, 0), Money.text(1730000.0, 0), Money.text(2.5e9, 0)] == ["€1,234", "€1.73M", "€2.5B"], "montants anglais")
+	var broken: Array = []
+	for key: String in Data.news.kinds:
+		var kind: Dictionary = Data.news.kinds[key]
+		for i in kind.lines.size() * kind.heads.size() * 7:
+			var item: Dictionary = Gazette.article(key, i, {"a": "Antoine", "b": "Bruno", "of": {"belt": 0}, "n": {"nth": 2}, "record": {"record": [3, 1, 2]}})
+			if (item.head + item.text).contains("{"):
+				broken.append(item)
+	_check(broken.is_empty(), "aucune phrase anglaise à trous %s" % [broken])
+	var missing: String = ""
+	for text: String in _strings([Data.life.events.map(func(e: Dictionary) -> String: return e.title), Data.life.milestones.map(func(e: Dictionary) -> String: return e.title),
+			Data.life.trophies.map(func(e: Dictionary) -> String: return e.name), Data.news.kinds.values().map(func(k: Dictionary) -> Array: return k.heads),
+			Data.countries.map(func(c: Dictionary) -> String: return c.name), Data.equipment, Data.work, words.values()]):
+		for c in text:
+			if c not in "{}\n" and not Poster.FONT.has_char(c.unicode_at(0)) and c not in missing:
+				missing += c
+	_check(missing == "", "la police d'affiche couvre l'anglais %s" % missing)
+	Lang.use("fr")
+	_check(before == [Data.countries[0].name, Data.names.nicknames[3], Data.stat_labels[0], Data.work.jobs[1].name, Data.countries.map(func(c: Dictionary) -> String: return c.of)],
+		"l'aller-retour rend les textes d'origine")
+
+
+## Une partie change de langue, avec tout ce qu'elle garde d'écrit.
+func test_langue_des_parties() -> void:
+	var career: Career = Career.start(_world(81, 104), _identity(), 0.0, [_ancestor()])
+	for i in 30:
+		career.world.tick()
+	var chance: float = Data.life.chance
+	Data.life.chance = 1.0
+	career.player.wins = 1
+	for i in 40:
+		Life.step(career, {"fight": 1, "won": 1})
+	Data.life.chance = chance
+	career.money = 1234.0
+	var french: Dictionary = bytes_to_var(var_to_bytes(career.to_dict()))
+	var told: Array = _told(career)
+	Lang.use("en")
+	career.retell()
+	var english: Array = _told(career)
+	var kept: Array = range(told.size()).filter(func(i: int) -> bool: return told[i] == english[i])
+	_check(told.size() > 100 and kept.is_empty(), "gazette, carnet, cartes, ceintures et surnoms passent en anglais (%d textes) %s" % [told.size(), kept.slice(0, 5).map(func(i: int) -> String: return told[i])])
+	Lang.use("fr")
+	career.retell()
+	_check(_told(career) == told, "et reviennent mot pour mot")
+	# Une sauvegarde d'avant l'anglais : seulement des phrases françaises, sans leurs mots.
+	for item: Dictionary in french.world.news:
+		item.erase("words")
+		item.erase("pick")
+	for line: Dictionary in french.journal + french.cards:
+		line.erase("words")
+		line.erase("effects")
+	Lang.use("en")
+	var old: Career = Career.from_dict(french)
+	var read: Array = _told(old)
+	kept = range(told.size()).filter(func(i: int) -> bool: return told[i] == read[i])
+	_check(kept.size() <= 1, "une ancienne sauvegarde se relit en anglais %s" % [kept.slice(0, 5).map(func(i: int) -> String: return told[i])])
+	kept = range(told.size()).filter(func(i: int) -> bool: return english[i] != read[i])
+	_check(kept.size() <= told.size() / 50, "avec les mêmes phrases %s" % [kept.slice(0, 5).map(func(i: int) -> String: return read[i])])
+	Lang.use("fr")
+
+
+## Tous les écrans en anglais : rien d'oublié, rien qui dépasse de sa place.
+func test_ecrans_anglais() -> void:
+	Lang.use("en")
+	Lang.missing.clear()
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await _look(main, "titre")
+	main.toggle_settings()
+	await _look(main, "réglages")
+	main._modal.queue_free()
+	main.show_create()
+	await _look(main, "création")
+	main.career = Career.start(_world(82, 520), _identity(), 0.0, [_ancestor(), _ancestor()])
+	main._lineage = main.career.lineage
+	var career: Career = main.career
+	main.career.arrival = false
+	career.auto.told = 9
+	career.cards.clear()
+	main.show_camp()
+	for i in 5:
+		main.screen.show_tab(i)
+		await _look(main, "onglet %d" % i)
+	main.screen.show_tab(2)
+	for scope in 4:
+		for history in 2:
+			main.screen._body.get_child(0).select(scope, history == 1)
+			await _look(main, "classement %d %d" % [scope, history])
+	main.screen.show_tab(4)
+	for page in 3:
+		main.screen._body.get_child(0).select(page)
+		await _look(main, "trophées %d" % page)
+	# Chaque matériel et chaque métier, dans la légende et sur les boutons d'achat.
+	main.screen.show_tab(0)
+	for level in Data.equipment.tiers.size() * int(Data.equipment.levels_per_tier):
+		career.gear.fill(level)
+		career.training = level % Boxer.STAT_COUNT
+		await _look(main, "matériel %d" % level)
+	var spot: Label = main.screen._caption_text
+	var wide: Array = []
+	var lines: Array = Data.work.jobs.duplicate()
+	for stat: String in Data.equipment["items"]:
+		lines.append_array(Data.equipment["items"][stat])
+	for line: Dictionary in lines:
+		if _width(spot, line.text) > spot.size.x:
+			wide.append(line.text)
+	_check(spot.size.x > 300.0 and wide.is_empty(), "les légendes tiennent sur leur ligne %s" % [wide])
+	spot = main.screen._caption
+	wide = Data.work.jobs.filter(func(j: Dictionary) -> bool: return _width(spot, j.name) > spot.size.x)
+	_check(wide.is_empty(), "les métiers aussi %s" % [wide])
+	main.screen.show_tab(1)
+	career.shift = 30.0
+	for job: Dictionary in Data.work.jobs:
+		career.shifts = int(job.shifts)
+		await _look(main, "métier %s" % job.name)
+	career.shift = 0.0
+	career.recovery = 30.0
+	await _look(main, "récupération")
+	career.recovery = 0.0
+	var tall: Array = []
+	for entry: Dictionary in Data.life.events + Data.life.milestones:
+		career.cards.clear()
+		if main.screen._card != null:
+			main.screen._clear_card()
+		Life._tell(career, entry, [["fame", 1.1], ["rest", 0.5]])
+		await _look(main, "carte %s" % entry.id)
+		if main.screen._card == null or main.screen._card.size.y > 230.0:
+			tall.append(entry.id)
+	_check(tall.is_empty(), "les cartes gardent une taille raisonnable %s" % [tall])
+	career.cards.clear()
+	for news: String in ["", "fights", "full", "buy"]:
+		main.open_auto_settings(news)
+		await _look(main, "auto %s" % news)
+		main._modal.queue_free()
+		await process_frame
+	main.start_fight(career.offers[0])
+	await _look(main, "combat")
+	_check(not main.can_change_language(), "pas de changement de langue en plein combat")
+	main.screen._skip()
+	await process_frame
+	if not main.screen._view._done:
+		main.screen._skip()
+	await _look(main, "résumé")
+	main.screen.closed.emit()
+	await process_frame
+	main.retire()
+	await _look(main, "adieux")
+	main.change_language("fr")
+	await process_frame
+	_check(main.screen is RetireScreen and Lang.code == "fr", "on change de langue pendant les adieux")
+	main.change_language("en")
+	main.show_create()
+	main.screen._name.text = "Bob Test"
+	main.screen._name.text_changed.emit("Bob Test")
+	main.change_language("fr")
+	await process_frame
+	_check(main.screen is CreateScreen and main.screen._name.text == "Bob Test", "à la création, sans perdre le nom tapé")
+	main.replay_intro()
+	main.change_language("en")
+	await process_frame
+	_check(main.screen is StoryScreen and main.screen.replay, "pendant un dialogue")
+	_check(FileAccess.get_file_as_string(Lang.path) == "en", "le choix est retenu")
+	_check(Lang.missing.is_empty(), "aucun texte oublié %s" % [Lang.missing.keys()])
+	_check(_overflows.is_empty(), "rien ne dépasse %s" % ["\n".join(_overflows)])
+	main.queue_free()
+	await process_frame
+	Lang.use("fr")
+	for path in [Lang.path, SaveGame.path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+
+
+var _overflows: Array[String] = []
+
+
+## Laisse l'écran se poser, puis relève les textes plus larges que leur place.
+func _look(main: Control, place: String) -> void:
+	for i in 3:
+		await process_frame
+	var frame: Rect2 = Rect2(Vector2.ZERO, main.size).grow(1.0)
+	for node: Node in main.find_children("*", "Control", true, false):
+		var spot: Control = node
+		if not (spot is Label or spot is Button) or not spot.is_visible_in_tree() or spot.text == "":
+			continue
+		var cut: bool = spot.get("autowrap_mode") == TextServer.AUTOWRAP_OFF and _width(spot, spot.text) > spot.size.x + 1.0
+		var box: Rect2 = spot.get_global_rect()
+		var out: bool = box.position.x < -1.0 or box.end.x > frame.end.x
+		if cut or out:
+			var line: String = "%s : « %s » %d sur %d" % [place, spot.text, _width(spot, spot.text), spot.size.x]
+			if not _overflows.any(func(o: String) -> bool: return o.contains("« %s »" % spot.text)):
+				_overflows.append(line)
+
+
+func _width(spot: Control, text: String) -> float:
+	return spot.get_theme_font("font").get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, spot.get_theme_font_size("font_size")).x
+
+
+## Tout ce qu'une partie garde d'écrit.
+func _told(career: Career) -> Array:
+	var texts: Array = []
+	for item in career.world.news:
+		texts.append_array([item.head, item.text])
+	for line: Dictionary in career.journal + career.cards:
+		texts.append_array([line.title, line.text])
+	for belt: Dictionary in career.world.belts:
+		texts.append(belt.name)
+	for i in 50:
+		texts.append(career.world.boxers[i].called())
+	return texts.filter(func(text: String) -> bool: return text != "" and text != "Sauron")
+
+
+## Compare un livre et son calque anglais : rien en trop, mêmes trous, et tout texte écrit
+## pour être lu est traduit.
+const READ_KEYS: Array[String] = ["name", "text", "title", "of", "head", "heads", "lines", "label", "labels", "levels", "nicknames", "description"]
+
+func _compare(at: String, french: Variant, english: Variant, lost: Array[String]) -> void:
+	if french is Dictionary:
+		if not english is Dictionary:
+			return lost.append(at)
+		for key: String in english:
+			if not french.has(key) and key != "in":
+				lost.append("%s.%s en trop" % [at, key])
+		for key: String in french:
+			if english.has(key):
+				_compare("%s.%s" % [at, key], french[key], english[key], lost)
+			elif key in READ_KEYS and not _strings(french[key]).is_empty() and french[key] is not Dictionary and at.get_slice(".", 0) not in ["flags", "sounds"] and french[key] is not float:
+				if str(french[key]) != "Rocco":
+					lost.append("%s.%s" % [at, key])
+	elif french is Array:
+		if not english is Array or (english.size() != french.size() and not french.is_empty() and french[0] is not float and at.get_slice(".", 0) != "looks"):
+			return lost.append("%s : taille" % at)
+		for i in english.size():
+			_compare("%s.%d" % [at, i], french[i], english[i], lost)
+	elif french is String:
+		if not english is String or english.strip_edges() == "" and french != "" or _marks(french) != _marks(english) or (at.ends_with(".id") and french != english):
+			lost.append("%s : %s" % [at, english])
+
+
+func _strings(book: Variant) -> Array:
+	if book is String:
+		return [book]
+	var all: Array = []
+	if book is Dictionary or book is Array:
+		for part: Variant in (book.values() if book is Dictionary else book):
+			all.append_array(_strings(part))
+	return all
+
+
+## Les mots entre accolades, sans ordre ni majuscule.
+func _marks(text: String) -> Array:
+	var all: Dictionary = {}
+	for found in RegEx.create_from_string("\\{(\\w+)\\}").search_all(text):
+		all[found.get_string(1).to_lower()] = true
+	var marks: Array = all.keys()
+	marks.sort()
+	return marks
+
+
+## Les %d et %s, dans l'ordre.
+func _holes(text: String) -> Array:
+	return RegEx.create_from_string("%[+0-9.]*[a-z%]").search_all(text).map(func(m: RegExMatch) -> String: return m.get_string())
+
+
+func _scripts(folder: String) -> Array[String]:
+	var all: Array[String] = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			all.append(folder.path_join(file))
+	for sub in DirAccess.get_directories_at(folder):
+		all.append_array(_scripts(folder.path_join(sub)))
+	return all

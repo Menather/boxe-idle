@@ -49,7 +49,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build()
 	career.shift_ended.connect(_on_shift_ended)
-	career.title_expired.connect(func(of: String) -> void: announce("Ceinture %s perdue : pas défendue à temps" % of))
+	career.title_expired.connect(func(of: String) -> void: announce(Lang.cap(Lang.t("Ceinture %s perdue : pas défendue à temps") % of)))
 
 
 func _build() -> void:
@@ -69,7 +69,7 @@ func _build() -> void:
 	_header.clip_text = true
 	line.add_child(_header)
 	if career.prestige() > 0:
-		line.add_child(Poster.title("Prestige %d : %s" % [career.prestige(), Career.prestige_text(career.prestige())], 24, colors.second))
+		line.add_child(Poster.title(Lang.t("Prestige %d : %s") % [career.prestige(), Career.prestige_text(career.prestige())], 24, colors.second))
 	_date = Poster.title("", 24, colors.paper)
 	line.add_child(_date)
 	_money = Poster.title("", 30, colors.second)
@@ -77,11 +77,11 @@ func _build() -> void:
 	_speed = Poster.button("", _cycle_speed)
 	_speed.custom_minimum_size = Vector2(150, 0)
 	_speed.size_flags_vertical = SIZE_SHRINK_CENTER
-	_speed.tooltip_text = "Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant."
+	_speed.tooltip_text = Lang.t("Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant.")
 	line.add_child(_speed)
 	var gift: Button = Poster.button("+%s" % career.cash(Data.balance.test.money), career.add_test_money)
 	gift.size_flags_vertical = SIZE_SHRINK_CENTER
-	gift.tooltip_text = "De l'argent tombé du ciel, pour les tests."
+	gift.tooltip_text = Lang.t("De l'argent tombé du ciel, pour les tests.")
 	line.add_child(gift)
 	line.add_child(SettingsPanel.button())
 	for tool: Button in [_speed, gift]:
@@ -157,7 +157,7 @@ func _build() -> void:
 	side.add_child(tabs)
 	var group: ButtonGroup = ButtonGroup.new()
 	for i in TABS.size():
-		var b: Button = Poster.button(TABS[i], show_tab.bind(i))
+		var b: Button = Poster.button(Lang.t(TABS[i]), show_tab.bind(i))
 		b.theme_type_variation = "Tab"
 		b.toggle_mode = true
 		b.button_group = group
@@ -180,7 +180,7 @@ func _build_auto(row: HBoxContainer) -> void:
 		else:
 			career.auto.launch())
 	_auto_gear = GearButton.create(colors, func() -> void: get_tree().call_group("main", "open_auto_settings"))
-	_auto_gear.tooltip_text = "Réglages des combats auto"
+	_auto_gear.tooltip_text = Lang.t("Réglages des combats auto")
 	for b: Button in [_auto, _auto_gear]:
 		b.size_flags_vertical = SIZE_SHRINK_CENTER
 		row.add_child(b)
@@ -190,11 +190,11 @@ func _build_auto(row: HBoxContainer) -> void:
 func _auto_plan() -> String:
 	var offer: Dictionary = career.auto.pick(career)
 	if offer.is_empty() and not AutoMode.full_unlocked(career):
-		return "aucun combat à %d %%. Entraîne-toi, travaille ou baisse la barre." % career.auto.chance
+		return Lang.t("aucun combat à %d %%. Entraîne-toi, travaille ou baisse la barre.") % career.auto.chance
 	if offer.is_empty():
-		return "%s, aucune affiche à %d %%." % ["l'entraînement, puis au travail" if career.auto.is_training(career) else "au travail", career.auto.chance]
+		return (Lang.t("l'entraînement, puis au travail, aucune affiche à %d %%.") if career.auto.is_training(career) else Lang.t("au travail, aucune affiche à %d %%.")) % career.auto.chance
 	var foe: Boxer = offer.boxer
-	return "%s%s (%d %%)" % ["l'entraînement, puis " if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
+	return Lang.t("%s%s (%d %%)") % [Lang.t("l'entraînement, puis ") if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
 
 
 ## Bandeau passager en haut de l'affiche.
@@ -210,7 +210,7 @@ func announce(message: String) -> void:
 
 
 func _on_shift_ended(pay: float, promoted: bool) -> void:
-	announce("Paie : +%s%s" % [career.cash(pay), ". Promotion : %s !" % career.job().name.to_lower() if promoted else ""])
+	announce(Lang.t("Paie : +%s%s") % [career.cash(pay), Lang.t(". Promotion : %s !") % career.job().name.to_lower() if promoted else ""])
 
 
 ## Zone illustrée, où l'impression est usée.
@@ -303,10 +303,10 @@ func _signature() -> Variant:
 func _process(delta: float) -> void:
 	var week: int = career.world.week
 	var player: Boxer = career.player
-	_date.text = "%d ans · %s" % [int(career.age()), "semaine %d" % (week % 52 + 1)]
+	_date.text = Lang.t("%d ans · %s") % [int(career.age()), Lang.t("semaine %d") % (week % 52 + 1)]
 	_money.text = career.cash(career.money)
-	_header.text = player.full_name() + (", champion %s" % career.world.belts[player.belt].of if player.belt >= 0 else "")
-	_speed.text = "Vitesse ×%d" % int(speed)
+	_header.text = player.full_name() + (Lang.t(", champion %s") % career.world.belts[player.belt].of if player.belt >= 0 else "")
+	_speed.text = Lang.t("Vitesse ×%d") % int(speed)
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
 	var improving: int = career.improving_stat()
@@ -323,27 +323,27 @@ func _process(delta: float) -> void:
 	if working:
 		_recovery_bar.max_value = career.shift_length
 		_recovery_bar.value = career.shift_length - career.shift
-		_status.text = "Au travail : %s. Paie à la fin : %s. %s" % [Poster.duration(career.shift), career.cash(career.shift_pay),
-			"" if improving < 0 else "%s au ralenti, le soir." % Data.stat_labels[improving]]
+		_status.text = Lang.t("Au travail : %s. Paie à la fin : %s. %s") % [Poster.duration(career.shift), career.cash(career.shift_pay),
+			"" if improving < 0 else Lang.t("%s au ralenti, le soir.") % Data.stat_labels[improving]]
 	elif career.recovery > 0.0:
 		_recovery_bar.max_value = maxf(_recovery_bar.max_value if _recovery_bar.max_value != 100.0 else 0.0, career.recovery)
 		_recovery_bar.value = _recovery_bar.max_value - career.recovery
-		_status.text = "Récupération : %s. %s" % [Poster.duration(career.recovery),
-			"Auto : %s" % _auto_plan() if auto else _recovering_lines[player.fights() % _recovering_lines.size()]]
+		_status.text = Lang.t("Récupération : %s. %s") % [Poster.duration(career.recovery),
+			Lang.t("Auto : %s") % _auto_plan() if auto else _recovering_lines[player.fights() % _recovering_lines.size()]]
 	else:
 		_recovery_bar.max_value = 100.0
 		if auto:
-			_status.text = "Auto%s : %s" % [" dans %d s" % ceili(career.auto.wait) if career.auto.wait > 0.0 and career.auto.is_coming(career) else "", _auto_plan()]
+			_status.text = Lang.t("Auto%s : %s") % [Lang.t(" dans %d s") % ceili(career.auto.wait) if career.auto.wait > 0.0 and career.auto.is_coming(career) else "", _auto_plan()]
 		elif improving < 0:
-			_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
+			_status.text = Lang.t("Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille.")
 		elif improving != career.training:
-			_status.text = "%s au plafond : tu fais le beau, et c'est %s qui progresse." % [Data.stat_labels[career.training], Data.stat_labels[improving]]
+			_status.text = Lang.t("%s au plafond : tu fais le beau, et c'est %s qui progresse.") % [Data.stat_labels[career.training], Data.stat_labels[improving]]
 		else:
-			_status.text = "En pleine forme. Un combat t'attend."
+			_status.text = Lang.t("En pleine forme. Un combat t'attend.")
 	if tab == TROPHIES:
 		var won: int = Life.room(career).size()
-		_caption.text = "La salle des trophées"
-		_caption_text.text = "Vitrine d'occasion. Le verre a déjà encaissé un crochet." if won > 0 else "Pour l'instant, on y range surtout la poussière."
+		_caption.text = Lang.t("La salle des trophées")
+		_caption_text.text = Lang.t("Vitrine d'occasion. Le verre a déjà encaissé un crochet.") if won > 0 else Lang.t("Pour l'instant, on y range surtout la poussière.")
 	_deal_card()
 	_throttle -= delta
 	if _throttle <= 0.0:
@@ -375,21 +375,20 @@ func _build_camp() -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(label)
 	_live.append(func() -> void: label.text = _goal_text())
-	_body.add_child(Poster.text("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre.", 14, true))
+	_body.add_child(Poster.text(Lang.t("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre."), 14, true))
 	if career.can_retire():
-		foot.add_child(Poster.button("Raccrocher les gants\nLe suivant : %s partout" % Career.prestige_text(career.prestige() + 1), func() -> void: retire_requested.emit()))
+		foot.add_child(Poster.button(Lang.t("Raccrocher les gants\nLe suivant : %s partout") % Career.prestige_text(career.prestige() + 1), func() -> void: retire_requested.emit()))
 
 
 func _goal_text() -> String:
 	var goal: Dictionary = career.goal()
-	var country: Dictionary = Data.countries[career.player.country]
-	var title: String = {"nation": "le titre national", "continent": "le titre continental", "world": "le titre mondial", "": ""}[goal.scope]
-	var place: String = {"nation": country.of, "continent": Data.continents[Data.continent_of[career.player.country]].of}.get(goal.scope, "mondial")
+	var title: String = {"nation": Lang.t("le titre national"), "continent": Lang.t("le titre continental"), "world": Lang.t("le titre mondial"), "": ""}[goal.scope]
+	var place: String = career.among(career.world.belts_for(career.player)[["nation", "continent", "world"].find(goal.scope)])
 	if goal.scope == "":
-		return "Champion du monde ! Reste à le rester. N° %d mondial." % goal.rank
+		return Lang.t("Champion du monde ! Reste à le rester. N° %d mondial.") % goal.rank
 	if goal.places == 0:
-		return "N° %d %s. Objectif : %s, il est à ta portée." % [goal.rank, place, title]
-	return "N° %d %s. Objectif : %s, encore %d place%s à gagner." % [goal.rank, place, title, goal.places, "s" if goal.places > 1 else ""]
+		return Lang.t("N° %d %s. Objectif : %s, il est à ta portée.") % [goal.rank, place, title]
+	return Lang.t("N° %d %s. Objectif : %s, encore %d place%s à gagner.") % [goal.rank, place, title, goal.places, Lang.s(goal.places)]
 
 
 ## Une stat par ligne : à gauche, la travailler ; à droite, acheter le matériel suivant.
@@ -426,7 +425,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 	top.add_child(name_)
 	var value: Label = Poster.title("", 27, colors.main)
 	top.add_child(value)
-	var cap: Label = Poster.title("/ %s" % ("%.1f" % career.stat_cap(stat)).trim_suffix(".0").replace(".", ","), 20)
+	var cap: Label = Poster.title("/ %s" % Lang.decimal(("%.1f" % career.stat_cap(stat)).trim_suffix(".0")), 20)
 	cap.size_flags_vertical = SIZE_SHRINK_END
 	top.add_child(cap)
 	var gauge: ProgressBar = ProgressBar.new()
@@ -454,7 +453,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 	buy.custom_minimum_size = Vector2(238, 74)
 	row.add_child(buy)
 	if cost < 0.0:
-		buy.text = "Rien de mieux n'existe"
+		buy.text = Lang.t("Rien de mieux n'existe")
 		buy.add_theme_font_size_override("font_size", 18)
 		buy.disabled = true
 	else:
@@ -480,7 +479,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 			buy.disabled = career.money < cost
 			lines.modulate.a = 0.5 if buy.disabled else 1.0)
 	_live.append(func() -> void:
-		value.text = ("%.1f" % career.player.stats[stat]).replace(".", ",")
+		value.text = Lang.decimal("%.1f" % career.player.stats[stat])
 		gauge.value = career.player.stats[stat])
 	return row
 

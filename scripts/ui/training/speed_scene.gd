@@ -101,7 +101,7 @@ func _speed_ball() -> void:
 	form(Press.box(size.x * 0.86 - 24, g + 6, 84, 20), colors.ink, 0.7)
 	var beat: float = clock * 5.2
 	form(Press.box(size.x * 0.68, hook.y + 170, 128, 74), colors.ink, 0.8)
-	words(fg, Vector2(size.x * 0.68 + 64, hook.y + 208), "%04d" % (int(beat) % 1000) if tempo > 0.0 else "Pfff", 48, colors.main, 112)
+	words(fg, Vector2(size.x * 0.68 + 64, hook.y + 208), "%04d" % (int(beat) % 1000) if tempo > 0.0 else Lang.t("Pfff"), 48, colors.main, 112)
 	var swing: float = sin(beat * TAU) * 0.95 if tempo > 0.0 else 0.0
 	var f: Transform2D = Transform2D(-swing, hook)
 	fg.draw_line(hook, f * Vector2(0, 30), colors.ink, 9, true)

@@ -25,7 +25,7 @@ func backdrop(tier: int) -> void:
 			_log_pile()
 		3:
 			club()
-			placard(32, 160, "Du muscle")
+			placard(32, 160, Lang.t("Du muscle"))
 			_rack(size.x - 176, g + 6)
 		4:
 			arena()
@@ -314,7 +314,7 @@ func _sack(ci: CanvasItem, at: Vector2, s: float, turn: float = 0.0, squash: flo
 	form(f * Press.smooth([Vector2(-78, 4), Vector2(-74, -28), Vector2(-44, -42), Vector2(0, -38), Vector2(44, -44), Vector2(78, -30), Vector2(84, 2), Vector2(74, 32), Vector2(30, 40), Vector2(-24, 37), Vector2(-68, 34)]), colors.paper, 0.75, ci)
 	Press.flat(ci, f * PackedVector2Array([Vector2(66, -38), Vector2(72, -42), Vector2(88, -14), Vector2(81, -11)]), colors.ink)
 	ci.draw_set_transform_matrix(f)
-	ci.draw_string(Poster.FONT, Vector2(-Poster.FONT.get_string_size("Patates", HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x / 2, 13), "Patates", HORIZONTAL_ALIGNMENT_LEFT, -1, 40, colors.ink)
+	ci.draw_string(Poster.FONT, Vector2(-Poster.FONT.get_string_size(Lang.t("Patates"), HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x / 2, 13), Lang.t("Patates"), HORIZONTAL_ALIGNMENT_LEFT, -1, 40, colors.ink)
 	ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

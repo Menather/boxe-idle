@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2, "auto": 0}
 	var strategy: String = "equilibre"
 	var patient: bool = true
-	for arg in OS.get_cmdline_user_args():
+	for arg in Lang.args():
 		if arg.begins_with("strategie="):
 			strategy = arg.get_slice("=", 1)
 		elif "." in arg.get_slice("=", 0):

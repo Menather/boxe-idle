@@ -47,13 +47,13 @@ func _ready() -> void:
 			wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			wait.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			box.add_child(wait)
-			box.tooltip_text = "Un clou, un cadre vide : la place du suivant."
+			box.tooltip_text = Lang.t("Un clou, un cadre vide : la place du suivant.")
 			continue
 		var face: Portrait = Portrait.create(colors, shown[i].look)
 		face.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 7)
 		face.mouse_filter = MOUSE_FILTER_IGNORE
 		box.add_child(face)
-		box.tooltip_text = "%s\n%s" % [shown[i].name, shown[i].record]
+		box.tooltip_text = "%s\n%s" % [shown[i].name, Life.record_of(shown[i])]
 
 
 func _draw() -> void:
@@ -78,8 +78,8 @@ func _draw() -> void:
 		else:
 			Press.fill(self, Press.ellipse(at, 32, 32), Press.dots(colors.ink, 0.2))
 			Press.fill(self, Press.box(at.x - 92, at.y - 11, 184, 24), Press.dots(colors.ink, 0.2))
-		_hints[Rect2(at - Vector2(95, 38), Vector2(190, 76))] = "Titre %s : %s" % [["national", "continental", "mondial"][i],
-			"encore à gagner" if count == 0 else "gagné %d fois" % count]
+		_hints[Rect2(at - Vector2(95, 38), Vector2(190, 76))] = [Lang.t("Titre national : %s"), Lang.t("Titre continental : %s"), Lang.t("Titre mondial : %s")][i] % (
+			Lang.t("encore à gagner") if count == 0 else Lang.t("gagné %d fois") % count)
 	var rows: int = ceili(float(Data.life.trophies.size()) / SHELF)
 	var shelf_top: float = top + 10 + belts
 	var tall: float = (floor_ - 8 - shelf_top) / rows

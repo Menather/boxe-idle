@@ -56,7 +56,16 @@ func fights() -> int:
 
 
 func record() -> String:
-	return "%d V - %d D (%d KO)" % [wins, losses, kos]
+	return tally_text(wins, losses, kos)
+
+
+static func tally_text(won: int, lost: int, by_ko: int) -> String:
+	return Lang.t("%d V - %d D (%d KO)") % [won, lost, by_ko]
+
+
+## Le surnom dans la langue du jeu, quelle que soit celle où il a été donné.
+func called() -> String:
+	return Data.twin(nickname)
 
 
 ## Les 0.0 tiennent la place de données disparues, pour relire les anciennes sauvegardes.

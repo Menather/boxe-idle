@@ -95,8 +95,8 @@ func _wanted(x: float, y: float) -> void:
 	var f: Transform2D = Transform2D(-0.05, Vector2(x, y))
 	deco(f * Press.box(0, 0, 138, 86), colors.paper, 0.4)
 	bg.draw_set_transform_matrix(f)
-	words(bg, Vector2(69, 27), "Cherche", 27, colors.ink, 118)
-	words(bg, Vector2(69, 60), "plombier", 32, colors.main, 118)
+	words(bg, Vector2(69, 27), Lang.t("Cherche"), 27, colors.ink, 118)
+	words(bg, Vector2(69, 60), Lang.t("plombier"), 32, colors.main, 118)
 	bg.draw_set_transform_matrix(Transform2D.IDENTITY)
 	Press.flat(bg, Press.ellipse(f * Vector2(69, 4), 5, 5), colors.ink)
 
@@ -373,13 +373,13 @@ func _flea_belt(at: Vector2, s: float) -> void:
 	form(f * Press.box(-34, -8, 68, 17), colors.second, 0.4)
 	form(f * Press.ellipse(Vector2(-4, 1), 20, 17), colors.paper, 0.5)
 	fg.draw_set_transform_matrix(f)
-	words(fg, Vector2(-4, 1), "N° 1", 15, colors.ink)
+	words(fg, Vector2(-4, 1), Lang.t("N° 1"), 15, colors.ink)
 	fg.draw_set_transform_matrix(Transform2D.IDENTITY)
 	var tag: Transform2D = f * Transform2D(0.25 + sin(clock * 2.2) * 0.12, Vector2(26, 8))
 	line([tag * Vector2.ZERO, tag * Vector2(0, 14)], colors.ink, 2.5)
 	form(tag * Press.box(-15, 14, 30, 22), colors.paper, 0.3)
 	fg.draw_set_transform_matrix(tag)
-	words(fg, Vector2(0, 25), "3 sous", 11, colors.main)
+	words(fg, Vector2(0, 25), Lang.t("3 sous"), 11, colors.main)
 	fg.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

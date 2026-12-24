@@ -35,7 +35,7 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 3)
 	row.add_child(column)
 	if card.trophy:
-		column.add_child(Poster.title("Nouveau trophée", 19, colors.main))
+		column.add_child(Poster.title(Lang.t("Nouveau trophée"), 19, colors.main))
 	var name_: Label = Poster.title(card.title, 27)
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(name_)
@@ -48,9 +48,9 @@ func _ready() -> void:
 	effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.add_child(effect)
 	if waiting > 0:
-		var all: Button = Poster.button("Tout passer", func() -> void: all_closed.emit())
+		var all: Button = Poster.button(Lang.t("Tout passer"), func() -> void: all_closed.emit())
 		all.size_flags_vertical = SIZE_SHRINK_END
 		foot.add_child(all)
-	var next: Button = Poster.button("Ranger" if waiting == 0 else "Suivante (%d)" % waiting, func() -> void: closed.emit())
+	var next: Button = Poster.button(Lang.t("Ranger") if waiting == 0 else Lang.t("Suivante (%d)") % waiting, func() -> void: closed.emit())
 	next.size_flags_vertical = SIZE_SHRINK_END
 	foot.add_child(next)

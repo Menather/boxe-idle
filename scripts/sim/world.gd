@@ -61,11 +61,12 @@ var _style_bias: Array = Data.styles.map(func(style: Dictionary) -> PackedFloat6
 
 func setup(world_seed: int) -> void:
 	rng.seed = world_seed
-	belts.append(_new_belt("world", 0, "du monde"))
+	belts.append(_new_belt("world", 0))
 	for i in Data.continents.size():
-		belts.append(_new_belt("continent", i, Data.continents[i].of))
+		belts.append(_new_belt("continent", i))
 	for i in Data.countries.size():
-		belts.append(_new_belt("nation", i, Data.countries[i].of))
+		belts.append(_new_belt("nation", i))
+	_name_belts()
 	# Population de départ proportionnelle aux poids des pays, à tous les âges.
 	var bands: PackedFloat32Array = _deal_bands(int(_c.population))
 	for i in bands.size():
@@ -90,9 +91,22 @@ func _settle(boxer: Boxer) -> void:
 	boxer.next_fight = rng.randi_range(0, int(_c.rest_weeks[1]))
 
 
-func _new_belt(scope: String, key: int, of: String) -> Dictionary:
-	return {"scope": scope, "key": key, "name": "Champion %s" % of, "of": of, "holder": -1, "since": 0,
-		"defenses": 0, "next": 0}
+## Le nom vient ensuite, voir _name_belts.
+func _new_belt(scope: String, key: int) -> Dictionary:
+	return {"scope": scope, "key": key, "name": "", "of": "", "holder": -1, "since": 0, "defenses": 0, "next": 0}
+
+
+func _name_belts() -> void:
+	for i in belts.size():
+		belts[i].of = Data.belt_of(i)
+		belts[i].name = Lang.cap(Lang.t("Champion %s") % belts[i].of)
+
+
+## Remet les ceintures et la gazette dans la langue du jeu.
+func retell() -> void:
+	_name_belts()
+	for item in news:
+		Gazette.retell(item)
 
 
 # --- Semaine -----------------------------------------------------------------
@@ -248,8 +262,9 @@ func _redeal_bands() -> void:
 ## même niveau : le joueur garde son rang, à l'échelle du monde. Les anciens ne bougent pas.
 func _grow() -> void:
 	for i in range(belts.size() - 1 - Data.continents.size(), Data.countries.size()):
-		belts.append(_new_belt("nation", i, Data.countries[i].of))
+		belts.append(_new_belt("nation", i))
 		belts[-1].next = week + rng.randi_range(1, int(_t.vacancy_weeks))
+	_name_belts()
 	var wanted: PackedInt32Array = []
 	var bands: PackedFloat32Array = _deal_bands(int(_c.population))
 	for entry: Array in _c.stat_bands:
@@ -383,7 +398,7 @@ func _run_titles() -> void:
 			if pair.size() == 2:
 				_title_bout(index, pair[0], pair[1])
 		elif holder.is_player:
-			report("title_vacant", holder, null, {"of": belt.of})
+			report("title_vacant", holder, null, {"of": {"belt": index}})
 			vacate(index)
 		else:
 			var challenger: Boxer = challenger_for(index)
@@ -475,7 +490,7 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 	if belt.holder == winner.id:
 		belt.defenses += 1
 		if belt.scope != "nation" or winner.is_player or followed.has(winner.id):
-			report("title_keep_player" if winner.is_player else "title_keep", winner, loser, {"of": belt.of, "n": ordinal(belt.defenses)})
+			report("title_keep_player" if winner.is_player else "title_keep", winner, loser, {"of": {"belt": index}, "n": {"nth": belt.defenses}})
 	else:
 		var key: String = "title_win_player" if winner.is_player else "title_win_%s" % belt.scope
 		if loser.is_player and belt.holder == loser.id:
@@ -490,7 +505,7 @@ func settle_title(index: int, winner: Boxer, loser: Boxer) -> void:
 		winner.belt = index
 		# Les ceintures des pays lointains rempliraient la gazette à elles seules.
 		if belt.scope != "nation" or player == null or belt.key == player.country or followed.has(winner.id):
-			report(key, winner, loser, {"of": belt.of})
+			report(key, winner, loser, {"of": {"belt": index}})
 		title_changed.emit(belt, winner, loser)
 	winner.reputation = maxf(winner.reputation, _f.title_floor[belt.scope])
 	belt.next = week + (int(_t.player_defense_deadline) if winner.is_player else rng.randi_range(wait[0], wait[1]))
@@ -508,10 +523,6 @@ func reigns(index: int) -> Array[Dictionary]:
 		if history[i].belt == index:
 			list.append(history[i])
 	return list
-
-
-static func ordinal(n: int) -> String:
-	return "1re" if n == 1 else "%de" % n
 
 
 ## Clôt le règne en cours et l'inscrit dans l'historique.
@@ -567,7 +578,7 @@ func _run_retirements() -> void:
 func retire(boxer: Boxer) -> void:
 	var rank: int = rank_world(boxer)
 	if boxer.is_player or rank in range(1, 16) or followed.has(boxer.id) or (boxer.belt >= 0 and belts[boxer.belt].scope != "nation"):
-		report("retire_player" if boxer.is_player else "retire", boxer, null, {"n": int(boxer.age(week)), "record": boxer.record()})
+		report("retire_player" if boxer.is_player else "retire", boxer, null, {"n": int(boxer.age(week)), "record": {"record": [boxer.wins, boxer.losses, boxer.kos]}})
 	if boxer.belt >= 0:
 		vacate(boxer.belt)
 	boxers.erase(boxer)
@@ -748,7 +759,7 @@ func report(key: String, a: Boxer = null, b: Boxer = null, words: Dictionary = {
 	var all: Dictionary = {"a": a.full_name() if a != null else "", "b": b.full_name() if b != null else ""}
 	all.merge(words, true)
 	var pick: int = hash([key, week, a.id if a != null else 0])
-	news.append(Gazette.article(key, pick, all).merged({"week": week, "kind": key,
+	news.append(Gazette.article(key, pick, all).merged({"week": week, "kind": key, "pick": pick, "words": all,
 		"who": a.id if a != null else -1,
 		"country": a.country if a != null else -1,
 		"player": (a != null and a.is_player) or (b != null and b.is_player),
@@ -838,4 +849,5 @@ static func from_dict(d: Dictionary) -> World:
 		w._recount()
 	w.guests_changed = d.get("guests") != Data.names.guests
 	w._rebuild_rankings()
+	w.retell()
 	return w

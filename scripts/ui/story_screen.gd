@@ -13,7 +13,7 @@ static var data: Dictionary = Data._load("story")
 
 var colors: Poster
 var hero: Dictionary = {"hair": 1, "face": 0, "shorts": 1, "color": 0}
-var hero_name: String = "Toi"
+var hero_name: String = Lang.t("Toi")
 var scene: String = "intro"
 var coach: Dictionary = data.rocco.look
 var coach_name: String = data.rocco.name
@@ -89,8 +89,8 @@ func _add_bar() -> void:
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	gap.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(gap)
-	row.add_child(_button("Passer", close))
-	_next = _button("Suite", advance, true)
+	row.add_child(_button(Lang.t("Passer"), close))
+	_next = _button(Lang.t("Suite"), advance, true)
 	_next.custom_minimum_size.x = 190
 	row.add_child(_next)
 
@@ -114,7 +114,7 @@ func _switch(id: String) -> void:
 	_view.clock = 0.0
 	_view._acts.clear()
 	_index = -1
-	_next.text = "Suite"
+	_next.text = Lang.t("Suite")
 	advance()
 
 
@@ -134,7 +134,7 @@ func advance() -> void:
 	_shown = 0.0
 	_view.say(line())
 	if _index + 1 == data.scenes[scene].size():
-		_next.text = "Entrer dans la salle" if not replay else "Fin"
+		_next.text = Lang.t("Entrer dans la salle") if not replay else Lang.t("Fin")
 	_place()
 
 

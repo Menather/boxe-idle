@@ -26,7 +26,7 @@ func _ready() -> void:
 	_view.result = outcome.result
 	_view.fame = outcome.reputation
 	_view.at_home = offer.fair
-	_view.headline = outcome.bill if outcome.bill != "" else "Que le meilleur gagne"
+	_view.headline = outcome.bill if outcome.bill != "" else Lang.t("Que le meilleur gagne")
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_view.finished.connect(_show_summary)
 	add_child(_view)
@@ -40,7 +40,7 @@ func _ready() -> void:
 	_controls.offset_bottom = -12
 	add_child(_controls)
 	_controls.add_child(SettingsPanel.button())
-	var fast: Button = Poster.button("Vitesse ×2", Callable())
+	var fast: Button = Poster.button(Lang.t("Vitesse ×2"), Callable())
 	fast.toggle_mode = true
 	fast.toggled.connect(func(on: bool) -> void:
 		_view.speed = 2.0 if on else 1.0
@@ -48,7 +48,7 @@ func _ready() -> void:
 			_versus.speed = _view.speed)
 	fast.size_flags_horizontal = SIZE_EXPAND_FILL
 	_controls.add_child(fast)
-	var skip: Button = Poster.button("Passer", _skip)
+	var skip: Button = Poster.button(Lang.t("Passer"), _skip)
 	skip.size_flags_horizontal = SIZE_EXPAND_FILL
 	_controls.add_child(skip)
 
@@ -112,46 +112,47 @@ func _show_summary() -> void:
 	column.add_theme_constant_override("separation", 9)
 	row.add_child(column)
 	column.add_child(_verdict())
-	var how: String = {"ko": "par K.-O. au round %d" % r.last_round, "tko": "par arrêt de l'arbitre au round %d" % r.last_round, "points": "aux points"}[r.method]
-	column.add_child(Poster.text("%s %s, %s." % ["Contre" if not won else "Face à", outcome.offer.boxer.full_name(), how], 18, true))
-	column.add_child(Poster.title("Pourquoi", 26))
+	var how: String = {"ko": Lang.t("par K.-O. au round %d") % r.last_round, "tko": Lang.t("par arrêt de l'arbitre au round %d") % r.last_round, "points": Lang.t("aux points")}[r.method]
+	column.add_child(Poster.text((Lang.t("Contre %s, %s.") if not won else Lang.t("Face à %s, %s.")) % [outcome.offer.boxer.full_name(), how], 18, true))
+	column.add_child(Poster.title(Lang.t("Pourquoi"), 26))
 	for reason: String in outcome.reasons:
 		column.add_child(Poster.text("• " + reason, 17, true))
 	if outcome.advice != "":
 		column.add_child(Poster.text(outcome.advice, 17, true))
-	column.add_child(Poster.text("Coups touchés : %d sur %d, contre %d sur %d pour lui." % [r.landed[0], r.thrown[0], r.landed[1], r.thrown[1]], 16, true))
+	column.add_child(Poster.text(Lang.t("Coups touchés : %d sur %d, contre %d sur %d pour lui.") % [r.landed[0], r.thrown[0], r.landed[1], r.thrown[1]], 16, true))
 	for line: String in _stakes():
 		column.add_child(Poster.text(line, 17, true))
-	var rank: String = "Rang national : n° %d" % outcome.rank_after
+	var rank: String = Lang.t("Rang national : n° %d") % outcome.rank_after
 	if outcome.offer.fair:
-		rank = "Hors classement"
+		rank = Lang.t("Hors classement")
 	elif outcome.rank_after != outcome.rank_before:
 		var move: int = outcome.rank_before - outcome.rank_after
-		rank += " (%s%d place%s)" % ["+" if move > 0 else "", move, "s" if absi(move) > 1 else ""]
+		rank += Lang.t(" (%s%d place%s)") % ["+" if move > 0 else "", move, Lang.s(absi(move))]
 	if not outcome.offer.fair:
-		rank += ", mondial : n° %d" % outcome.world_after
+		rank += Lang.t(", mondial : n° %d") % outcome.world_after
 	column.add_child(Poster.title(rank, 24))
 	var doubt: String = _rank_note()
 	if doubt != "":
 		column.add_child(Poster.text(doubt, 16, true))
-	column.add_child(Poster.title("Bourse : %s" % career.cash(outcome.purse), 24))
-	column.add_child(Poster.title("%d semaines ont passé" % outcome.weeks, 24))
-	column.add_child(Poster.text("Récupération : %s. Tu as %d ans." % [Poster.duration(career.recovery), int(career.age())], 17, true))
-	var back: Button = Poster.button("Retour aux affiches", func() -> void: closed.emit(), true)
+	column.add_child(Poster.title(Lang.t("Bourse : %s") % career.cash(outcome.purse), 24))
+	column.add_child(Poster.title(Lang.t("%d semaines ont passé") % outcome.weeks, 24))
+	column.add_child(Poster.text(Lang.t("Récupération : %s. Tu as %d ans.") % [Poster.duration(career.recovery), int(career.age())], 17, true))
+	var back: Button = Poster.button(Lang.t("Retour aux affiches"), func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
 	column.add_child(back)
 	if auto_close > 0.0:
 		var countdown: Tween = create_tween()
-		countdown.tween_method(func(left: float) -> void: back.text = "Retour aux affiches (%d)" % ceili(left), auto_close, 0.0, auto_close)
+		countdown.tween_method(func(left: float) -> void: back.text = Lang.t("Retour aux affiches (%d)") % ceili(left), auto_close, 0.0, auto_close)
 		countdown.tween_callback(closed.emit)
 
 
 ## Le mot de la fin, à la taille qui tient dans la colonne.
 func _verdict() -> Label:
-	var words: String = "Victoire !" if outcome.won else "Défaite"
+	var words: String = Lang.t("Victoire !") if outcome.won else Lang.t("Défaite")
 	if outcome.title != "":
 		var of: String = career.world.belts[outcome.offer.belt].of
-		words = {"won": "Champion %s !", "kept": "Toujours champion %s !", "lost": "Titre %s perdu", "missed": "Le titre %s attendra"}[outcome.title] % of
+		words = {"won": Lang.t("Champion %s !"), "kept": Lang.t("Toujours champion %s !"), "lost": Lang.t("Titre %s perdu"), "missed": Lang.t("Le titre %s attendra")}[outcome.title] % of
+		words = Lang.cap(words)
 	var fit: int = 76
 	while fit > 30 and Poster.FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > 505:
 		fit -= 2
@@ -167,21 +168,21 @@ func _rank_note() -> String:
 	var place: int = {"nation": outcome.rank_after, "world": outcome.world_after}.get(world.belts[index].scope, world.scope_ranking(index).find(career.player) + 1)
 	if place <= 1:
 		return ""
-	return "Champion sans être n° 1 : le rang se compte aux points. %s" % ("Ceux de devant visent plus haut que cette ceinture."
-		if world.title_rank(career.player, index) == 1 else "Défends ta ceinture pour monter encore.")
+	return Lang.t("Champion sans être n° 1 : le rang se compte aux points.") + " " + (Lang.t("Ceux de devant visent plus haut que cette ceinture.")
+		if world.title_rank(career.player, index) == 1 else Lang.t("Défends ta ceinture pour monter encore."))
 
 
 ## Ceintures et rivaux : ce que le combat a changé.
 func _stakes() -> Array[String]:
 	var lines: Array[String] = []
 	if outcome.given_up != "":
-		lines.append("Une ceinture à la fois : tu rends celle %s." % outcome.given_up)
+		lines.append(Lang.t("Une ceinture à la fois : tu rends celle %s.") % outcome.given_up)
 	if outcome.expired != "":
-		lines.append("Pas défendue à temps, la ceinture %s est repartie." % outcome.expired)
+		lines.append(Lang.t("Pas défendue à temps, la ceinture %s est repartie.") % outcome.expired)
 	if outcome.reply != "":
 		var s: PackedInt32Array = outcome.score
-		lines.append(("Un rival est né. Lui : « %s »" % outcome.reply) if outcome.new_rival
-			else "Toi %d, lui %d. Son commentaire : « %s »" % [s[0], s[1], outcome.reply])
+		lines.append(Lang.t("Un rival est né. Lui : « %s »") % outcome.reply if outcome.new_rival
+			else Lang.t("Toi %d, lui %d. Son commentaire : « %s »") % [s[0], s[1], outcome.reply])
 	return lines
 
 

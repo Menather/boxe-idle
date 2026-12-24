@@ -1,0 +1,8 @@
+{
+  "hair": ["Shaved", "Quiff", "Afro", "Mohawk", "Ponytail", "Headband"],
+  "face": ["None", "Mustache", "Beard", "Goatee"],
+  "shorts": ["Plain", "Side stripe", "Wide belt", "Striped"],
+  "skins": [["Paper"], ["Rosy"], ["Golden"], ["Honey"], ["Caramel"], ["Copper"], ["Brown"], ["Ebony"]],
+  "tints": [["Black"], ["Dark brown"], ["Chestnut"], ["Ginger"], ["Red"], ["Blond"], ["Platinum"], ["Gray"]],
+  "colors": [["Red"], ["Gold"], ["Cream"], ["Black"], ["Burgundy"], ["Coral"], ["Lemon"], ["Brown"]]
+}

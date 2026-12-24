@@ -151,20 +151,20 @@ static func button(content: String, action: Callable, primary: bool = false) -> 
 ## Durée réelle, en minutes et secondes.
 static func duration(seconds: float) -> String:
 	var total: int = int(ceilf(seconds))
-	return "%d min %02d" % [total / 60, total % 60]
+	return Lang.t("%d min %02d") % [total / 60, total % 60]
 
 
 ## Durée au calendrier : des semaines, puis des années.
 static func span(weeks: int, short: bool = false) -> String:
 	if weeks < 52 and short:
-		return "%d sem." % weeks
+		return Lang.t("%d sem.") % weeks
 	if weeks < 52:
-		return "%d semaine%s" % [weeks, "s" if weeks > 1 else ""]
-	return "%d an%s" % [weeks / 52, "s" if weeks >= 104 else ""]
+		return Lang.t("%d semaine%s") % [weeks, Lang.s(weeks)]
+	return Lang.t("%d an%s") % [weeks / 52, Lang.s(weeks / 52)]
 
 
 static func defenses(count: int) -> String:
-	return "aucune défense" if count == 0 else "%d défense%s" % [count, "s" if count > 1 else ""]
+	return Lang.t("aucune défense") if count == 0 else Lang.t("%d défense%s") % [count, Lang.s(count)]
 
 
 ## Apparence des boxeurs du monde, stable car tirée de leur identifiant.

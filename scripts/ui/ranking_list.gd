@@ -63,7 +63,7 @@ func _draw_stats(b: Boxer, y: float, color: Color) -> void:
 	draw_string(font, Vector2(78, y + 23), b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, column(size.x, 0) - 36.0 - 78.0, 16, color)
 	for i in Boxer.STAT_COUNT:
 		draw_string(font, Vector2(column(size.x, i) - 36.0, y + 23), str(int(b.stats[i])), HORIZONTAL_ALIGNMENT_RIGHT, 36, 15, color)
-	var band: String = "libre" if b.is_player else "%d-%d" % [roundi(b.low(0)), roundi(b.caps[0])]
+	var band: String = Lang.t("libre") if b.is_player else "%d-%d" % [roundi(b.low(0)), roundi(b.caps[0])]
 	draw_string(Poster.FONT, Vector2(column(size.x, Boxer.STAT_COUNT) - 80.0, y + 25), band, HORIZONTAL_ALIGNMENT_RIGHT, 80, 20, color)
 
 
@@ -86,9 +86,9 @@ func _draw_row(i: int, y: float) -> void:
 	if tagged:
 		var x: float = 86.0 + minf(room, font.get_string_size(b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
 		draw_rect(Rect2(x, y + 8, 50, 19), colors.ink)
-		draw_string(Poster.FONT, Vector2(x, y + 23), "Rival", HORIZONTAL_ALIGNMENT_CENTER, 50, 16, colors.paper)
+		draw_string(Poster.FONT, Vector2(x, y + 23), Lang.t("Rival"), HORIZONTAL_ALIGNMENT_CENTER, 50, 16, colors.paper)
 	if abroad:
 		draw_string(Poster.FONT, Vector2(size.x - 262, y + 25), Data.countries[b.country].id, HORIZONTAL_ALIGNMENT_LEFT, 50, 18, color)
-	draw_string(font, Vector2(size.x - 205, y + 23), "%d ans" % int(b.age(world.week)), HORIZONTAL_ALIGNMENT_RIGHT, 55, 15, color)
+	draw_string(font, Vector2(size.x - 205, y + 23), Lang.t("%d ans") % int(b.age(world.week)), HORIZONTAL_ALIGNMENT_RIGHT, 55, 15, color)
 	draw_string(font, Vector2(size.x - 145, y + 23), "%d-%d" % [b.wins, b.losses], HORIZONTAL_ALIGNMENT_RIGHT, 62, 15, color)
 	draw_string(Poster.FONT, Vector2(size.x - 78, y + 25), str(int(b.points)), HORIZONTAL_ALIGNMENT_RIGHT, 64, 20, color)

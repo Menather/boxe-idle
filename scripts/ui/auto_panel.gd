@@ -19,21 +19,21 @@ var _patient: Button
 var _buying: Button
 
 
-## Pourquoi un bouton est grisé : « Prends ta retraite 2 fois pour... ».
+## Pourquoi un bouton est grisé. what : « Prends ta retraite %d fois pour... ».
 static func locked_text(from_prestige: float, what: String) -> String:
-	return "Prends ta retraite %d fois pour débloquer %s" % [int(from_prestige), what]
+	return what % int(from_prestige)
 
 
 func _fill(column: VBoxContainer) -> void:
 	var auto: Dictionary = Data.balance.auto
-	column.add_child(Poster.title({"full": "Auto complet débloqué !", "buy": "Achats auto débloqués !"}.get(news, "Combats auto"), 54, colors.main))
+	column.add_child(Poster.title({"full": Lang.t("Auto complet débloqué !"), "buy": Lang.t("Achats auto débloqués !")}.get(news, Lang.t("Combats auto")), 54, colors.main))
 	if news != "":
-		column.add_child(Poster.text(NEWS[news], 17, true))
+		column.add_child(Poster.text(Lang.t(NEWS[news]), 17, true))
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
-	var name_: Label = Poster.title("Chances minimales", 28)
+	var name_: Label = Poster.title(Lang.t("Chances minimales"), 28)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(name_)
 	_less = _step_button("-", -1)
@@ -53,39 +53,39 @@ func _fill(column: VBoxContainer) -> void:
 	options.visible = news != "fights"
 	column.add_child(options)
 	if news == "fights":
-		column.add_child(Poster.text("Mets-le en pause quand tu veux finir ton entraînement : tu monteras plus haut. La roue crantée rouvre ces réglages.", 16, true))
+		column.add_child(Poster.text(Lang.t("Mets-le en pause quand tu veux finir ton entraînement : tu monteras plus haut. La roue crantée rouvre ces réglages."), 16, true))
 	_patient = Poster.button("", Callable())
 	_patient.toggle_mode = true
 	_patient.button_pressed = career.auto.patient
 	_patient.disabled = not AutoMode.full_unlocked(career)
-	_patient.tooltip_text = locked_text(auto.full_from_prestige, "l'entraînement et le travail auto") if _patient.disabled else ""
+	_patient.tooltip_text = locked_text(auto.full_from_prestige, Lang.t("Prends ta retraite %d fois pour débloquer l'entraînement et le travail auto")) if _patient.disabled else ""
 	_patient.toggled.connect(func(on: bool) -> void:
 		career.auto.patient = on
 		_refresh())
 	options.add_child(_patient)
-	options.add_child(Poster.text(_patient.tooltip_text + ". D'ici là, mets l'auto en pause pour finir ton entraînement : tu monteras plus haut." if _patient.disabled
-		else "Oui : il attend que toutes tes stats soient au plafond. Plus lent, mais tu montes bien plus haut.", 16, true))
+	options.add_child(Poster.text(_patient.tooltip_text + ". " + Lang.t("D'ici là, mets l'auto en pause pour finir ton entraînement : tu monteras plus haut.") if _patient.disabled
+		else Lang.t("Oui : il attend que toutes tes stats soient au plafond. Plus lent, mais tu montes bien plus haut."), 16, true))
 	_buying = Poster.button("", Callable())
 	_buying.toggle_mode = true
 	_buying.button_pressed = career.auto.buying
 	_buying.disabled = not AutoMode.buying_unlocked(career)
-	_buying.tooltip_text = locked_text(auto.buy_from_prestige, "l'achat automatique") if _buying.disabled else ""
+	_buying.tooltip_text = locked_text(auto.buy_from_prestige, Lang.t("Prends ta retraite %d fois pour débloquer l'achat automatique")) if _buying.disabled else ""
 	_buying.toggled.connect(func(on: bool) -> void:
 		career.auto.buying = on
 		_refresh())
 	options.add_child(_buying)
 	options.add_child(Poster.text(_buying.tooltip_text + "." if _buying.disabled
-		else "Tant que l'auto tourne, il achète le matériel le moins cher dès que tu peux le payer.", 16, true))
-	column.add_child(Poster.text("Entre deux combats : %d secondes au moins, et le temps de récupérer. L'auto ne combat que si le jeu est ouvert." % int(auto.pause_seconds), 15, true))
+		else Lang.t("Tant que l'auto tourne, il achète le matériel le moins cher dès que tu peux le payer."), 16, true))
+	column.add_child(Poster.text(Lang.t("Entre deux combats : %d secondes au moins, et le temps de récupérer. L'auto ne combat que si le jeu est ouvert.") % int(auto.pause_seconds), 15, true))
 
 	var foot: HBoxContainer = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 10)
 	column.add_child(foot)
-	foot.add_child(_foot_button("Fermer" if news == "" else "Plus tard", queue_free, false))
+	foot.add_child(_foot_button(Lang.t("Fermer") if news == "" else Lang.t("Plus tard"), queue_free, false))
 	if career.auto.on:
-		foot.add_child(_foot_button("Mettre en pause", _close_with.bind(career.auto.pause), true))
+		foot.add_child(_foot_button(Lang.t("Mettre en pause"), _close_with.bind(career.auto.pause), true))
 	else:
-		foot.add_child(_foot_button("Lancer les combats auto", _close_with.bind(career.auto.launch), true))
+		foot.add_child(_foot_button(Lang.t("Lancer les combats auto"), _close_with.bind(career.auto.launch), true))
 	_refresh()
 
 
@@ -117,11 +117,11 @@ func _process(_delta: float) -> void:
 
 func _refresh() -> void:
 	var auto: AutoMode = career.auto
-	_chance.text = "%d %%" % auto.chance
+	_chance.text = Lang.percent(auto.chance)
 	_less.disabled = auto.chance <= int(Data.balance.auto.chance.min)
 	_more.disabled = auto.chance >= int(Data.balance.auto.chance.max)
-	_patient.text = "S'entraîner d'abord : %s" % ("oui" if auto.patient and not _patient.disabled else "non")
-	_buying.text = "Achat automatique : %s" % ("oui" if auto.buying and not _buying.disabled else "non")
+	_patient.text = Lang.t("S'entraîner d'abord : oui") if auto.patient and not _patient.disabled else Lang.t("S'entraîner d'abord : non")
+	_buying.text = Lang.t("Achat automatique : oui") if auto.buying and not _buying.disabled else Lang.t("Achat automatique : non")
 	_count_offers()
 
 
@@ -129,7 +129,8 @@ func _count_offers() -> void:
 	var count: int = career.offers.filter(career.auto.accepts).size()
 	var total: int = career.offers.size()
 	if count == 0:
-		_count.text = "Aucune des %d affiches du moment ne passe la barre : l'auto %s." % [total, "ira travailler" if AutoMode.full_unlocked(career) else "attendra"]
+		_count.text = (Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto ira travailler.") if AutoMode.full_unlocked(career)
+			else Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto attendra.")) % total
 	else:
-		_count.text = "%d affiche%s sur %d passe%s la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée." % [
-			count, "s" if count > 1 else "", total, "nt" if count > 1 else ""]
+		_count.text = (Lang.t("%d affiche sur %d passe la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée.") if count == 1
+			else Lang.t("%d affiches sur %d passent la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée.")) % [count, total]
