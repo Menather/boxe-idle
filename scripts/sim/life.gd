@@ -18,7 +18,7 @@ static func step(career: Career, context: Dictionary) -> void:
 	for entry: Dictionary in Data.life.milestones:
 		if not career.told.has(entry.id) and holds(entry, known):
 			career.told[entry.id] = true
-			_tell(career, entry, "")
+			_tell(career, entry)
 			quiet = false
 	award(career, known)
 	if quiet and career.steps > int(Data.life.first_after) and career.world.rng.randf() < Data.life.chance:
@@ -47,37 +47,106 @@ static func _surprise(career: Career, known: Dictionary) -> void:
 	_tell(career, picked, _apply(career, picked))
 
 
-## Applique l'effet et renvoie ce qu'il faut en dire, vide si rien n'a changé.
-static func _apply(career: Career, entry: Dictionary) -> String:
-	var said: PackedStringArray = []
+## Applique l'effet et renvoie ce qui a changé, voir say_effects : [genre, valeur].
+static func _apply(career: Career, entry: Dictionary) -> Array:
+	var said: Array = []
 	if entry.has("money"):
 		var sum: float = maxf(-floorf(career.money), roundf(career.wage() * entry.money))
 		career.money += sum
 		if sum != 0.0:
-			said.append(("+" if sum > 0.0 else "-") + career.cash(absf(sum)))
+			said.append(["money", sum])
 	if entry.has("fame"):
 		var b: Boxer = career.player
 		var least: float = Data.balance.reputation.title_floor[career.world.belts[b.belt].scope] if b.belt >= 0 else 0.0
 		b.reputation = clampf(b.reputation * entry.fame, minf(least, b.reputation), 100.0)
-		said.append("Popularité en légère %s" % ("hausse" if entry.fame > 1.0 else "baisse"))
+		said.append(["fame", entry.fame])
 	if entry.has("rest") and career.recovery > 0.0:
 		career.recovery *= entry.rest
-		said.append("Récupération plus %s" % ("courte" if entry.rest < 1.0 else "longue"))
+		said.append(["rest", entry.rest])
 	if entry.has("train") and career._train_for(entry.train):
-		said.append("%d minutes d'entraînement gagnées" % entry.train)
+		said.append(["train", entry.train])
+	return said
+
+
+static func say_effects(career: Career, effects: Array) -> String:
+	var said: PackedStringArray = []
+	for effect: Array in effects:
+		match effect[0]:
+			"money":
+				said.append(("+" if effect[1] > 0.0 else "-") + career.cash(absf(effect[1])))
+			"fame":
+				said.append(Lang.t("Popularité en légère hausse" if effect[1] > 1.0 else "Popularité en légère baisse"))
+			"rest":
+				said.append(Lang.t("Récupération plus courte" if effect[1] < 1.0 else "Récupération plus longue"))
+			"train":
+				said.append(Lang.t("%d minutes d'entraînement gagnées") % effect[1])
 	return ". ".join(said)
 
 
-static func _tell(career: Career, entry: Dictionary, effect: String) -> void:
+static func _tell(career: Career, entry: Dictionary, effects: Array = []) -> void:
 	var foes: Array[Boxer] = career.rivals()
-	var words: Dictionary = {"rival": foes[0].full_name() if not foes.is_empty() else "ton rival",
-		"coach": career.lineage[-1].name if not career.lineage.is_empty() else "ton entraîneur"}
-	var line: Dictionary = {"id": entry.id, "art": entry.art, "title": Gazette.fill(entry.title, words),
-		"text": Gazette.fill(entry.text, words), "week": career.world.week, "age": int(career.age())}
+	var line: Dictionary = {"id": entry.id, "art": entry.art, "week": career.world.week, "age": int(career.age()),
+		"words": {"rival": foes[0].full_name() if not foes.is_empty() else "",
+			"coach": career.lineage[-1].name if not career.lineage.is_empty() else ""}}
+	_write(line, entry)
 	career.journal.append(line)
 	if career.journal.size() > int(Data.life.journal_kept):
 		career.journal.remove_at(0)
-	_show(career, line.merged({"effect": effect, "trophy": false}))
+	_show(career, line.merged({"effects": effects, "effect": say_effects(career, effects), "trophy": false}))
+
+
+## Écrit une ligne du carnet dans la langue du jeu. Un nom absent devient « ton rival ».
+static func _write(line: Dictionary, entry: Dictionary) -> void:
+	var words: Dictionary = {"rival": line.words.rival if line.words.rival != "" else Lang.t("ton rival"),
+		"coach": line.words.coach if line.words.coach != "" else Lang.t("ton entraîneur")}
+	line.title = Gazette.fill(entry.title, words)
+	line.text = Gazette.fill(entry.text, words)
+
+
+## Récrit les carnets de la lignée et les cartes en attente dans la langue du jeu.
+static func retell(career: Career) -> void:
+	retell_journals(career.lineage)
+	_retell_lines(career.journal)
+	for card: Dictionary in career.cards:
+		if card.trophy:
+			var trophy: Dictionary = _entry(Data.life, ["trophies"], card.id)
+			if not trophy.is_empty():
+				card.merge({"title": trophy.name, "text": trophy_text(career, trophy)}, true)
+			continue
+		_retell_lines([card])
+		if card.has("effects"):
+			card.effect = say_effects(career, card.effects)
+
+
+static func retell_journals(past: Array) -> void:
+	for ancestor: Dictionary in past:
+		_retell_lines(ancestor.get("journal", []))
+
+
+static func _retell_lines(lines: Array) -> void:
+	for line: Dictionary in lines:
+		if not line.has("words"):
+			_recover(line)
+		var entry: Dictionary = _entry(Data.life, ["milestones", "events"], line.id)
+		if line.has("words") and not entry.is_empty():
+			_write(line, entry)
+
+
+## Les carnets d'avant l'anglais n'ont que leur texte français : on y retrouve les noms.
+static func _recover(line: Dictionary) -> void:
+	var entry: Dictionary = _entry(Data.read("life", "fr"), ["milestones", "events"], line.id)
+	var words: Dictionary = {"rival": "", "coach": ""}
+	if entry.is_empty() or not Gazette.unfill(entry.title, line.title, words) or not Gazette.unfill(entry.text, line.text, words):
+		return
+	line.words = {"rival": "" if words.rival == "ton rival" else words.rival, "coach": "" if words.coach == "ton entraîneur" else words.coach}
+
+
+static func _entry(book: Dictionary, lists: Array[String], id: String) -> Dictionary:
+	for list in lists:
+		for entry: Dictionary in book[list]:
+			if entry.id == id:
+				return entry
+	return {}
 
 
 ## Ce qu'il faut faire pour un trophée. {sum} : la somme demandée, en monnaie du pays.
@@ -135,6 +204,12 @@ static func holds(entry: Dictionary, known: Dictionary) -> bool:
 		if known[key] < entry.when[key]:
 			return false
 	return true
+
+
+## Le bilan d'un ancien, dans la langue du jeu.
+static func record_of(entry: Dictionary) -> String:
+	var t: PackedInt32Array = tally(entry)
+	return Boxer.tally_text(t[0], t[1], t[2])
 
 
 ## Victoires, défaites et K.-O. d'un ancien. Les premiers n'ont que leur bilan écrit.

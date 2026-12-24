@@ -1,22 +1,23 @@
 class_name SettingsPanel
 extends Modal
-## Réglages du son, par-dessus n'importe quel écran. Échap ouvre et ferme, M coupe tout.
+## Réglages de la langue et du son, par-dessus n'importe quel écran. Échap ouvre et ferme, M coupe tout.
 
 var _mute: Button
 var _background: Button
 
 
-## Bouton « Son » à poser sur un écran.
+## Bouton « Réglages » à poser sur un écran.
 static func button() -> Button:
-	var b: Button = Poster.button("Son", Callable())
-	b.tooltip_text = "Volumes de la musique et des bruitages (Échap). M coupe tout."
+	var b: Button = Poster.button(Lang.t("Réglages"), Callable())
+	b.tooltip_text = Lang.t("Langue, volumes de la musique et des bruitages (Échap). M coupe tout.")
 	b.size_flags_vertical = SIZE_SHRINK_CENTER
 	b.pressed.connect(func() -> void: b.get_tree().call_group("main", "toggle_settings"))
 	return b
 
 
 func _fill(column: VBoxContainer) -> void:
-	column.add_child(Poster.title("Le son", 54, colors.main))
+	column.add_child(Poster.title(Lang.t("Réglages"), 54, colors.main))
+	_add_languages(column)
 	for bus in Sound.BUSES:
 		column.add_child(_volume_row(bus))
 	var sound: Sound = Sound.node()
@@ -26,10 +27,29 @@ func _fill(column: VBoxContainer) -> void:
 	_mute = _toggle(toggles, sound.muted, sound.set_muted)
 	_background = _toggle(toggles, sound.background, sound.set_background)
 	refresh()
-	column.add_child(Poster.text("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout.", 15, true))
-	var close: Button = Poster.button("Fermer", queue_free, true)
+	column.add_child(Poster.text(Lang.t("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
+	var close: Button = Poster.button(Lang.t("Fermer"), queue_free, true)
 	close.custom_minimum_size.y = 52
 	column.add_child(close)
+
+
+## Le jeu refait l'écran dans l'autre langue, puis rouvre ce panneau.
+func _add_languages(column: VBoxContainer) -> void:
+	var main: Node = get_tree().get_first_node_in_group("main")
+	var free: bool = main == null or main.can_change_language()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	column.add_child(row)
+	var name_: Label = Poster.title(Lang.t("Langue"), 28)
+	name_.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(name_)
+	for code: String in Lang.CODES:
+		var b: Button = Poster.button(Lang.LABELS[code], func() -> void: get_tree().call_group("main", "change_language", code), code == Lang.code)
+		b.custom_minimum_size.x = 145
+		b.disabled = not free and code != Lang.code
+		row.add_child(b)
+	if not free:
+		column.add_child(Poster.text(Lang.t("La langue se change hors du combat."), 15, true))
 
 
 func _volume_row(bus: String) -> HBoxContainer:
@@ -64,5 +84,5 @@ func _toggle(row: HBoxContainer, on: bool, action: Callable) -> Button:
 func refresh() -> void:
 	var sound: Sound = Sound.node()
 	_mute.set_pressed_no_signal(sound.muted)
-	_mute.text = "Son coupé" if sound.muted else "Tout couper"
-	_background.text = "En arrière-plan : %s" % ("oui" if sound.background else "non")
+	_mute.text = Lang.t("Son coupé") if sound.muted else Lang.t("Tout couper")
+	_background.text = Lang.t("En arrière-plan : oui") if sound.background else Lang.t("En arrière-plan : non")

@@ -121,7 +121,7 @@ func _draw_center() -> void:
 	if not score.is_empty():
 		_text(ci, "%d - %d" % [score[0], score[1]], Vector2(size.x * 0.5, y + 52), 46, colors.paper)
 	if taunt != "":
-		ci.draw_string(ThemeDB.fallback_font, Vector2(36, y + 88), "« %s »" % taunt, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 72, 23, colors.paper)
+		ci.draw_string(ThemeDB.fallback_font, Vector2(36, y + 88), Lang.t("« %s »") % taunt, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 72, 23, colors.paper)
 	var pop: float = clampf((clock - SLIDE) / 0.18, 0.0, 1.0)
 	if pop <= 0.0:
 		return

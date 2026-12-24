@@ -131,6 +131,28 @@ const server = http.createServer((req, res) => {
     await waitLog('SCREEN CampScreen');
     await page.waitForTimeout(500);
     await snap('joueur');
+    // La langue du navigateur, puis celle du joueur, qui survit à un rechargement.
+    for (const [locale, first, other] of [['fr-FR', 'fr', 'en'], ['de-DE', 'en', 'fr']]) {
+      const context = await browser.newContext({ locale, viewport: { width: 1280, height: 720 } });
+      const visitor = await context.newPage();
+      const said = [];
+      visitor.on('console', (m) => said.push(m.text()));
+      const expect = async (code) => {
+        for (let i = 0; i < 600 && !said.some((l) => l.startsWith('LANG ')); i++) await visitor.waitForTimeout(100);
+        if (!said.includes('LANG ' + code)) throw new Error(`${locale} : ${code} attendu`);
+        await visitor.waitForTimeout(1500);
+        said.length = 0;
+      };
+      await visitor.goto(site);
+      await expect(first);
+      await visitor.screenshot({ path: shot.replace(/\.png$/, `_${locale}.png`) });
+      await visitor.mouse.click(845, 578, { delay: 100 });
+      await visitor.waitForTimeout(1500);
+      await visitor.screenshot({ path: shot.replace(/\.png$/, `_${locale}_change.png`) });
+      await visitor.reload();
+      await expect(other);
+      await context.close();
+    }
     code = errors.length ? 1 : 0;
   } catch (e) {
     errors.push(String(e));

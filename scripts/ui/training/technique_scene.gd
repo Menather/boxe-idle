@@ -15,7 +15,7 @@ func backdrop(tier: int) -> void:
 		2: _living_room()
 		3:
 			club()
-			placard(14, 150, "Ce soir")
+			placard(14, 150, Lang.t("Ce soir"))
 		4:
 			arena()
 			_big_screen()

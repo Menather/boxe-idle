@@ -1,0 +1,13 @@
+{
+  "before": {
+    "ko_by_him": ["Found your teeth yet?", "The canvas was asking about you.", "Bring a pillow this time.", "I saved you the same spot, on the floor."],
+    "ko_by_me": ["I slipped. Everyone saw it.", "I was lying down to think.", "The referee counted too fast.", "I watched the tape. I hate it."],
+    "he_leads": ["You again? I had swimming today.", "Things come in threes, they say.", "My mother finds you brave.", "I can sign a glove for you, if you like."],
+    "i_lead": ["The judges' glasses were fogged up.", "I changed my laces. You'll see.", "I think of you at every push-up.", "My dog won't look at me. You'll pay."],
+    "even": ["Time to settle the bill.", "All square. Back to the center.", "I didn't sleep. Neither did you, I hope.", "Let's not make a night of it."]
+  },
+  "after": {
+    "won": ["I demand a rematch. And some ice.", "Enjoy it. I know where you live.", "You got lucky. For quite a while.", "Fine. Thursday, same time?"],
+    "lost": ["Come back anytime, I have tickets.", "No hard feelings. Not on my side.", "You're improving. I saw it from up there.", "I'm keeping your mouthguard as a souvenir."]
+  }
+}

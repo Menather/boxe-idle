@@ -5,7 +5,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var args: PackedStringArray = Lang.args()
 	var count: int = int(args[0]) if args.size() > 0 else 30000
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 7

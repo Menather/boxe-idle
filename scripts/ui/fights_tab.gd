@@ -34,7 +34,7 @@ func _ready() -> void:
 		if ready_:
 			info.text = _advice()
 		else:
-			info.text = "%s encore %s. Tu peux déjà étudier les affiches." % ["Tu travailles" if career.shift > 0.0 else "Tu récupères",
+			info.text = (Lang.t("Tu travailles encore %s. Tu peux déjà étudier les affiches.") if career.shift > 0.0 else Lang.t("Tu récupères encore %s. Tu peux déjà étudier les affiches.")) % [
 				Poster.duration(maxf(career.shift, career.recovery))])
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -63,7 +63,7 @@ func _popularity_strip() -> PanelContainer:
 	name_.clip_text = true
 	line.add_child(name_)
 	var next: String = career.popularity_name(career.popularity_level() + 1)
-	line.add_child(Poster.text("Ensuite : %s" % next.to_lower() if next != "" else "Tout le monde connaît ton nom", 14))
+	line.add_child(Poster.text(Lang.t("Ensuite : %s") % next.to_lower() if next != "" else Lang.t("Tout le monde connaît ton nom"), 14))
 	var gauge: ProgressBar = ProgressBar.new()
 	gauge.show_percentage = false
 	gauge.max_value = 1.0
@@ -72,7 +72,7 @@ func _popularity_strip() -> PanelContainer:
 	gauge.custom_minimum_size.y = 12
 	column.add_child(gauge)
 	# L'explication laisse sa place aux affiches une fois la leçon apprise.
-	panel.tooltip_text = "Ta popularité fait tes bourses. Elle monte quand tu grimpes au classement."
+	panel.tooltip_text = Lang.t("Ta popularité fait tes bourses. Elle monte quand tu grimpes au classement.")
 	if career.popularity_level() < 2:
 		column.add_child(Poster.text(panel.tooltip_text, 14))
 	return panel
@@ -82,8 +82,8 @@ func _popularity_strip() -> PanelContainer:
 func _advice() -> String:
 	var left: int = career.defense_weeks_left()
 	if left < 0:
-		return "Seuls combats et travail font passer les semaines. Prépare-toi."
-	return "Champion %s : %s pour défendre ta ceinture." % [career.world.belts[career.player.belt].of, Poster.span(left)]
+		return Lang.t("Seuls combats et travail font passer les semaines. Prépare-toi.")
+	return Lang.cap(Lang.t("Champion %s : %s pour défendre ta ceinture.") % [career.world.belts[career.player.belt].of, Poster.span(left)])
 
 
 ## Le travail, toujours visible sous les affiches : payé à coup sûr, sans gloire.
@@ -105,9 +105,9 @@ func _work_card(ready_: bool) -> PanelContainer:
 	Poster.fit(name_, 16)
 	middle.add_child(name_)
 	var left: int = career.shifts_to_promotion()
-	for line: String in ["Ni gloire, ni bleus",
-			"Promotion dans %d mission%s" % [left, "s" if left > 1 else ""] if left > 0 else "Au sommet du métier",
-			"%d semaines, %s de travail" % [int(Data.balance.career.work.weeks), Poster.duration(career.shift_seconds())]]:
+	for line: String in [Lang.t("Ni gloire, ni bleus"),
+			Lang.t("Promotion dans %d mission%s") % [left, Lang.s(left)] if left > 0 else Lang.t("Au sommet du métier"),
+			Lang.t("%d semaines, %s de travail") % [int(Data.balance.career.work.weeks), Poster.duration(career.shift_seconds())]]:
 		var label: Label = Poster.text(line, 14)
 		Poster.fit(label, 11)
 		middle.add_child(label)
@@ -118,8 +118,8 @@ func _work_card(ready_: bool) -> PanelContainer:
 	var pay: Label = Poster.title("", 24, colors.main)
 	_live.append(func() -> void: pay.text = career.cash(career.wage()))
 	pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned("Paie sûre", pay))
-	var go: Button = Poster.button("Travailler", func() -> void: work_requested.emit(), true)
+	right.add_child(_captioned(Lang.t("Paie sûre"), pay))
+	var go: Button = Poster.button(Lang.t("Travailler"), func() -> void: work_requested.emit(), true)
 	go.disabled = not ready_
 	right.add_child(go)
 	return panel
@@ -145,42 +145,42 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
-	var name_: Label = Poster.title(b.full_name() if not offer.fair else "%s, %s" % [b.first_name, b.nickname], 25)
+	var name_: Label = Poster.title(b.full_name() if not offer.fair else "%s, %s" % [b.first_name, b.called()], 25)
 	Poster.fit(name_, 16)
 	middle.add_child(name_)
-	var tag: String = "Kermesse, hors classement"
+	var tag: String = Lang.t("Kermesse, hors classement")
 	if offer.belt >= 0:
-		tag = {0: "Prétendant, n° %d %s", 1: "Champion en titre, %s", -1: "Titre vacant, il le veut aussi"}[offer.holder]
+		tag = {0: Lang.t("Prétendant, n° %d %s"), 1: Lang.t("Champion en titre, %s"), -1: Lang.t("Titre vacant, il le veut aussi")}[offer.holder]
 		if offer.holder == 0:
-			tag = tag % [career.world.scope_ranking(offer.belt).find(b) + 1, career.world.belts[offer.belt].of]
+			tag = tag % [career.world.scope_ranking(offer.belt).find(b) + 1, career.among(offer.belt)]
 		elif offer.holder == 1:
 			tag = tag % Poster.defenses(career.world.belts[offer.belt].defenses)
 	elif not offer.fair:
-		tag = "« %s », n° %d %s" % [b.nickname, career.world.rank_nation(b), Data.countries[b.country].of]
+		tag = Lang.t("« %s », n° %d %s") % [b.called(), career.world.rank_nation(b), Lang.among(Data.countries[b.country])]
 	var tag_label: Label = Poster.text(tag, 14)
 	Poster.fit(tag_label, 11)
 	middle.add_child(tag_label)
-	var facts: Label = Poster.text("%s, %d ans, %s" % [Data.styles[b.style].name, int(b.age(career.world.week)),
-		b.record() if not offer.fair else "palmarès inconnu"], 14)
+	var facts: Label = Poster.text(Lang.t("%s, %d ans, %s") % [Data.styles[b.style].name, int(b.age(career.world.week)),
+		b.record() if not offer.fair else Lang.t("palmarès inconnu")], 14)
 	Poster.fit(facts, 11)
 	middle.add_child(facts)
-	middle.add_child(Poster.text("Risque %s, %d semaines" % [["faible", "moyen", "élevé"][offer.risk], offer.weeks], 14))
+	middle.add_child(Poster.text([Lang.t("Risque faible, %d semaines"), Lang.t("Risque moyen, %d semaines"), Lang.t("Risque élevé, %d semaines")][offer.risk] % offer.weeks, 14))
 	var words: String = career.taunt(b.id)
 	if words != "":
-		middle.add_child(Poster.text("« %s »" % words, 14, true))
+		middle.add_child(Poster.text(Lang.t("« %s »") % words, 14, true))
 	var right: VBoxContainer = VBoxContainer.new()
 	right.custom_minimum_size.x = 140
 	right.add_theme_constant_override("separation", 0)
 	row.add_child(right)
 	var odds: Label = Poster.title("", 32, colors.main if offer.belt < 0 else colors.ink)
-	_live.append(func() -> void: odds.text = "%d %%" % roundi(offer.chance * 100))
+	_live.append(func() -> void: odds.text = Lang.percent(roundi(offer.chance * 100)))
 	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned("Chances", odds))
+	right.add_child(_captioned(Lang.t("Chances"), odds))
 	var purse: Label = Poster.title(career.cash(offer.purse), 21)
 	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	right.add_child(_captioned("Bourse", purse))
-	right.add_child(_captioned("Si défaite", Poster.text(career.cash(offer.purse_loss), 14)))
-	var go: Button = Poster.button("Combattre", func() -> void: fight_requested.emit(offer), true)
+	right.add_child(_captioned(Lang.t("Bourse"), purse))
+	right.add_child(_captioned(Lang.t("Si défaite"), Poster.text(career.cash(offer.purse_loss), 14)))
+	var go: Button = Poster.button(Lang.t("Combattre"), func() -> void: fight_requested.emit(offer), true)
 	go.disabled = not ready_
 	right.add_child(go)
 	return panel
@@ -198,7 +198,7 @@ func _billing(offer: Dictionary) -> Control:
 	line.add_child(name_)
 	if offer.rival:
 		var s: PackedInt32Array = career.score(offer.boxer.id)
-		line.add_child(Poster.title("Toi %d, lui %d" % [s[0], s[1]], 20, colors.second))
+		line.add_child(Poster.title(Lang.t("Toi %d, lui %d") % [s[0], s[1]], 20, colors.second))
 	if offer.belt >= 0:
 		line.add_child(BeltArt.create(colors, career.world.belts[offer.belt].scope, Vector2(124, 40)))
 	return strip

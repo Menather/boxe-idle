@@ -1,0 +1,23 @@
+{
+  "stats": {"labels": ["Power", "Speed", "Stamina", "Defense", "Technique", "Chin"]},
+  "reputation": {
+    "levels": [
+      {"name": "Nobody"},
+      {"name": "Familiar face on the block"},
+      {"name": "Local hero"},
+      {"name": "National prospect"},
+      {"name": "National star"},
+      {"name": "Continental star"},
+      {"name": "World star"}
+    ]
+  },
+  "fight_engine": {
+    "punches": {
+      "jab": {"label": "jab"},
+      "cross": {"label": "cross"},
+      "hook": {"label": "hook"},
+      "uppercut": {"label": "uppercut"},
+      "body": {"label": "body shot"}
+    }
+  }
+}

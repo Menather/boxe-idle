@@ -13,8 +13,8 @@ func backdrop(tier: int) -> void:
 		2: _courtyard()
 		3:
 			club()
-			placard(36, 150, "Bois")
-			placard(size.x - 150, 158, "Tiens bon", 0.04)
+			placard(36, 150, Lang.t("Bois"))
+			placard(size.x - 150, 158, Lang.t("Tiens bon"), 0.04)
 			shadow(Vector2(size.x * 0.5, g + 30), 260, bg)
 			return
 		4: arena()

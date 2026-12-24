@@ -12,6 +12,8 @@ var mentor: String = ""
 var notice: String = ""
 ## Avancement de la préparation du monde, de 0 à 1.
 var progress: float = 0.0
+## Nom déjà tapé, quand l'écran est refait dans l'autre langue.
+var draft: String = ""
 
 var identity: Dictionary = {"first_name": "", "last_name": "", "country": 0, "style": 0,
 	"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0, "tone": 0, "tint": 0}}
@@ -62,25 +64,26 @@ func _ready() -> void:
 	form.alignment = BoxContainer.ALIGNMENT_CENTER
 	form.add_theme_constant_override("separation", 9)
 	add_child(form)
-	form.add_child(Poster.title("Qui monte sur le ring ?", 46))
+	form.add_child(Poster.title(Lang.t("Qui monte sur le ring ?"), 46))
 	if notice != "":
 		form.add_child(Poster.text(notice, 17, true))
 	if prestige > 0:
 		var lines: Array = Data._load("phrases").heirs
-		form.add_child(Poster.title("Prestige %d : %s à chaque stat" % [prestige, Career.prestige_text(prestige)], 26, colors.main))
-		form.add_child(Poster.text("%s l'entraîne. Rythme %s : moins d'attente partout. %s" % [mentor, Career.tempo_text(prestige), lines[mini(prestige, lines.size()) - 1]], 17, true))
+		form.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [prestige, Career.prestige_text(prestige)], 26, colors.main))
+		form.add_child(Poster.text(Lang.t("%s l'entraîne. Rythme %s : moins d'attente partout. %s") % [mentor, Career.tempo_text(prestige), lines[mini(prestige, lines.size()) - 1]], 17, true))
 	_name = LineEdit.new()
-	_name.placeholder_text = "Nom du boxeur"
+	_name.placeholder_text = Lang.t("Nom du boxeur")
 	_name.max_length = 24
-	_name.text = _random_name()
+	_name.text = draft if draft != "" else _random_name()
+	_own_name = draft != ""
 	_name.text_changed.connect(func(_t: String) -> void:
 		_own_name = true
 		_refresh())
-	var dice: Button = Poster.button("Au hasard", func() -> void:
+	var dice: Button = Poster.button(Lang.t("Au hasard"), func() -> void:
 		_name.text = _random_name()
 		_own_name = false
 		_refresh())
-	_row(form, "Nom", [_name, dice])
+	_row(form, Lang.t("Nom"), [_name, dice])
 	var continents: OptionButton = OptionButton.new()
 	for continent: Dictionary in Data.continents:
 		continents.add_item(continent.name)
@@ -99,7 +102,7 @@ func _ready() -> void:
 	_flag.custom_minimum_size = Vector2(62, 40)
 	_flag.draw.connect(func() -> void:
 		FlagArt.paint(_flag, Data.countries[identity.country].id, Transform2D(0.0, Vector2.ONE * 1.8, 0.0, Vector2(5, 2)), 0.0, colors))
-	_row(form, "Pays", [continents, _countries, _flag])
+	_row(form, Lang.t("Pays"), [continents, _countries, _flag])
 	continents.size_flags_stretch_ratio = 0.62
 	_country_text = Poster.text("", 15, true)
 	form.add_child(_country_text)
@@ -112,18 +115,18 @@ func _ready() -> void:
 			_refresh())
 		b.toggle_mode = true
 		b.button_group = group
-		b.button_pressed = i == 0
+		b.button_pressed = i == identity.style
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		styles.add_child(b)
-	_row(form, "Style", [styles])
+	_row(form, Lang.t("Style"), [styles])
 	_style_text = Poster.text("", 15, true)
 	_style_text.custom_minimum_size.y = 44
 	form.add_child(_style_text)
-	_row(form, "Peau", _swatches("tone", "skins"))
-	_cycler(form, "Cheveux", "hair", Poster.looks.hair, _swatches("tint", "tints"))
-	_cycler(form, "Barbe", "face", Poster.looks.face)
-	_cycler(form, "Short", "shorts", Poster.looks.shorts, _swatches("color", "colors"))
-	_start = Poster.button("Monter sur le ring", _on_start, true)
+	_row(form, Lang.t("Peau"), _swatches("tone", "skins"))
+	_cycler(form, Lang.t("Cheveux"), "hair", Poster.looks.hair, _swatches("tint", "tints"))
+	_cycler(form, Lang.t("Barbe"), "face", Poster.looks.face)
+	_cycler(form, Lang.t("Short"), "shorts", Poster.looks.shorts, _swatches("color", "colors"))
+	_start = Poster.button(Lang.t("Monter sur le ring"), _on_start, true)
 	_start.custom_minimum_size.y = 62
 	form.add_child(_start)
 	_refresh()
@@ -214,16 +217,21 @@ func _random_name() -> String:
 
 
 func _refresh() -> void:
-	_poster_name.text = _name.text if _name.text.strip_edges() != "" else "Inconnu au bataillon"
+	_poster_name.text = _name.text if _name.text.strip_edges() != "" else Lang.t("Inconnu au bataillon")
 	var style: Dictionary = Data.styles[identity.style]
 	var ids: Array = Data.stat_ids
 	var beaten: String = Data.styles[Data.style_beats[identity.style]].name.to_lower()
-	_style_text.text = "%s Départ en avance et progrès plus rapides en %s et %s. Gêne les %ss." % [style.text,
+	_style_text.text = Lang.t("%s Départ en avance et progrès plus rapides en %s et %s. Gêne les %ss.") % [style.text,
 		Data.stat_labels[ids.find(style.stats[0])].to_lower(), Data.stat_labels[ids.find(style.stats[1])].to_lower(), beaten]
 	var country: Dictionary = Data.countries[identity.country]
 	var continent: Dictionary = Data.continents[Data.continent_of[identity.country]]
-	var crowd: String = "Grande nation de boxe" if country.weight >= 60 else ("Nation de boxe" if country.weight >= 32 else "Petite nation de boxe")
-	_country_text.text = "%s. Monnaie : %s. Titres visés : champion %s, puis champion %s." % [crowd, Money.of(identity.country).name, country.of, continent.of]
+	var crowd: String = Lang.t("Grande nation de boxe") if country.weight >= 60 else (Lang.t("Nation de boxe") if country.weight >= 32 else Lang.t("Petite nation de boxe"))
+	_country_text.text = Lang.t("%s. Monnaie : %s. Titres visés : champion %s, puis champion %s.") % [crowd, Money.of(identity.country).name, country.of, continent.of]
+
+
+## Le nom tapé par le joueur, vide s'il vient du hasard.
+func typed_name() -> String:
+	return _name.text if _own_name else ""
 
 
 func is_waiting() -> bool:
@@ -239,7 +247,7 @@ func _process(_delta: float) -> void:
 	if not _waiting:
 		return
 	if progress < 1.0:
-		_start.text = "%d boxeurs s'échauffent... %d %%" % [int(Data.balance.world.population), int(progress * 100)]
+		_start.text = Lang.t("%d boxeurs s'échauffent... %d %%") % [int(Data.balance.world.population), int(progress * 100)]
 		return
 	_waiting = false
 	var parts: PackedStringArray = _poster_name.text.strip_edges().split(" ", false, 1)

@@ -30,12 +30,14 @@ const server = http.createServer(async (req, res) => {
   let failures = 0;
   const check = (ok, label) => { console.log(`  [${ok ? 'ok' : 'ÉCHEC'}] ${label}`); if (!ok) failures++; };
   const orders = [];
-  for (const [name, width, height] of [['paysage', 1280, 720], ['telephone', 390, 844], ['telephone_couche', 844, 390]]) {
-    const page = await browser.newPage({ viewport: { width, height } });
+  const sizes = [['paysage', 1280, 720], ['telephone', 390, 844], ['telephone_couche', 844, 390]];
+  for (const [name, width, height, locale] of ['fr-FR', 'en-US'].flatMap((l) => sizes.map(([n, ...s]) => [`${n}_${l.slice(0, 2)}`, ...s, l]))) {
+    const page = await browser.newPage({ viewport: { width, height }, locale });
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto(url);
+    check(await page.locator('#word').textContent() === (locale === 'fr-FR' ? 'Chargement...' : 'Loading...'), `${name} : la langue du navigateur`);
     const first = await page.locator('#tip').textContent();
     await page.waitForTimeout(5200);
     await page.screenshot({ path: `${shots}/chargement_${name}.png` });
@@ -46,7 +48,7 @@ const server = http.createServer(async (req, res) => {
     // Chaque conseil doit tenir dans son bandeau.
     const wide = await page.evaluate(() => {
       const span = tip.firstChild, before = span.textContent;
-      const out = TIPS.filter((t) => { span.textContent = 'Conseil : ' + t; return span.offsetHeight > tip.clientHeight || span.scrollWidth > tip.clientWidth; });
+      const out = TIPS.filter((t) => { span.textContent = WORDS.tip + t; return span.offsetHeight > tip.clientHeight || span.scrollWidth > tip.clientWidth; });
       span.textContent = before;
       return out;
     });
@@ -58,7 +60,7 @@ const server = http.createServer(async (req, res) => {
   }
   check(new Set(orders).size === orders.length, 'un ordre différent à chaque chargement');
   broken = true;
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, locale: 'fr-FR' });
   await page.goto(url);
   await page.waitForFunction(() => tip.textContent.includes('échoué'), null, { timeout: 60000 }).then(() => check(true, 'une panne est annoncée'), () => check(false, 'une panne est annoncée'));
   await page.waitForTimeout(400);

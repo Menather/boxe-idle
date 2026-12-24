@@ -17,7 +17,7 @@ func backdrop(tier: int) -> void:
 		2: _rooftop()
 		3:
 			club()
-			placard(size.x - 150, 160, "Esquive", 0.04)
+			placard(size.x - 150, 160, Lang.t("Esquive"), 0.04)
 		4:
 			arena()
 			_ropes()

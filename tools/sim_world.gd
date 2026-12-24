@@ -6,7 +6,7 @@ extends SceneTree
 
 func _initialize() -> void:
 	var args: Array[String] = []
-	for arg in OS.get_cmdline_user_args():
+	for arg in Lang.args():
 		if "=" in arg:
 			var path: PackedStringArray = arg.get_slice("=", 0).split(".")
 			Data.balance[path[0]][path[1]] = JSON.parse_string(arg.get_slice("=", 1))

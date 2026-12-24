@@ -37,10 +37,10 @@ func _build() -> void:
 	var world: World = career.world
 	var line: HBoxContainer = HBoxContainer.new()
 	add_child(line)
-	var name_: Label = Poster.title("La gazette du ring", 32)
+	var name_: Label = Poster.title(Lang.t("La gazette du ring"), 32)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(name_)
-	var issue: Label = Poster.title("N° %d" % world.week, 20, colors.main)
+	var issue: Label = Poster.title(Lang.t("N° %d") % world.week, 20, colors.main)
 	issue.size_flags_vertical = SIZE_SHRINK_END
 	line.add_child(issue)
 	var front: Dictionary = Gazette.front(world.news, world.week)
@@ -50,7 +50,7 @@ func _build() -> void:
 	add_child(row)
 	var open: String = kept.get("rubric", "")
 	for rubric: String in RUBRICS:
-		var b: Button = Poster.button(RUBRICS[rubric], select.bind(rubric))
+		var b: Button = Poster.button(Lang.t(RUBRICS[rubric]), select.bind(rubric))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(rubric == open)
 		b.add_theme_font_size_override("font_size", 18)
@@ -71,12 +71,12 @@ func _build() -> void:
 			if list.get_child_count() == SHOWN:
 				break
 	if list.get_child_count() == 0:
-		list.add_child(Poster.text("Rien à signaler. Le rédacteur est à la pêche.", 16))
+		list.add_child(Poster.text(Lang.t("Rien à signaler. Le rédacteur est à la pêche."), 16))
 
 
 func _when(item: Dictionary) -> String:
 	var ago: int = career.world.week - item.week
-	return "Cette sem." if ago == 0 else "Il y a %d sem." % ago
+	return Lang.t("Cette sem.") if ago == 0 else Lang.t("Il y a %d sem.") % ago
 
 
 func _front_page(item: Dictionary) -> PanelContainer:
@@ -96,7 +96,7 @@ func _front_page(item: Dictionary) -> PanelContainer:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 2)
 	row.add_child(column)
-	column.add_child(Poster.title("À la une. %s" % _when(item), 17, colors.main))
+	column.add_child(Poster.title(Lang.t("À la une. %s") % _when(item), 17, colors.main))
 	var head: Label = Poster.title(item.head, 30)
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(head)

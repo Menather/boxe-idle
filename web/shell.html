@@ -50,17 +50,34 @@ body { background: #f5e1b4; color: #2b130d; overflow: hidden; touch-action: none
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
-<canvas id="canvas">Ton navigateur ne sait pas afficher le jeu.</canvas>
+<canvas id="canvas">Your browser cannot display the game. Ton navigateur ne sait pas afficher le jeu.</canvas>
 <div id="loading">
-	<div id="poster" role="img" aria-label="Affiche du jeu : un boxeur accoudé aux cordes regarde au loin une ceinture de champion.">
-		<div id="word">Chargement...</div>
+	<div id="poster" role="img">
+		<div id="word"></div>
 		<div id="bar"><div id="well"><div id="fill"></div></div></div>
 		<div id="tip" aria-live="polite"><span></span></div>
 	</div>
 </div>
-<noscript>Le jeu a besoin de JavaScript.</noscript>
+<noscript>The game needs JavaScript. Le jeu a besoin de JavaScript.</noscript>
 <script>
-const TIPS = ["Entraîne-toi souvent : le jeu continue même fermé, douze heures au plus.","Une stat ne monte plus ? Achète du matériel, elle repartira.","Plus un combat est risqué, mieux il paie. Encore faut-il le gagner.","Une défaite ne rapporte que 15 % de la bourse. Et un œil au beurre noir.","Les affiches t'attendent. Entraîne-toi d'abord, la bourse ne bougera pas.","Plus un sou ? Les Déménagements Lapoigne embauchent toujours.","Le contreur gêne le cogneur, qui gêne le fonceur. Regarde les styles.","Le fonceur gêne le styliste, qui gêne le contreur. Regarde les styles.","Plus tu es connu, plus les bourses grimpent. Pour ça, il faut gagner.","Le bouton « Combats auto », sous l'affiche du camp, boxe à ta place.","La roue crantée règle les chances minimales des combats auto.","Après deux retraites, l'auto part travailler quand il n'a personne à boxer.","Après quatre retraites, l'auto peut acheter le matériel à ta place.","Chaque retraite donne +10 % à toutes les stats du boxeur suivant.","Pas champion du monde du premier coup ? Normal. Commence par ton pays.","Une ceinture se défend avant 40 semaines. Sinon, elle change de taille.","Un K.-O. encaissé, c'est huit semaines de repos en plus. Et des étoiles.","L'âge n'avance que si tu combats ou travailles. S'entraîner conserve.","On peut raccrocher les gants dès 34 ans. Le genou y pense depuis 28.","Dès 33 ans, tes plafonds baissent. Les escaliers, eux, montent.","Un boxeur qui t'a battu devient ton rival. Il s'en souvient. Toi aussi.","La touche M coupe le son. Échap ouvre les réglages. L'uppercut, c'est toi.","« Passer » saute le combat, pas les coups.","Gisèle la tortue a vu défiler tous les champions. Elle ne dit rien."];
+/* Le choix du joueur, écrit par le jeu (scripts/sim/lang.gd), sinon la langue du navigateur. */
+let LANG = '';
+try { LANG = localStorage.getItem('one-round-lang') || ''; } catch (e) { /* Stockage refusé : tant pis. */ }
+if (LANG !== 'fr' && LANG !== 'en') LANG = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+const WORDS = {
+	fr: { loading: 'Chargement...', tip: 'Conseil : ', towel: 'Jeté l\'éponge',
+		poster: 'Affiche du jeu : un boxeur accoudé aux cordes regarde au loin une ceinture de champion.',
+		download: 'Le jeu n\'a pas pu être téléchargé. Vérifie ta connexion et recharge la page.',
+		old: 'Ton navigateur est trop ancien pour ce jeu. Mets-le à jour ou essaies-en un autre.',
+		failed: 'Le chargement a échoué. Vérifie ta connexion et recharge la page.' },
+	en: { loading: 'Loading...', tip: 'Tip: ', towel: 'Threw in the towel',
+		poster: 'Game poster: a boxer leaning on the ropes gazes at a champion\'s belt in the distance.',
+		download: 'The game could not be downloaded. Check your connection and reload the page.',
+		old: 'Your browser is too old for this game. Update it or try another one.',
+		failed: 'Loading failed. Check your connection and reload the page.' },
+}[LANG];
+const TIPS = { fr: ["Entraîne-toi souvent : le jeu continue même fermé, douze heures au plus.","Une stat ne monte plus ? Achète du matériel, elle repartira.","Plus un combat est risqué, mieux il paie. Encore faut-il le gagner.","Une défaite ne rapporte que 15 % de la bourse. Et un œil au beurre noir.","Les affiches t'attendent. Entraîne-toi d'abord, la bourse ne bougera pas.","Plus un sou ? Les Déménagements Lapoigne embauchent toujours.","Le contreur gêne le cogneur, qui gêne le fonceur. Regarde les styles.","Le fonceur gêne le styliste, qui gêne le contreur. Regarde les styles.","Plus tu es connu, plus les bourses grimpent. Pour ça, il faut gagner.","Le bouton « Combats auto », sous l'affiche du camp, boxe à ta place.","La roue crantée règle les chances minimales des combats auto.","Après deux retraites, l'auto part travailler quand il n'a personne à boxer.","Après quatre retraites, l'auto peut acheter le matériel à ta place.","Chaque retraite donne +10 % à toutes les stats du boxeur suivant.","Pas champion du monde du premier coup ? Normal. Commence par ton pays.","Une ceinture se défend avant 40 semaines. Sinon, elle change de taille.","Un K.-O. encaissé, c'est huit semaines de repos en plus. Et des étoiles.","L'âge n'avance que si tu combats ou travailles. S'entraîner conserve.","On peut raccrocher les gants dès 34 ans. Le genou y pense depuis 28.","Dès 33 ans, tes plafonds baissent. Les escaliers, eux, montent.","Un boxeur qui t'a battu devient ton rival. Il s'en souvient. Toi aussi.","La touche M coupe le son. Échap ouvre les réglages. L'uppercut, c'est toi.","« Passer » saute le combat, pas les coups.","Gisèle la tortue a vu défiler tous les champions. Elle ne dit rien."], en: ["Train often: the game goes on even when closed, up to twelve hours.","A stat stopped climbing? Buy gear and it gets going again.","The riskier the fight, the better it pays. You still have to win it.","A loss only earns 15% of the purse. And a black eye.","The fights will wait. Train first, the purse won't change.","Flat broke? Gripwell Movers are always hiring.","The counter troubles the slugger, who troubles the swarmer. Check the styles.","The swarmer troubles the stylist, who troubles the counter. Check the styles.","The better known you are, the bigger the purses. For that, you have to win.","The \"Auto mode\" button, under the camp poster, boxes for you.","The gear wheel sets the minimum odds for auto mode.","After two retirements, auto mode goes to work when there's nobody to box.","After four retirements, auto mode can buy gear for you.","Each retirement gives the next boxer +10% to every stat.","Not world champion on the first try? Normal. Start with your country.","A belt must be defended within 40 weeks. After that, it changes waists.","Getting knocked out means eight extra weeks of rest. And stars.","You only age when you fight or work. Training keeps you fresh.","You can hang up the gloves from age 34. Your knee has wanted to since 28.","From age 33, your limits go down. The stairs, however, go up.","A boxer who beat you becomes your rival. He remembers. So do you.","M mutes the sound. Esc opens the settings. The uppercut is up to you.","\"Skip\" skips the fight, not the punches.","Gisèle the turtle has seen every champion come and go. She says nothing."] }[LANG];
+document.documentElement.lang = LANG;
 const TIP_MS = 4500;
 /* Part de la barre pour le téléchargement ; le reste, c'est le moteur qui démarre. */
 const DOWNLOAD_SHARE = 0.85;
@@ -70,6 +87,8 @@ const word = document.getElementById('word');
 const fill = document.getElementById('fill');
 const tip = document.getElementById('tip');
 let finished = false;
+word.textContent = WORDS.loading;
+document.getElementById('poster').setAttribute('aria-label', WORDS.poster);
 
 /* Mélange de Fisher-Yates : tous les conseils passent avant qu'un seul revienne. */
 for (let i = TIPS.length - 1; i > 0; i--) {
@@ -79,7 +98,7 @@ for (let i = TIPS.length - 1; i > 0; i--) {
 let turn = 0;
 let timer = 0;
 function showTip() {
-	tip.firstChild.textContent = 'Conseil : ' + TIPS[turn++ % TIPS.length];
+	tip.firstChild.textContent = WORDS.tip + TIPS[turn++ % TIPS.length];
 	tip.classList.remove('hidden');
 	timer = setTimeout(nextTip, TIP_MS);
 }
@@ -109,7 +128,7 @@ function fail(text) {
 	finished = true;
 	clearTimeout(timer);
 	fill.classList.remove('starting');
-	word.textContent = 'Jeté l\'éponge';
+	word.textContent = WORDS.towel;
 	setBar(0);
 	tip.classList.remove('hidden');
 	tip.firstChild.textContent = text;
@@ -121,13 +140,13 @@ const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 (function () {
 	if (typeof Engine === 'undefined') {
-		fail('Le jeu n\'a pas pu être téléchargé. Vérifie ta connexion et recharge la page.');
+		fail(WORDS.download);
 		return;
 	}
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length) {
 		console.error(missing.join('\n'));
-		fail('Ton navigateur est trop ancien pour ce jeu. Mets-le à jour ou essaies-en un autre.');
+		fail(WORDS.old);
 		return;
 	}
 	new Engine(GODOT_CONFIG).startGame({
@@ -143,7 +162,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		},
 	}).then(() => setTimeout(window.gameReady, 8000), (err) => {
 		console.error(err);
-		fail('Le chargement a échoué. Vérifie ta connexion et recharge la page.');
+		fail(WORDS.failed);
 	});
 }());
 </script>

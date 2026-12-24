@@ -50,17 +50,34 @@ body { background: @@PAPER@@; color: @@INK@@; overflow: hidden; touch-action: no
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
-<canvas id="canvas">Ton navigateur ne sait pas afficher le jeu.</canvas>
+<canvas id="canvas">Your browser cannot display the game. Ton navigateur ne sait pas afficher le jeu.</canvas>
 <div id="loading">
-	<div id="poster" role="img" aria-label="Affiche du jeu : un boxeur accoudé aux cordes regarde au loin une ceinture de champion.">
-		<div id="word">Chargement...</div>
+	<div id="poster" role="img">
+		<div id="word"></div>
 		<div id="bar"><div id="well"><div id="fill"></div></div></div>
 		<div id="tip" aria-live="polite"><span></span></div>
 	</div>
 </div>
-<noscript>Le jeu a besoin de JavaScript.</noscript>
+<noscript>The game needs JavaScript. Le jeu a besoin de JavaScript.</noscript>
 <script>
-const TIPS = @@TIPS@@;
+/* Le choix du joueur, écrit par le jeu (scripts/sim/lang.gd), sinon la langue du navigateur. */
+let LANG = '';
+try { LANG = localStorage.getItem('one-round-lang') || ''; } catch (e) { /* Stockage refusé : tant pis. */ }
+if (LANG !== 'fr' && LANG !== 'en') LANG = /^fr\b/i.test(navigator.language || '') ? 'fr' : 'en';
+const WORDS = {
+	fr: { loading: 'Chargement...', tip: 'Conseil : ', towel: 'Jeté l\'éponge',
+		poster: 'Affiche du jeu : un boxeur accoudé aux cordes regarde au loin une ceinture de champion.',
+		download: 'Le jeu n\'a pas pu être téléchargé. Vérifie ta connexion et recharge la page.',
+		old: 'Ton navigateur est trop ancien pour ce jeu. Mets-le à jour ou essaies-en un autre.',
+		failed: 'Le chargement a échoué. Vérifie ta connexion et recharge la page.' },
+	en: { loading: 'Loading...', tip: 'Tip: ', towel: 'Threw in the towel',
+		poster: 'Game poster: a boxer leaning on the ropes gazes at a champion\'s belt in the distance.',
+		download: 'The game could not be downloaded. Check your connection and reload the page.',
+		old: 'Your browser is too old for this game. Update it or try another one.',
+		failed: 'Loading failed. Check your connection and reload the page.' },
+}[LANG];
+const TIPS = { fr: @@TIPS_FR@@, en: @@TIPS_EN@@ }[LANG];
+document.documentElement.lang = LANG;
 const TIP_MS = 4500;
 /* Part de la barre pour le téléchargement ; le reste, c'est le moteur qui démarre. */
 const DOWNLOAD_SHARE = 0.85;
@@ -70,6 +87,8 @@ const word = document.getElementById('word');
 const fill = document.getElementById('fill');
 const tip = document.getElementById('tip');
 let finished = false;
+word.textContent = WORDS.loading;
+document.getElementById('poster').setAttribute('aria-label', WORDS.poster);
 
 /* Mélange de Fisher-Yates : tous les conseils passent avant qu'un seul revienne. */
 for (let i = TIPS.length - 1; i > 0; i--) {
@@ -79,7 +98,7 @@ for (let i = TIPS.length - 1; i > 0; i--) {
 let turn = 0;
 let timer = 0;
 function showTip() {
-	tip.firstChild.textContent = 'Conseil : ' + TIPS[turn++ % TIPS.length];
+	tip.firstChild.textContent = WORDS.tip + TIPS[turn++ % TIPS.length];
 	tip.classList.remove('hidden');
 	timer = setTimeout(nextTip, TIP_MS);
 }
@@ -109,7 +128,7 @@ function fail(text) {
 	finished = true;
 	clearTimeout(timer);
 	fill.classList.remove('starting');
-	word.textContent = 'Jeté l\'éponge';
+	word.textContent = WORDS.towel;
 	setBar(0);
 	tip.classList.remove('hidden');
 	tip.firstChild.textContent = text;
@@ -121,13 +140,13 @@ const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 (function () {
 	if (typeof Engine === 'undefined') {
-		fail('Le jeu n\'a pas pu être téléchargé. Vérifie ta connexion et recharge la page.');
+		fail(WORDS.download);
 		return;
 	}
 	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
 	if (missing.length) {
 		console.error(missing.join('\n'));
-		fail('Ton navigateur est trop ancien pour ce jeu. Mets-le à jour ou essaies-en un autre.');
+		fail(WORDS.old);
 		return;
 	}
 	new Engine(GODOT_CONFIG).startGame({
@@ -143,7 +162,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		},
 	}).then(() => setTimeout(window.gameReady, 8000), (err) => {
 		console.error(err);
-		fail('Le chargement a échoué. Vérifie ta connexion et recharge la page.');
+		fail(WORDS.failed);
 	});
 }());
 </script>

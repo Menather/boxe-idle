@@ -3,7 +3,7 @@ extends SceneTree
 ## xvfb-run -a godot --path . --script res://tools/make_splash.gd
 ## Sorties : assets/splash/boot.png (démarrage du .exe), assets/splash/icon.png et
 ## web/shell.html (page de l'export web : affiche, police et conseils y sont incrustés).
-## À relancer après un changement de data/tips.json, de web/shell.template.html ou du dessin.
+## À relancer après un changement de data/tips.json, de data/en/tips.json, de web/shell.template.html ou du dessin.
 
 const WEB_SIZE: Vector2i = Vector2i(1600, 900)
 const BOOT_SIZE: Vector2i = Vector2i(1280, 720)
@@ -29,7 +29,8 @@ func _run() -> void:
 	var page: String = FileAccess.get_file_as_string("res://web/shell.template.html")
 	page = page.replace("@@POSTER@@", Marshalls.raw_to_base64(poster.save_webp_to_buffer(true, WEB_QUALITY)))
 	page = page.replace("@@FONT@@", Marshalls.raw_to_base64(FileAccess.get_file_as_bytes("res://assets/fonts/affiche.ttf")))
-	page = page.replace("@@TIPS@@", JSON.stringify(Data._load("tips")))
+	for code in Lang.CODES:
+		page = page.replace("@@TIPS_%s@@" % code.to_upper(), JSON.stringify(Data.read("tips", code)))
 	for ink: String in Poster.inks:
 		page = page.replace("@@%s@@" % ink.to_upper(), "#" + Poster.inks[ink])
 	FileAccess.open("res://web/shell.html", FileAccess.WRITE).store_string(page)
@@ -299,8 +300,9 @@ class SplashArt extends Control:
 		_mitt(Transform2D(0.0, Vector2(-1, 1), 0.0, Vector2(798, 828)))
 		_mitt(Transform2D(0.0, Vector2(1, 1), 0.0, Vector2(874, 828)))
 		if standalone:
-			_write("Chargement...", Vector2(832, 757), 66, colors.ink, 0.0, 0.16)
-			_write("L'arbitre cherche ses lunettes, on arrive.", Vector2(836, 906), 38, colors.ink, 0.0, 0.16)
+			# Une seule image de démarrage pour les deux langues.
+			_write("Loading...   Chargement...", Vector2(832, 757), 66, colors.ink, 0.0, 0.16)
+			_write("One round at a time.", Vector2(836, 906), 38, colors.ink, 0.0, 0.16)
 
 	## Petit gant de face-à-face, poing vers la gauche.
 	func _mitt(f: Transform2D) -> void:

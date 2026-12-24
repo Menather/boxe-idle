@@ -110,7 +110,7 @@ static func prestige_bonus(count: int) -> float:
 
 ## Le bonus tel qu'il s'affiche : « +20 % ».
 static func prestige_text(count: int) -> String:
-	return "+%d %%" % roundi(prestige_bonus(count) * 100.0)
+	return "+" + Lang.percent(roundi(prestige_bonus(count) * 100.0))
 
 
 ## Les stats du joueur contiennent déjà le bonus : départ, rythme et plafonds sont
@@ -127,7 +127,7 @@ static func tempo(count: int) -> float:
 
 ## Le rythme tel qu'il s'affiche : « ×1,7 ».
 static func tempo_text(count: int) -> String:
-	return "×" + ("%.1f" % tempo(count)).trim_suffix(".0").replace(".", ",")
+	return "×" + Lang.decimal(("%.1f" % tempo(count)).trim_suffix(".0"))
 
 
 func _favored(style: int, stat: int) -> bool:
@@ -254,6 +254,16 @@ func _note_progress() -> void:
 ## Places à gagner parmi les prétendants avant de pouvoir jouer un titre, 0 si c'est fait.
 func places_to_title(index: int) -> int:
 	return maxi(0, world.title_rank(player, index) - world.contender_rank(index))
+
+
+## Où compte le rang pour une ceinture : « de France », « du monde ».
+func among(index: int) -> String:
+	match world.belts[index].scope:
+		"nation":
+			return Lang.among(Data.countries[player.country])
+		"continent":
+			return Lang.among(Data.continents[Data.continent_of[player.country]])
+	return Lang.t("mondial")
 
 
 ## Prochaine étape de la carrière : portée du titre visé, rang actuel et places à gagner
@@ -585,16 +595,16 @@ func _line(lines: Array, id: int) -> String:
 ## Titre de l'affiche, vide pour un combat ordinaire.
 func bill(offer: Dictionary) -> String:
 	if offer.belt >= 0:
-		return ("Défense du titre %s" if offer.holder == 0 else "Championnat %s") % world.belts[offer.belt].of
+		return Lang.cap(Lang.t("Défense du titre %s" if offer.holder == 0 else "Championnat %s") % world.belts[offer.belt].of)
 	if offer.fair or not is_rival(offer.boxer.id):
 		return ""
 	var s: PackedInt32Array = score(offer.boxer.id)
 	match s[0] + s[1]:
 		1:
-			return "La revanche"
+			return Lang.t("La revanche")
 		2:
-			return "La belle" if s[0] == s[1] else "Jamais deux sans trois"
-	return "Acte %d" % (s[0] + s[1] + 1)
+			return Lang.t("La belle" if s[0] == s[1] else "Jamais deux sans trois")
+	return Lang.t("Acte %d") % (s[0] + s[1] + 1)
 
 
 func _note_meeting(foe: Boxer, won: bool, ko: bool, is_title: bool) -> void:
@@ -869,7 +879,14 @@ static func from_dict(d: Dictionary) -> Career:
 		career.told = d.told
 	else:
 		Life.catch_up(career)
+	Life.retell(career)
 	return career
+
+
+## Remet tout ce que la carrière garde d'écrit dans la langue du jeu, après Lang.use.
+func retell() -> void:
+	world.retell()
+	Life.retell(self)
 
 
 ## Les anciennes sauvegardes ne notaient que [combats, défaites].

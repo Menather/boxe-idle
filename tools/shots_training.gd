@@ -7,7 +7,7 @@ const CELL: Vector2 = Vector2(717, 654)
 
 
 func _initialize() -> void:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
+	var args: PackedStringArray = Lang.args()
 	var folder: String = args[0] if args.size() > 0 else "build/shots"
 	DirAccess.make_dir_recursive_absolute(folder)
 	_run(folder, args.slice(1))

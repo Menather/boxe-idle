@@ -1,0 +1,46 @@
+{
+	"scenes": {
+		"intro": [
+			{"text": "An empty gym, at night. A light bulb crackles."},
+			{"text": "Hey. You the new guy? I pictured you taller. And wider. And more... ah, never mind."},
+			{"text": "They told me you were looking for a champion."},
+			{"text": "No, I was looking for a plumber. But sit down. Not there, that's Gisèle's seat."},
+			{"text": "Gisèle, a turtle, chews on a lettuce leaf."},
+			{"text": "Me, I took 4,000 punches to the head. I learned three lessons. There used to be four, but then came the last fight."},
+			{"text": "One: train. The bag doesn't hit back. Enjoy it, it's the only one that won't."},
+			{"text": "Two: you need cash. Good gear costs money. So you box, or you carry fridges. The fridge hits softer, but it pays less."},
+			{"text": "Three: pick your fights. An easy one, you eat. A hard one, you become somebody. Or you eat soup."},
+			{"text": "And what if I get too old before I'm champion?"},
+			{"text": "You do what I did. You find a kid tougher than you, and you give him this."},
+			{"text": "He throws you a bunch of keys. You catch it square in the face."},
+			{"text": "... We'll work on the dodging. Come on, kid. One round at a time."}
+		],
+		"none": [
+			{"text": "The retiree puts the keys of the gym on the counter. He wears an old belt bought at a flea market."},
+			{"text": "I never won a title. But I lost with style. Well, mostly I lost."},
+			{"text": "This gym is yours now. Try to do better than my stats."},
+			{"text": "And watch out for movers. Some of them hit harder than boxers."}
+		],
+		"nation": [
+			{"text": "The retiree proudly lays his national belt on the counter. It is slightly too small."},
+			{"text": "Champion of the country! Well, of our country. Still has a nice ring to it."},
+			{"text": "It took me years to win this belt. Your turn to aim higher."},
+			{"text": "The keys are yours. Keep the belt too, it makes a great doorstop."}
+		],
+		"continent": [
+			{"text": "The retiree walks in with his continental belt over his shoulder. He has a slight limp, but refuses to admit it."},
+			{"text": "Continental champion. Not bad for a guy who started out in front of two spectators."},
+			{"text": "I took this gym all the way to the top. Now it's your turn."},
+			{"text": "Take the keys. And if you run into my old rival, tell him I'm still dangerous."}
+		],
+		"world": [
+			{"text": "The retiree walks in with his world belt. The old gym suddenly seems far too small."},
+			{"text": "Champion of the world... Can you believe it? We started from nothing."},
+			{"text": "I had my glory. Now it's up to you to write what comes next."},
+			{"text": "Take the keys. And never forget where this gym came from."},
+			{"text": "He looks at the old punching bag. A seam gives way and the bag loses a little stuffing."},
+			{"text": "Well... maybe start by buying a new bag."}
+		]
+	},
+	"scene_names": {"intro": "Intro", "none": "No title", "nation": "National", "continent": "Continental", "world": "World"}
+}
