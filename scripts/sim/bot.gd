@@ -14,7 +14,7 @@ const CLIMB_VALUE: float = 5.0
 var strategy: String = "equilibre"
 ## Patient : attend que toutes les stats soient au plafond avant de combattre.
 var patient: bool = true
-## Chances minimales du mode auto, 0 pour ne jamais s'en servir. Il prend la main dès qu'il est débloqué.
+## Chances minimales du mode auto, 0 pour ne jamais s'en servir. Il prend la main dès la première carrière.
 var auto_chance: int = 0
 var career: Career
 var seconds: float = 0.0
@@ -23,7 +23,7 @@ var _measures: Dictionary = {}
 
 ## Achète, s'entraîne, récupère, puis combat une fois.
 func play_step() -> void:
-	if auto_chance > 0 and AutoMode.fights_unlocked(career):
+	if auto_chance > 0:
 		_play_auto()
 		return
 	# La paie tombe à la fin du travail : elle se dépense avant de se préparer.
@@ -52,7 +52,8 @@ func _note_bout(offer: Dictionary, outcome: Dictionary) -> void:
 		tally[1] += int(outcome.won)
 
 
-## Laisse faire le mode auto, travail compris.
+## Laisse faire le mode auto. Avant sa version complète, il attendrait toujours si rien ne
+## passe la barre alors que tout est au plafond : le joueur revient et travaille une fois.
 func _play_auto() -> void:
 	var auto: AutoMode = career.auto
 	auto.chance = auto_chance
@@ -72,7 +73,10 @@ func _play_auto() -> void:
 			seconds += Data.balance.fight_engine.duration_seconds + Data.balance.auto.summary_seconds
 			_note_bout(offer, career.fight(offer, false))
 			return
-		if auto.should_work(career):
+		var stuck: bool = not AutoMode.full_unlocked(career) and auto.wait <= 0.0 and career.can_fight() and _all_capped()
+		if stuck:
+			_measures.stuck = _measures.get("stuck", 0) + 1
+		if stuck or auto.should_work(career):
 			career.work()
 			return
 

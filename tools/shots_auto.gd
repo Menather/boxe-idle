@@ -1,5 +1,5 @@
 extends SceneTree
-## Captures du mode auto : grisé, annoncé, réglé, en marche, puis les cartes à passer :
+## Captures du mode auto : présenté, annoncé, réglé, en marche, puis les cartes à passer :
 ## xvfb-run -a godot --path . --script res://tools/shots_auto.gd -- dossier
 
 var main: Control
@@ -26,9 +26,16 @@ func _run() -> void:
 	world.setup(4)
 	for i in int(Data.balance.world.burn_in_years) * 52:
 		world.tick()
-	_become(world, 1)
-	await _shot("grise")
-	print("INFO-BULLE ", main.screen._auto.tooltip_text)
+	_become(world, 0)
+	main.career.cards.clear()
+	await _shot("premiere_carriere")
+	main.career.player.wins = 2
+	main.show_camp()
+	await _shot("presentation")
+	main._modal.queue_free()
+	main.career.auto.launch()
+	main.career.auto.chance = 95
+	await _shot("simple_attend")
 	_become(main.career.world, 2)
 	await _shot("annonce_combats")
 	main._modal.queue_free()
@@ -83,8 +90,6 @@ func _become(world: World, retired: int) -> void:
 	var auto: AutoMode = main.career.auto if main.career != null else null
 	main.career = Career.start(world, {"first_name": "Gaspard", "last_name": "Poulain", "country": 0, "style": 0,
 		"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0}}, 0.0, past.duplicate(), auto)
-	if retired == 4:
-		main.career.auto.announced = 2
 	main.show_camp()
 
 

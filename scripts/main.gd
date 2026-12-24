@@ -177,7 +177,7 @@ func start_fight(offer: Dictionary) -> void:
 	fight.foe_look.skin = 1
 	var known: int = career.popularity_level()
 	fight.outcome = career.fight(offer)
-	if career.auto.is_running(career):
+	if career.auto.on:
 		fight.auto_close = Data.balance.auto.summary_seconds
 	fight.closed.connect(show_camp.bind(_popularity_news(known)), CONNECT_ONE_SHOT)
 	save()
@@ -247,12 +247,12 @@ func _open(panel: Modal) -> void:
 	add_child(_modal)
 
 
-## Un prestige vient d'ouvrir le mode auto ou ses achats : une annonce, une seule fois.
+## L'auto se présente après les premiers combats, puis à chaque étape : une seule fois.
 func _announce_unlock() -> void:
 	var news: String = career.auto.news(career)
 	if news == "":
 		return
-	career.auto.announced = career.prestige()
+	career.auto.told = career.auto.step(career)
 	open_auto_settings(news)
 	Sound.play("trophee")
 
