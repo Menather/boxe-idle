@@ -44,6 +44,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Panneaux par-dessus un écran : hériter de `Modal` et passer par `main._open`.
 - Son : tout passe par `Sound` (`scripts/ui/sound.gd`), avec niveaux, cadences et playlists dans `data/sounds.json`. `Sound.play("id")` de partout ; `Ear` sonorise achats, paie, promotions et choisit la musique de l'écran ; les boutons cliquent seuls. Changer la vitesse d'une animation d'entraînement impose de recaler son `rate` dans `sounds.json`. Chaque son a un `gap` : à ×300, rien ne doit crépiter.
 - Les fichiers de `assets/audio/` sont générés par `tools/make_audio.py`, jamais retouchés à la main. Pas d'effet de bus (réverbération, limiteur) : l'export web les ignore, donc `check_audio` doit rester sous -1 dB, volumes à fond.
+- Écran de chargement : `web/shell.html`, `assets/splash/boot.png` (démarrage du `.exe`) et `icon.png` sont fabriqués par `tools/make_splash.gd`, jamais retouchés à la main. Le relancer après un changement de `web/shell.template.html`, `data/tips.json` ou `data/palette.json`. Un conseil doit être vrai dans la version en ligne : relire `tips.json` quand une règle change. Le jeu lève l'affiche par `gameReady` (`main._lift_curtain`).
 
 ## Commandes
 
@@ -60,6 +61,7 @@ python3 tools/make_audio.py combat cloche                            # refaire d
 godot --headless --path . --script res://tools/check_audio.gd -- build/audio stars   # mesure du son ; aussi titre, camp, camp300, travail300, combat
 ```
 
+Écran de chargement : `xvfb-run -a godot --path . --script res://tools/make_splash.gd` le fabrique ; après un export web, `node tools/check_loading.js build/web build/shots` l'essaie sur réseau lent, en trois formats.
 Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_training.gd -- build/shots [stat] [palier]`
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`

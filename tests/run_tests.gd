@@ -45,6 +45,23 @@ func _identity(country: int = 0, style: int = 0) -> Dictionary:
 		"look": {"hair": 1, "face": 0, "shorts": 0, "color": 0}}
 
 
+## La page web est fabriquée à l'avance : elle doit porter les conseils du moment.
+func test_chargement() -> void:
+	var tips: Array = Data._load("tips")
+	_check(tips.size() >= 20, "au moins vingt conseils")
+	var page: String = FileAccess.get_file_as_string("res://web/shell.html")
+	# Entre deux marques @@NOM@@, le modèle doit se retrouver tel quel dans la page.
+	var parts: PackedStringArray = FileAccess.get_file_as_string("res://web/shell.template.html").split("@@")
+	var kept: bool = range(0, parts.size(), 2).all(func(i: int) -> bool: return page.contains(parts[i]))
+	_check(kept and page.contains("const TIPS = %s;" % JSON.stringify(tips)),
+		"web/shell.html à jour, sinon relancer tools/make_splash.gd")
+	var missing: Array = tips.filter(func(tip: String) -> bool:
+		return Array(tip.split("")).any(func(c: String) -> bool: return not Poster.FONT.has_char(c.unicode_at(0))))
+	_check(missing.is_empty(), "conseils lisibles dans la police d'affiche %s" % [missing])
+	for key: String in ["application/boot_splash/image", "application/config/icon"]:
+		_check(FileAccess.file_exists(ProjectSettings.get_setting(key)), "image présente : %s" % key)
+
+
 func test_donnees() -> void:
 	_check(Data.countries.size() == 193, "les 193 pays de l'ONU")
 	for key: String in ["id", "name", "of"]:

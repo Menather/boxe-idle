@@ -47,7 +47,15 @@ func _ready() -> void:
 	_background.color = colors.paper
 	_print.set_shader_parameter("paper", colors.paper)
 	show_title()
+	_lift_curtain()
 	print("BOOT_OK")
+
+
+## Sur le web, l'affiche de chargement (web/shell.template.html) reste jusqu'à la première image.
+func _lift_curtain() -> void:
+	if OS.has_feature("web"):
+		await RenderingServer.frame_post_draw
+		JavaScriptBridge.eval("window.gameReady && window.gameReady()")
 
 
 func _show(next: Control) -> void:

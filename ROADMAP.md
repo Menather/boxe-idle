@@ -81,7 +81,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Combats auto dès la première carrière, version complète après deux retraites
 - [x] Les 193 pays de l'ONU, choisis par continent, et 4 000 boxeurs
 - [x] Montants dans la monnaie du pays
-- [ ] Écran de chargement aux couleurs du jeu, avec des conseils
+- [x] Écran de chargement du jeu à la place de celui de Godot, avec 24 conseils en ordre aléatoire
 - [ ] Couleurs de peau, de short et de cheveux
 
 ## Écarté pour l'instant

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!-- Modèle de la page web. web/shell.html en est tiré par tools/make_splash.gd : ne modifier que ce fichier-ci. -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<meta name="theme-color" content="@@PAPER@@">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+@font-face { font-family: Affiche; src: url(data:font/ttf;base64,@@FONT@@); }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { background: @@PAPER@@; color: @@INK@@; overflow: hidden; touch-action: none; }
+#canvas { display: block; }
+#canvas:focus { outline: none; }
+
+/* L'affiche garde ses proportions ; --u vaut un pixel de son repère, 1672 sur 941. */
+#loading { --u: min(100vw / 1672, 100vh / 941); position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+	background: @@PAPER@@; font-family: Affiche, sans-serif; user-select: none; -webkit-user-select: none; transition: opacity .35s; }
+#loading.done { opacity: 0; pointer-events: none; }
+#poster { position: relative; width: calc(1672 * var(--u)); height: calc(941 * var(--u));
+	background: @@MAIN@@ url(data:image/webp;base64,@@POSTER@@) top / calc(1672 * var(--u)) calc(941 * var(--u)) no-repeat; }
+#word, #bar, #tip { position: absolute; }
+#word { left: calc(164 * var(--u)); top: calc(686 * var(--u)); height: calc(100 * var(--u)); line-height: calc(104 * var(--u));
+	font-size: calc(74 * var(--u)); transform: skewX(-9deg); white-space: nowrap; }
+#bar { box-sizing: border-box; left: calc(610 * var(--u)); top: calc(706 * var(--u)); width: calc(880 * var(--u)); height: calc(62 * var(--u));
+	border: calc(7 * var(--u)) solid @@INK@@; padding: calc(6 * var(--u)); }
+#well { height: 100%; overflow: hidden; }
+#fill { height: 100%; transform: translateX(-100%); transition: transform .3s linear;
+	background: repeating-linear-gradient(115deg, @@MAIN@@ 0 calc(33 * var(--u)), @@PAPER@@ calc(33 * var(--u)) calc(37 * var(--u))); }
+#fill.starting { transition: transform 8s cubic-bezier(.1, .7, .3, 1); }
+#tip { left: calc(306 * var(--u)); width: calc(1060 * var(--u)); top: calc(860 * var(--u)); height: calc(66 * var(--u)); display: flex; align-items: center;
+	justify-content: center; text-align: center; font-size: calc(35 * var(--u)); line-height: 1; transition: opacity .25s; }
+#tip span { transform: skewX(-9deg); }
+#tip.hidden { opacity: 0; }
+
+/* Écran en hauteur : le dessin en haut, la barre et le conseil dessous, en plus grand. */
+@media (max-aspect-ratio: 1/1) {
+	#loading { --u: calc(100vw / 1672); background: @@MAIN@@; }
+	#poster { height: auto; padding-top: calc(684 * var(--u)); background-size: 0 0; }
+	#poster::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(684 * var(--u));
+		background: inherit; background-size: calc(1672 * var(--u)) calc(941 * var(--u)); }
+	#word, #bar, #tip { position: static; width: auto; margin: 0 5vw; box-sizing: border-box; background: @@PAPER@@; }
+	#word { height: auto; padding: 4vw 5vw 0; font-size: 9vw; line-height: 1; transform: none; }
+	#bar { height: 12vw; border: solid @@PAPER@@; border-width: 2vw 5vw 4vw; padding: 0; margin-bottom: 5vw; }
+	#well { box-sizing: border-box; border: .7vw solid @@INK@@; }
+	#fill { background: repeating-linear-gradient(115deg, @@MAIN@@ 0 3vw, @@PAPER@@ 3vw 3.5vw); }
+	#tip { height: 26vw; padding: 0 5vw; font-size: 5.6vw; line-height: 1.2; }
+}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Ton navigateur ne sait pas afficher le jeu.</canvas>
+<div id="loading">
+	<div id="poster" role="img" aria-label="Affiche du jeu : un boxeur accoudé aux cordes regarde au loin une ceinture de champion.">
+		<div id="word">Chargement...</div>
+		<div id="bar"><div id="well"><div id="fill"></div></div></div>
+		<div id="tip" aria-live="polite"><span></span></div>
+	</div>
+</div>
+<noscript>Le jeu a besoin de JavaScript.</noscript>
+<script>
+const TIPS = @@TIPS@@;
+const TIP_MS = 4500;
+/* Part de la barre pour le téléchargement ; le reste, c'est le moteur qui démarre. */
+const DOWNLOAD_SHARE = 0.85;
+
+const loading = document.getElementById('loading');
+const word = document.getElementById('word');
+const fill = document.getElementById('fill');
+const tip = document.getElementById('tip');
+let finished = false;
+
+/* Mélange de Fisher-Yates : tous les conseils passent avant qu'un seul revienne. */
+for (let i = TIPS.length - 1; i > 0; i--) {
+	const j = Math.floor(Math.random() * (i + 1));
+	[TIPS[i], TIPS[j]] = [TIPS[j], TIPS[i]];
+}
+let turn = 0;
+let timer = 0;
+function showTip() {
+	tip.firstChild.textContent = 'Conseil : ' + TIPS[turn++ % TIPS.length];
+	tip.classList.remove('hidden');
+	timer = setTimeout(nextTip, TIP_MS);
+}
+function nextTip() {
+	clearTimeout(timer);
+	tip.classList.add('hidden');
+	timer = setTimeout(showTip, 250);
+}
+showTip();
+loading.addEventListener('pointerdown', () => { if (!finished) nextTip(); });
+
+function setBar(share) { fill.style.transform = `translateX(${(share - 1) * 100}%)`; }
+
+/* Appelée par le jeu quand sa première image est prête (scripts/main.gd). */
+window.gameReady = function () {
+	if (finished) return;
+	finished = true;
+	clearTimeout(timer);
+	fill.classList.remove('starting');
+	setBar(1);
+	loading.classList.add('done');
+	setTimeout(() => loading.remove(), 400);
+	document.getElementById('canvas').focus();
+};
+
+function fail(text) {
+	finished = true;
+	clearTimeout(timer);
+	fill.classList.remove('starting');
+	word.textContent = 'Jeté l\'éponge';
+	setBar(0);
+	tip.classList.remove('hidden');
+	tip.firstChild.textContent = text;
+}
+</script>
+<script src="$GODOT_URL"></script>
+<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+(function () {
+	if (typeof Engine === 'undefined') {
+		fail('Le jeu n\'a pas pu être téléchargé. Vérifie ta connexion et recharge la page.');
+		return;
+	}
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length) {
+		console.error(missing.join('\n'));
+		fail('Ton navigateur est trop ancien pour ce jeu. Mets-le à jour ou essaies-en un autre.');
+		return;
+	}
+	new Engine(GODOT_CONFIG).startGame({
+		onProgress(current, total) {
+			if (!(current > 0 && total > 0)) return;
+			const share = Math.min(1, current / total);
+			if (share < 1) {
+				setBar(share * DOWNLOAD_SHARE);
+			} else {
+				fill.classList.add('starting');
+				setBar(0.98);
+			}
+		},
+	}).then(() => setTimeout(window.gameReady, 8000), (err) => {
+		console.error(err);
+		fail('Le chargement a échoué. Vérifie ta connexion et recharge la page.');
+	});
+}());
+</script>
+</body>
+</html>
