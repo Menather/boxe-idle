@@ -33,6 +33,10 @@ var _end_look: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("main")
+	Phone.fit(get_window())
+	get_window().size_changed.connect(_on_window_resized)
+	if DisplayServer.is_touchscreen_available():
+		get_tree().node_added.connect(Phone.let_scroll)
 	Sound.start(self)
 	_background = ColorRect.new()
 	_background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -60,6 +64,30 @@ func _lift_curtain() -> void:
 	if OS.has_feature("web"):
 		await RenderingServer.frame_post_draw
 		JavaScriptBridge.eval("window.gameReady && window.gameReady()")
+
+
+## Téléphone tourné, ou fenêtre passée d'une forme à l'autre : tout se remet en page.
+func _on_window_resized() -> void:
+	if not Phone.fit(get_window()):
+		return
+	theme = colors.theme()
+	var panel: Modal = _modal if _has_modal() else null
+	if screen.has_method("adapt"):
+		screen.adapt()
+	elif screen is CreateScreen and screen.is_waiting():
+		# Le monde se prépare déjà : l'écran suivant arrive dans un instant.
+		pass
+	else:
+		var drawn: String = screen.drawn_name() if screen is CreateScreen else ""
+		_reprint()
+		if drawn != "":
+			screen.suggest(drawn)
+	if panel == null:
+		return
+	if panel is SettingsPanel:
+		_open(SettingsPanel.new())
+	elif panel is AutoPanel:
+		open_auto_settings(panel.news)
 
 
 func _show(next: Control) -> void:
@@ -343,6 +371,7 @@ func _remember_camp() -> void:
 func _process(delta: float) -> void:
 	# Les réglages se lisent au propre, même par-dessus une affiche.
 	var area: Rect2 = Rect2() if is_instance_valid(_modal) else screen.picture()
+	_print.set_shader_parameter("lines", size.y)
 	_print.set_shader_parameter("picture", Vector4(area.position.x / size.x, area.position.y / size.y, area.end.x / size.x, area.end.y / size.y))
 	Sound.mood(Ear.mood_of(screen), Sound.data.fight.music_db if screen is FightScreen else 0.0)
 	if screen is CreateScreen:

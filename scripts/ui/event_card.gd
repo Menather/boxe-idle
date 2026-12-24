@@ -24,9 +24,9 @@ static func create(palette: Poster, card_: Dictionary, waiting_: int) -> EventCa
 func _ready() -> void:
 	add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.ink, 5, 14))
 	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
+	row.add_theme_constant_override("separation", Phone.pick(16, 10))
 	add_child(row)
-	var art: PropArt = PropArt.create(colors, card.art, Vector2(128, 128))
+	var art: PropArt = PropArt.create(colors, card.art, Phone.pick(Vector2(128, 128), Vector2(84, 84), Vector2(64, 64)))
 	art.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(art)
 	var column: VBoxContainer = VBoxContainer.new()
@@ -36,7 +36,7 @@ func _ready() -> void:
 	row.add_child(column)
 	if card.trophy:
 		column.add_child(Poster.title(Lang.t("Nouveau trophée"), 19, colors.main))
-	var name_: Label = Poster.title(card.title, 27)
+	var name_: Label = Poster.title(card.title, Phone.pick(27, 23))
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(name_)
 	column.add_child(Poster.text(card.text, 16, true))
@@ -54,3 +54,8 @@ func _ready() -> void:
 	var next: Button = Poster.button(Lang.t("Ranger") if waiting == 0 else Lang.t("Suivante (%d)") % waiting, func() -> void: closed.emit())
 	next.size_flags_vertical = SIZE_SHRINK_END
 	foot.add_child(next)
+	if Phone.on:
+		foot.add_theme_constant_override("separation", 6)
+		for b: Node in foot.get_children():
+			if b is Button:
+				b.add_theme_font_size_override("font_size", 18)

@@ -59,7 +59,7 @@ func mouth(who: String) -> Vector2:
 
 func backdrop(_tier: int) -> void:
 	bg.draw_rect(Rect2(Vector2.ZERO, size), colors.main)
-	for row in 19:
+	for row in maxi(19, int(g / 34.0) + 1):
 		var y: float = g - 34 * (row + 1)
 		bg.draw_rect(Rect2(0, y, size.x, 2.5), colors.ink)
 		for k in int(size.x / 78.0) + 2:

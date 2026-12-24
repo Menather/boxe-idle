@@ -36,6 +36,7 @@ func _build() -> void:
 		child.queue_free()
 	var world: World = career.world
 	var line: HBoxContainer = HBoxContainer.new()
+	line.visible = not Phone.on or Phone.tall
 	add_child(line)
 	var name_: Label = Poster.title(Lang.t("La gazette du ring"), 32)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -44,7 +45,7 @@ func _build() -> void:
 	issue.size_flags_vertical = SIZE_SHRINK_END
 	line.add_child(issue)
 	var front: Dictionary = Gazette.front(world.news, world.week)
-	if not front.is_empty():
+	if not front.is_empty() and (not Phone.on or Phone.tall):
 		add_child(_front_page(front))
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
@@ -53,17 +54,16 @@ func _build() -> void:
 		var b: Button = Poster.button(Lang.t(RUBRICS[rubric]), select.bind(rubric))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(rubric == open)
-		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_font_size_override("font_size", Phone.pick(18, 17))
+		b.clip_text = Phone.on
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(b)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var list: VBoxContainer = VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 7)
-	scroll.add_child(list)
+	var parts: Array = Phone.list(7)
+	add_child(parts[0])
+	var list: VBoxContainer = parts[1]
+	# Couché, la une défile avec les brèves.
+	if not front.is_empty() and Phone.on and not Phone.tall:
+		list.add_child(_front_page(front))
 	for i in range(world.news.size() - 1, -1, -1):
 		var item: Dictionary = world.news[i]
 		if not is_same(item, front) and (open == "" or Gazette.rubric(item) == open):
@@ -89,7 +89,7 @@ func _front_page(item: Dictionary) -> PanelContainer:
 	var star: Boxer = career.world.by_id.get(item.who)
 	if star != null:
 		var face: Portrait = Portrait.create(colors, career.look if star.is_player else Poster.look_of(star))
-		face.custom_minimum_size = Vector2(92, 112)
+		face.custom_minimum_size = Phone.pick(Vector2(92, 112), Vector2(76, 96))
 		row.add_child(face)
 	var column: VBoxContainer = VBoxContainer.new()
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -97,7 +97,7 @@ func _front_page(item: Dictionary) -> PanelContainer:
 	column.add_theme_constant_override("separation", 2)
 	row.add_child(column)
 	column.add_child(Poster.title(Lang.t("À la une. %s") % _when(item), 17, colors.main))
-	var head: Label = Poster.title(item.head, 30)
+	var head: Label = Poster.title(item.head, Phone.pick(30, 25))
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(head)
 	column.add_child(Poster.text(item.text, 16, true))
@@ -107,7 +107,7 @@ func _front_page(item: Dictionary) -> PanelContainer:
 func _brief(item: Dictionary) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	var when: Label = Poster.title(_when(item), 17, colors.main)
-	when.custom_minimum_size.x = 112
+	when.custom_minimum_size.x = Phone.pick(112, 104)
 	row.add_child(when)
 	var line: Label = Poster.text(item.text, 16, true)
 	if item.player:

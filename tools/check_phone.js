@@ -49,7 +49,18 @@ const host = http.createServer((req, res) => {
       await frame.evaluate(() => { const place = nameField.place; nameField.place = (...a) => { window.nameArea = a; place(...a); }; });
       const size = page.viewportSize();
       const tap = async (x, y) => { await page.touchscreen.tap(x * size.width, y * size.height); await page.waitForTimeout(500); };
-      await tap(...name.includes('landscape') ? [0.725, 0.69] : [0.725, 0.558]); // Nouvelle carrière
+      const wide = name.includes('landscape');
+      const touch = (px, py) => tap(px / size.width, py / size.height);
+      const drag = async (px, from, to) => {
+        const finger = await context.newCDPSession(page);
+        const send = (type, py) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: px, y: py }] });
+        await send('touchStart', from);
+        for (let i = 1; i <= 10; i++) { await send('touchMove', from + (to - from) * i / 10); await page.waitForTimeout(40); }
+        await page.waitForTimeout(150);
+        await send('touchEnd');
+        await page.waitForTimeout(900);
+      };
+      await (wide ? touch(size.width * 0.7, size.height * 0.59) : touch(size.width * 0.5, size.height - 130)); // Nouvelle carrière
       await waitLog('SCREEN CreateScreen');
       await page.waitForTimeout(1500);
       await snap('creation');
@@ -70,6 +81,35 @@ const host = http.createServer((req, res) => {
       say(await until(() => nameinput.value === '' && nameinput.placeholder !== 'Zoé Uppercut'), 'un nom au hasard');
       await frame.locator('#namesheet button[type=submit]').tap({ timeout: 5000 });
       say(await until(() => namesheet.hidden), 'Valider le referme');
+      await page.waitForTimeout(600);
+      const form = wide ? size.width * 0.75 : size.width * 0.5;
+      const bottom = size.height * 0.75, high = size.height * 0.45;
+      // Le doigt part d'un bouton : la liste défile, et rien n'est choisi au passage.
+      await drag(form, bottom, high);
+      await snap('creation_defilee');
+      say(await frame.evaluate((y0) => nameArea[2] <= 0 || nameArea[3] <= 0 || nameArea[1] < y0 - 0.05, y), 'la liste défile au doigt');
+      logs.length = 0;
+      await touch(form, size.height - 38); // Monter sur le ring
+      await waitLog('SCREEN StoryScreen');
+      await page.waitForTimeout(800);
+      await snap('histoire');
+      await touch(size.width * (wide ? 0.795 : 0.6), size.height - 28); // Passer
+      await waitLog('SCREEN CampScreen');
+      await page.waitForTimeout(800);
+      await snap('camp');
+      await (wide ? touch(size.width * 0.595, 74) : touch(size.width * 0.3, size.height - 30)); // Combats
+      await snap('combats');
+      await drag(form, bottom, high);
+      await snap('combats_defiles');
+      await drag(form, high, size.height * 0.95);
+      // Le premier bouton Combattre, cherché de haut en bas.
+      for (let at = size.height * 0.3; at < size.height * 0.95 && !logs.some((l) => l.includes('SCREEN FightScreen')); at += 22) await touch(size.width * (wide ? 0.88 : 0.7), at);
+      await waitLog('SCREEN FightScreen');
+      await page.waitForTimeout(2500);
+      await snap('combat');
+      await page.setViewportSize({ width: size.height, height: size.width });
+      await page.waitForTimeout(1500);
+      await snap('combat_tourne');
       say(!errors.length, `aucune erreur ${errors}`);
     } catch (e) {
       say(false, String(e));

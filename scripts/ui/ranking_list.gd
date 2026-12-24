@@ -3,8 +3,6 @@ extends Control
 ## Classement dessiné d'un bloc : des milliers de lignes sans créer de nœuds. Seules les
 ## lignes visibles dans le défilement sont imprimées.
 
-const ROW: float = 34.0
-
 var colors: Poster
 var world: World
 var entries: Array = []
@@ -17,9 +15,14 @@ var cut: int = 0
 var detailed: bool = false
 
 
+## Hauteur d'une ligne : sur téléphone, le détail passe sous le nom.
+static func row_height() -> float:
+	return Phone.pick(34.0, 48.0)
+
+
 func show_ranking(list: Array) -> void:
 	entries = list
-	custom_minimum_size.y = ROW * list.size()
+	custom_minimum_size.y = row_height() * list.size()
 	queue_redraw()
 
 
@@ -31,25 +34,26 @@ func _ready() -> void:
 
 
 func _draw() -> void:
+	var tall: float = row_height()
 	var first: int = 0
 	var last: int = entries.size()
 	var scroll: ScrollContainer = get_parent() as ScrollContainer
 	if scroll != null:
-		first = clampi(int(-position.y / ROW), 0, entries.size())
-		last = mini(entries.size(), first + int(scroll.size.y / ROW) + 2)
+		first = clampi(int(-position.y / tall), 0, entries.size())
+		last = mini(entries.size(), first + int(scroll.size.y / tall) + 2)
 	for i in range(first, last):
-		_draw_row(i, i * ROW)
+		_draw_row(i, i * tall)
 	if cut > 0 and cut < entries.size():
-		draw_rect(Rect2(0, cut * ROW - 2, size.x, 4), colors.main)
+		draw_rect(Rect2(0, cut * tall - 2, size.x, 4), colors.main)
 
 
 ## Fond de la ligne. Renvoie l'encre du texte.
 func _stripe(i: int, y: float, mine: bool) -> Color:
 	if mine:
-		draw_rect(Rect2(0, y, size.x, ROW), colors.main)
+		draw_rect(Rect2(0, y, size.x, row_height()), colors.main)
 		return colors.paper
 	if i % 2 == 1:
-		draw_rect(Rect2(0, y, size.x, ROW), Color(colors.second, 0.35))
+		draw_rect(Rect2(0, y, size.x, row_height()), Color(colors.second, 0.35))
 	return colors.ink
 
 
@@ -67,16 +71,36 @@ func _draw_stats(b: Boxer, y: float, color: Color) -> void:
 	draw_string(Poster.FONT, Vector2(column(size.x, Boxer.STAT_COUNT) - 80.0, y + 25), band, HORIZONTAL_ALIGNMENT_RIGHT, 80, 20, color)
 
 
+## Nom et détail l'un sous l'autre, et un nombre à droite.
+func _draw_phone_row(y: float, color: Color, name_: String, facts: String, tail: String, tag: String = "") -> void:
+	var font: Font = ThemeDB.fallback_font
+	var room: float = size.x - 78.0 - 14.0 - Poster.FONT.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x - 10.0
+	draw_string(font, Vector2(78, y + 21), name_, HORIZONTAL_ALIGNMENT_LEFT, room - (58.0 if tag != "" else 0.0), 18, color)
+	draw_string(font, Vector2(78, y + 41), facts, HORIZONTAL_ALIGNMENT_LEFT, room, 15, color)
+	draw_string(Poster.FONT, Vector2(78, y + 31), tail, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 78.0 - 14.0, 20, color)
+	if tag != "":
+		var x: float = 86.0 + minf(room - 58.0, font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+		draw_rect(Rect2(x, y + 6, 50, 19), colors.ink)
+		draw_string(Poster.FONT, Vector2(x, y + 21), tag, HORIZONTAL_ALIGNMENT_CENTER, 50, 16, colors.paper)
+
+
 func _draw_row(i: int, y: float) -> void:
 	var font: Font = ThemeDB.fallback_font
 	var b: Boxer = entries[i]
 	var color: Color = _stripe(i, y, b.is_player)
 	var abroad: bool = world.belts[belt].scope != "nation"
-	draw_string(Poster.FONT, Vector2(8, y + 25), str(i + 1), HORIZONTAL_ALIGNMENT_RIGHT, 40, 22, color)
+	var drop: float = Phone.pick(0.0, 7.0)
+	draw_string(Poster.FONT, Vector2(8, y + 25 + drop), str(i + 1), HORIZONTAL_ALIGNMENT_RIGHT, 40, 22, color)
 	if world.belts[belt].holder == b.id:
-		draw_string(Poster.FONT, Vector2(52, y + 25), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, colors.main if not b.is_player else colors.paper)
+		draw_string(Poster.FONT, Vector2(52, y + 25 + drop), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, colors.main if not b.is_player else colors.paper)
 	if detailed:
 		_draw_stats(b, y, color)
+		return
+	if Phone.on:
+		var facts: String = "%s · %s" % [Lang.t("%d ans") % int(b.age(world.week)), "%d-%d" % [b.wins, b.losses]]
+		if abroad:
+			facts = "%s · %s" % [Data.countries[b.country].id, facts]
+		_draw_phone_row(y, color, b.full_name(), facts, str(int(b.points)), Lang.t("Rival") if rivals.has(b.id) else "")
 		return
 	var room: float = size.x - (345.0 if abroad else 290.0)
 	var tagged: bool = rivals.has(b.id)

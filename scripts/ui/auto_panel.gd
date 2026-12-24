@@ -26,20 +26,21 @@ static func locked_text(from_prestige: float, what: String) -> String:
 
 func _fill(column: VBoxContainer) -> void:
 	var auto: Dictionary = Data.balance.auto
-	column.add_child(Poster.title({"full": Lang.t("Auto complet débloqué !"), "buy": Lang.t("Achats auto débloqués !")}.get(news, Lang.t("Combats auto")), 54, colors.main))
+	column.add_child(Poster.title({"full": Lang.t("Auto complet débloqué !"), "buy": Lang.t("Achats auto débloqués !")}.get(news, Lang.t("Combats auto")), Phone.pick(54, 36), colors.main))
 	if news != "":
 		column.add_child(Poster.text(Lang.t(NEWS[news]), 17, true))
 
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	column.add_child(row)
-	var name_: Label = Poster.title(Lang.t("Chances minimales"), 28)
+	var name_: Label = Poster.title(Lang.t("Chances minimales"), Phone.pick(28, 21))
+	name_.size_flags_vertical = SIZE_SHRINK_CENTER
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(name_)
 	_less = _step_button("-", -1)
 	row.add_child(_less)
 	_chance = Poster.title("", 40, colors.main)
-	_chance.custom_minimum_size.x = 110
+	_chance.custom_minimum_size.x = Phone.pick(110, 84)
 	_chance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(_chance)
 	_more = _step_button("+", 1)
@@ -78,7 +79,8 @@ func _fill(column: VBoxContainer) -> void:
 		else Lang.t("Tant que l'auto tourne, il achète le matériel le moins cher dès que tu peux le payer."), 16, true))
 	column.add_child(Poster.text(Lang.t("Entre deux combats : %d secondes au moins, et le temps de récupérer. L'auto ne combat que si le jeu est ouvert.") % int(auto.pause_seconds), 15, true))
 
-	var foot: HBoxContainer = HBoxContainer.new()
+	var foot: BoxContainer = BoxContainer.new()
+	foot.vertical = Phone.tall
 	foot.add_theme_constant_override("separation", 10)
 	column.add_child(foot)
 	foot.add_child(_foot_button(Lang.t("Fermer") if news == "" else Lang.t("Plus tard"), queue_free, false))

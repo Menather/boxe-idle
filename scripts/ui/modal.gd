@@ -7,6 +7,8 @@ var colors: Poster
 
 func _ready() -> void:
 	add_to_group("modal")
+	# Au-dessus de l'annonce du camp.
+	z_index = 2
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var veil: ColorRect = ColorRect.new()
 	veil.color = Color(colors.ink, 0.72)
@@ -21,11 +23,23 @@ func _ready() -> void:
 	add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size.x = 620
-	panel.add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.ink, 6, 30))
+	panel.add_theme_stylebox_override("panel", Poster.box(colors.paper, colors.ink, 6, Phone.pick(30, 18)))
 	center.add_child(panel)
 	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 16)
-	panel.add_child(column)
+	if Phone.on:
+		# Plus haut que l'écran, le contenu défile.
+		var parts: Array = Phone.list(12)
+		panel.add_child(parts[0])
+		column = parts[1]
+		var room: Callable = func() -> void:
+			panel.custom_minimum_size.x = minf(620.0, size.x - 20.0)
+			parts[0].custom_minimum_size.y = minf(column.get_combined_minimum_size().y, size.y - 60.0)
+		column.minimum_size_changed.connect(room)
+		resized.connect(room)
+		room.call()
+	else:
+		column.add_theme_constant_override("separation", 16)
+		panel.add_child(column)
 	_fill(column)
 
 

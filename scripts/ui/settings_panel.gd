@@ -16,18 +16,21 @@ static func button() -> Button:
 
 
 func _fill(column: VBoxContainer) -> void:
-	column.add_child(Poster.title(Lang.t("Réglages"), 54, colors.main))
+	column.add_child(Poster.title(Lang.t("Réglages"), Phone.pick(54, 40), colors.main))
 	_add_languages(column)
 	for bus in Sound.BUSES:
 		column.add_child(_volume_row(bus))
 	var sound: Sound = Sound.node()
-	var toggles: HBoxContainer = HBoxContainer.new()
+	var toggles: BoxContainer = BoxContainer.new()
+	toggles.vertical = Phone.tall
 	toggles.add_theme_constant_override("separation", 10)
 	column.add_child(toggles)
 	_mute = _toggle(toggles, sound.muted, sound.set_muted)
 	_background = _toggle(toggles, sound.background, sound.set_background)
 	refresh()
-	column.add_child(Poster.text(Lang.t("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
+	# Sur un téléphone, ni Échap ni M.
+	if not Phone.on:
+		column.add_child(Poster.text(Lang.t("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
 	var close: Button = Poster.button(Lang.t("Fermer"), queue_free, true)
 	close.custom_minimum_size.y = 52
 	column.add_child(close)
@@ -45,7 +48,7 @@ func _add_languages(column: VBoxContainer) -> void:
 	row.add_child(name_)
 	for code: String in Lang.CODES:
 		var b: Button = Poster.button(Lang.LABELS[code], func() -> void: get_tree().call_group("main", "change_language", code), code == Lang.code)
-		b.custom_minimum_size.x = 145
+		b.custom_minimum_size.x = Phone.pick(145, 120)
 		b.disabled = not free and code != Lang.code
 		row.add_child(b)
 	if not free:
@@ -54,11 +57,12 @@ func _add_languages(column: VBoxContainer) -> void:
 
 func _volume_row(bus: String) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
-	var name_: Label = Poster.title(Sound.data.labels[bus], 28)
+	var name_: Label = Poster.title(Sound.data.labels[bus], Phone.pick(28, 24))
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(name_)
 	var bar: VolumeBar = VolumeBar.new()
 	bar.colors = colors
+	bar.custom_minimum_size.x = Phone.pick(300.0, 230.0)
 	bar.value = Sound.node().volumes[bus]
 	bar.changed.connect(func(value: float) -> void: Sound.node().set_volume(bus, value))
 	# Un exemple au nouveau volume dès qu'on lâche.
@@ -69,7 +73,7 @@ func _volume_row(bus: String) -> HBoxContainer:
 	return row
 
 
-func _toggle(row: HBoxContainer, on: bool, action: Callable) -> Button:
+func _toggle(row: BoxContainer, on: bool, action: Callable) -> Button:
 	var b: Button = Poster.button("", Callable())
 	b.toggle_mode = true
 	b.button_pressed = on

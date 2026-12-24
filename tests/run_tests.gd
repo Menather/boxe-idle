@@ -1197,6 +1197,124 @@ func test_ecrans_auto() -> void:
 	DirAccess.remove_absolute(SaveGame.path)
 
 
+## Sur téléphone, rien ne sort de l'écran par le côté, et chaque bouton se touche au doigt.
+func test_telephone() -> void:
+	var before: Vector2i = root.size
+	Phone.forced = true
+	for shape: Vector2i in [Vector2i(360, 640), Vector2i(412, 860), Vector2i(844, 390), Vector2i(667, 331)]:
+		for code in Lang.CODES:
+			Lang.use(code)
+			root.size = shape
+			await _phone_tour("%d × %d, %s" % [shape.x, shape.y, code])
+	Lang.use("fr")
+	# Tourner le téléphone garde le nom tiré au hasard, puis le combat en cours.
+	root.size = Vector2i(412, 860)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	main._prepare_world()
+	main.show_create()
+	await process_frame
+	var drawn: String = main.screen._name.text
+	root.size = Vector2i(844, 390)
+	await process_frame
+	await process_frame
+	_check(Phone.on and not Phone.tall and main.screen._name.text == drawn, "tourner le téléphone garde le nom")
+	main.career = Career.start(_world(9, 520), _identity(), 0.0, [])
+	main.career.auto.told = 9
+	main.show_camp()
+	main.start_fight(main.career.offers[0])
+	var fight: FightScreen = main.screen
+	root.size = Vector2i(412, 860)
+	await process_frame
+	await process_frame
+	_check(Phone.tall and main.screen == fight and fight._view.size.x == 600.0, "et le combat en cours")
+	fight._view.skip()
+	root.size = Vector2i(844, 390)
+	await process_frame
+	await process_frame
+	_check(main.screen == fight and fight._summary.get_meta("page") == [true, false], "et son résumé")
+	Phone.forced = false
+	root.size = before if before.x > before.y else Vector2i(1280, 720)
+	await process_frame
+	_check(not Phone.on and root.content_scale_size == Vector2i(1280, 720), "un PC garde sa mise en page")
+	main.queue_free()
+	await process_frame
+	if SaveGame.exists():
+		DirAccess.remove_absolute(SaveGame.path)
+
+
+func _phone_tour(label: String) -> void:
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	var wrong: Array = []
+	await _spill(main, "accueil", wrong)
+	main.toggle_settings()
+	await _spill(main, "réglages", wrong)
+	main._modal.queue_free()
+	main.show_create()
+	await _spill(main, "création", wrong)
+	var who: Dictionary = _identity().merged({"first_name": "Maximilien", "last_name": "Vandenberghe"}, true)
+	main.career = Career.start(_world(82, 60), who, 0.0, [_ancestor(), _ancestor()])
+	main._lineage = main.career.lineage
+	var career: Career = main.career
+	career.auto.told = 9
+	career.money = 987654.0
+	main.show_arrival()
+	await _spill(main, "arrivée", wrong)
+	career.arrival = false
+	main.show_camp()
+	for i in 5:
+		main.screen.show_tab(i)
+		await _spill(main, "onglet %d" % i, wrong)
+	main.screen.show_tab(2)
+	for scope in 4:
+		main.screen._body.get_child(0).select(scope, scope == 1)
+		await _spill(main, "classement %d" % scope, wrong)
+	main.screen.show_tab(4)
+	for page in 3:
+		main.screen._body.get_child(0).select(page)
+		await _spill(main, "trophées %d" % page, wrong)
+	main.screen.show_tab(0)
+	career.cards.clear()
+	for i in 3:
+		Life._show(career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "Essai", "trophy": true})
+	await process_frame
+	await _spill(main, "carte", wrong)
+	main.open_auto_settings("full")
+	await _spill(main, "auto", wrong)
+	main._modal.queue_free()
+	main.start_fight(career.offers[0])
+	await _spill(main, "combat", wrong)
+	main.screen._view.skip()
+	await _spill(main, "résumé", wrong)
+	main.screen.closed.emit()
+	await process_frame
+	main.retire()
+	await _spill(main, "adieux", wrong)
+	_check(wrong.is_empty(), "%s : tout tient dans la largeur %s" % [label, wrong.slice(0, 6)])
+	main.queue_free()
+	await process_frame
+
+
+## Ajoute à wrong ce qui dépasse sur le côté, et les boutons trop petits pour un doigt.
+func _spill(main: Control, where: String, wrong: Array) -> void:
+	await process_frame
+	await process_frame
+	var wide: float = root.get_visible_rect().size.x
+	var who_: String = main.career.player.full_name() if main.career != null else ""
+	for c: Control in main.find_children("*", "Control", true, false):
+		if not c.is_visible_in_tree() or not (c is Label or c is BaseButton or c is PanelContainer):
+			continue
+		var area: Rect2 = c.get_global_rect()
+		if area.position.x < -1.0 or area.end.x > wide + 1.0:
+			wrong.append("%s : %s dépasse, %s" % [where, c.get("text") if c.get("text") else c.get_class(), area])
+		elif (c is Label or c is Button) and c.clip_text and c.text != who_ and _width(c, c.text) > area.size.x + 1.0 \
+				and (c is Button or c.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING):
+			wrong.append("%s : « %s » coupé, %d sur %d" % [where, c.text, _width(c, c.text), area.size.x])
+		elif c is BaseButton and minf(area.size.x, area.size.y) < 35.0:
+			wrong.append("%s : bouton %s trop petit, %s" % [where, c.text, area.size])
+
+
 func test_sons() -> void:
 	var d: Dictionary = Sound.data
 	var missing: Array = []

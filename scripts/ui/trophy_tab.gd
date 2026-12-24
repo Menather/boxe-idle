@@ -67,15 +67,9 @@ func _build() -> void:
 
 
 func _list() -> VBoxContainer:
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
-	var list: VBoxContainer = VBoxContainer.new()
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 7)
-	scroll.add_child(list)
-	return list
+	var parts: Array = Phone.list(7)
+	add_child(parts[0])
+	return parts[1]
 
 
 func _build_trophies() -> void:
@@ -126,7 +120,7 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 	row.add_theme_constant_override("separation", 12)
 	panel.add_child(row)
 	var face: Portrait = Portrait.create(colors, entry.look)
-	face.custom_minimum_size = Vector2(84, 108)
+	face.custom_minimum_size = Phone.pick(Vector2(84, 108), Vector2(70, 90))
 	face.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(face)
 	var middle: VBoxContainer = VBoxContainer.new()
