@@ -179,7 +179,7 @@
     "chance": {"start": 60, "min": 20, "max": 95, "step": 5}
   },
   "test": {
-    "enabled": true,
+    "enabled": false,
     "speeds": [1, 10, 60, 300],
     "money": 10000
   }

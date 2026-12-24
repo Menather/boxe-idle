@@ -125,6 +125,19 @@ static func title(content: String, size: int = 32, color: Variant = null) -> Lab
 	return l
 
 
+## Rétrécit une ligne trop longue pour sa place, plutôt que d'en couper la fin.
+static func fit(label: Label, smallest: int) -> void:
+	var full: int = label.get_theme_font_size("font_size")
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.resized.connect(func() -> void:
+		var size: int = full
+		while size > smallest and label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > label.size.x:
+			size -= 1
+		if size != label.get_theme_font_size("font_size"):
+			label.add_theme_font_size_override("font_size", size))
+
+
 static func button(content: String, action: Callable, primary: bool = false) -> Button:
 	var b: Button = Button.new()
 	b.text = content

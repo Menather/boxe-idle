@@ -72,7 +72,7 @@ func _build_belt(index: int) -> void:
 	var world: World = career.world
 	var belt: Dictionary = world.belts[index]
 	var history: bool = kept.get("history", false)
-	var detailed: bool = kept.get("stats", false) and not history and Data.balance.test.enabled
+	var detailed: bool = kept.get("stats", false) and not history and Data.workshop
 	var ranked: Array = world.scope_ranking(index)
 	add_child(_curve_card(ranked) if detailed else _champion_card(index))
 	var rank: int = ranked.find(career.player) + 1
@@ -87,7 +87,7 @@ func _build_belt(index: int) -> void:
 	flip.custom_minimum_size.x = 130
 	flip.size_flags_vertical = SIZE_SHRINK_CENTER
 	line.add_child(flip)
-	if Data.balance.test.enabled and not history:
+	if Data.workshop and not history:
 		var stats: Button = _toggle("Stats", detailed, func() -> void:
 			kept.stats = not detailed
 			_build())

@@ -388,8 +388,9 @@ func test_reputation() -> void:
 func test_monnaies() -> void:
 	var at: Callable = func(id: String) -> int: return Data.countries.find_custom(func(c: Dictionary) -> bool: return c.id == id)
 	for entry: Array in [["FRA", 5000.0, "5 000 €"], ["USA", 100.0, "110 $"], ["GBR", 23.0, "19,32 £"], ["GBR", 100.0, "84 £"],
-			["JPN", 5000.0, "850 000 ¥"], ["SEN", 10000.0, "6,6 M FCFA"], ["VNM", 464000.0, "12,99 Md dongs"], ["FRA", 0.0, "0 €"],
-			["FRA", 999999.9, "999 999 €"], ["FRA", 1000000.0, "1 M €"], ["FRA", 1234567.0, "1,234 M €"], ["FRA", 30500000.0, "30,5 M €"]]:
+			["JPN", 5000.0, "850 K ¥"], ["SEN", 10000.0, "6,6 M FCFA"], ["VNM", 464000.0, "12,9 Md dongs"], ["FRA", 0.0, "0 €"],
+			["FRA", 999999.9, "999 K €"], ["FRA", 1000000.0, "1 M €"], ["FRA", 1234567.0, "1,23 M €"], ["FRA", 30500000.0, "30,5 M €"],
+			["FRA", 99999.9, "99 999 €"], ["FRA", 100000.0, "100 K €"], ["IRN", 5000.0, "11 Md rials"], ["IRN", 1000000.0, "2,2 T rials"]]:
 		var shown: String = Money.text(entry[1], at.call(entry[0])).replace(Money.NBSP, " ")
 		_check(shown == entry[2], "%d € en %s : %s" % [entry[1], entry[0], shown])
 	var career: Career = Career.start(_world(12), _identity(at.call("JPN")))
