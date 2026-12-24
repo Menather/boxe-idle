@@ -11,6 +11,10 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français. Le joueur incarn
 - Affiche lithographiée, choisie par le directeur créatif le 23 décembre 2026 : quatre encres, grandes ombres noires, trames de points, encre un peu usée, lettres de bois. Corps galbés, visages réduits à un profil et une ombre. Le héros est imprimé couleur papier, ses adversaires dans la seconde encre. L'humour passe par les poses, les décors et les textes.
 - Une seule palette pour tout le jeu, jaune, orange et rouge sur papier crème, avec une encre brune (`data/palette.json`). Elle ne change ni avec la stat, ni avec le matériel, ni avec l'écran : c'est une décision du directeur créatif du 23 décembre 2026. La progression se lit dans les décors et les objets. Seule exception, les drapeaux, qui gardent leurs vraies couleurs pour être reconnus.
 
+## Écran de chargement
+
+Demandé par le directeur créatif, d'après son image : le boxeur de dos, accoudé aux cordes, regarde au loin la ceinture au bout de la route. Sur le web, une barre suit le vrai téléchargement et 24 conseils défilent, mélangés à chaque visite ; un clic passe au suivant. Sous Windows, le jeu démarre trop vite pour une barre : la même affiche, sans conseils.
+
 ## Musique et sons
 
 - Un seul thème, original, que toute la carrière décline. L'écran titre le joue en grand. À l'entraînement, il suit le matériel : kazoo, cuillères et tuba aux paliers 1 et 2, guitares et caisse claire des années 80 aux paliers 3 et 4, synthétiseurs aux paliers 5 et 6. La retraite le reprend au piano, dans une salle vide.

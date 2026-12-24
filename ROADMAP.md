@@ -79,6 +79,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 ## Jalon 4 : retours des testeurs
 
 - [x] Combats auto dès la première carrière, version complète après deux retraites
+- [x] Écran de chargement du jeu à la place de celui de Godot, avec 24 conseils en ordre aléatoire
 
 ## Écarté pour l'instant
 
