@@ -10,6 +10,7 @@ const CLIMB_VALUE: float = 5.0
 
 ## equilibre : meilleur gain par semaine, place au classement comprise. farm : combats sûrs. risque : gros coups.
 ## travail : ne fait que travailler jusqu'à 26 ans, puis joue comme equilibre. moyen : choisit au flair parmi les affiches jouables.
+## usine : ne fait que travailler, toute sa carrière, comme un joueur qui n'attend que le prestige.
 ## expert : pèse les semaines perdues sur K.-O. et achète ce qui fait le plus gagner par euro.
 var strategy: String = "equilibre"
 ## Patient : attend que toutes les stats soient au plafond avant de combattre.
@@ -124,6 +125,8 @@ func _all_capped() -> bool:
 
 ## Un choix vide veut dire : aller travailler.
 func _choose_offer() -> Dictionary:
+	if strategy == "usine":
+		return {}
 	var best: Dictionary = {}
 	var score: float = -INF
 	match strategy:
@@ -243,6 +246,10 @@ func play_career(new_career: Career) -> Dictionary:
 	m.fights = count - career.shifts
 	m.shifts = career.shifts
 	m.wins = career.player.wins
+	m.merit = career.best_merit
+	m.record = career.family_merit()
+	m.bonus = career.merit_bonus()
+	m.factor = career.prestige_factor()
 	m.best_nation = career.best_nation_rank
 	m.best_world = career.best_world_rank
 	m.hours = snappedf(seconds / 3600.0, 0.1)

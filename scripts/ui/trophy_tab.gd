@@ -107,6 +107,7 @@ func _build_family() -> void:
 	add_child(Poster.title(Lang.t("Une lignée de %d boxeurs") % all.size() if all.size() > 1 else Lang.t("Le premier de la lignée"), 27))
 	if all.size() == 1:
 		add_child(Poster.text(Lang.t("Un jour, tu raccrocheras et tu formeras un élève. Vos portraits finiront au mur, côte à côte."), 15, true))
+	add_child(Poster.text(career.merit_hint(), 15, true))
 	var list: VBoxContainer = _list()
 	for i in range(all.size() - 1, -1, -1):
 		list.add_child(_ancestor_card(all[i], i))
@@ -133,6 +134,9 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 	var home: String = "" if entry.country < 0 else "%s, " % Data.countries[entry.country].name
 	middle.add_child(Poster.text("%s%s" % [home, Lang.t("%d ans, en activité") % entry.age if entry.now else Lang.t("retiré à %d ans") % entry.age], 14, true))
 	middle.add_child(Poster.text(Lang.t("%s. Au mieux n° %d au pays, n° %d mondial.") % [Life.record_of(entry), entry.best_nation, entry.best_world], 14, true))
+	if entry.has("bonus"):
+		var merit: String = Career.merit_name(entry.merit, entry.places)
+		middle.add_child(Poster.text(Lang.t("%s : %s légués.") % [merit, Career.bonus_text(entry.bonus)] if entry.bonus > 0.0 else Lang.t("%s : aucun bonus légué.") % merit, 14, true))
 	var foe: Dictionary = entry.nemesis
 	if not foe.is_empty():
 		middle.add_child(Poster.text(Lang.t("Grand rival : %s, %d à %d.") % [foe.name, foe.fights - foe.losses, foe.losses], 14, true))

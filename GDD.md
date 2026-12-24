@@ -49,7 +49,7 @@ L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, 
 
 ## Entraînement
 
-Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds sans prestige : 25, 40, 51, 62, 69, 75. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`. Chacun a son affiche animée, avec son gag : la poule garde la corde au stade, le reflet a une meilleure garde que toi, le plombier déjeune sur ton gainage.
+Six paliers de matériel par stat, du système D à la science-fiction, toujours logiques pour la stat. Plafonds sans prestige : 25, 40, 51, 62, 69, 76. Le palier change aussi le décor et l'animation. La liste des 36 équipements est dans `data/equipment.json`. Chacun a son affiche animée, avec son gag : la poule garde la corde au stade, le reflet a une meilleure garde que toi, le plombier déjeune sur ton gainage.
 
 Le joueur choisit la stat à travailler. Arrivé à son plafond, l'entraînement enchaîne seul sur la stat la plus faible qui a de la marge, jeu ouvert ou fermé. Une stat au plafond reste toujours sélectionnable : elle garde l'affiche et son animation, et les progrès vont à la plus faible. Rien n'est perdu à regarder l'entraînement qu'on aime.
 
@@ -204,13 +204,26 @@ Deux horloges :
 
 ## Prestige
 
-Demandé par le directeur créatif : chaque retraite ajoute +10 % à chaque stat du boxeur suivant, sans limite de nombre (+10 %, +20 %, +30 %...).
+Demandé par le directeur créatif : chaque retraite peut ajouter +10 % à chaque stat du boxeur suivant, sans limite de nombre. Depuis la 1.3.1, ce bonus se mérite : il récompense les vraies carrières, pas dix retraites passées à travailler.
 
-- Le bonus multiplie tout ce que donne le matériel : départ, plafonds et rythme. Au dernier matériel, les stats valent 75, puis 82, 90, 97, 105 et 112 : il ne se perd jamais au plafond, et dépasse 100 au cinquième boxeur.
-- Il se lit dans le bandeau, à côté de chaque stat, à la création et à la retraite. Le bouton « Raccrocher les gants » annonce celui du suivant.
+| Palier | Meilleur résultat de la carrière |
+| --- | --- |
+| 1 | Top 10 de son pays (la première moitié du classement dans un pays de moins de 20 boxeurs) |
+| 2 | Champion de son pays |
+| 3 | Top 10 de son continent |
+| 4 | Champion de son continent |
+| 5 | Top 10 mondial |
+| 6 | Champion du monde |
+
+- Palier jamais atteint par la lignée : +10 %. Record égalé : +5 %. Moins bien, ou aucun palier : rien. Champion du monde : toujours +10 %.
+- Un palier se valide en gagnant un combat classé ou un titre, jamais en travaillant ni à la kermesse. Les places se comptent parmi ceux qui se disputent la ceinture.
+- Les bonus gagnés avant la 1.3.1 restent acquis.
+- Le bonus multiplie tout ce que donne le matériel : départ, plafonds et rythme. Avec tous les bonus, les stats valent au dernier matériel 76, puis 86, 94, 101, 109 et 117 : il ne se perd jamais au plafond, et dépasse 100 au quatrième boxeur.
+- Une carrière qui lègue un bonus lègue aussi de l'expérience d'entraîneur : jusqu'à 2 points de plafond de plus, un apprentissage plus rapide, un peu de popularité, d'argent et de matériel. Sans bonus, rien de tout cela.
+- Il se lit dans le bandeau, à côté de chaque stat, à la création et à la retraite. Le bouton « Raccrocher les gants » annonce ce que recevra l'élève et ce qu'il manque pour léguer davantage ; l'onglet Lignée le dit dès le premier jour.
 - Pas de raccourci : il faut une vraie carrière, la retraite n'ouvre qu'à 34 ans.
-- Chaque génération va plus vite : entraînement, récupération et travail prennent moins de temps réel (×1,35, ×1,7, ×2,05...). Le calendrier, lui, ne change pas.
-- L'élève apprend aussi un peu plus vite grâce à l'expérience de l'entraîneur, est un peu connu grâce à son entraîneur, et une longue lignée lègue un peu de matériel. L'ancienne remise sur le matériel a disparu : avec le prestige, le deuxième boxeur gagnait tout sans effort.
+- Chaque génération va plus vite : entraînement, récupération et travail prennent moins de temps réel (×1,45, ×1,9, ×2,35...), bonus mérité ou non. Le calendrier, lui, ne change pas.
+- L'ancienne remise sur le matériel a disparu : avec le prestige, le deuxième boxeur gagnait tout sans effort.
 
 ## Mesures du monde
 
@@ -251,15 +264,15 @@ Demandé par le directeur créatif le 23 décembre 2026. Cela remplace le titre 
 | 5e | acquis | acquis | facile |
 | 6e | acquis | acquis | très très facile à garder |
 
-Trois réglages le font : le dernier matériel mène à 75, le prestige ajoute 10 %, et les champions restent vers 78, 88 et 98.
+Trois réglages le font : le dernier matériel mène à 76 (78 avec un entraîneur d'expérience), le prestige ajoute jusqu'à 10 %, et les champions restent vers 78, 88 et 98.
 
-Mesures de la version 1.3.0 (`tools/sim_careers.gd`, lignées de six boxeurs). « Bon joueur » réunit `equilibre` et `expert`, 6 carrières par ligne ; « moyen » choisit ses combats au flair, 2 carrières. Carrières ayant gagné le titre au moins une fois :
+Mesures de la version 1.3.1 (`tools/sim_careers.gd`, lignées de six boxeurs). « Bon joueur » réunit `equilibre` et `expert`, 6 carrières par ligne ; « moyen » choisit ses combats au flair, 2 carrières. Carrières ayant gagné le titre au moins une fois :
 
 | Boxeur | Pays, bon | Pays, moyen | Continent, bon | Continent, moyen | Monde, bon | Monde, moyen |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1er | 3 sur 6 | 0 sur 2 | 0 | 0 | 0 | 0 |
-| 2e | 6 | 2 | 0 | 0 | 0 | 0 |
-| 3e | 6 | 2 | 6 | 1 | 0 | 0 |
+| 1er | 3 sur 6 | 1 sur 2 | 0 | 0 | 0 | 0 |
+| 2e | 6 | 1 | 0 | 0 | 0 | 0 |
+| 3e | 6 | 2 | 6 | 1 | 1 | 0 |
 | 4e | 6 | 2 | 6 | 2 | 6 | 1 |
 | 5e | 6 | 2 | 6 | 2 | 6 | 2 |
 | 6e | 6 | 2 | 6 | 2 | 6 | 2 |
@@ -268,28 +281,30 @@ Championnats et défenses réellement disputés par le bon joueur, part gagnée.
 
 | Boxeur | Pays : prendre, garder | Continent : prendre, garder | Monde : prendre, garder |
 | --- | --- | --- | --- |
-| 1er | **50 %, 74 %** | - | - |
-| 2e | **44 %, 93 %** | - | - |
-| 3e | 35 %, 97 % | **42 %, 75 %** | - |
-| 4e | 46 %, 96 % | 63 %, 93 % | **55 %, 60 %** |
-| 5e | 42 %, 100 % | 60 %, 96 % | **71 %, 84 %** |
-| 6e | 54 %, 100 % | 60 %, 97 % | **67 %, 94 %** |
+| 1er | **11 %, 50 %** | - | - |
+| 2e | **36 %, 95 %** | 0 sur 4 | - |
+| 3e | 44 %, 96 % | **61 %, 88 %** | 1 sur 1, 0 sur 1 |
+| 4e | 48 %, 99 % | 77 %, 92 % | **60 %, 79 %** |
+| 5e | 58 %, 100 % | 86 %, 94 % | **52 %, 94 %** |
+| 6e | 67 %, 100 % | 92 %, 98 % | **78 %, 95 %** |
 
-« Prendre » compte les essais tentés trop tôt, encore mal équipé. Entraîné à fond, le 6e a 94 % de chances de prendre le titre mondial et 99 % de le garder à chaque défense.
+« Prendre » compte les essais tentés trop tôt, encore mal équipé.
 
-Durée réelle d'une carrière : 13,4 h, puis 9,8, 7,9, 6,5, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
+Durée réelle d'une carrière : 13,7 h, puis 9,3, 7,2, 5,9, 5 et 4,5 h. Le premier titre mondial tombe vers 35 h (34,4 à 35,2 h au quatrième boxeur, une fois 29 h au troisième) ; le règne solide commence vers 40 h, au cinquième.
 
-Première carrière selon la façon de jouer, 2 carrières pour les trois premiers et le « moyen », 36 pour `equilibre` :
+Une lignée de dix boxeurs qui ne fait que travailler (`strategie=usine`) : aucun palier, +0 % au bout de dix retraites.
+
+Première carrière selon la façon de jouer, 2 carrières pour les trois premiers (1.3.1), 2 pour le « moyen » et 36 pour `equilibre` (1.3.0 ; en 1.3.1, `equilibre` gagne 12 titres sur 20) :
 
 | Joueur automatique | Combats | Missions | Niveau de pointe | Titre national |
 | --- | --- | --- | --- | --- |
-| Farm (combats sûrs) | 123 | 0 | 67 | 0 sur 2 |
-| Risque | 103 | 0 | 70 | 1 sur 2 |
-| Travail jusqu'à 26 ans, puis équilibre | 65 | 47 | 59 | 0 sur 2 |
+| Farm (combats sûrs) | 125 | 0 | 69 | 0 sur 2 |
+| Risque | 109 | 0 | 71 | 0 sur 2 |
+| Travail jusqu'à 26 ans, puis équilibre | 60 | 48 | 64 | 0 sur 2 |
 | Moyen (au flair) | 93 | 23 | 74 | 0 sur 2 |
 | Équilibre | 107 | 3 | 74 | 20 sur 36 |
 
-Les quatre styles, 9 premières carrières chacun, joueur `equilibre` :
+Les quatre styles en 1.3.0, 9 premières carrières chacun, joueur `equilibre` :
 
 | Style | Matériel complet à | Niveau de pointe | Titre national |
 | --- | --- | --- | --- |
