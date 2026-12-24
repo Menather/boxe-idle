@@ -151,6 +151,8 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 			right.add_child(BeltArt.create(colors, scope, Vector2(100, 34)))
 	if not entry.journal.is_empty():
 		right.add_child(Poster.button(Lang.t("Carnet"), select.bind(DIARY, place)))
+	if TitlePoster.best_title(entry.titles) != "":
+		right.add_child(Poster.button(Lang.t("Affiche"), func() -> void: get_tree().call_group("main", "share", TitlePoster.of_entry(entry, place))))
 	return panel
 
 

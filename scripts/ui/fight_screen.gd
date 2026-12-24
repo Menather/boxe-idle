@@ -198,13 +198,32 @@ func _build_summary() -> void:
 	column.add_child(Poster.text(Lang.t("Récupération : %s. Tu as %d ans.") % [Poster.duration(career.recovery), int(career.age())], 17, true))
 	var back: Button = Poster.button(Lang.t("Retour aux affiches"), func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
-	foot.add_child(back)
+	if outcome.title in ["won", "kept"]:
+		var choices: HBoxContainer = HBoxContainer.new()
+		choices.add_theme_constant_override("separation", 10)
+		foot.add_child(choices)
+		var share: Button = Poster.button(Lang.t("Affiche à partager"), _share)
+		for b: Button in [share, back]:
+			b.size_flags_horizontal = SIZE_EXPAND_FILL
+			b.custom_minimum_size.y = 56
+			b.add_theme_font_size_override("font_size", Phone.pick(22, 18))
+			choices.add_child(b)
+	else:
+		foot.add_child(back)
 	if auto_close > 0.0:
 		if _countdown != null:
 			_countdown.kill()
 		_countdown = create_tween()
 		_countdown.tween_method(func(left: float) -> void: back.text = Lang.t("Retour aux affiches (%d)") % ceili(left), auto_close, 0.0, auto_close)
 		_countdown.tween_callback(closed.emit)
+
+
+## Regarder son affiche prend du temps : le retour automatique attend.
+func _share() -> void:
+	auto_close = 0.0
+	if _countdown != null:
+		_countdown.kill()
+	get_tree().call_group("main", "share", TitlePoster.of_fight(career, outcome, _view.battered(0)))
 
 
 ## Le mot de la fin, à la taille qui tient dans la colonne.

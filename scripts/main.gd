@@ -88,6 +88,15 @@ func _on_window_resized() -> void:
 		_open(SettingsPanel.new())
 	elif panel is AutoPanel:
 		open_auto_settings(panel.news)
+	elif panel is SavePanel:
+		open_saves()
+	elif panel is AwayPanel:
+		_open_report(panel.report)
+	elif panel is SharePanel:
+		var again: SharePanel = SharePanel.new()
+		again.image = panel.image
+		again.file = panel.file
+		_open(again)
 
 
 func _show(next: Control) -> void:
@@ -162,7 +171,7 @@ func load_career() -> void:
 	if career.arrival:
 		show_arrival()
 		return
-	show_camp(_catch_up(data.away))
+	_return_to_camp(data.away)
 
 
 ## Premier jour à la salle : Rocco pour le premier boxeur, l'ancien pour les suivants.
@@ -196,7 +205,8 @@ func replay_intro() -> void:
 	_show(story)
 
 
-func show_camp(notice: String = "", bout: Dictionary = {}) -> void:
+## report : le bilan d'une absence, à lire avant tout le reste.
+func show_camp(notice: String = "", bout: Dictionary = {}, report: Dictionary = {}) -> void:
 	_last_seen = Time.get_unix_time_from_system()
 	var camp: CampScreen = CampScreen.new()
 	camp.career = career
@@ -209,7 +219,19 @@ func show_camp(notice: String = "", bout: Dictionary = {}) -> void:
 	camp.work_requested.connect(start_work)
 	camp.retire_requested.connect(retire)
 	_show(camp)
-	_announce_unlock()
+	if report.is_empty():
+		_announce_unlock()
+	else:
+		_open_report(report)
+
+
+## Retour au camp après une absence : quelques mots, ou le bilan complet si elle a duré.
+func _return_to_camp(seconds: float) -> void:
+	var report: Dictionary = _catch_up(seconds)
+	if seconds < Data.balance.time.report_after_seconds:
+		show_camp(_sum_up(report))
+		return
+	show_camp("", {}, report)
 
 
 func start_fight(offer: Dictionary) -> void:
@@ -331,6 +353,56 @@ func open_auto_settings(news: String = "") -> void:
 	_open(panel)
 
 
+func _open_report(report: Dictionary) -> void:
+	var panel: AwayPanel = AwayPanel.new()
+	panel.career = career
+	panel.report = report
+	if career.auto.on:
+		panel.auto_close = Data.balance.auto.summary_seconds
+	panel.tree_exited.connect(func() -> void:
+		if career != null and screen is CampScreen and not _has_modal() and is_inside_tree():
+			_announce_unlock(), CONNECT_DEFERRED)
+	_open(panel)
+
+
+# --- Changer d'appareil, partager --------------------------------------------
+
+func open_saves() -> void:
+	_open(SavePanel.new())
+
+
+## Un code collé dans la page web : le panneau a pu se fermer entre-temps.
+func receive_code(code: String) -> void:
+	if not _has_modal() or not _modal is SavePanel:
+		open_saves()
+	_modal.receive(code)
+
+
+## La partie d'un code, acceptée par le joueur, prend la place de celle d'ici.
+func adopt(found: Dictionary) -> void:
+	# D'abord oublier la partie en cours : elle ne doit plus rien enregistrer.
+	career = null
+	_world = null
+	_tab = 0
+	if not SaveGame.write(found.career, found.saved_at):
+		push_error("Partie non enregistrée")
+	load_career()
+
+
+## Imprime une affiche de champion et la propose au joueur.
+func share(poster: TitlePoster) -> void:
+	var file: String = poster.file_name()
+	var message: String = poster.message()
+	var image: Image = await poster.print_out(self)
+	if PageSheet.is_there():
+		PageSheet.picture(image.save_jpg_to_buffer(TitlePoster.QUALITY), file, message)
+		return
+	var panel: SharePanel = SharePanel.new()
+	panel.image = image
+	panel.file = file
+	_open(panel)
+
+
 func _has_modal() -> bool:
 	return is_instance_valid(_modal) and not _modal.is_queued_for_deletion()
 
@@ -396,8 +468,12 @@ func _process(delta: float) -> void:
 			career.live_offline(gap)
 		return
 	if gap > SLEEP_GAP:
+		# Parti chercher un code dans un message : le panneau doit être là au retour.
+		if _has_modal() and _modal is SavePanel:
+			career.live_offline(gap)
+			return
 		_remember_camp()
-		show_camp(_catch_up(gap))
+		_return_to_camp(gap)
 		return
 	career.live(delta * screen.speed)
 	_ear.follow(career)
@@ -432,23 +508,29 @@ func _warm_up() -> void:
 	screen.progress = 1.0 - _warmup_left / total
 
 
-func _catch_up(seconds: float) -> String:
+## Rattrape une absence. Renvoie seconds, gains (par stat), pay et promoted.
+func _catch_up(seconds: float) -> Dictionary:
 	var before: PackedFloat32Array = career.player.stats.duplicate()
 	var money: float = career.money
+	var job: int = career.job_index()
 	career.live_offline(seconds)
-	var pay: float = career.money - money
-	if seconds < 60.0:
-		return Lang.t("Paie : +%s") % career.cash(pay) if pay > 0.0 else ""
+	var gains: Array = range(Boxer.STAT_COUNT).map(func(i: int) -> float: return career.player.stats[i] - before[i])
+	return {"seconds": seconds, "gains": gains, "pay": career.money - money, "promoted": career.job_index() > job}
+
+
+## Une courte absence, en une ligne.
+func _sum_up(report: Dictionary) -> String:
+	if report.seconds < 60.0:
+		return Lang.t("Paie : +%s") % career.cash(report.pay) if report.pay > 0.0 else ""
 	var gains: PackedStringArray = []
 	var total: float = 0.0
 	for i in Boxer.STAT_COUNT:
-		var gain: float = career.player.stats[i] - before[i]
-		total += gain
-		if gain >= 1.0:
-			gains.append(Lang.t("+%d en %s") % [int(gain), Data.stat_labels[i].to_lower()])
+		total += report.gains[i]
+		if report.gains[i] >= 1.0:
+			gains.append(Lang.t("+%d en %s") % [int(report.gains[i]), Data.stat_labels[i].to_lower()])
 	# Au-delà de deux stats, le détail ne tient plus dans le bandeau.
 	var trained: String = ", ".join(gains) if gains.size() in [1, 2] else Lang.t("+%d points d'entraînement") % int(total)
-	return Lang.t("Pendant ton absence : %s%s") % [trained, Lang.t(" et %s de paie") % career.cash(pay) if pay > 0.0 else ""]
+	return Lang.t("Pendant ton absence : %s%s") % [trained, Lang.t(" et %s de paie") % career.cash(report.pay) if report.pay > 0.0 else ""]
 
 
 func save() -> void:

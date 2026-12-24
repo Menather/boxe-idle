@@ -55,6 +55,10 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 
 - Téléphone : `Phone` (`scripts/ui/phone.gd`) choisit la mise en page (`Phone.on`, `Phone.tall`), `main` refait l'écran quand elle change ; un écran qui ne peut pas être refait en cours de route a une fonction `adapt()`. Une valeur qui dépend du téléphone s'écrit `Phone.pick(pc, debout, couché)`. Un dessin réglé pour PC se réduit par `Phone.shrink`, une liste se crée par `Phone.list`. Le PC ne doit pas bouger. Tout nouvel écran ou bouton passe par `test_telephone` (rien ne dépasse, boutons assez grands) et `tools/shots_phone.gd`.
 - Saisie de texte : un champ du jeu n'ouvre pas le clavier d'un téléphone. Sur le web, `TouchName` (`scripts/ui/touch_name.gd`) passe par un champ de la page (`nameField`, `web/shell.template.html`), ouvert pendant le toucher même (exigé par iPhone). Jamais `prompt()` : interdit dans le cadre d'itch.io.
+- Code de sauvegarde : `SaveCode` (`scripts/sim/save_code.gd`) part de `Career.to_dict()`, donc un champ ajouté à la carrière ou à la lignée voyage seul. Un champ ajouté à `Boxer.to_array()` ou à `World.to_dict()` se vérifie avec `test_code`. Rester sous 65 000 lettres (limite de WhatsApp). Changer ce qu'écrit `_pack_world` impose d'augmenter `FORMAT` et de continuer à lire l'ancien : des joueurs gardent leur code.
+- Copier, coller et partager sur le web passent par la fiche de la page (`PageSheet`, `pageSheet` dans `web/shell.template.html`), jamais par `DisplayServer.clipboard_*` : le cadre d'itch.io peut le refuser.
+- Affiche de champion : `TitlePoster`, imprimée hors de l'écran par `print_out`, montrée par `main.share`.
+- Retour d'absence : `main._catch_up` mesure, `AwayPanel` raconte à partir de `time.report_after_seconds`.
 
 ## Commandes
 
@@ -66,6 +70,7 @@ godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine
 sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, et deux zips Windows (joueurs, atelier)
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
 node tools/check_phone.js build/web build/tel                        # l'export au doigt, dans un cadre comme sur itch.io : Android et iPhone simulés, debout et couchés
+node tools/check_share.js build/web build/shots                      # code copié d'un navigateur à l'autre, affiche enregistrée ; lancer shots_share.gd avant
 python3 tools/make_audio.py combat cloche                            # refaire des sons (sans nom : tous, une minute)
 godot --headless --path . --script res://tools/check_audio.gd -- build/audio stars   # mesure du son ; aussi titre, camp, camp300, travail300, combat
 ```
@@ -74,6 +79,7 @@ godot --headless --path . --script res://tools/check_audio.gd -- build/audio sta
 Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_training.gd -- build/shots [stat] [palier]`
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
 Entraîneur et vieille salle, par génération et par humeur (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_corner.gd -- build/shots`
+Bilan au retour, code et affiches, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_share.gd -- build/shots --lang=fr`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --script res://tools/shots_life.gd -- build/shots`
 Bonus de retraite selon le palier (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_merit.gd -- build/shots [debout ou petit]`

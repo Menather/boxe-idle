@@ -5,6 +5,7 @@
     "retire_from_age": 34,
     "retire_forced_age": 38,
     "offline_max_hours": 12,
+    "report_after_seconds": 300,
     "autosave_seconds": 20
   },
   "stats": {
