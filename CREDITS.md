@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `assets/fonts/affiche.ttf` | Créée pour le jeu par `tools/make_font.py` | Projet |
 | `assets/impression.gdshader`, `assets/trame.gdshader` | Créé pour le jeu | Projet |
+| Écran de chargement et icône (`assets/splash/`, `web/`) | Dessinés par `tools/make_splash.gd`, composition d'après une image du directeur créatif | Projet |
 | Personnages, décors, animations | Dessinés par code dans `scripts/ui/` | Projet |
 | Musiques et bruitages (`assets/audio/`) | Composés et synthétisés pour le jeu par `tools/make_audio.py`, sans aucun échantillon extérieur | Projet |
 | Noms, surnoms, textes | Écrits pour le jeu | Projet |
