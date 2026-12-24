@@ -84,7 +84,7 @@ func _build() -> void:
 	_make_header_labels()
 	line.add_child(_header)
 	if career.prestige() > 0:
-		line.add_child(Poster.title(Lang.t("Prestige %d : %s") % [career.prestige(), Career.prestige_text(career.prestige())], 24, colors.second))
+		line.add_child(Poster.title(Lang.t("Prestige %d : %s") % [career.prestige(), Career.bonus_text(Career.lineage_bonus(career.lineage))], 24, colors.second))
 	line.add_child(_date)
 	line.add_child(_money)
 	_add_tools(line)
@@ -617,12 +617,17 @@ func _build_camp() -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(label)
 	_live.append(func() -> void: label.text = _goal_text())
-	list.add_child(Poster.text(Lang.t("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre."), 14, true))
+	var advice: String = career.merit_hint() if career.can_retire() else Lang.t("Touche une stat pour la travailler. Au plafond, les progrès vont à une autre.")
+	var note: Label = Poster.text(advice, 14, true)
+	list.add_child(note)
 	if career.can_retire():
-		foot.add_child(Poster.button(Lang.t("Raccrocher les gants\nLe suivant : %s partout") % Career.prestige_text(career.prestige() + 1), func() -> void: retire_requested.emit()))
+		var bonus: float = career.merit_bonus()
+		var promise: String = Lang.t("Raccrocher les gants\nTon élève : %s partout") % Career.bonus_text(bonus) if bonus > 0.0 else Lang.t("Raccrocher les gants\nTon élève : aucun bonus")
+		foot.add_child(Poster.button(promise, func() -> void: retire_requested.emit()))
 		# La liste est plus longue que l'écran : la retraite passe devant.
 		if Phone.on:
 			list.move_child(foot, 0)
+			list.move_child(note, 1)
 
 
 func _goal_text() -> String:
@@ -693,7 +698,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 		bottom.add_child(Poster.title("★ " + Career.style_speed_text(), 18, colors.main))
 	# Le bonus est déjà compté dans la valeur et le plafond affichés.
 	if career.prestige() > 0:
-		bottom.add_child(Poster.title(Career.prestige_text(career.prestige()), 18, colors.main))
+		bottom.add_child(Poster.title(Career.bonus_text(Career.lineage_bonus(career.lineage)), 18, colors.main))
 	var cost: float = career.upgrade_cost(stat)
 	var buy: Button = Poster.button("", func() -> void:
 		if career.buy(stat):

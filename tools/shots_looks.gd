@@ -53,6 +53,7 @@ func _run() -> void:
 		create.colors = colors
 		create.theme = colors.theme()
 		create.prestige = prestige
+		create.bonus = prestige * 0.1
 		create.mentor = "Gaspard-Emmanuel Vandenbroucke"
 		create.identity.look = _look(4 if prestige else 3)
 		await _shot(create, "creation_%d" % prestige)
