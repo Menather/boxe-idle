@@ -23,7 +23,7 @@ func _initialize() -> void:
 	SaveGame.path = "user://captures_itch.save"
 	if SaveGame.exists():
 		DirAccess.remove_absolute(SaveGame.path)
-	Data.balance.test.enabled = false
+	Data.workshop = false
 	Data.names.guests = []
 	seed(int(args[1]) if args.size() > 1 else 4)
 	_run()
