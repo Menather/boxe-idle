@@ -54,6 +54,8 @@ func _ready() -> void:
 			row.add_child(Poster.button(Lang.LABELS[code], func() -> void: get_tree().call_group("main", "change_language", code)))
 	if can_continue:
 		row.add_child(Poster.button(Lang.t("Revoir l'introduction"), func() -> void: intro_requested.emit()))
+	else:
+		row.add_child(Poster.button(Lang.t("J'ai un code"), func() -> void: get_tree().call_group("main", "open_saves")))
 	column.add_child(row)
 	column.add_child(_gap(Phone.pick(10, 0)))
 	column.add_child(Poster.text(Lang.t("Six stats, trois ceintures, des rivaux rancuniers. Version %s%s.") % [ProjectSettings.get_setting("application/config/version"), Lang.t(", atelier") if Data.workshop else ""], 15, true))

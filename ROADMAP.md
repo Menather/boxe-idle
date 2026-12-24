@@ -113,9 +113,9 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] L'entraîneur dans un coin de l'entraînement et du travail, Rocco puis l'ancien boxeur, sans bonus
 - [x] La vieille salle après chaque combat, qui s'arrange avec la lignée, et Gisèle partout
-- [ ] Bilan au retour
-- [ ] Sauvegarde à emporter
-- [ ] Affiche à partager
+- [x] Bilan au retour : « Pendant ton absence »
+- [x] Sauvegarde à emporter, en un code à copier
+- [x] Affiche à partager après chaque titre, et pour chaque champion de la lignée
 
 Ensuite, peut-être : Steam, puis Android.
 

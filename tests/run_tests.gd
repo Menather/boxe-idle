@@ -1229,7 +1229,7 @@ func test_ecrans_auto() -> void:
 	_check(career.shift > 0.0 and main.screen is CampScreen, "sans combat à son goût, l'auto part travailler")
 	career.cards.clear()
 	for i in 3:
-		Life._show(career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})
+		Life._show(career, {"id": "essai", "art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})
 	if main.screen._card != null:
 		main.screen._clear_card()
 	await process_frame
@@ -1322,12 +1322,13 @@ func _phone_tour(label: String) -> void:
 	main.screen.show_tab(0)
 	career.cards.clear()
 	for i in 3:
-		Life._show(career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "Essai", "trophy": true})
+		Life._show(career, {"id": "essai", "art": "coupe", "title": "Essai", "text": "Essai", "effect": "Essai", "trophy": true})
 	await process_frame
 	await _spill(main, "carte", wrong)
 	main.open_auto_settings("full")
 	await _spill(main, "auto", wrong)
 	main._modal.queue_free()
+	await _share_tour(main, _spill.bind(wrong))
 	main.start_fight(career.offers[0])
 	await _spill(main, "combat", wrong)
 	main.screen._view.skip()
@@ -1338,6 +1339,28 @@ func _phone_tour(label: String) -> void:
 	await _spill(main, "adieux", wrong)
 	_check(wrong.is_empty(), "%s : tout tient dans la largeur %s" % [label, wrong.slice(0, 6)])
 	main.queue_free()
+	await process_frame
+
+
+## Bilan d'absence, code et affiche, passés à la même inspection que les autres écrans.
+func _share_tour(main: Control, inspect: Callable) -> void:
+	var report: Dictionary = {"seconds": 50 * 3600.0, "gains": [12.3, 0.0, 4.0, 5.0, 6.0, 107.8], "pay": 4870.0, "promoted": true}
+	main._open_report(report)
+	await inspect.call(main, "absence")
+	SaveGame.write(main.career)
+	main.open_saves()
+	await inspect.call(main, "code")
+	for refusal in SavePanel.REFUSALS:
+		main._modal._show_choice(Lang.t(refusal))
+		await inspect.call(main, "refus")
+	main.receive_code(SaveGame.to_code())
+	await inspect.call(main, "code lu")
+	var panel: SharePanel = SharePanel.new()
+	panel.image = Image.create_empty(108, 135, false, Image.FORMAT_RGB8)
+	panel.file = "essai.jpg"
+	main._open(panel)
+	await inspect.call(main, "affiche")
+	main._modal.queue_free()
 	await process_frame
 
 
@@ -1534,6 +1557,155 @@ func test_entraineur() -> void:
 	await process_frame
 
 
+# --- Emporter et partager ----------------------------------------------------
+
+## Une partie entière passe par un code sans rien perdre de ce que le joueur connaît.
+func test_code() -> void:
+	var past: Array = []
+	for i in 5:
+		past.append(_ancestor().merged({"name": "Ancien %d" % i, "journal": [], "look": _identity().look}, true))
+	var career: Career = Career.start(_world(61, 156), _identity(), 40.0, past)
+	var chance: float = Data.life.chance
+	Data.life.chance = 1.0
+	for i in 90:
+		career.live(1200.0)
+		if i % 3 == 0:
+			career.work()
+		elif career.can_fight():
+			career.fight(career.offers[i % career.offers.size()], false)
+	Data.life.chance = chance
+	for entry: Dictionary in past:
+		entry.journal = career.journal.duplicate(true)
+	var data: Dictionary = career.to_dict()
+	data.saved_at = 1000.0
+	# Ce qu'une version suivante ajouterait à la partie ou à la lignée voyage aussi.
+	data.novelty = {"record": 3}
+	past[0].novelty = 7
+	var before: Dictionary = bytes_to_var(var_to_bytes(data))
+	var code: String = SaveCode.write(data)
+	_check(var_to_bytes(data) == var_to_bytes(before), "écrire un code ne touche pas à la partie")
+	_check(career.journal.size() > 30 and code.length() < 65000, "six générations tiennent dans un message (%d lettres)" % code.length())
+	var found: Dictionary = SaveCode.read(code)
+	_check(found.error == SaveCode.OK_ and found.data.novelty.record == 3 and found.data.lineage[0].novelty == 7, "un champ inconnu voyage aussi")
+	var other: Career = Career.from_dict(found.data)
+	var again: Dictionary = other.to_dict()
+	var lost: Array = []
+	for key: String in career.to_dict():
+		if key not in ["world", "offers", "lineage"] and JSON.stringify(again[key]) != JSON.stringify(before[key]):
+			lost.append(key)
+	_check(lost.is_empty(), "le boxeur revient à l'identique %s" % [lost])
+	var pages: Callable = func(c: Career) -> Array: return c.lineage.map(func(e: Dictionary) -> Array: return e.journal.map(func(l: Dictionary) -> String: return l.title + l.text))
+	_check(pages.call(other) == pages.call(career), "les carnets de la lignée aussi")
+	_check(other.offers.map(func(o: Dictionary) -> String: return o.boxer.full_name()) == career.offers.map(func(o: Dictionary) -> String: return o.boxer.full_name()), "mêmes affiches")
+	var a: World = career.world
+	var b: World = other.world
+	_check(b.boxers.size() == a.boxers.size() and [b.rank_world(other.player), b.rank_continent(other.player), b.rank_nation(other.player)]
+		== [a.rank_world(career.player), a.rank_continent(career.player), a.rank_nation(career.player)], "même place dans les trois classements")
+	var moved: int = 0
+	for i in 1000:
+		moved += int(a.ranking[i].full_name() != b.ranking[i].full_name() or a.ranking[i].country != b.ranking[i].country or a.ranking[i].wins != b.ranking[i].wins)
+	_check(moved == 0, "les mille premiers mondiaux dans le même ordre (%d écarts)" % moved)
+	_check(b.count_bands(b.boxers) == a.count_bands(a.boxers) and not b.redealt, "même courbe des niveaux")
+	var holders: Callable = func(w: World) -> Array: return w.belts.map(func(belt: Dictionary) -> Array:
+		return [belt.name, w.by_id[belt.holder].full_name() if w.by_id.has(belt.holder) else "", belt.since, belt.defenses, belt.next])
+	_check(holders.call(a) == holders.call(b), "mêmes champions")
+	_check(b.belts.all(func(belt: Dictionary) -> bool: return belt.holder < 0 or b.by_id[belt.holder].belt == b.belts.find(belt)), "chacun avec sa ceinture")
+	var ids: Dictionary = {}
+	for boxer in b.boxers:
+		ids[boxer.id] = true
+	_check(ids.size() == b.boxers.size() and Array(ids.keys()).max() < b.next_id, "aucun numéro en double")
+	for i in 30:
+		b.tick()
+	_check(b.boxers.size() == a.boxers.size(), "le monde repart")
+
+	var wrapped: String = "Salut !\n> "
+	for i in range(0, code.length(), 70):
+		wrapped += code.substr(i, 70) + "\r\n> "
+	_check(SaveCode.read(wrapped + "\nEnvoyé de mon téléphone").error == SaveCode.OK_, "un code cité dans un courriel se lit")
+	_check(SaveCode.read("bonjour").error == SaveCode.NOT_A_CODE and SaveCode.read("").error == SaveCode.NOT_A_CODE, "un texte quelconque est refusé")
+	_check(SaveCode.read(code.left(20000)).error == SaveCode.DAMAGED, "un code coupé aussi")
+	var middle: int = code.length() / 2
+	_check(SaveCode.read(code.left(middle) + ("A" if code[middle] != "A" else "B") + code.substr(middle + 1)).error == SaveCode.DAMAGED, "une lettre changée aussi")
+	_check(SaveCode.read(code.replace("ROUND1-", "ROUND9-")).error == SaveCode.TOO_RECENT, "un code du futur aussi")
+
+
+## Le code remplace la partie d'ici, seulement après accord, et l'absence compte.
+func test_changer_d_appareil() -> void:
+	var far: Career = Career.start(_world(62, 60), _identity().merged({"first_name": "Loin"}, true), 0.0, [])
+	far.arrival = false
+	far.auto.told = 9
+	far.money = 4321.0
+	SaveGame.write(far, Time.get_unix_time_from_system() - 3600.0)
+	var code: String = SaveGame.to_code()
+	var near: Career = Career.start(_world(63, 60), _identity().merged({"first_name": "Ici"}, true), 0.0, [])
+	near.arrival = false
+	near.auto.told = 9
+	SaveGame.write(near)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	main.load_career()
+	await process_frame
+	_check(not main._has_modal(), "sans absence, pas de bilan")
+	main.receive_code(code.left(500))
+	_check(main._modal is SavePanel and main._modal._said.visible, "un mauvais code s'explique")
+	main.receive_code(code)
+	_check(SaveGame.read().career.player.first_name == "Ici" and main.career.player.first_name == "Ici", "coller ne remplace rien")
+	var accept: Array = main._modal.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Remplacer par la partie du code")
+	accept[0].pressed.emit()
+	await process_frame
+	_check(main.career.player.first_name == "Loin" and main.career.money == 4321.0, "accepter la remplace")
+	_check(main._modal is AwayPanel and absf(main._modal.report.seconds - 3600.0) < 30.0 and main._modal.report.gains.max() > 1.0, "et l'heure du voyage a servi à s'entraîner")
+	main.save()
+	_check(SaveGame.read().career.player.first_name == "Loin", "la nouvelle partie est enregistrée")
+	# Le bilan attend le joueur, sauf si l'auto tourne.
+	main._modal.queue_free()
+	await process_frame
+	main.career.auto.on = true
+	main._return_to_camp(7200.0)
+	_check(main._modal.auto_close > 0.0, "en auto, le bilan se referme seul")
+	main.career.auto.on = false
+	main.career.auto.told = -1
+	main.career.player.wins = 9
+	main.show_camp("", {}, main._catch_up(7200.0))
+	_check(main._modal is AwayPanel, "le bilan passe avant l'annonce de l'auto")
+	main._modal.queue_free()
+	await process_frame
+	await process_frame
+	_check(main._modal is AutoPanel, "qui vient ensuite")
+	main.career.shift = 30.0
+	main.career.shift_pay = 100.0
+	main._return_to_camp(120.0)
+	_check(not main._modal is AwayPanel and main.screen.notice.contains("Pendant ton absence"), "deux minutes tiennent en une ligne")
+	main.open_saves()
+	main._last_seen -= 600.0
+	await process_frame
+	_check(main._modal is SavePanel and not main._modal.is_queued_for_deletion(), "aller chercher un code ne ferme pas le panneau")
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+
+
+func test_affiche_de_champion() -> void:
+	_check(TitlePoster.best_title({"nation": 2, "continent": 1, "world": 0}) == "continent" and TitlePoster.best_title({"nation": 0, "continent": 0, "world": 0}) == "", "le plus haut titre")
+	var entry: Dictionary = _ancestor().merged({"name": "Al Dente", "look": _identity().look, "country": 0, "titles": {"nation": 1, "continent": 0, "world": 0}}, true)
+	var poster: TitlePoster = TitlePoster.of_entry(entry, 1)
+	_check(poster.headline == "Champion de France" and poster.lines[0].contains("2e de la lignée"), "titre et place dans la lignée")
+	_check(poster.file_name() == "al-dente-champion-de-france.jpg" and poster.message().contains("itch.io"), "nom du fichier et adresse du jeu")
+	poster.free()
+	var old: TitlePoster = TitlePoster.of_entry(entry.merged({"country": -1}, true), 0)
+	_check(old.headline == "Champion", "un ancien sans pays")
+	old.free()
+	var wide: Array = []
+	for code in Lang.CODES:
+		Lang.use(code)
+		for i in 1 + Data.continents.size() + Data.countries.size():
+			var line: String = Lang.t("Toujours champion %s !") % Data.belt_of(i)
+			if Poster.FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x > TitlePoster.AREA.x - 70.0:
+				wide.append(line)
+	Lang.use("fr")
+	_check(wide.is_empty(), "chaque titre se lit de loin %s" % [wide])
+
+
 # --- Langue ------------------------------------------------------------------
 
 ## Chaque texte français a son anglais, avec les mêmes trous à remplir.
@@ -1702,6 +1874,7 @@ func test_ecrans_anglais() -> void:
 		await _look(main, "auto %s" % news)
 		main._modal.queue_free()
 		await process_frame
+	await _share_tour(main, _look)
 	main.start_fight(career.offers[0])
 	await _look(main, "combat")
 	_check(not main.can_change_language(), "pas de changement de langue en plein combat")

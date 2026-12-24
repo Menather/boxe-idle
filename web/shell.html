@@ -60,6 +60,21 @@ body { background: #f5e1b4; color: #2b130d; overflow: hidden; touch-action: none
 #namesheet input:focus { outline: 3px solid #cf3420; }
 #namesheet button { flex: 1; }
 #namesheet button[type=submit] { background: #cf3420; color: #f5e1b4; }
+/* Le code de sauvegarde et l'affiche à partager : la page seule sait copier, coller et partager partout. */
+#bag { position: fixed; inset: 0; background: #2b130db8; font-family: Affiche, sans-serif; touch-action: auto; display: flex; align-items: center; justify-content: center; }
+#bag[hidden], #bag [hidden] { display: none; }
+#bag form { box-sizing: border-box; width: min(620px, 100vw); max-height: 100%; overflow: auto; padding: 14px 16px 16px; background: #f5e1b4; color: #2b130d;
+	border: 5px solid #2b130d; display: flex; flex-wrap: wrap; gap: 10px; }
+#bag h2, #bag p { flex: 1 0 100%; margin: 0; font-weight: normal; line-height: 1.15; }
+#bag h2 { font-size: 30px; color: #cf3420; }
+#bag p { font: 17px sans-serif; }
+#bag textarea { box-sizing: border-box; flex: 1 0 100%; height: min(130px, 26vh); min-width: 0; padding: 8px; border: 3px solid #2b130d; border-radius: 0; resize: none;
+	background: #f5e1b4; color: #2b130d; font: 16px monospace; word-break: break-all; user-select: text; -webkit-user-select: text; }
+#bag img { flex: 1 0 100%; min-width: 0; height: 58vh; object-fit: contain; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+#bag button { flex: 1; box-sizing: border-box; min-height: 50px; margin: 0; padding: 0 10px; border: 3px solid #2b130d; border-radius: 0;
+	background: #f5e1b4; color: #2b130d; font: 22px Affiche, sans-serif; -webkit-appearance: none; appearance: none; }
+#bag button.first { background: #cf3420; color: #f5e1b4; }
+@media (max-height: 500px) { #bag img { height: 46vh; } #bag form { gap: 7px; padding: 8px 12px; } }
 </style>
 $GODOT_HEAD_INCLUDE
 </head>
@@ -78,6 +93,17 @@ $GODOT_HEAD_INCLUDE
 		<input id="nameinput" type="text" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
 		<button type="button"></button>
 		<button type="submit"></button>
+	</form>
+</div>
+<div id="bag" hidden>
+	<form>
+		<h2 id="bagtitle"></h2>
+		<p></p>
+		<img alt="" hidden>
+		<textarea autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-labelledby="bagtitle" hidden></textarea>
+		<button type="button" class="first"></button>
+		<button type="button"></button>
+		<button type="button"></button>
 	</form>
 </div>
 <noscript>The game needs JavaScript. Le jeu a besoin de JavaScript.</noscript>
@@ -209,6 +235,97 @@ window.nameField = (function () {
 			if (!own) fill();
 		},
 		close() { tell = null; area = null; close(); },
+	};
+}());
+
+/* Emporter ou reprendre une partie, partager une affiche (scripts/ui/page_sheet.gd). Copier, coller et
+   partager exigent un toucher dans la page même : un bouton dessiné par le jeu ne suffit pas partout.
+   words : title, text, first, second, close, et done, ce qui s'écrit une fois la chose faite. */
+window.pageSheet = (function () {
+	const sheet = document.getElementById('bag');
+	const form = sheet.querySelector('form');
+	const title = sheet.querySelector('h2');
+	const text = sheet.querySelector('p');
+	const image = sheet.querySelector('img');
+	const area = sheet.querySelector('textarea');
+	const [first, second, shut] = sheet.querySelectorAll('button');
+	let link = '';
+	function close() {
+		area.blur();
+		area.value = '';
+		sheet.hidden = true;
+		if (link) URL.revokeObjectURL(link);
+		link = '';
+		image.removeAttribute('src');
+		document.getElementById('canvas').focus();
+	}
+	function open(words) {
+		title.textContent = words.title;
+		text.textContent = words.text;
+		first.textContent = words.first;
+		second.textContent = words.second || '';
+		second.hidden = !words.second;
+		shut.textContent = words.close;
+		first.hidden = false;
+		image.hidden = area.hidden = true;
+		area.readOnly = false;
+		first.onclick = second.onclick = null;
+		sheet.hidden = false;
+	}
+	shut.addEventListener('click', close);
+	form.addEventListener('submit', (e) => e.preventDefault());
+	sheet.addEventListener('pointerdown', (e) => { if (e.target === sheet) { e.preventDefault(); close(); } });
+	sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+	return {
+		/* Donne un code à copier. */
+		give(json, code) {
+			const words = JSON.parse(json);
+			open(words);
+			area.hidden = false;
+			area.readOnly = true;
+			area.value = code;
+			first.onclick = () => {
+				area.focus();
+				area.select();
+				area.setSelectionRange(0, code.length);
+				/* Dans le cadre d'itch.io, le presse-papiers moderne peut être refusé, jamais l'ancien. */
+				let copied = false;
+				try { copied = document.execCommand('copy'); } catch (e) { /* Suite dessous. */ }
+				const said = (ok) => { text.textContent = ok ? words.done : words.failed; };
+				if (copied || !navigator.clipboard) said(copied);
+				else navigator.clipboard.writeText(code).then(() => said(true), () => said(false));
+			};
+		},
+		/* Demande un code, rendu à tell. */
+		take(json, tell) {
+			open(JSON.parse(json));
+			area.hidden = false;
+			first.onclick = () => {
+				const code = area.value;
+				close();
+				tell(code);
+			};
+			area.focus();
+		},
+		/* Montre une image : la partager, l'enregistrer, ou appuyer longuement dessus. */
+		picture(json, base64, name) {
+			const words = JSON.parse(json);
+			open(words);
+			const file = new File([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], name, { type: 'image/jpeg' });
+			link = URL.createObjectURL(file);
+			image.src = link;
+			image.hidden = false;
+			const parcel = { files: [file], text: words.message };
+			first.hidden = !(navigator.canShare && navigator.canShare(parcel));
+			first.onclick = () => navigator.share(parcel).catch((e) => { if (e.name !== 'AbortError') first.hidden = true; });
+			second.onclick = () => {
+				const a = document.createElement('a');
+				a.href = link;
+				a.download = name;
+				a.click();
+			};
+		},
+		close,
 	};
 }());
 

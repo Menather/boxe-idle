@@ -31,6 +31,9 @@ func _fill(column: VBoxContainer) -> void:
 	# Sur un téléphone, ni Échap ni M.
 	if not Phone.on:
 		column.add_child(Poster.text(Lang.t("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
+	var travel: Button = Poster.button(Lang.t("Changer d'appareil ou garder une copie"), func() -> void: get_tree().call_group("main", "open_saves"))
+	travel.custom_minimum_size.y = 52
+	column.add_child(travel)
 	var close: Button = Poster.button(Lang.t("Fermer"), queue_free, true)
 	close.custom_minimum_size.y = 52
 	column.add_child(close)

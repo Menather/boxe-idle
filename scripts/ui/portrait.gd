@@ -6,6 +6,7 @@ var colors: Poster
 var look: Dictionary = {}
 var full: bool = false
 var facing: float = 1.0
+var gloves: bool = true
 var pose_name: String = ""
 ## Portée de la ceinture portée à la taille, en pied seulement.
 var belt: String = ""
@@ -77,7 +78,7 @@ func _draw_boxer() -> void:
 	else:
 		var s: float = size.y / 124.0
 		p.merge({"gf": Vector2(70, -150), "gb": Vector2(30, -140)}, true)
-		Figure.draw(_boxer, Vector2(size.x * 0.5 - 28 * s * facing, size.y * 0.5 + 276 * s), s, facing, p, look, colors)
+		Figure.draw(_boxer, Vector2(size.x * 0.5 - 28 * s * facing, size.y * 0.5 + 276 * s), s, facing, p, look, colors, gloves)
 	_boxer.draw_rect(Rect2(Vector2.ZERO, size), colors.ink, false, 5.0 if full else 4.0)
 
 

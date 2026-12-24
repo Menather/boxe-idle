@@ -213,6 +213,23 @@ Deux horloges :
 - À partir de 33 ans, l'âge abaisse les plafonds : attendre ne rajeunit pas.
 - À la retraite, le boxeur devient entraîneur et le suivant reprend dans le même monde, avec un prestige de plus.
 
+## Bilan au retour
+
+Après cinq minutes d'absence ou plus, un panneau « Pendant ton absence » raconte ce que l'entraînement a donné, stat par stat, la paie tombée, et ce qu'il reste à faire. L'entraîneur accueille le joueur d'un mot. Plus court, une ligne suffit. Quand l'auto tourne, le panneau se referme seul.
+
+## Changer d'appareil
+
+Une partie tient dans un code à copier (Réglages, Changer d'appareil), d'environ 55 000 lettres : assez court pour un message WhatsApp ou un courriel. Il sert aussi de copie de secours.
+
+- Tout ce qui est au joueur voyage à l'identique : boxeur, argent, matériel, lignée, carnets, trophées, rivaux, affiches, ceintures et places aux classements.
+- Pour tenir dans un message, les boxeurs jamais croisés perdent leur style, leur surnom et leur forme du moment, retirés au sort dans la même dizaine. Les ceintures des autres pays ne gardent que leur dernier règne, et la gazette ses quarante dernières nouvelles.
+- Un code abîmé ou incomplet est refusé, et rien n'est remplacé sans montrer les deux carrières et demander.
+- Le temps passé entre les deux appareils compte comme une absence.
+
+## Affiche à partager
+
+Après chaque ceinture gagnée ou gardée, une affiche du champion en 1080 × 1350 : le boxeur avec ses marques, son titre, sa victime, son bilan et l'adresse du jeu. Chaque champion de la lignée a la sienne dans l'onglet Trophées. Téléphone : menu de partage si le navigateur l'accepte, sinon enregistrer. Ordinateur : dossier Images.
+
 ## Prestige
 
 Demandé par le directeur créatif : chaque retraite ajoute +10 % à chaque stat du boxeur suivant, sans limite de nombre (+10 %, +20 %, +30 %...).
