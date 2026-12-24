@@ -89,13 +89,18 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Outils de test réservés à l'atelier
 - [x] Grands montants en K, M, Md, T, et noms longs jamais coupés
 - [x] Version web pour itch.io
-- [ ] Page itch.io en ligne
+- [x] Page itch.io en ligne
 
 ## Version 1.1.0 : l'anglais
 
 - [x] Tout le jeu en anglais, écran de chargement compris
 - [x] Langue du navigateur ou de Windows, et choix sur l'accueil et dans les réglages
 - [x] Parties en cours relues dans l'autre langue
+
+## Jouer sur téléphone : les retours d'itch.io
+
+- [x] Écrire le nom du boxeur au doigt, Android et iPhone (1.1.1)
+- [ ] Tous les écrans lisibles et confortables sur téléphone, debout et couché
 
 Ensuite, peut-être : Steam, puis Android.
 

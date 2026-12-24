@@ -84,6 +84,8 @@ func _ready() -> void:
 		_own_name = false
 		_refresh())
 	_row(form, Lang.t("Nom"), [_name, dice])
+	if TouchName.is_needed():
+		add_child(TouchName.create(_name, dice))
 	var continents: OptionButton = OptionButton.new()
 	for continent: Dictionary in Data.continents:
 		continents.add_item(continent.name)

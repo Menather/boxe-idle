@@ -6,6 +6,7 @@ var colors: Poster
 
 
 func _ready() -> void:
+	add_to_group("modal")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var veil: ColorRect = ColorRect.new()
 	veil.color = Color(colors.ink, 0.72)
