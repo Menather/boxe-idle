@@ -65,7 +65,7 @@
   },
   "titles": {
     "top_band": {"nation": 70, "continent": 80, "world": 90},
-    "contender_rank": {"nation": 5, "continent": 6, "world": 28},
+    "contender_rank": {"nation": 5, "continent": 10, "world": 28},
     "contender_weights": [4, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     "defense_weeks": [18, 36],
     "vacancy_weeks": 8,
@@ -119,7 +119,7 @@
     "start_money": 250,
     "prototype_money_factor": 0.25,
     "training_while_recovering": 0.8,
-    "gear_cost": {"base": 10.8, "growth": 0.089, "new_tier_factor": 2},
+    "gear_cost": {"base": 10.8, "growth": 0.088, "new_tier_factor": 2},
     "offer_places": [[-10, -5], [-4, -1], [1, 4], [5, 10]],
     "offer_pool": {"nation": 40, "continent": 200, "world": 1000},
     "fair_offer_min_chance": 0.55,

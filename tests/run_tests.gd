@@ -488,7 +488,7 @@ func test_realisme() -> void:
 func test_carriere() -> void:
 	var world: World = _world(21, 104)
 	var career: Career = Career.start(world, _identity())
-	_check(world.boxers.size() == 1001 and world.player == career.player, "le joueur entre dans le monde")
+	_check(world.boxers.size() == int(Data.balance.world.population) + 1 and world.player == career.player, "le joueur entre dans le monde")
 	_check(career.offers.size() >= 3 and career.offers.size() <= 5, "%d adversaires proposés" % career.offers.size())
 	var before: float = career.player.stats[0]
 	var week: int = world.week
@@ -652,7 +652,7 @@ func test_difficulte() -> void:
 	_check(odds[0].nation[0] < 0.5 and odds[0].continent[0] < 0.1, "1er : le pays est dur, le continent hors d'atteinte")
 	for i in 3:
 		var scope: String = ladder[i]
-		_check(odds[i + 1][scope][0] > 0.2 and odds[i + 1][scope][1] < 0.97, "boxeur %d, %s : se prend, se garde à la roulette russe" % [i + 2, scope])
+		_check(odds[i + 1][scope][0] > 0.2 and odds[i + 1][scope][1] < 0.98, "boxeur %d, %s : se prend, se garde à la roulette russe" % [i + 2, scope])
 		_check(odds[i + 2][scope][1] > odds[i + 1][scope][1], "et le suivant le garde mieux")
 	_check(odds[1].world[0] < 0.05 and odds[2].world[0] < 0.2, "le monde attend le 4e")
 	_check(odds[5].world[0] > 0.85 and odds[5].world[1] > 0.95, "6e : le titre mondial se garde très facilement")

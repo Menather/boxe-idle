@@ -5,7 +5,7 @@ extends Control
 const SLEEP_GAP: float = 5.0
 const WARMUP_BUDGET_USEC: int = 12000
 ## Une fois la création validée, plus rien à garder fluide.
-const WARMUP_BUDGET_WAITING_USEC: int = 60000
+const WARMUP_BUDGET_WAITING_USEC: int = 120000
 
 var career: Career
 var screen: Control
