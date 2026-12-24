@@ -930,12 +930,25 @@ func test_ecrans() -> void:
 func test_mode_auto() -> void:
 	var world: World = _world(8, 520)
 	var second: Career = Career.start(world, _identity(), 0.0, [_ancestor()])
+	_check(second.auto.news(second) == "fights", "les combats auto n'attendent pas la retraite")
 	second.auto.launch()
-	_check(not second.auto.is_running(second) and second.auto.news(second) == "", "pas de mode auto après une seule retraite")
+	second.auto.wait = 0.0
+	second.auto.patient = true
+	second.auto.chance = 60
+	for offer in second.offers:
+		offer.chance = 0.5
+	_check(second.auto.next_fight(second, 60.0).is_empty() and not second.auto.should_work(second), "sans combat à son goût, la version simple attend")
+	second.offers[0].chance = 0.7
+	_check(not second.auto.next_fight(second, 1.0).is_empty(), "et combat sans attendre la fin de l'entraînement")
+	_check(second.auto.news(second) == "", "qui l'a trouvé seul n'a pas besoin d'annonce")
+	var rookie: Career = Career.start(_world(8), _identity())
+	var early: String = rookie.auto.news(rookie)
+	rookie.player.wins = 2
+	_check(early == "" and rookie.auto.news(rookie) == "fights", "l'auto se présente après deux combats")
 	world.retire(second.player)
 	var third: Career = Career.start(world, _identity(), 0.0, [_ancestor(), _ancestor()])
 	var auto: AutoMode = third.auto
-	_check(auto.news(third) == "fights" and not auto.on, "deux retraites débloquent les combats, à l'arrêt")
+	_check(auto.news(third) == "full" and not auto.on, "deux retraites débloquent la version complète, à l'arrêt")
 	for offer in third.offers:
 		offer.chance = 0.5
 		offer.belt = -1
@@ -977,7 +990,7 @@ func test_mode_auto() -> void:
 	third.fight(third.offers[0], false)
 	_check(auto.wait == Data.balance.auto.pause_seconds, "le compte à rebours repart après un combat")
 
-	auto.announced = 2
+	auto.told = 2
 	third.recovery = 0.0
 	var saved: Career = Career.from_dict(bytes_to_var(var_to_bytes(third.to_dict())))
 	_check(saved.auto.to_dict() == auto.to_dict(), "les réglages sont sauvegardés")
@@ -995,7 +1008,8 @@ func test_mode_auto() -> void:
 	var old: Dictionary = bytes_to_var(var_to_bytes(fifth.to_dict()))
 	old.erase("auto")
 	var restored: Career = Career.from_dict(old)
-	_check(not restored.auto.on and restored.auto.news(restored) == "fights", "une ancienne sauvegarde reçoit le mode auto, en pause")
+	_check(not restored.auto.on and restored.auto.news(restored) == "buy", "une ancienne sauvegarde reçoit le mode auto, en pause")
+	_check(AutoMode.from_dict({"announced": 2}).told == 2 and AutoMode.from_dict({"announced": 0}).told == -1, "les annonces déjà vues ne reviennent pas")
 
 
 func test_ecrans_auto() -> void:
@@ -1006,14 +1020,21 @@ func test_ecrans_auto() -> void:
 	main.career = Career.start(world, _identity(), 0.0, [_ancestor()])
 	main.show_camp()
 	await process_frame
-	_check(main.screen._auto.disabled and main.screen._auto_gear.disabled and main.screen._auto.tooltip_text.contains("2 fois"),
-		"boutons grisés, avec l'info-bulle")
+	_check(main._modal is AutoPanel and main._modal.news == "fights" and main._modal._patient.disabled
+		and main._modal._patient.tooltip_text.contains("2 fois"), "l'auto se présente, l'entraînement grisé avec son info-bulle")
+	main._modal.queue_free()
+	await process_frame
+	main.screen._auto.pressed.emit()
+	await process_frame
+	_check(main.career.auto.on and main.screen._auto.running, "un clic lance les combats auto")
+	main.screen._auto.pressed.emit()
+	_check(not main.career.auto.on, "un autre les arrête")
 	world.retire(main.career.player)
 	main.career = Career.start(world, _identity(), 0.0, [_ancestor(), _ancestor()])
 	var career: Career = main.career
 	main.show_camp()
 	await process_frame
-	_check(main._modal is AutoPanel and main._modal.news == "fights" and not main.screen._auto.disabled, "le déblocage s'annonce")
+	_check(main._modal is AutoPanel and main._modal.news == "full", "le déblocage s'annonce")
 	career.auto.launch()
 	career.auto.wait = 0.0
 	career.auto.chance = 20

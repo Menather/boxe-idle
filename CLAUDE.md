@@ -34,7 +34,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 - Événements, étapes et trophées : `data/life.json`, règles dans `scripts/sim/life.gd`. Une condition (`when`) compare un fait de `Life.facts` à un minimum. Aucun choix demandé au joueur. Les `money` doivent s'annuler à peu près (contrôlé par les tests). Un nouveau `art` ou `shape` se dessine dans `scripts/ui/prop_art.gd`.
 - La lignée est la liste des `entry` de `Career.retire()`. Les plus anciennes n'ont pas tous les champs : les lire par `TrophyTab.family` ou `Life.tally`.
 - Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
-- Mode auto : règles dans `scripts/sim/auto_mode.gd`, nombres dans `auto` de `balance.json`. Il compte en vraies secondes (jamais multipliées par la vitesse de test) et ne tourne qu'au camp, sans panneau ouvert. Y toucher impose de relancer `sim_careers` avec `lignee=6 auto=60`, avec et sans `presse`.
+- Mode auto : règles dans `scripts/sim/auto_mode.gd`, nombres dans `auto` de `balance.json`. Version simple jusqu'à `full_from_prestige`, complète ensuite. Il compte en vraies secondes (jamais multipliées par la vitesse de test) et ne tourne qu'au camp, sans panneau ouvert. Y toucher impose de relancer `sim_careers` avec `lignee=6 auto=60`, avec et sans `presse`.
 - Dialogues d'arrivée : répliques et gestes (`act`) dans `data/story.json`, textes du directeur créatif, à ne pas réécrire. `StoryScreen` tient les bulles, `StoryScene` dessine la salle et les gestes. Un nouveau geste s'ajoute aussi à `test_histoire`. `Career.arrival` dit que le dialogue reste à voir : il passe avant le camp, donc avant l'annonce du mode auto.
 - Tenue de ville d'un boxeur : `look.outfit` (`Figure._cloth`).
 - Panneaux par-dessus un écran : hériter de `Modal` et passer par `main._open`.
@@ -47,7 +47,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes et commentaires en franç
 godot --headless --path . --import                                   # une fois après un clone
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
-godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, et auto=60 (mode auto dès qu'il est débloqué)
+godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
 mkdir -p build/web build/windows
 godot --headless --path . --export-release Web build/web/index.html
 godot --headless --path . --export-release Windows build/windows/boxe-idle.exe

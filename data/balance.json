@@ -166,7 +166,8 @@
     }
   },
   "auto": {
-    "fights_from_prestige": 2,
+    "intro_after_fights": 2,
+    "full_from_prestige": 2,
     "buy_from_prestige": 4,
     "pause_seconds": 15,
     "launch_seconds": 3,

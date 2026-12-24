@@ -40,7 +40,7 @@ var _throttle: float = 0.0
 ## Salle des trophées, à la place de l'affiche tant que son onglet est ouvert.
 var _room: TrophyRoom
 var _card: EventCard
-var _auto: Button
+var _auto: AutoButton
 var _auto_gear: GearButton
 var _recovering_lines: Array = Data._load("phrases").recovering
 
@@ -172,29 +172,25 @@ func _build() -> void:
 	show_tab(tab)
 
 
-## Lancer ou mettre en pause le mode auto, et ses réglages. Grisés tant qu'il est à gagner.
+## Lancer ou mettre en pause les combats auto, et leurs réglages.
 func _build_auto(row: HBoxContainer) -> void:
-	_auto = Poster.button("", func() -> void:
+	_auto = AutoButton.create(colors, func() -> void:
 		if career.auto.on:
 			career.auto.pause()
 		else:
 			career.auto.launch())
-	_auto.custom_minimum_size = Vector2(164, 42)
 	_auto_gear = GearButton.create(colors, func() -> void: get_tree().call_group("main", "open_auto_settings"))
-	var locked: bool = not AutoMode.fights_unlocked(career)
+	_auto_gear.tooltip_text = "Réglages des combats auto"
 	for b: Button in [_auto, _auto_gear]:
 		b.size_flags_vertical = SIZE_SHRINK_CENTER
-		b.disabled = locked
 		row.add_child(b)
-	_auto_gear.tooltip_text = "Réglages du mode auto"
-	if locked:
-		for b: Button in [_auto, _auto_gear]:
-			b.tooltip_text = AutoPanel.locked_text(Data.balance.auto.fights_from_prestige, "le mode auto")
 
 
 ## Ce que prépare le mode auto, avec les chances du moment.
 func _auto_plan() -> String:
 	var offer: Dictionary = career.auto.pick(career)
+	if offer.is_empty() and not AutoMode.full_unlocked(career):
+		return "aucun combat à %d %%. Entraîne-toi, travaille ou baisse la barre." % career.auto.chance
 	if offer.is_empty():
 		return "%s, aucune affiche à %d %%." % ["l'entraînement, puis au travail" if career.auto.is_training(career) else "au travail", career.auto.chance]
 	var foe: Boxer = offer.boxer
@@ -314,8 +310,8 @@ func _process(delta: float) -> void:
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]
 	var improving: int = career.improving_stat()
-	var auto: bool = career.auto.is_running(career)
-	_auto.text = "Mettre en pause" if career.auto.on else "Lancer l'auto"
+	var auto: bool = career.auto.on
+	_auto.running = auto
 	var working: bool = career.shift > 0.0
 	_view.stat = "travail" if working else stat
 	_view.tier = career.job_index() if working else tier
@@ -337,7 +333,7 @@ func _process(delta: float) -> void:
 	else:
 		_recovery_bar.max_value = 100.0
 		if auto:
-			_status.text = "Auto%s : %s" % [" dans %d s" % ceili(career.auto.wait) if career.auto.wait > 0.0 and not career.auto.is_training(career) else "", _auto_plan()]
+			_status.text = "Auto%s : %s" % [" dans %d s" % ceili(career.auto.wait) if career.auto.wait > 0.0 and career.auto.is_coming(career) else "", _auto_plan()]
 		elif improving < 0:
 			_status.text = "Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille."
 		elif improving != career.training:

@@ -76,6 +76,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Dialogue d'introduction avec Rocco et Gisèle, et passage des clés à chaque retraite selon le plus haut titre
 - [x] Nom définitif, One Round at a Time, et son slogan
 
+## Jalon 4 : retours des testeurs
+
+- [x] Combats auto dès la première carrière, version complète après deux retraites
+
 ## Écarté pour l'instant
 
 Catégories de poids, multijoueur, 3D, gestion de salle.
