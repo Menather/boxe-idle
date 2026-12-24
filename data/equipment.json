@@ -10,12 +10,12 @@
     "stay": "Hôtel du Yack"
   },
   "tiers": [
-    {"cap": 25, "gain_per_minute": 1.95, "label": "Système D"},
-    {"cap": 40, "gain_per_minute": 1.5, "label": "Quartier"},
-    {"cap": 51, "gain_per_minute": 1.05, "label": "Club"},
-    {"cap": 62, "gain_per_minute": 0.75, "label": "Professionnel"},
-    {"cap": 69, "gain_per_minute": 0.52, "label": "Laboratoire"},
-    {"cap": 75, "gain_per_minute": 0.38, "label": "Science-fiction"}
+    {"cap": 25, "gain_per_minute": 1.72, "label": "Système D"},
+    {"cap": 40, "gain_per_minute": 1.32, "label": "Quartier"},
+    {"cap": 51, "gain_per_minute": 0.92, "label": "Club"},
+    {"cap": 62, "gain_per_minute": 0.66, "label": "Professionnel"},
+    {"cap": 69, "gain_per_minute": 0.46, "label": "Laboratoire"},
+    {"cap": 75, "gain_per_minute": 0.33, "label": "Science-fiction"}
   ],
   "items": {
     "force": [
