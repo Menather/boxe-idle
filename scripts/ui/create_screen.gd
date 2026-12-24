@@ -7,6 +7,8 @@ signal confirmed(identity: Dictionary)
 var colors: Poster
 ## Boxeurs déjà partis à la retraite dans la lignée.
 var prestige: int = 0
+## Bonus qu'ils lui ont légué, 0.2 pour +20 %.
+var bonus: float = 0.0
 ## L'ancien boxeur, qui passe dans le coin.
 var mentor: String = ""
 var notice: String = ""
@@ -82,8 +84,10 @@ func _ready() -> void:
 		form.add_child(Poster.text(notice, 17, true))
 	if prestige > 0:
 		var lines: Array = Data._load("phrases").heirs
-		form.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [prestige, Career.prestige_text(prestige)], 26, colors.main))
-		form.add_child(Poster.text(Lang.t("%s l'entraîne. Rythme %s : moins d'attente partout. %s") % [mentor, Career.tempo_text(prestige), lines[mini(prestige, lines.size()) - 1]], 17, true))
+		form.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [prestige, Career.bonus_text(bonus)], 26, colors.main))
+		# Ce que l'élève peut viser dépend du bonus, pas du nombre d'anciens.
+		var step: int = mini(int(bonus / Data.balance.career.heritage.merit.record + 0.01), lines.size())
+		form.add_child(Poster.text(Lang.t("%s l'entraîne. Rythme %s : moins d'attente partout. %s") % [mentor, Career.tempo_text(prestige), lines[step - 1] if step > 0 else ""], 17, true))
 	_name = LineEdit.new()
 	_name.placeholder_text = Lang.t("Nom du boxeur")
 	_name.max_length = 24

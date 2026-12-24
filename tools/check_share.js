@@ -119,11 +119,13 @@ const host = http.createServer((req, res) => {
     await phone.seen('SCREEN CampScreen');
     await phone.page.waitForTimeout(600);
     await phone.snap('remplacee');
-    await phone.click(640, 575); // Au boulot, s'il y a un bilan
+    // Au boulot : le bilan s'ouvre si le code a plus de cinq minutes, et sa hauteur dépend des progrès.
+    // En x = 705, ces clics ne touchent rien au camp quand il n'y a pas de bilan.
+    for (let y = 540; y <= 640; y += 20) await phone.click(705, y);
     await phone.click(1213, 101); // Trophées
     await phone.click(998, 137); // Lignée
     await phone.snap('lignee');
-    await phone.click(1213, 420); // Affiche du premier
+    await phone.click(1213, 480); // Affiche du premier
     for (let i = 0; i < 40 && await phone.frame.evaluate(() => bag.hidden); i++) await phone.page.waitForTimeout(200);
     await phone.page.waitForTimeout(500);
     await phone.snap('affiche');

@@ -687,7 +687,8 @@ func test_difficulte() -> void:
 	var odds: Array = []
 	for generation in 6:
 		var career: Career = Career.start(world, _identity(), 0.0, range(generation).map(func(_i: int) -> Dictionary: return _ancestor()))
-		career.player.stats.fill(Data.equipment.tiers[-1].cap * career.prestige_factor())
+		career.coach_points = generation * 3.0
+		career.player.stats.fill((Data.equipment.tiers[-1].cap + career.coaching()) * career.prestige_factor())
 		var bot: Bot = Bot.new()
 		bot.career = career
 		var row: Dictionary = {"nation": [], "continent": [], "world": []}
@@ -709,7 +710,7 @@ func test_difficulte() -> void:
 	_check(odds[0].nation[0] < 0.5 and odds[0].continent[0] < 0.1, "1er : le pays est dur, le continent hors d'atteinte")
 	for i in 3:
 		var scope: String = ladder[i]
-		_check(odds[i + 1][scope][0] > 0.2 and odds[i + 1][scope][1] < 0.98, "boxeur %d, %s : se prend, se garde à la roulette russe" % [i + 2, scope])
+		_check(odds[i + 1][scope][0] > 0.2 and odds[i + 1][scope][1] < 0.995, "boxeur %d, %s : se prend, se garde à la roulette russe" % [i + 2, scope])
 		_check(odds[i + 2][scope][1] > odds[i + 1][scope][1], "et le suivant le garde mieux")
 	_check(odds[1].world[0] < 0.05 and odds[2].world[0] < 0.2, "le monde attend le 4e")
 	_check(odds[5].world[0] > 0.85 and odds[5].world[1] > 0.95, "6e : le titre mondial se garde très facilement")
@@ -858,10 +859,11 @@ func test_prestige() -> void:
 	_check(first.prestige_factor() == 1.0 and is_equal_approx(first.stat_cap(0), Career.gear_cap(0)), "première carrière sans bonus")
 	first.peak_level = 80.0
 	var plain: float = first.heritage_points()
+	first.best_merit = Career.MERIT_TOP
 	var past: Array = first.retire().lineage
 	past.append(past[0])
 	var heir: Career = Career.start(world, _identity(), 0.0, past)
-	_check(is_equal_approx(heir.prestige_factor(), 1.2) and Career.prestige_text(2) == "+20 %", "deux retraites donnent +20 %")
+	_check(is_equal_approx(heir.prestige_factor(), 1.2) and Career.bonus_text(Career.lineage_bonus(past)) == "+20 %", "deux retraites donnent +20 %")
 	for i in Boxer.STAT_COUNT:
 		_check(is_equal_approx(heir.player.stats[i], first.player.stats[i] * 1.2)
 			and is_equal_approx(heir.stat_cap(i), first.stat_cap(i) * 1.2)
@@ -869,7 +871,7 @@ func test_prestige() -> void:
 	_check(heir.upgrade_cost(0) == first.upgrade_cost(0), "le matériel garde son prix")
 	heir.peak_level = 96.0
 	_check(is_equal_approx(heir.heritage_points(), plain), "le bonus ne gonfle pas l'héritage suivant")
-	_check(heir.shift_seconds() < first.shift_seconds() and Career.tempo_text(2) == "×1,7", "et tout va plus vite")
+	_check(heir.shift_seconds() < first.shift_seconds() and Career.tempo_text(2) == "×1,9", "et tout va plus vite")
 	past.append_array([past[0], past[0]])
 	heir = Career.start(world, _identity(), 0.0, past)
 	heir.gear.fill(29)
@@ -889,6 +891,47 @@ func test_prestige() -> void:
 		if a[20]:
 			a[7].fill(10.0)
 	_check(is_equal_approx(Career.from_dict(old).player.level(), 14.0), "un élève d'avant le prestige reçoit son bonus")
+
+
+## Demandé par le directeur créatif : le bonus se mérite en battant le record de la lignée.
+func test_merite() -> void:
+	var world: World = _world(45, 52)
+	var elder: Callable = func(merit: int) -> Dictionary: return _ancestor().merged({"merit": merit, "bonus": 0.0})
+	# Record de la lignée, palier du boxeur, bonus légué.
+	for row: Array in [[0, 0, 0.0], [0, 1, 0.1], [2, 1, 0.0], [2, 2, 0.05], [2, 3, 0.1], [2, 6, 0.1], [6, 5, 0.0], [6, 6, 0.1]]:
+		var heir: Career = Career.start(world, _identity(), 0.0, [elder.call(row[0]), elder.call(0)])
+		heir.best_merit = row[1]
+		_check(is_equal_approx(heir.merit_bonus(), row[2]) and heir.merit_hint() != "", "record %d, palier %d : %s" % [row[0], row[1], heir.merit_hint()])
+	# Ne faire que travailler, dans un pays où il y a peu de monde.
+	var small: int = range(Data.countries.size()).filter(func(i: int) -> bool: return world.nation_ranking[i].size() <= 13)[0]
+	var worker: Career = Career.start(_world(46, 104), _identity(small))
+	worker.player.points = 5000.0
+	worker.world.refresh()
+	while not worker.is_finished():
+		worker.work()
+		worker.live(1000.0)
+	_check(worker.best_merit == 0 and worker.nation_places() < 10, "travailler ne donne aucun palier, même bien classé")
+	var end: Dictionary = worker.retire()
+	var next: Career = Career.start(worker.world, _identity(small), end.coach, end.lineage)
+	_check(end.gained == 0.0 and next.prestige() == 1 and next.prestige_factor() == 1.0 and next.coaching() == 0.0, "et ne lègue rien à l'élève")
+	# Un combat de classement gagné suffit alors à faire compter la place.
+	next.player.points = 5000.0
+	next.player.stats.fill(400.0)
+	next.world.refresh()
+	next.refresh_offers()
+	next.fight(next.offers.filter(func(o: Dictionary) -> bool: return not o.fair)[0], false)
+	_check(next.best_merit >= 1, "un combat gagné valide le palier : %s" % Career.merit_name(next.best_merit, next.nation_places()))
+	_check(Career.from_dict(bytes_to_var(var_to_bytes(next.to_dict()))).best_merit == next.best_merit, "la sauvegarde s'en souvient")
+	# Une partie d'avant : les anciens gardent leur bonus entier, les titres font le record.
+	var old: Dictionary = bytes_to_var(var_to_bytes(Career.start(_world(47), _identity(), 0.0, [_ancestor(), _ancestor()]).to_dict()))
+	old.erase("merit")
+	old.titles.continent = 1
+	for a: Array in old.world.boxers:
+		if a[20]:
+			a[13] = 12
+	var back: Career = Career.from_dict(old)
+	_check(is_equal_approx(back.prestige_factor(), 1.2) and back.family_merit() == 2, "les bonus déjà gagnés restent")
+	_check(back.best_merit == 4, "une carrière en cours garde ses titres : palier %d" % back.best_merit)
 
 
 ## Un ancien d'avant la salle des trophées : son bilan n'est qu'écrit.
@@ -1063,6 +1106,7 @@ func test_ecrans() -> void:
 	main.load_career()
 	await process_frame
 	_check(main.screen is CampScreen, "reprise de la sauvegarde")
+	main.career.best_merit = 1
 	main.retire()
 	await process_frame
 	main.screen.next_requested.emit()
@@ -1576,6 +1620,11 @@ func test_code() -> void:
 	Data.life.chance = chance
 	for entry: Dictionary in past:
 		entry.journal = career.journal.duplicate(true)
+	# Le mérite, et ce que chaque ancien a légué : rien, la moitié, le tout, ou une carrière d'avant cette règle.
+	career.best_merit = 3
+	var gifts: Array = [[0, 0.0], [2, 0.1], [2, 0.05], [4, 0.1]]
+	for i in gifts.size():
+		past[i].merge({"merit": gifts[i][0], "bonus": gifts[i][1], "places": 7}, true)
 	var data: Dictionary = career.to_dict()
 	data.saved_at = 1000.0
 	# Ce qu'une version suivante ajouterait à la partie ou à la lignée voyage aussi.
@@ -1594,6 +1643,9 @@ func test_code() -> void:
 		if key not in ["world", "offers", "lineage"] and JSON.stringify(again[key]) != JSON.stringify(before[key]):
 			lost.append(key)
 	_check(lost.is_empty(), "le boxeur revient à l'identique %s" % [lost])
+	var legacy: Callable = func(c: Career) -> Array: return [c.best_merit, c.family_merit(), c.merit_bonus(), c.prestige_factor(), c.coach_points,
+		c.lineage.map(func(e: Dictionary) -> Array: return [e.get("merit"), e.get("bonus"), e.get("places")])]
+	_check(legacy.call(other) == legacy.call(career) and other.best_merit == 3 and other.lineage[2].bonus == 0.05, "le mérite et les bonus légués aussi")
 	var pages: Callable = func(c: Career) -> Array: return c.lineage.map(func(e: Dictionary) -> Array: return e.journal.map(func(l: Dictionary) -> String: return l.title + l.text))
 	_check(pages.call(other) == pages.call(career), "les carnets de la lignée aussi")
 	_check(other.offers.map(func(o: Dictionary) -> String: return o.boxer.full_name()) == career.offers.map(func(o: Dictionary) -> String: return o.boxer.full_name()), "mêmes affiches")

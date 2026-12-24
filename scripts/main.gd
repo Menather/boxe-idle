@@ -138,6 +138,7 @@ func show_create(notice: String = "", identity: Dictionary = {}, draft: String =
 	var create: CreateScreen = CreateScreen.new()
 	create.colors = colors
 	create.prestige = _lineage.size()
+	create.bonus = Career.lineage_bonus(_lineage)
 	create.mentor = _lineage[-1].name if not _lineage.is_empty() else ""
 	create.notice = notice
 	# L'élève vient d'abord du pays de son ancien ; les plus vieilles lignées ne le disent pas.

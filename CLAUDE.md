@@ -36,7 +36,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - Affiches (`Career.refresh_offers`) : niveau égal, difficile et accessible (`offer_roles`, en chances), classement égal, puis rival ou voisin (`offer_places`). Sans l'accessible, l'auto à 60 % reste bloqué en première carrière (`stuck` de `sim_careers` avec `auto=60`). Y toucher impose les mêmes simulations que les prix. `met[id].former` marque un ancien rival (`quit` de `rivals.json`) : `rivals()` ne le rend plus, `former_rivals()` si.
 - Style de départ : `style_training_factor`, `style_gear_discount` et `style_start_bonus` ; `Career.favored` dit quelles stats. Comparer les quatre avec `sim_careers` et `style=0` à `3`.
 - Outils de test : visibles seulement si `Data.workshop`, jamais dans la version des joueurs. L'atelier les ouvre : page `atelier/` du web (même adresse, donc mêmes parties), `-- --atelier` pour le `.exe` et `godot`. `test.enabled` de `balance.json` reste à `false`.
-- Prestige : `Career.prestige()` compte la lignée. `player.stats` et `stat_cap` contiennent déjà le bonus et dépassent 100 dès le cinquième boxeur ; `gear_cap` et les prix, non. Toucher à `heritage` impose de relancer `sim_careers` avec `lignee=6` en `moyen` et `expert`.
+- Prestige : `Career.prestige()` compte la lignée, `lineage_bonus()` additionne ce que chaque ancien a légué (`entry.bonus` ; absent avant la 1.3.1 : bonus entier). Règles dans `heritage.merit` ; `best_merit` ne monte que dans `fight()`, sur une victoire classée, jamais ailleurs. Sans bonus, pas de points d'entraîneur non plus. `player.stats` et `stat_cap` contiennent déjà le bonus et dépassent 100 dès le quatrième boxeur ; `gear_cap` et les prix, non. `heritage.cap_max` relève le plafond des élèves sans toucher au premier boxeur. Toucher à `heritage` impose de relancer `sim_careers` avec `lignee=6` en `moyen` et `expert`, et `lignee=10 strategie=usine`, qui doit rester à +0 %.
 - Public : `Spectator` dessine une personne, `FightView` remplit les gradins. Un calque de centaines de formes se dessine entre `Press.gather()` et `Press.release(ci)`, en un seul envoi : seulement `Press.fill`, `flat`, `outline`, `shade` et `box` entre les deux, jamais `draw_*`.
 - Écrans créés par code : `set_anchors_and_offsets_preset`, jamais `set_anchors_preset` seul (taille nulle).
 - Rivaux : le bilan est dans `Career.met`, les seuils et les répliques dans `data/rivals.json`. `World.followed` ne sert qu'à la gazette.
@@ -66,7 +66,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 godot --headless --path . --import                                   # une fois après un clone
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
-godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
+godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, usine, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
 sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, et deux zips Windows (joueurs, atelier)
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
 node tools/check_phone.js build/web build/tel                        # l'export au doigt, dans un cadre comme sur itch.io : Android et iPhone simulés, debout et couchés
@@ -82,6 +82,7 @@ Entraîneur et vieille salle, par génération et par humeur (rapide) : `xvfb-ru
 Bilan au retour, code et affiches, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_share.gd -- build/shots --lang=fr`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --script res://tools/shots_life.gd -- build/shots`
+Bonus de retraite selon le palier (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_merit.gd -- build/shots [debout ou petit]`
 Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/shots_auto.gd -- build/shots`
 Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`
 Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`

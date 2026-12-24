@@ -15,7 +15,7 @@
     {"cap": 51, "gain_per_minute": 0.92, "label": "Club"},
     {"cap": 62, "gain_per_minute": 0.66, "label": "Professionnel"},
     {"cap": 69, "gain_per_minute": 0.46, "label": "Laboratoire"},
-    {"cap": 75, "gain_per_minute": 0.33, "label": "Science-fiction"}
+    {"cap": 76, "gain_per_minute": 0.36, "label": "Science-fiction"}
   ],
   "items": {
     "force": [
