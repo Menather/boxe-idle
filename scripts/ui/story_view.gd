@@ -5,7 +5,6 @@ extends TrainingView
 
 ## Scène de data/story.json : intro, none, nation, continent ou world.
 var scene: String = "intro"
-var coach: Dictionary = {}
 ## Qui parle : « coach », « hero » ou vide pour le narrateur.
 var speaker: String = ""
 ## Instant où la réplique a commencé, et son geste.

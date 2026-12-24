@@ -196,7 +196,7 @@ func replay_intro() -> void:
 	_show(story)
 
 
-func show_camp(notice: String = "") -> void:
+func show_camp(notice: String = "", bout: Dictionary = {}) -> void:
 	_last_seen = Time.get_unix_time_from_system()
 	var camp: CampScreen = CampScreen.new()
 	camp.career = career
@@ -204,6 +204,7 @@ func show_camp(notice: String = "") -> void:
 	camp.speed = _speed
 	camp.tab = _tab
 	camp.notice = notice
+	camp.bout = bout
 	camp.fight_requested.connect(start_fight)
 	camp.work_requested.connect(start_work)
 	camp.retire_requested.connect(retire)
@@ -226,7 +227,8 @@ func start_fight(offer: Dictionary) -> void:
 	fight.outcome = career.fight(offer)
 	if career.auto.on:
 		fight.auto_close = Data.balance.auto.summary_seconds
-	fight.closed.connect(show_camp.bind(_popularity_news(known)), CONNECT_ONE_SHOT)
+	var news: String = _popularity_news(known)
+	fight.closed.connect(func() -> void: show_camp(news, {"won": fight.outcome.won, "wounds": fight.marks()}), CONNECT_ONE_SHOT)
 	save()
 	_show(fight)
 

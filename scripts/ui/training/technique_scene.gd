@@ -164,15 +164,14 @@ func _mitts() -> void:
 	var high: Dictionary = {"jab": Vector2(92, -240), "cross": Vector2(88, -236), "hook": Vector2(96, -250), "uppercut": Vector2(104, -224)}
 	var held: Dictionary = pose({"hip": Vector2(0, 14 + w * 4), "lean": 0.16 - w * 0.1, "head": Vector2(4, 4), "ff": Vector2(42, 0), "fb": Vector2(-40, 0),
 		"gf": high[hit] - Vector2(w * 12, 0), "gb": Vector2(76, -196)})
-	var old: Dictionary = {"hair": 5, "face": 2, "shorts": 2, "color": 1, "skin": 1}
+	# Le vieil entraîneur, c'est celui de la salle.
+	var old: Dictionary = v.coach if not v.coach.is_empty() else {"hair": 5, "face": 2, "shorts": 2, "color": 1, "skin": 1}
 	var there: Vector2 = at + Vector2(292, 0)
 	shadow(there, 120)
 	var f: Dictionary = Figure.build(there, SCALE, -1.0, held, old, false)
 	_mitt(f.points.back, -0.1)
 	Figure.paint(fg, f, colors)
-	# Serviette sur l'épaule.
-	var s: Vector2 = f.points.shoulder_f
-	form(Press.smooth([s + Vector2(-8, -24), s + Vector2(28, -26), s + Vector2(36, 48), s + Vector2(12, 52)], 3), colors.paper, 0.6)
+	towel(f.points.shoulder_f)
 	_mitt(f.points.front, 0.1)
 	var me: Dictionary = person(at, c[0] if tempo > 0.0 else idle_pose(), SCALE, 1.0, {}, tempo > 0.0)
 	if tempo > 0.0:

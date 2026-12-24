@@ -1522,6 +1522,62 @@ func test_histoire() -> void:
 		and StoryScreen.scene_of({"nation": 1, "continent": 1, "world": 1}) == "world", "la scène suit le plus haut titre")
 
 
+## L'entraîneur : une place dans chaque affiche, des répliques qui tiennent dans leur bulle.
+func test_entraineur() -> void:
+	var placed: bool = Data.stat_ids.all(func(s: String) -> bool: return CornerScene.PLACES[s].size() == Data.equipment.tiers.size())
+	_check(placed and CornerScene.PLACES.travail.size() == Data.work.jobs.size(), "une place à chaque palier et à chaque métier")
+	var wrong: Array = []
+	for code in Lang.CODES:
+		for line: String in _strings(Data.read("coach", code)):
+			var rows: PackedStringArray = CornerScene.rows_of(line)
+			if rows.size() > 3 or " ".join(rows) != line:
+				wrong.append(line)
+			for letter in line:
+				if not Poster.FONT.has_char(letter.unicode_at(0)):
+					wrong.append(letter)
+	_check(wrong.is_empty(), "chaque réplique tient en trois lignes %s" % [wrong])
+	_check(["rocco", "none", "nation", "continent", "world", "capped", "wake", "won", "lost", "work"].all(func(k: String) -> bool: return CornerScene.data.lines[k].size() > 3), "une voix par palmarès et par événement")
+	var career: Career = Career.start(_world(5, 60), _identity(), 0.0, [])
+	_check(StoryScreen.coach_of(career) == StoryScreen.data.rocco.look and CornerScene.voice_of(career.lineage) == "rocco", "Rocco pour le premier boxeur")
+	var look: Dictionary = {"hair": 2, "face": 1, "shorts": 0, "color": 3, "tone": 5, "tint": 4}
+	career.lineage = [_ancestor(), _ancestor().merged({"look": look, "titles": {"nation": 2, "continent": 1, "world": 0}}, true)]
+	var coach: Dictionary = StoryScreen.coach_of(career)
+	_check(coach.tone == 5 and coach.hair == 2 and coach.outfit.old and not look.has("outfit"), "puis l'ancien, avec sa peau et des cheveux blancs")
+	_check(CornerScene.voice_of(career.lineage) == "continent", "qui parle selon son plus haut titre")
+	career.auto.told = 9
+	var camp: CampScreen = CampScreen.new()
+	camp.career = career
+	camp.colors = Poster.palette()
+	camp.bout = {"won": false, "wounds": {"face": 0.6, "body": 0.2}}
+	career.recovery = 60.0
+	root.add_child(camp)
+	await process_frame
+	await process_frame
+	var view: TrainingView = camp._view
+	_check(view.stat == "salle" and view.corner.line_ in CornerScene.data.lines.lost, "après un combat, la vieille salle")
+	_check(view.kin.size() == 2 and view.belts.nation == 3 and view.belts.continent == 1, "les anciens au mur, leurs ceintures en vitrine")
+	camp._after_choice()
+	await process_frame
+	await process_frame
+	_check(view.stat == Data.stat_ids[career.training], "choisir une stat renvoie à l'entraînement")
+	career.player.stats[0] = career.stat_cap(0)
+	await process_frame
+	await process_frame
+	_check(view.corner.line_ in CornerScene.data.lines.capped, "un plafond atteint le fait sauter de joie")
+	view.corner.tick(CornerScene.data.times.sleep + 1.0)
+	_check(view.corner.is_asleep(), "le joueur parti, il s'endort")
+	view._input(InputEventMouseMotion.new())
+	_check(not view.corner.is_asleep() and view.corner.line_ in CornerScene.data.lines.wake, "et se réveille en sursaut")
+	for age in 7:
+		view.kin = range(age).map(func(_i: int) -> Dictionary: return look)
+		view._shown = ""
+		camp._rest = 9.0
+		await process_frame
+		await process_frame
+	camp.queue_free()
+	await process_frame
+
+
 # --- Langue ------------------------------------------------------------------
 
 ## Chaque texte français a son anglais, avec les mêmes trous à remplir.

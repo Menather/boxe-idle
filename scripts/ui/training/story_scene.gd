@@ -1,5 +1,5 @@
 class_name StoryScene
-extends TrainingScene
+extends RoomScene
 ## La salle à la fermeture : une ampoule, un sac fatigué, une fuite, et Gisèle.
 
 const HERO_X: float = 0.31
@@ -58,24 +58,11 @@ func mouth(who: String) -> Vector2:
 # --- Décor -------------------------------------------------------------------
 
 func backdrop(_tier: int) -> void:
-	bg.draw_rect(Rect2(Vector2.ZERO, size), colors.main)
-	for row in maxi(19, int(g / 34.0) + 1):
-		var y: float = g - 34 * (row + 1)
-		bg.draw_rect(Rect2(0, y, size.x, 2.5), colors.ink)
-		for k in int(size.x / 78.0) + 2:
-			var x: float = k * 78 - (39 if row % 2 else 0)
-			bg.draw_rect(Rect2(x, y, 2.5, 34), colors.ink)
-			if Press.noise(row * 31 + k) > 0.75:
-				Press.fill(bg, Press.box(x + 3, y + 3, 75, 31), Press.dots(colors.ink, 0.35))
-	# Le soir gagne par les bords.
-	for i in 3:
-		var w: float = size.x * (0.27 - i * 0.075)
-		for x: float in [0.0, size.x - w]:
-			Press.fill(bg, Press.box(x, 0, w, g), Press.dots(colors.ink, 0.3))
+	bricks()
 	_window(size.x * 0.2, g - 372)
 	placard(size.x * 0.855, g - 330, "ROCCO", 0.03)
-	_wanted(size.x * 0.15, g - 232)
-	_pipe(size.x * 0.955)
+	wanted(size.x * 0.15, g - 232)
+	pipe(size.x * 0.955)
 	ground()
 
 
@@ -90,34 +77,19 @@ func _window(x: float, y: float) -> void:
 	bg.draw_rect(Rect2(x - 60, y + 53, 120, 6), colors.paper)
 
 
-## L'annonce que tout le monde a mal lue.
-func _wanted(x: float, y: float) -> void:
-	var f: Transform2D = Transform2D(-0.05, Vector2(x, y))
-	deco(f * Press.box(0, 0, 138, 86), colors.paper, 0.4)
-	bg.draw_set_transform_matrix(f)
-	words(bg, Vector2(69, 27), Lang.t("Cherche"), 27, colors.ink, 118)
-	words(bg, Vector2(69, 60), Lang.t("plombier"), 32, colors.main, 118)
-	bg.draw_set_transform_matrix(Transform2D.IDENTITY)
-	Press.flat(bg, Press.ellipse(f * Vector2(69, 4), 5, 5), colors.ink)
-
-
-func _pipe(x: float) -> void:
-	deco(Press.box(x - 9, -10, 18, g - 250), colors.paper, 0.5)
-	deco(Press.box(x - 15, g - 272, 30, 18), colors.second, 0.5)
-
-
 # --- Acteurs -----------------------------------------------------------------
 
 func actors(_tier: int) -> void:
 	var lit: bool = _lit()
 	_glow(lit)
 	_bag()
-	_drip()
+	drip(size.x * 0.955)
+	bucket(size.x * 0.955)
 	var intro: bool = _view.scene == "intro"
 	var points: Dictionary = {}
 	if intro:
-		_chair(Vector2(size.x * MIDDLE, g + 18))
-		gisele(Vector2(size.x * MIDDLE + 4, g - 78), 1.0)
+		chair(Vector2(size.x * MIDDLE, g + 18))
+		gisele(Vector2(size.x * MIDDLE + 4, g - 78), 1.0, _appetite())
 		_hero()
 		points = _coach()
 	else:
@@ -192,24 +164,6 @@ func _bag() -> void:
 		form(Press.ellipse(Vector2(x, y), 9 + Press.noise(i + 3) * 6, 7 + Press.noise(i + 6) * 4, i), colors.paper, 0.3)
 
 
-## La fuite, dans son seau. Aucun plombier n'est jamais venu.
-func _drip() -> void:
-	var x: float = size.x * 0.955
-	var fall: float = fposmod(clock * 0.8, 1.0)
-	var top: float = g - 250
-	Press.flat(fg, Press.smooth([Vector2(x, top + fall * fall * 210 - 12), Vector2(x + 6, top + fall * fall * 210), Vector2(x, top + fall * fall * 210 + 7), Vector2(x - 6, top + fall * fall * 210)]), colors.paper)
-	form([Vector2(x - 34, g - 48), Vector2(x + 34, g - 48), Vector2(x + 25, g + 14), Vector2(x - 25, g + 14)], colors.second, 0.6)
-	Press.flat(fg, Press.ellipse(Vector2(x, g - 48), 34, 7), colors.ink)
-	Press.flat(fg, Press.ellipse(Vector2(x, g - 47), 27, 4), colors.paper)
-
-
-func _chair(at: Vector2) -> void:
-	shadow(at, 70)
-	for x: float in [-42.0, 34.0]:
-		form(Press.box(at.x + x, at.y - 84, 9, 84), colors.ink, 0.3)
-	form(Press.box(at.x - 56, at.y - 98, 112, 16), colors.main, 0.5)
-
-
 func _counter() -> void:
 	var x: float = size.x * MIDDLE
 	var top: float = _counter_top()
@@ -217,7 +171,7 @@ func _counter() -> void:
 	for i in 3:
 		form(Press.box(x - 106 + i * 73, top + 24, 66, g + 8 - top - 24), colors.main, 0.5)
 	form(Press.box(x - 130, top - 6, 260, 18), colors.paper, 0.5)
-	gisele(Vector2(x - 74, top - 6), 0.72)
+	gisele(Vector2(x - 74, top - 6), 0.72, _appetite())
 	var placed: float = _view.since("place")
 	if _view.scene == "nation" and placed >= 0.0:
 		var drop: float = clampf((placed - 0.4) / 0.3, 0.0, 1.0)
@@ -229,23 +183,9 @@ func _counter_top() -> float:
 	return g - 112
 
 
-## Gisèle, tortue. at : sous ses pattes. Elle mâche plus fort quand on parle d'elle.
-func gisele(at: Vector2, s: float) -> void:
-	var f: Transform2D = Transform2D(0.0, Vector2(-s, s), 0.0, at)
-	var chew: float = absf(sin(clock * (7.0 if _view.speaker == "" and _view.since("chew") >= 0.0 else 2.5)))
-	for x: float in [-30.0, 22.0]:
-		form(f * Press.smooth([Vector2(x - 9, -16), Vector2(x + 9, -16), Vector2(x + 13, 0), Vector2(x - 9, 0)]), colors.paper, 0.35)
-	form(f * Press.smooth([Vector2(-40, -14), Vector2(-60, -5), Vector2(-40, -6)]), colors.paper, 0.3)
-	# La salade, puis la tête qui y va.
-	var leaf: Vector2 = Vector2(90, -26)
-	form(f * Press.smooth([leaf + Vector2(-10, 10), leaf + Vector2(-2, -14), leaf + Vector2(12, -20), leaf + Vector2(20, -6), leaf + Vector2(30, 2), leaf + Vector2(18, 16), leaf + Vector2(8, 26)]), colors.second, 0.35)
-	line(f * PackedVector2Array([leaf + Vector2(-4, 6), leaf + Vector2(18, 0)]), colors.ink, 2.5 * s)
-	form(f * Press.smooth([Vector2(28, -14), Vector2(44, -34), Vector2(56, -50 + chew * 3), Vector2(74, -50 + chew * 3), Vector2(85, -38 + chew * 4), Vector2(80, -26 + chew * 5), Vector2(62, -24 + chew * 3), Vector2(46, -8)]), colors.paper, 0.45)
-	Press.flat(fg, f * Press.ellipse(Vector2(70, -41 + chew * 3), 3.4, 4.2, 0, 12), colors.ink)
-	line(f * PackedVector2Array([Vector2(85, -32 + chew * 4), Vector2(72, -30 + chew * 2)]), colors.ink, 2.5 * s)
-	form(f * Press.smooth([Vector2(-46, -10), Vector2(-42, -36), Vector2(-20, -58), Vector2(8, -60), Vector2(32, -42), Vector2(42, -12), Vector2(0, -6)]), colors.main, 0.7)
-	for c: Vector2 in [Vector2(-22, -30), Vector2(-2, -42), Vector2(18, -28)]:
-		form(f * Press.ellipse(c, 10, 9, 0.0, 6), colors.second, 0.3)
+## Gisèle mâche plus fort quand on parle d'elle.
+func _appetite() -> float:
+	return 7.0 if _view.speaker == "" and _view.since("chew") >= 0.0 else 2.5
 
 
 # --- Les deux boxeurs --------------------------------------------------------

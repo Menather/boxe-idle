@@ -20,6 +20,8 @@ var colors: Poster
 var speed: float = 1.0
 var tab: int = 0
 var notice: String = ""
+## Le combat dont on revient, `won` et `wounds` : le boxeur souffle d'abord dans la salle.
+var bout: Dictionary = {}
 
 var _view: TrainingView
 var _header: Label
@@ -35,6 +37,9 @@ var _recovery_bar: ProgressBar
 var _notice: Label
 ## Mises à jour légères de l'onglet affiché, appelées à chaque image.
 var _live: Array[Callable] = []
+## Secondes à passer encore dans la salle, et stats déjà au plafond.
+var _rest: float = 0.0
+var _full: Array = []
 var _seen: Variant = null
 ## Ce que montrait l'onglet Classement, pour le retrouver tel quel.
 var _ranking_view: Dictionary = {}
@@ -150,7 +155,32 @@ func _make_view() -> void:
 	_view = TrainingView.new()
 	_view.colors = colors
 	_view.look = career.look
+	var family: Array = TrophyTab.family(career)
+	_view.kin = family.slice(0, -1).map(func(e: Dictionary) -> Dictionary: return e.look)
+	for entry: Dictionary in family:
+		for scope: String in entry.titles:
+			if int(entry.titles[scope]) > 0:
+				_view.belts[scope] = int(_view.belts.get(scope, 0)) + int(entry.titles[scope])
+	_view.coach = StoryScreen.coach_of(career)
+	_view.voice = CornerScene.voice_of(career.lineage)
+	_full = _full_stats()
+	if not bout.is_empty() and career.recovery > 0.0:
+		_rest = CornerScene.data.times.rest
+		_view.wounds = bout.wounds
+		_view.corner.say("won" if bout.won else "lost")
 	add_child(_view)
+
+
+func _full_stats() -> Array:
+	return range(Boxer.STAT_COUNT).filter(func(stat: int) -> bool: return career.is_capped(stat))
+
+
+## L'entraîneur fête une stat qui vient d'atteindre son plafond.
+func _watch_caps() -> void:
+	var full: Array = _full_stats()
+	if full.any(func(stat: int) -> bool: return not stat in _full):
+		_view.corner.cheer()
+	_full = full
 
 
 ## Le cartouche : ce que fait le boxeur, où il en est, et les combats auto.
@@ -364,6 +394,13 @@ func _auto_plan() -> String:
 	return Lang.t("%s%s (%d %%)") % [Lang.t("l'entraînement, puis ") if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
 
 
+## Où en est la salle, d'une génération à l'autre.
+func _gym_text() -> String:
+	return [Lang.t("Un seau, une fuite, une tortue. Tout ce qu'il faut."), Lang.t("Une photo au mur. Ça cache une fissure."),
+		Lang.t("Un abat-jour ! On se croirait dans un palace."), Lang.t("Un tapis. Pour une fois, on est content d'y être."),
+		Lang.t("Un vrai fauteuil. Le ressort est d'époque."), Lang.t("Un lustre et une fuite. Le grand luxe.")][mini(career.prestige(), 5)]
+
+
 ## Bandeau passager en haut de l'affiche.
 func announce(message: String) -> void:
 	notice = message
@@ -502,12 +539,19 @@ func _process(delta: float) -> void:
 	var auto: bool = career.auto.on
 	_auto.running = auto
 	var working: bool = career.shift > 0.0
-	_view.stat = "travail" if working else stat
-	_view.tier = career.job_index() if working else tier
+	if _view.visible:
+		_rest = maxf(0.0, _rest - delta)
+	var resting: bool = _rest > 0.0 and career.recovery > 0.0 and not working
+	_view.stat = "travail" if working else ("salle" if resting else stat)
+	_view.tier = career.job_index() if working else (1 if resting else tier)
+	_watch_caps()
 	_view.tempo = 1.0 if working else (0.55 if career.recovery > 0.0 else 1.0)
 	var item: Dictionary = career.job() if working else Data.equipment["items"][stat][tier - 1]
 	_caption.text = item.name if working else career.gear_name(career.training)
 	_caption_text.text = item.text
+	if resting:
+		_caption.text = Lang.t("La vieille salle")
+		_caption_text.text = _gym_text()
 	_recovery_bar.visible = working or career.recovery > 0.0
 	if working:
 		_recovery_bar.max_value = career.shift_length
@@ -706,4 +750,6 @@ func _stat_row(stat: int) -> HBoxContainer:
 
 
 func _after_choice() -> void:
+	# Choisir une stat ou du matériel, c'est déjà repartir s'entraîner.
+	_rest = 0.0
 	show_tab(0)

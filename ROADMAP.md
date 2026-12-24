@@ -115,6 +115,14 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Bouton de retraite et onglet Lignée qui annoncent le bonus et le palier à atteindre
 - [x] Premier titre mondial toujours vers 35 h
 
+## Version 1.4.0 : la compagnie
+
+- [x] L'entraîneur dans un coin de l'entraînement et du travail, Rocco puis l'ancien boxeur, sans bonus
+- [x] La vieille salle après chaque combat, qui s'arrange avec la lignée, et Gisèle partout
+- [ ] Bilan au retour
+- [ ] Sauvegarde à emporter
+- [ ] Affiche à partager
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant
