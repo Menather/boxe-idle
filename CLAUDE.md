@@ -50,6 +50,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - Les fichiers de `assets/audio/` sont générés par `tools/make_audio.py`, jamais retouchés à la main. Pas d'effet de bus (réverbération, limiteur) : l'export web les ignore, donc `check_audio` doit rester sous -1 dB, volumes à fond.
 - Écran de chargement : `web/shell.html`, `assets/splash/boot.png` (démarrage du `.exe`) et `icon.png` sont fabriqués par `tools/make_splash.gd`, jamais retouchés à la main. Le relancer après un changement de `web/shell.template.html`, `data/tips.json` ou `data/palette.json`. Un conseil doit être vrai dans la version en ligne : relire `tips.json` quand une règle change. Le jeu lève l'affiche par `gameReady` (`main._lift_curtain`).
 
+- Saisie de texte : un champ du jeu n'ouvre pas le clavier d'un téléphone. Sur le web, `TouchName` (`scripts/ui/touch_name.gd`) passe par un champ de la page (`nameField`, `web/shell.template.html`), ouvert pendant le toucher même (exigé par iPhone). Jamais `prompt()` : interdit dans le cadre d'itch.io.
+
 ## Commandes
 
 ```sh
@@ -59,6 +61,7 @@ godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde :
 godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
 sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, et deux zips Windows (joueurs, atelier)
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
+node tools/check_phone.js build/web build/tel                        # l'export au doigt, dans un cadre comme sur itch.io : Android et iPhone simulés, debout et couchés
 python3 tools/make_audio.py combat cloche                            # refaire des sons (sans nom : tous, une minute)
 godot --headless --path . --script res://tools/check_audio.gd -- build/audio stars   # mesure du son ; aussi titre, camp, camp300, travail300, combat
 ```
