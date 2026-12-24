@@ -4,9 +4,9 @@ extends RefCounted
 ## converti, au cours fixe de data/currencies.json, donc l'équilibrage est le même partout.
 
 const NBSP: String = "\u00a0"
-## À partir d'ici, on écrit en millions, puis en milliards : un combat coréen reste lisible.
-const MILLION: float = 1e6
-const BILLION: float = 1e9
+## Au-delà de cinq chiffres, on abrège : milliers, millions, milliards, puis billions (T).
+## Pour chacun : à partir de combien, l'unité, la lettre.
+const SCALES: Array = [[1e12, 1e12, "T"], [1e9, 1e9, "Md"], [1e6, 1e6, "M"], [1e5, 1e3, "K"]]
 
 
 static func of(country: int) -> Dictionary:
@@ -20,10 +20,9 @@ static func text(euros: float, country: int) -> String:
 	# Le petit ajout rattrape les flottants : 100 × 1,1 doit rester 110.
 	var value: float = euros * currency.rate + 1e-6
 	var number: String
-	if value >= BILLION:
-		number = _short(value / BILLION) + NBSP + "Md"
-	elif value >= MILLION:
-		number = _short(value / MILLION) + NBSP + "M"
+	var scale: int = SCALES.find_custom(func(s: Array) -> bool: return value >= s[0])
+	if scale >= 0:
+		number = _short(value / SCALES[scale][1]) + NBSP + SCALES[scale][2]
 	elif currency.rate < 1.0 and value < 1000.0 and value - floorf(value) >= 0.01:
 		number = ("%.2f" % (floorf(value * 100.0) / 100.0)).replace(".", ",")
 	else:
@@ -31,9 +30,9 @@ static func text(euros: float, country: int) -> String:
 	return number + NBSP + currency.sign
 
 
-## Quatre chiffres utiles, sans zéros inutiles : 1,234 ou 98,5.
+## Trois chiffres utiles, sans zéros inutiles : 1,23 ou 98,5.
 static func _short(value: float) -> String:
-	var decimals: int = maxi(0, 3 - int(floorf(log(value) / log(10.0) + 1e-9)))
+	var decimals: int = maxi(0, 2 - int(floorf(log(value) / log(10.0) + 1e-9)))
 	var step: float = pow(10.0, decimals)
 	var digits: String = str(int(floorf(value * step + 1e-6))).pad_zeros(decimals + 1)
 	var tail: String = digits.right(decimals).rstrip("0") if decimals > 0 else ""

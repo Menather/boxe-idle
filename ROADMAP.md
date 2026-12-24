@@ -84,6 +84,15 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Écran de chargement du jeu à la place de celui de Godot, avec 24 conseils en ordre aléatoire
 - [x] Couleurs de peau, de short et de cheveux, choisies à la création de chaque boxeur
 
+## Version 1.0.0 : la sortie publique
+
+- [x] Outils de test réservés à l'atelier
+- [x] Grands montants en K, M, Md, T, et noms longs jamais coupés
+- [x] Version web pour itch.io
+- [ ] Page itch.io en ligne
+
+Ensuite, peut-être : Steam, puis Android.
+
 ## Écarté pour l'instant
 
 Catégories de poids, multijoueur, 3D, gestion de salle.

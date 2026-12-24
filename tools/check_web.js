@@ -1,4 +1,4 @@
-// Vérifie l'export web dans Chromium : node tools/check_web.js [dossier] [capture.png]
+// Vérifie l'export web de tools/release.sh dans Chromium, atelier compris : node tools/check_web.js [dossier] [capture.png]
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const root = path.resolve(process.argv[2] || 'build/web');
@@ -8,7 +8,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'applic
 // Pas d'en-têtes COOP/COEP, comme sur GitHub Pages.
 const server = http.createServer((req, res) => {
   const name = req.url.split('?')[0];
-  const file = path.join(root, name === '/' ? 'index.html' : path.normalize(name));
+  const file = path.join(root, path.normalize(name.endsWith('/') ? name + 'index.html' : name));
   if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
@@ -62,7 +62,9 @@ const server = http.createServer((req, res) => {
       }
       throw new Error('Absent de la console : ' + text);
     };
-    await page.goto(`http://localhost:${server.address().port}/`);
+    const site = `http://localhost:${server.address().port}/`;
+    // Les outils de test servent à aller vite : la partie se joue dans l'atelier.
+    await page.goto(site + 'atelier/');
     await waitLog('BOOT_OK');
     await page.waitForTimeout(500);
     const box = await page.locator('canvas').boundingBox();
@@ -117,14 +119,18 @@ const server = http.createServer((req, res) => {
     await click(1200, 684); // Passer
     await page.waitForTimeout(500);
     await snap('resume');
-    // La sauvegarde doit survivre à un rechargement de la page.
+    // La même partie se retrouve sur la page des joueurs, sans les outils de test.
     await page.waitForTimeout(1500);
     logs.length = 0;
-    await page.reload();
+    await page.goto(site);
     await waitLog('BOOT_OK');
-    if (!logs.some((l) => l.includes('SAVE true'))) throw new Error('Sauvegarde perdue au rechargement');
+    if (!logs.some((l) => l.includes('SAVE true'))) throw new Error('Partie perdue entre l\'atelier et la page des joueurs');
     await page.waitForTimeout(500);
     await snap('reprise');
+    await click(927, 450); // Reprendre la carrière
+    await waitLog('SCREEN CampScreen');
+    await page.waitForTimeout(500);
+    await snap('joueur');
     code = errors.length ? 1 : 0;
   } catch (e) {
     errors.push(String(e));

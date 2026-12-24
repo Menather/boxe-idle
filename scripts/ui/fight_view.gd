@@ -443,6 +443,20 @@ func _ground() -> float:
 	return size.y - 132.0
 
 
+## Au milieu de l'écran si possible, décalé ou rétréci sinon : les boutons du bas (FightScreen)
+## prennent 350 px à droite.
+func _draw_comment() -> void:
+	var font: Font = ThemeDB.fallback_font
+	var right: float = size.x - 374.0
+	var fit: int = 22
+	var width: float = font.get_string_size(_comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x
+	while width > right - 24.0 and fit > 12:
+		fit -= 1
+		width = font.get_string_size(_comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x
+	var x: float = maxf(24.0, minf((size.x - width) * 0.5, right - width))
+	_words.draw_string(font, Vector2(x, _ground() + 106), _comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit, colors.paper)
+
+
 ## Zone illustrée, entre le bandeau des noms et celui des commentaires.
 func picture() -> Rect2:
 	return Rect2(0, 98, size.x, _ground() + 62 - 98)
@@ -597,7 +611,7 @@ func _draw_words(center: float) -> void:
 		_banner({"ko": "K.-O. !", "tko": "Arrêt de l'arbitre", "points": "Décision des juges"}[result.method], center, _ground() + 6)
 		_center_text("Vainqueur : %s" % fighters[result.winner].full_name(), Vector2(center, _ground() - 66), 34, colors.paper, colors.ink)
 	if clock - _comment_at < 4.0:
-		_words.draw_string(ThemeDB.fallback_font, Vector2(0, _ground() + 106), _comment, HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, colors.paper)
+		_draw_comment()
 
 
 func _banner(content: String, center: float, y: float) -> void:

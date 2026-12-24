@@ -85,7 +85,7 @@ func _build() -> void:
 	line.add_child(gift)
 	line.add_child(SettingsPanel.button())
 	for tool: Button in [_speed, gift]:
-		tool.visible = Data.balance.test.enabled
+		tool.visible = Data.workshop
 
 	_view = TrainingView.new()
 	_view.colors = colors

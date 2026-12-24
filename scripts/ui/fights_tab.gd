@@ -109,7 +109,7 @@ func _work_card(ready_: bool) -> PanelContainer:
 			"Promotion dans %d mission%s" % [left, "s" if left > 1 else ""] if left > 0 else "Au sommet du métier",
 			"%d semaines, %s de travail" % [int(Data.balance.career.work.weeks), Poster.duration(career.shift_seconds())]]:
 		var label: Label = Poster.text(line, 14)
-		label.clip_text = true
+		Poster.fit(label, 11)
 		middle.add_child(label)
 	var right: VBoxContainer = VBoxContainer.new()
 	right.custom_minimum_size.x = 140
@@ -146,7 +146,7 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
 	var name_: Label = Poster.title(b.full_name() if not offer.fair else "%s, %s" % [b.first_name, b.nickname], 25)
-	name_.clip_text = true
+	Poster.fit(name_, 16)
 	middle.add_child(name_)
 	var tag: String = "Kermesse, hors classement"
 	if offer.belt >= 0:
@@ -158,10 +158,12 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	elif not offer.fair:
 		tag = "« %s », n° %d %s" % [b.nickname, career.world.rank_nation(b), Data.countries[b.country].of]
 	var tag_label: Label = Poster.text(tag, 14)
-	tag_label.clip_text = true
+	Poster.fit(tag_label, 11)
 	middle.add_child(tag_label)
-	middle.add_child(Poster.text("%s, %d ans, %s" % [Data.styles[b.style].name, int(b.age(career.world.week)),
-		b.record() if not offer.fair else "palmarès inconnu"], 14))
+	var facts: Label = Poster.text("%s, %d ans, %s" % [Data.styles[b.style].name, int(b.age(career.world.week)),
+		b.record() if not offer.fair else "palmarès inconnu"], 14)
+	Poster.fit(facts, 11)
+	middle.add_child(facts)
 	middle.add_child(Poster.text("Risque %s, %d semaines" % [["faible", "moyen", "élevé"][offer.risk], offer.weeks], 14))
 	var words: String = career.taunt(b.id)
 	if words != "":

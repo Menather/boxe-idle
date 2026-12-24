@@ -19,6 +19,8 @@ static var stat_labels: Array = balance.stats.labels
 ## Index du continent de chaque pays, et du style battu par chaque style.
 static var continent_of: PackedInt32Array = _index_continents()
 static var style_beats: PackedInt32Array = _index_styles()
+## Outils de test : cachés aux joueurs, ouverts par `-- --atelier` (tools/release.sh).
+static var workshop: bool = balance.test.enabled or "--atelier" in OS.get_cmdline_user_args()
 
 
 static func _load(file: String) -> Variant:
