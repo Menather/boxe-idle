@@ -184,7 +184,7 @@ func start_fight(offer: Dictionary) -> void:
 	fight.career = career
 	fight.foe_look = Poster.look_of(offer.boxer)
 	# Les deux boxeurs portent des couleurs opposées.
-	fight.foe_look.color = 1 - int(career.look.get("color", 0))
+	fight.foe_look.color = int(Poster.looks.colors[int(career.look.get("color", 0))][2])
 	fight.foe_look.skin = 1
 	var known: int = career.popularity_level()
 	fight.outcome = career.fight(offer)

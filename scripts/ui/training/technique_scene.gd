@@ -74,7 +74,7 @@ func _cracked_mirror() -> void:
 	Press.fill(fg, [Vector2(x + 216, top + 180), Vector2(x + 216, top + 260), Vector2(x + 120, top + 384), Vector2(x + 70, top + 384)], Press.dots(colors.second, 0.45))
 	# Le reflet garde toujours les mains hautes, lui.
 	var twin: Dictionary = look.duplicate()
-	twin.skin = 1
+	twin.mirror = true
 	var calm: Dictionary = Figure.pose("block" if fmod(clock, 3.0) > 1.5 else "")
 	calm.hip = calm.hip + Vector2(0, sin(clock * 3) * 3)
 	person(Vector2(x + 112, top + 376), calm if tempo > 0.0 else idle_pose(), 1.1, -1.0, twin)
@@ -211,7 +211,7 @@ func _replay() -> void:
 	var fault: Array = faults[int(clock / 3.2) % 3]
 	var age: float = fmod(clock, 3.2)
 	var twin: Dictionary = look.duplicate()
-	twin.skin = 1
+	twin.mirror = true
 	var f: Dictionary = person(Vector2(x + 92, 308), Figure.pose(fault[0]), 0.66, 1.0, twin, true)
 	var focus: Vector2 = [f.points.back, f.points.face, f.points.front][int(clock / 3.2) % 3]
 	var drawn: float = clampf(age / 0.7, 0.0, 1.0)

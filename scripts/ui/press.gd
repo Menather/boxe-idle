@@ -148,7 +148,9 @@ static func form(ci: CanvasItem, poly: PackedVector2Array, color: Color, colors:
 	if color == colors.ink:
 		shade(ci, poly, colors.paper, Vector2(-light * 4.5, 3.0) * k)
 	else:
-		shade(ci, poly, dots(colors.ink if color == colors.main else colors.main, 0.42), Vector2(17 * light, -9) * k)
+		# Le rouge n'ombre que ce qui est plus clair que lui.
+		var dark: bool = color.get_luminance() < colors.main.get_luminance() + 0.12
+		shade(ci, poly, dots(colors.ink if dark else colors.main, 0.42), Vector2(17 * light, -9) * k)
 		shade(ci, poly, colors.ink, Vector2(8 * light, -5) * k)
 	# Le trait passe en dernier : il lisse aussi le bord des aplats.
 	outline(ci, Transform2D(0.0, Vector2(0.5, 0.9) * k) * poly, colors.ink, 4.0 * maxf(k, 0.5))

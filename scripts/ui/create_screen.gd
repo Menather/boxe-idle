@@ -14,7 +14,7 @@ var notice: String = ""
 var progress: float = 0.0
 
 var identity: Dictionary = {"first_name": "", "last_name": "", "country": 0, "style": 0,
-	"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0}}
+	"look": {"hair": 1, "face": 0, "shorts": 1, "color": 0, "tone": 0, "tint": 0}}
 
 var _name: LineEdit
 var _poster: Portrait
@@ -119,10 +119,10 @@ func _ready() -> void:
 	_style_text = Poster.text("", 15, true)
 	_style_text.custom_minimum_size.y = 44
 	form.add_child(_style_text)
-	_cycler(form, "Cheveux", "hair", Poster.looks.hair)
-	_cycler(form, "Visage", "face", Poster.looks.face)
-	_cycler(form, "Short", "shorts", Poster.looks.shorts)
-	_cycler(form, "Couleur", "color", Poster.looks.colors)
+	_row(form, "Peau", _swatches("tone", "skins"))
+	_cycler(form, "Cheveux", "hair", Poster.looks.hair, _swatches("tint", "tints"))
+	_cycler(form, "Barbe", "face", Poster.looks.face)
+	_cycler(form, "Short", "shorts", Poster.looks.shorts, _swatches("color", "colors"))
 	_start = Poster.button("Monter sur le ring", _on_start, true)
 	_start.custom_minimum_size.y = 62
 	form.add_child(_start)
@@ -167,7 +167,7 @@ func _row(form: VBoxContainer, label: String, controls: Array) -> void:
 	form.add_child(row)
 
 
-func _cycler(form: VBoxContainer, label: String, key: String, options: Array) -> void:
+func _cycler(form: VBoxContainer, label: String, key: String, options: Array, extra: Array = []) -> void:
 	var value: Label = Poster.title(options[identity.look[key]], 24)
 	value.size_flags_horizontal = SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -176,9 +176,36 @@ func _cycler(form: VBoxContainer, label: String, key: String, options: Array) ->
 		value.text = options[identity.look[key]]
 	var before: Button = Poster.button("«", move.bind(-1))
 	var after: Button = Poster.button("»", move.bind(1))
-	before.custom_minimum_size.x = 56
-	after.custom_minimum_size.x = 56
-	_row(form, label, [before, value, after])
+	for b: Button in [before, after]:
+		b.custom_minimum_size.x = 56 if extra.is_empty() else 40
+	if not extra.is_empty():
+		value.add_theme_font_size_override("font_size", 20)
+		value.clip_text = true
+	_row(form, label, [before, value, after] + extra)
+
+
+## Une pastille par couleur de data/looks.json ; celle qui est choisie s'entoure de rouge.
+func _swatches(key: String, list: String) -> Array:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8 if key == "tone" else 2)
+	var group: ButtonGroup = ButtonGroup.new()
+	for i in Poster.looks[list].size():
+		var ink: Color = colors.dye(list, i)
+		var b: Button = Poster.button("", func() -> void: identity.look[key] = i)
+		b.toggle_mode = true
+		b.button_group = group
+		b.button_pressed = i == int(identity.look[key])
+		b.tooltip_text = Poster.looks[list][i][0]
+		b.custom_minimum_size = Vector2(57 if key == "tone" else 32, 38)
+		b.add_theme_stylebox_override("normal", Poster.box(ink, colors.ink, 3))
+		b.add_theme_stylebox_override("hover", Poster.box(ink, colors.second, 5))
+		for state: String in ["pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(state, Poster.box(ink, colors.paper, 4))
+		b.draw.connect(func() -> void:
+			if b.button_pressed:
+				b.draw_rect(Rect2(Vector2(-1, -1), b.size + Vector2(2, 2)), colors.main, false, 5.0))
+		row.add_child(b)
+	return [row]
 
 
 func _random_name() -> String:
