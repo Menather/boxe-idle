@@ -54,7 +54,7 @@ godot --headless --path . --import                                   # une fois 
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
 godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
-sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, build/windows
+sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, et deux zips Windows (joueurs, atelier)
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
 python3 tools/make_audio.py combat cloche                            # refaire des sons (sans nom : tous, une minute)
 godot --headless --path . --script res://tools/check_audio.gd -- build/audio stars   # mesure du son ; aussi titre, camp, camp300, travail300, combat
