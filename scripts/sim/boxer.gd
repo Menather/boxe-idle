@@ -30,6 +30,8 @@ var last_opponent: int = -1
 ## Index de la ceinture détenue dans World.belts, ou -1.
 var belt: int = -1
 var is_player: bool = false
+## Place au classement mondial, à partir de 1, tenue par World. 0 hors classement.
+var rank: int = 0
 
 
 func full_name() -> String:

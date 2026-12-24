@@ -323,6 +323,11 @@ func cheapest_upgrade() -> int:
 	return best
 
 
+## Un montant dans la monnaie du pays du joueur.
+func cash(euros: float) -> String:
+	return Money.text(euros, player.country)
+
+
 ## Outil de test, retiré avec les autres par test.enabled dans balance.json.
 func add_test_money() -> void:
 	money += Data.balance.test.money
@@ -351,7 +356,10 @@ func refresh_offers() -> void:
 	var pool: Array[Boxer] = []
 	# Place du joueur dans la liste : le boxeur à cet index est juste derrière lui.
 	var place: int = 0
-	for boxer in _opponent_pool():
+	var circuit: Array[Boxer] = _opponent_pool()
+	# Dans un classement plus long, les mêmes écarts de niveau couvrent plus de places.
+	var spread: float = maxf(1.0, circuit.size() / float(_c.offer_pool[_circuit_scope()]))
+	for boxer in circuit:
 		if boxer.is_player:
 			place = pool.size()
 		elif boxer.belt < 0 and boxer.id != player.last_opponent and boxer.id not in used:
@@ -364,7 +372,7 @@ func refresh_offers() -> void:
 	for slot: Array in _c.offer_places:
 		if free.is_empty() or offers.size() >= 4:
 			break
-		var gap: int = world.rng.randi_range(slot[0], slot[1])
+		var gap: int = roundi(world.rng.randi_range(slot[0], slot[1]) * spread)
 		var target: int = place + (gap - 1 if gap > 0 else gap)
 		var pick: int = free.reduce(func(best: int, i: int) -> int: return i if absi(i - target) < absi(best - target) else best)
 		_add_offer(pool[pick], -1)
@@ -377,14 +385,28 @@ func refresh_offers() -> void:
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.chance > b.chance)
 
 
+## Où se cherchent les adversaires : au pays, puis sur le continent, puis dans le monde.
+func _circuit_scope() -> String:
+	if world.rank_continent(player) <= int(_c.world_from_continent_rank):
+		return "world"
+	return "continent" if world.rank_nation(player) <= int(_c.continent_from_nation_rank) else "nation"
+
+
 func _opponent_pool() -> Array[Boxer]:
 	var pool: Array[Boxer] = []
-	pool.assign(world.nation_ranking[player.country])
-	var continent: int = Data.continent_of[player.country]
-	if world.rank_nation(player) <= int(_c.continent_from_nation_rank):
-		pool.assign(world.continent_ranking[continent])
-	if world.rank_continent(player) <= int(_c.world_from_continent_rank):
-		pool.assign(world.ranking)
+	var continent: Array = world.continent_ranking[Data.continent_of[player.country]]
+	match _circuit_scope():
+		"world":
+			pool.assign(world.ranking)
+		"continent":
+			pool.assign(continent)
+		_:
+			pool.assign(world.nation_ranking[player.country])
+			var missing: int = int(_c.offer_pool.nation) - pool.size()
+			if missing > 0:
+				# Un petit pays complète ses galas avec des voisins, toujours les mêmes.
+				var step: int = maxi(1, continent.size() / missing)
+				pool.assign(continent.filter(func(b: Boxer) -> bool: return b.country == player.country or b.id % step == 0))
 	return pool
 
 

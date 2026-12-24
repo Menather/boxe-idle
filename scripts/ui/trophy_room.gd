@@ -93,7 +93,7 @@ func _draw() -> void:
 		var s: float = minf(0.94, (tall - 16) / 98.0)
 		var at: Vector2 = Vector2(left + 10 + cell * (i % SHELF + 0.5), shelf_top + (i / SHELF + 1) * tall - 47 * s)
 		PropArt.paint(self, trophy.shape, Transform2D(0.0, Vector2(s, s), 0.0, at), colors, not won.has(trophy.id))
-		_hints[Rect2(at - Vector2(cell, tall) * 0.5, Vector2(cell, tall))] = "%s\n%s" % [trophy.name, trophy.text]
+		_hints[Rect2(at - Vector2(cell, tall) * 0.5, Vector2(cell, tall))] = "%s\n%s" % [trophy.name, Life.trophy_text(career, trophy)]
 
 
 func _plank(x: float, y: float, w: float) -> void:

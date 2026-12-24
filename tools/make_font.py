@@ -92,6 +92,9 @@ G = {
     "%": [ring(38, 152, 442, 662, 34).intersection(block(0, 390, 200, 710)), ring(308, 422, 38, 258, 34), Polygon([(60, 0), (150, 0), (400, H), (310, H)])],
     "&": [O.intersection(block(0, 0, 0, 0)), line((R, B), (L + 20, T - 150), (L + 20, T - C), (L + C, T), (R - C - 20, T), (R - 20, T - C), (R - 20, T - 170), (L, M - 90), (L, B + C), (L + C, B), (R - C, B), (R, B + 180))],
     "€": [hook, block(-50, M + 25, 240, M + 95), block(-50, M - 95, 240, M - 25)],
+    "$": [line((R, T - 140), (R, T - C), (R - C, T), (L + C, T), (L, T - C), (L, M + C), (L + C, M), (R - C, M), (R, M - C), (R, B + C), (R - C, B), (L + C, B), (L, B + C), (L, B + 140)), block(W / 2 - 34, H - 60, W / 2 + 34, H + 70), block(W / 2 - 34, -70, W / 2 + 34, 60)],
+    "£": [line((R, T - 150), (R, T - C), (R - C, T), (L + C + 20, T), (L + 20, T - C), (L + 20, B)), block(-30, M - 48, 230, M + 48), block(0, 0, W, S)],
+    "¥": [Polygon([(0, H), (112, H), (176, 430), (240, H), (352, H), (228, 290), (228, 0), (124, 0), (124, 290)]), block(10, 215, 342, 285), block(10, 95, 342, 165)],
     "°": [ring(38, 172, 492, 662, 40)],
     "·": [block(0, M - 55, 110, M + 55)],
     "×": [Polygon([(0, 190), (70, 120), (300, 440), (230, 510)]), Polygon([(230, 120), (300, 190), (70, 510), (0, 440)])],
@@ -145,7 +148,7 @@ for char, parts in G.items():
         continue
     shape = unary_union(parts)
     if shape.bounds[0] < 0:
-        shape = translate(shape, -min(shape.bounds[0], 0), 0) if char == "€" else shape
+        shape = translate(shape, -min(shape.bounds[0], 0), 0) if char in "€£" else shape
     shape = translate(shape, GAP, 0).simplify(0.5)
     pen = TTGlyphPen(None)
     for poly in getattr(shape, "geoms", [shape]):

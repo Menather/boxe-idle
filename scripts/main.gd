@@ -5,7 +5,7 @@ extends Control
 const SLEEP_GAP: float = 5.0
 const WARMUP_BUDGET_USEC: int = 12000
 ## Une fois la création validée, plus rien à garder fluide.
-const WARMUP_BUDGET_WAITING_USEC: int = 60000
+const WARMUP_BUDGET_WAITING_USEC: int = 120000
 
 var career: Career
 var screen: Control
@@ -98,6 +98,9 @@ func show_create(notice: String = "") -> void:
 	create.prestige = _lineage.size()
 	create.mentor = _lineage[-1].name if not _lineage.is_empty() else ""
 	create.notice = notice
+	# L'élève vient d'abord du pays de son ancien ; les plus vieilles lignées ne le disent pas.
+	if not _lineage.is_empty():
+		create.identity.country = maxi(0, _lineage[-1].get("country", 0))
 	create.confirmed.connect(start_career)
 	_show(create)
 
@@ -349,7 +352,7 @@ func _catch_up(seconds: float) -> String:
 	career.live_offline(seconds)
 	var pay: float = career.money - money
 	if seconds < 60.0:
-		return "Paie : +%s" % Poster.money(pay) if pay > 0.0 else ""
+		return "Paie : +%s" % career.cash(pay) if pay > 0.0 else ""
 	var gains: PackedStringArray = []
 	var total: float = 0.0
 	for i in Boxer.STAT_COUNT:
@@ -359,7 +362,7 @@ func _catch_up(seconds: float) -> String:
 			gains.append("+%d en %s" % [int(gain), Data.stat_labels[i].to_lower()])
 	# Au-delà de deux stats, le détail ne tient plus dans le bandeau.
 	var trained: String = ", ".join(gains) if gains.size() in [1, 2] else "+%d points d'entraînement" % int(total)
-	return "Pendant ton absence : %s%s" % [trained, " et %s de paie" % Poster.money(pay) if pay > 0.0 else ""]
+	return "Pendant ton absence : %s%s" % [trained, " et %s de paie" % career.cash(pay) if pay > 0.0 else ""]
 
 
 func save() -> void:

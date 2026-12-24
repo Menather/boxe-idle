@@ -51,9 +51,16 @@ Combattre ou travailler laisse sur l'onglet Combats, pour enchaîner.
 
 Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 1 à 3 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
 
+## Monnaie
+
+Demandé par le directeur créatif : bourses, paie et prix s'affichent dans la monnaie du pays du boxeur (142 monnaies, `data/currencies.json`).
+
+- Le jeu compte tout en euros et ne convertit qu'à l'affichage : aucun pays n'est plus riche qu'un autre.
+- Les cours sont fixes, arrondis à deux chiffres, relevés le 24 décembre 2026. Au-delà du million, « 1,7 M », puis « 3,4 Md ».
+
 ## Combats
 
-- 3 à 5 adversaires proposés, avec bourse, risque et chances. Ils sont choisis à leur place au classement, juste au-dessus et juste au-dessous du joueur, sans regarder leurs stats (demandé par le directeur créatif) : on peut tomber sur un ancien facile ou sur un jeune prodige encore mal classé.
+- 3 à 5 adversaires proposés, avec bourse, risque et chances. Ils sont choisis à leur place au classement, juste au-dessus et juste au-dessous du joueur, sans regarder leurs stats (demandé par le directeur créatif). Les écarts s'élargissent dans les longs classements, et un petit pays complète ses galas avec des voisins du continent : on peut tomber sur un ancien facile ou sur un jeune prodige encore mal classé.
 - Quand tous les voisins sont trop forts, un combat de kermesse hors classement s'ajoute : la partie ne bloque jamais.
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
@@ -156,21 +163,23 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 
 ## Monde vivant
 
-- 1000 boxeurs, 27 pays, 5 continents. Ils prennent leur retraite et sont remplacés.
+- 4 000 boxeurs, les 193 pays de l'ONU, 5 continents (découpage de l'ONU : la Turquie et Chypre sont en Asie). Ils prennent leur retraite et sont remplacés. Chaque pays a au moins une douzaine de boxeurs, les grandes nations une centaine.
+- À la création, on choisit le continent, puis le pays. L'élève commence dans le pays de son ancien, et peut en changer.
+- Une partie commencée avec 27 pays s'agrandit au chargement : les nouveaux venus reçoivent l'âge, les points et le palmarès d'un ancien de même niveau. Personne d'autre ne bouge, ni ceinture, ni stats, ni rivaux.
 - Chacun garde son niveau toute sa carrière, demandé par le directeur créatif. Ses six stats vivent dans la même dizaine (10-20, 20-30... 90-100), où elles montent et descendent au hasard. Une série de victoires les tire un peu vers le haut, une série de défaites vers le bas, et le style favorise deux stats. Ni progrès avec l'âge, ni déclin.
 - La courbe des niveaux ne bouge jamais, car un retraité est remplacé par un débutant de la même dizaine :
 
 | 10-20 | 20-30 | 30-40 | 40-50 | 50-60 | 60-70 | 70-80 | 80-90 | 90-100 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 % | 6 % | 8 % | 12 % | 50 % | 8 % | 6 % | 3 % | 2 % |
+| 5 % | 6 % | 8 % | 9,3 % | 50 % | 7 % | 9,7 % | 3 % | 2 % |
 
 - Les titres sont aussi durs partout. Chaque pays reçoit sa part égale des 60-70 et des 70-80, chaque continent sa part des 80-90, et un retraité y est remplacé sur place. Seuls les 90-100 naissent plutôt dans les grandes nations.
 - Les plus forts visent plus haut : un boxeur au-dessus de 80 ne dispute plus le titre national, au-dessus de 90 plus le continental. Un champion national vaut donc environ 78, un champion continental 88, un champion du monde 98.
 - Un débutant doué est déjà fort, mais inconnu : il part du bas du classement et grimpe à sa vraie place en quelques années. Seul le joueur progresse vraiment.
 - Sept invités, clins d'œil aux amis du directeur créatif, portent un nom fixe (`guests` de `data/names.json`) : stats, style et place sont tirés au hasard comme pour les autres. Ils sont présents en permanence : quand l'un se retire, un autre boxeur du pays reprend aussitôt son nom. Ils entrent aussi dans les parties déjà commencées.
-- Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
+- Classements national, continental et mondial. 199 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
-- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 4 au continent, 8 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
+- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 10 au continent, 28 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
 - Un titre gagné ou défendu se fête en image : le champion de son pays brandit son drapeau, le champion continental soulève sa ceinture, le champion du monde en soulève une bien plus belle, sous les confettis.
 - Le rang se compte aux points, pas à la ceinture : un champion peut être n° 2, et le résumé du combat le dit.
 - La gazette du ring, voir plus bas.
@@ -197,19 +206,29 @@ Demandé par le directeur créatif : chaque retraite ajoute +10 % à chaque stat
 
 ## Mesures du monde
 
-Monde, 50 ans, deux graines (`tools/sim_world.gd`) :
+Monde de 4 000 boxeurs, 50 ans (`tools/sim_world.gd`, graine 1) :
 
-| Mesure | Graine 1 | Graine 2 |
-| --- | --- | --- |
-| Niveau médian du champion du monde | 98,9 | 98,6 |
-| Temps passé avec un champion à 95+ | 100 % | 99 % |
-| Niveau médian des champions continentaux | 87,8 | 87,9 |
-| Niveau médian des champions nationaux | 77,7 | 77,7 |
-| Du pays le plus facile au plus dur (médiane du champion) | 77 à 78 | 77 à 78 |
-| Âge médian du champion du monde | 30,2 ans | 30,3 ans |
-| Règne mondial médian | 1,2 an | 1,3 an |
-| Record de défenses | 7 | 8 |
-| Pays ayant eu un champion du monde | 13 | 13 |
+| Mesure | Valeur |
+| --- | --- |
+| Niveau médian du champion du monde | 98,2 |
+| Temps passé avec un champion à 95+ | 100 % |
+| Niveau médian des champions continentaux | 87,7 |
+| Niveau médian des champions nationaux | 78,1 |
+| Âge médian du champion du monde | 28,8 ans |
+| Règne mondial médian | 1,3 an |
+| Record de défenses | 17 |
+| Pays ayant eu un champion du monde | 23 |
+
+Combien de boxeurs le jeu supporte, mesuré dans Chromium sur l'export web. Un combat fait passer 7 semaines ou plus d'un coup :
+
+| Boxeurs | Une semaine | Un combat (7 semaines) | Sauvegarde |
+| --- | --- | --- | --- |
+| 1 000 | 3 ms | 0,02 s | 0,4 Mo |
+| 4 000 | 14 ms | 0,10 s | 1,2 Mo |
+| 8 000 | 30 ms | 0,21 s | 2,2 Mo |
+| 12 000 | 42 ms | 0,29 s | 3,3 Mo |
+
+Au-delà de 8 000, l'accroc à chaque combat se verrait, et deux fois plus tôt sur une machine lente. D'où 4 000.
 
 ## Difficulté : un titre par génération
 
@@ -226,42 +245,42 @@ Demandé par le directeur créatif le 23 décembre 2026. Cela remplace le titre 
 
 Trois réglages le font : le dernier matériel mène à 75, le prestige ajoute 10 %, et les champions restent vers 78, 88 et 98.
 
-Mesures refaites avec les imprévus de carrière, qui ne déplacent pas l'équilibre (`tools/sim_careers.gd`, 8 lignées de six boxeurs par type de joueur). « Bon joueur » réunit `equilibre` et `expert`, 16 carrières par ligne ; « moyen » choisit ses combats au flair. Carrières ayant gagné le titre au moins une fois :
+Mesures avec 193 pays et 4 000 boxeurs (`tools/sim_careers.gd`, 3 lignées de six boxeurs par type de joueur). « Bon joueur » réunit `equilibre` et `expert`, 6 carrières par ligne ; « moyen » choisit ses combats au flair, 3 carrières. Carrières ayant gagné le titre au moins une fois :
 
 | Boxeur | Pays, bon | Pays, moyen | Continent, bon | Continent, moyen | Monde, bon | Monde, moyen |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1er | 9 sur 16 | 0 sur 8 | 0 | 0 | 0 | 0 |
-| 2e | 16 | 6 | 5 | 0 | 0 | 0 |
-| 3e | 16 | 8 | 15 | 6 | 0 | 0 |
-| 4e | 16 | 8 | 16 | 8 | 14 | 5 |
-| 5e | 16 | 8 | 16 | 8 | 16 | 8 |
-| 6e | 16 | 8 | 16 | 8 | 16 | 8 |
+| 1er | 4 sur 6 | 1 sur 3 | 0 | 0 | 0 | 0 |
+| 2e | 6 | 2 | 0 | 0 | 0 | 0 |
+| 3e | 6 | 3 | 6 | 2 | 0 | 0 |
+| 4e | 6 | 3 | 6 | 3 | 4 | 1 |
+| 5e | 6 | 3 | 6 | 3 | 6 | 3 |
+| 6e | 6 | 3 | 6 | 3 | 6 | 3 |
 
 Championnats et défenses réellement disputés par le bon joueur, part gagnée. La ceinture visée par chaque génération est en gras :
 
 | Boxeur | Pays : prendre, garder | Continent : prendre, garder | Monde : prendre, garder |
 | --- | --- | --- | --- |
-| 1er | **32 %, 74 %** | - | - |
-| 2e | **46 %, 90 %** | 6 sur 11, 2 sur 8 | - |
-| 3e | 43 %, 94 % | **44 %, 83 %** | - |
-| 4e | 56 %, 95 % | 82 %, 95 % | **38 %, 66 %** |
-| 5e | 56 %, 98 % | 76 %, 93 % | **60 %, 90 %** |
-| 6e | 48 %, 100 % | 77 %, 95 % | **73 %, 96 %** |
+| 1er | **25 %, 85 %** | - | - |
+| 2e | **46 %, 91 %** | - | - |
+| 3e | 53 %, 97 % | **37 %, 76 %** | - |
+| 4e | 64 %, 96 % | 85 %, 94 % | **42 %, 11 sur 21** |
+| 5e | 42 %, 100 % | 61 %, 95 % | **70 %, 91 %** |
+| 6e | 8 sur 12, 99 % | 88 %, 95 % | **70 %, 94 %** |
 
-« Prendre » compte les essais tentés trop tôt, encore mal équipé. Entre 26 et 33 ans, le 6e a 95 % de chances de prendre le titre mondial et 99 % de le garder à chaque défense.
+« Prendre » compte les essais tentés trop tôt, encore mal équipé. Entraîné à fond, le 6e a 94 % de chances de prendre le titre mondial et 99 % de le garder à chaque défense.
 
-Durée réelle d'une carrière : 13 h, puis 9,8, 7,7, 6,4, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
+Durée réelle d'une carrière : 13 h, puis 9,7, 7,7, 6,5, 5,5 et 5 h. Le premier titre mondial tombe vers 35 h, au quatrième boxeur ; le règne solide commence vers 40 h, au cinquième.
 
-Première carrière selon la façon de jouer, 8 carrières chacune :
+Première carrière selon la façon de jouer, 5 carrières pour les trois premiers, 3 pour les autres :
 
 | Joueur automatique | Combats | Missions | Niveau de pointe | Titre national |
 | --- | --- | --- | --- | --- |
-| Farm (combats sûrs) | 137 | 0 | 59 | 1 |
-| Risque | 99 | 0 | 70 | 1 |
-| Travail jusqu'à 26 ans, puis équilibre | 54 | 50 | 63 | 1 |
-| Moyen (au flair) | 79 | 38 | 68 | 1 |
-| Équilibre | 82 | 20 | 74 | 2 |
-| Expert | 86 | 20 | 75 | 6 |
+| Farm (combats sûrs) | 139 | 0 | 63 | 0 sur 5 |
+| Risque | 101 | 0 | 73 | 3 sur 5 |
+| Travail jusqu'à 26 ans, puis équilibre | 55 | 50 | 64 | 0 sur 5 |
+| Moyen (au flair) | 76 | 37 | 68 | 1 sur 3 |
+| Équilibre | 96 | 12 | 75 | 2 sur 3 |
+| Expert | 90 | 17 | 75 | 2 sur 3 |
 
 Aucune voie unique ne suffit : il faut mêler travail, combats risqués et montée au classement.
 

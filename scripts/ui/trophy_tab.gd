@@ -100,7 +100,7 @@ func _trophy_row(trophy: Dictionary, winner: Dictionary) -> HBoxContainer:
 	column.add_theme_constant_override("separation", 0)
 	row.add_child(column)
 	column.add_child(Poster.title(trophy.name, 23))
-	column.add_child(Poster.text(trophy.text, 15, true))
+	column.add_child(Poster.text(Life.trophy_text(career, trophy), 15, true))
 	if winner.is_empty():
 		column.modulate.a = 0.62
 	else:

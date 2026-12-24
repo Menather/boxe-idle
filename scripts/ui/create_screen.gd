@@ -21,6 +21,12 @@ var _poster: Portrait
 var _poster_name: Label
 var _style_text: Label
 var _country_text: Label
+var _countries: OptionButton
+## Pays du continent choisi, dans l'ordre de la liste : index dans Data.countries.
+var _listed: Array = []
+var _flag: Control
+## Vrai quand le joueur a tapé son nom : changer de pays n'y touche plus.
+var _own_name: bool = false
 var _start: Button
 var _waiting: bool = false
 
@@ -67,19 +73,34 @@ func _ready() -> void:
 	_name.placeholder_text = "Nom du boxeur"
 	_name.max_length = 24
 	_name.text = _random_name()
-	_name.text_changed.connect(func(_t: String) -> void: _refresh())
+	_name.text_changed.connect(func(_t: String) -> void:
+		_own_name = true
+		_refresh())
 	var dice: Button = Poster.button("Au hasard", func() -> void:
 		_name.text = _random_name()
+		_own_name = false
 		_refresh())
 	_row(form, "Nom", [_name, dice])
-	var countries: OptionButton = OptionButton.new()
-	for country: Dictionary in Data.countries:
-		countries.add_item(country.name)
-	countries.get_popup().max_size.y = 420
-	countries.item_selected.connect(func(i: int) -> void:
-		identity.country = i
-		_refresh())
-	_row(form, "Pays", [countries])
+	var continents: OptionButton = OptionButton.new()
+	for continent: Dictionary in Data.continents:
+		continents.add_item(continent.name)
+	continents.select(Data.continent_of[identity.country])
+	continents.item_selected.connect(func(i: int) -> void:
+		_list_countries(i)
+		_choose_country(_listed[0]))
+	_countries = OptionButton.new()
+	_countries.clip_text = true
+	_countries.fit_to_longest_item = false
+	_countries.get_popup().max_size.y = 420
+	_countries.item_selected.connect(func(i: int) -> void: _choose_country(_listed[i]))
+	_list_countries(Data.continent_of[identity.country])
+	_flag = Control.new()
+	_flag.material = Press.material()
+	_flag.custom_minimum_size = Vector2(62, 40)
+	_flag.draw.connect(func() -> void:
+		FlagArt.paint(_flag, Data.countries[identity.country].id, Transform2D(0.0, Vector2.ONE * 1.8, 0.0, Vector2(5, 2)), 0.0, colors))
+	_row(form, "Pays", [continents, _countries, _flag])
+	continents.size_flags_stretch_ratio = 0.62
 	_country_text = Poster.text("", 15, true)
 	form.add_child(_country_text)
 	var styles: HBoxContainer = HBoxContainer.new()
@@ -105,6 +126,31 @@ func _ready() -> void:
 	_start = Poster.button("Monter sur le ring", _on_start, true)
 	_start.custom_minimum_size.y = 62
 	form.add_child(_start)
+	_refresh()
+
+
+## Les pays d'un continent, par ordre alphabétique, accents compris.
+func _list_countries(continent: int) -> void:
+	_listed = range(Data.countries.size()).filter(func(i: int) -> bool: return Data.continent_of[i] == continent)
+	_listed.sort_custom(func(a: int, b: int) -> bool: return _sort_key(a) < _sort_key(b))
+	_countries.clear()
+	for i: int in _listed:
+		_countries.add_item(Data.countries[i].name)
+	_countries.select(maxi(0, _listed.find(identity.country)))
+
+
+static func _sort_key(country: int) -> String:
+	var key: String = Data.countries[country].name.to_lower()
+	for pair: String in ["ée", "èe", "îi", "ïi", "ôo"]:
+		key = key.replace(pair[0], pair[1])
+	return key
+
+
+func _choose_country(country: int) -> void:
+	identity.country = country
+	if not _own_name:
+		_name.text = _random_name()
+	_flag.queue_redraw()
 	_refresh()
 
 
@@ -150,7 +196,7 @@ func _refresh() -> void:
 	var country: Dictionary = Data.countries[identity.country]
 	var continent: Dictionary = Data.continents[Data.continent_of[identity.country]]
 	var crowd: String = "Grande nation de boxe" if country.weight >= 60 else ("Nation de boxe" if country.weight >= 32 else "Petite nation de boxe")
-	_country_text.text = "%s. Titres visés : champion %s, puis champion %s." % [crowd, country.of, continent.of]
+	_country_text.text = "%s. Monnaie : %s. Titres visés : champion %s, puis champion %s." % [crowd, Money.of(identity.country).name, country.of, continent.of]
 
 
 func is_waiting() -> bool:
@@ -166,7 +212,7 @@ func _process(_delta: float) -> void:
 	if not _waiting:
 		return
 	if progress < 1.0:
-		_start.text = "Mille boxeurs s'échauffent... %d %%" % int(progress * 100)
+		_start.text = "%d boxeurs s'échauffent... %d %%" % [int(Data.balance.world.population), int(progress * 100)]
 		return
 	_waiting = false
 	var parts: PackedStringArray = _poster_name.text.strip_edges().split(" ", false, 1)

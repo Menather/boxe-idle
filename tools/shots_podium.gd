@@ -2,6 +2,8 @@ extends SceneTree
 ## Planches des fêtes de titre et de tous les drapeaux :
 ## xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- dossier
 
+const PER_PAGE: int = 35
+
 
 func _initialize() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -22,18 +24,25 @@ func _run(folder: String) -> void:
 		row.add_child(picture)
 	await _shot(folder + "/podium.png")
 	row.queue_free()
+	for page in ceili(Data.countries.size() / float(PER_PAGE)):
+		await _flags(folder, colors, page)
+	quit()
+
+
+func _flags(folder: String, colors: Poster, page: int) -> void:
 	var sheet: Control = Control.new()
 	sheet.material = Press.material()
 	sheet.draw.connect(func() -> void:
 		sheet.draw_rect(Rect2(0, 0, 1280, 720), colors.second)
-		for i in Data.countries.size():
-			var at: Vector2 = Vector2(24 + i % 7 * 180, 24 + i / 7 * 172)
+		for i in range(page * PER_PAGE, mini(Data.countries.size(), (page + 1) * PER_PAGE)):
+			var cell: int = i % PER_PAGE
+			var at: Vector2 = Vector2(24 + cell % 7 * 180, 20 + cell / 7 * 140)
 			FlagArt.paint(sheet, Data.countries[i].id, Transform2D(0.0, Vector2.ONE * 4.8, 0.0, at), i * 0.7, colors)
-			sheet.draw_string(Poster.FONT, at + Vector2(0, 128), Data.countries[i].name, HORIZONTAL_ALIGNMENT_LEFT, 170, 20, colors.ink)
+			sheet.draw_string(Poster.FONT, at + Vector2(0, 124), Data.countries[i].name, HORIZONTAL_ALIGNMENT_LEFT, 170, 20, colors.ink)
 		)
 	root.add_child(sheet)
-	await _shot(folder + "/drapeaux.png")
-	quit()
+	await _shot(folder + "/drapeaux_%d.png" % (page + 1))
+	sheet.queue_free()
 
 
 func _shot(path: String) -> void:

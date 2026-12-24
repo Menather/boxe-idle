@@ -79,7 +79,7 @@ func _build() -> void:
 	_speed.size_flags_vertical = SIZE_SHRINK_CENTER
 	_speed.tooltip_text = "Accélère l'entraînement et la récupération, pour les tests. Le calendrier, lui, n'avance qu'en combattant ou en travaillant."
 	line.add_child(_speed)
-	var gift: Button = Poster.button("+%s" % Poster.money(Data.balance.test.money), career.add_test_money)
+	var gift: Button = Poster.button("+%s" % career.cash(Data.balance.test.money), career.add_test_money)
 	gift.size_flags_vertical = SIZE_SHRINK_CENTER
 	gift.tooltip_text = "De l'argent tombé du ciel, pour les tests."
 	line.add_child(gift)
@@ -210,7 +210,7 @@ func announce(message: String) -> void:
 
 
 func _on_shift_ended(pay: float, promoted: bool) -> void:
-	announce("Paie : +%s%s" % [Poster.money(pay), ". Promotion : %s !" % career.job().name.to_lower() if promoted else ""])
+	announce("Paie : +%s%s" % [career.cash(pay), ". Promotion : %s !" % career.job().name.to_lower() if promoted else ""])
 
 
 ## Zone illustrée, où l'impression est usée.
@@ -304,7 +304,7 @@ func _process(delta: float) -> void:
 	var week: int = career.world.week
 	var player: Boxer = career.player
 	_date.text = "%d ans · %s" % [int(career.age()), "semaine %d" % (week % 52 + 1)]
-	_money.text = Poster.money(career.money)
+	_money.text = career.cash(career.money)
 	_header.text = player.full_name() + (", champion %s" % career.world.belts[player.belt].of if player.belt >= 0 else "")
 	_speed.text = "Vitesse ×%d" % int(speed)
 	var tier: int = career.tier(career.training)
@@ -323,7 +323,7 @@ func _process(delta: float) -> void:
 	if working:
 		_recovery_bar.max_value = career.shift_length
 		_recovery_bar.value = career.shift_length - career.shift
-		_status.text = "Au travail : %s. Paie à la fin : %s. %s" % [Poster.duration(career.shift), Poster.money(career.shift_pay),
+		_status.text = "Au travail : %s. Paie à la fin : %s. %s" % [Poster.duration(career.shift), career.cash(career.shift_pay),
 			"" if improving < 0 else "%s au ralenti, le soir." % Data.stat_labels[improving]]
 	elif career.recovery > 0.0:
 		_recovery_bar.max_value = maxf(_recovery_bar.max_value if _recovery_bar.max_value != 100.0 else 0.0, career.recovery)
@@ -472,7 +472,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 		item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		item.add_theme_constant_override("line_spacing", -1)
 		lines.add_child(item)
-		var price: Label = Poster.title(Poster.money(cost), 23, colors.main)
+		var price: Label = Poster.title(career.cash(cost), 23, colors.main)
 		lines.add_child(price)
 		for label: Label in [item, price]:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

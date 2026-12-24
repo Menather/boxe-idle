@@ -1,6 +1,6 @@
 class_name RankingList
 extends Control
-## Classement dessiné d'un bloc : jusqu'à mille lignes sans créer de nœuds. Seules les
+## Classement dessiné d'un bloc : des milliers de lignes sans créer de nœuds. Seules les
 ## lignes visibles dans le défilement sont imprimées.
 
 const ROW: float = 34.0
