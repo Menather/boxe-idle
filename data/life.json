@@ -97,7 +97,7 @@
     {"id": "cinquante", "shape": "plaque", "name": "Demi-siècle", "text": "Gagner 50 combats dans une carrière.", "when": {"wins": 50}},
     {"id": "carton", "shape": "carton", "name": "Légende du carton", "text": "Atteindre le dernier grade du déménagement.", "when": {"shifts": 28}},
     {"id": "defenses", "shape": "coupe", "name": "Propriétaire des lieux", "text": "Défendre la même ceinture cinq fois.", "when": {"best_reign": 5}},
-    {"id": "matelas", "shape": "bocal", "name": "Matelas confortable", "text": "Avoir 50 000 € devant soi.", "when": {"money": 50000}},
+    {"id": "matelas", "shape": "bocal", "name": "Matelas confortable", "text": "Avoir {sum} devant soi.", "when": {"money": 50000}},
     {"id": "continent", "shape": "coupe", "name": "Maître du continent", "text": "Gagner le titre continental.", "when": {"all_continent_titles": 1}},
     {"id": "annee", "shape": "etoile", "name": "Boxeur de l'année", "text": "Être élu par la gazette.", "when": {"awards": 1}},
     {"id": "kos", "shape": "gant", "name": "Fabrique d'étoiles", "text": "Cent K.-O. pour toute la lignée.", "when": {"all_kos": 100}},

@@ -12,11 +12,11 @@
     "labels": ["Force", "Vitesse", "Endurance", "Défense", "Technique", "Encaissement"]
   },
   "world": {
-    "population": 1000,
+    "population": 4000,
     "burn_in_years": 10,
-    "min_per_country": 14,
+    "min_per_country": 12,
     "stat_range": 10,
-    "stat_bands": [[10, 5], [20, 6], [30, 8], [40, 12], [50, 50], [60, 8, "nation"], [70, 6, "nation"], [80, 3, "continent"], [90, 2]],
+    "stat_bands": [[10, 5], [20, 6], [30, 8], [40, 9.3], [50, 50], [60, 7, "nation"], [70, 9.7, "nation"], [80, 3, "continent"], [90, 2]],
     "country_level_scale": 324,
     "newcomer_age": [18, 21],
     "guest_age_max": 27,
@@ -33,7 +33,9 @@
     "rest_after_ko": 8,
     "pairing_window": 4,
     "news_kept": 80,
-    "history_kept_per_belt": 40
+    "history_kept_per_belt": 40,
+    "history_kept_abroad": 10,
+    "twin_points": 15
   },
   "ranking": {
     "start_points": 1000,
@@ -63,8 +65,8 @@
   },
   "titles": {
     "top_band": {"nation": 70, "continent": 80, "world": 90},
-    "contender_rank": {"nation": 5, "continent": 4, "world": 8},
-    "contender_weights": [4, 3, 2, 2, 1, 1, 1, 1],
+    "contender_rank": {"nation": 5, "continent": 6, "world": 28},
+    "contender_weights": [4, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
     "defense_weeks": [18, 36],
     "vacancy_weeks": 8,
     "player_defense_deadline": 40
@@ -119,6 +121,7 @@
     "training_while_recovering": 0.8,
     "gear_cost": {"base": 10.8, "growth": 0.089, "new_tier_factor": 2},
     "offer_places": [[-10, -5], [-4, -1], [1, 4], [5, 10]],
+    "offer_pool": {"nation": 40, "continent": 200, "world": 1000},
     "fair_offer_min_chance": 0.55,
     "fair_level_offset": -3,
     "fair_purse_factor": 0.5,
@@ -150,7 +153,7 @@
     "decline_age": 33,
     "decline_per_year": [4, 5, 3.5, 3, 1.5, 3.5],
     "continent_from_nation_rank": 5,
-    "world_from_continent_rank": 8,
+    "world_from_continent_rank": 16,
     "heritage": {
       "stat_bonus_per_prestige": 0.1,
       "tempo_per_prestige": 0.35,

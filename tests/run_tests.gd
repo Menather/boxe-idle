@@ -46,7 +46,16 @@ func _identity(country: int = 0, style: int = 0) -> Dictionary:
 
 
 func test_donnees() -> void:
-	_check(Data.countries.size() >= 20, "au moins 20 pays")
+	_check(Data.countries.size() == 193, "les 193 pays de l'ONU")
+	for key: String in ["id", "name", "of"]:
+		var seen: Dictionary = {}
+		for country: Dictionary in Data.countries:
+			seen[country[key]] = true
+		_check(seen.size() == 193, "tous différents : %s" % key)
+	_check(Data.countries.all(func(c: Dictionary) -> bool: return Data.names.pools.has(c.names) and Data.currencies.has(c.currency)),
+		"chaque pays a ses noms et sa monnaie")
+	# Les parties en cours rangent pays et ceintures par numéro : on n'ajoute qu'à la fin.
+	_check(Data.countries[0].id == "FRA" and Data.countries[13].id == "CAN" and Data.countries[26].id == "WSM", "l'ordre des premiers pays n'a pas bougé")
 	for id: String in Data.stat_ids:
 		_check(Data.equipment["items"][id].size() == Data.equipment.tiers.size(), "6 paliers de matériel pour %s" % id)
 		for item: Dictionary in Data.equipment["items"][id]:
@@ -61,7 +70,7 @@ func test_donnees() -> void:
 	_check(-1 not in Data.continent_of and -1 not in Data.style_beats, "renvois entre fichiers valides")
 	var missing: String = ""
 	for country: Dictionary in Data.countries:
-		for c: String in country.name:
+		for c: String in country.name + Data.currencies[country.currency].sign:
 			if not Poster.FONT.has_char(c.unicode_at(0)):
 				missing += c
 	for pool: Dictionary in Data.names.pools.values():
@@ -149,7 +158,7 @@ func test_moteur_de_combat() -> void:
 func test_monde() -> void:
 	var one: World = _world(11, 60)
 	var two: World = _world(11, 60)
-	_check(one.boxers.size() == 1000, "1000 boxeurs")
+	_check(one.boxers.size() == int(Data.balance.world.population), "%d boxeurs" % one.boxers.size())
 	_check(var_to_str(one.to_dict()) == var_to_str(two.to_dict()), "même graine, même monde")
 	var copy: World = World.from_dict(bytes_to_var(var_to_bytes(one.to_dict())))
 	for i in 30:
@@ -243,7 +252,8 @@ func test_fourchettes() -> void:
 			widest = maxf(widest, high[id][i] - low[id][i])
 	_check(widest <= width + 0.01 and widest > width * 0.8, "en 15 ans, aucune stat ne sort de sa fourchette : %.1f points au plus" % widest)
 	_check(ups > 10 and downs > 10, "les stats montent et descendent : %d hausses, %d baisses" % [ups, downs])
-	var wanted: Array = Data.balance.world.stat_bands.map(func(b: Array) -> int: return int(b[1]) * 10)
+	var total: int = int(Data.balance.world.population)
+	var wanted: Array = Data.balance.world.stat_bands.map(func(b: Array) -> int: return roundi(b[1] * total / 100.0))
 	_check(Array(world.count_bands(world.boxers)) == wanted, "après 15 ans, la courbe des niveaux n'a pas bougé : %s" % [world.count_bands(world.boxers)])
 	_check(world.boxers.all(func(b: Boxer) -> bool:
 		return range(Boxer.STAT_COUNT).all(func(i: int) -> bool: return b.stats[i] >= b.low(i) and b.stats[i] <= b.caps[i] and int(b.caps[i]) % 10 == 0)),
@@ -278,6 +288,7 @@ func test_affiches() -> void:
 	var world: World = career.world
 	career.player.points = world.nation_ranking[0][25].points + 0.5
 	world.refresh()
+	var reach: int = ceili(14.0 * world.nation_ranking[0].size() / Data.balance.career.offer_pool.nation)
 	var ids: Array = []
 	for level: float in [5.0, 55.0, 100.0]:
 		career.player.stats.fill(level)
@@ -289,7 +300,7 @@ func test_affiches() -> void:
 		for o in career.offers:
 			if not o.fair:
 				far = maxi(far, absi(world.rank_nation(o.boxer) - world.rank_nation(career.player)))
-		_check(ids[-1].size() == 4 and far <= 14, "au niveau %d, quatre voisins au classement, à %d places au plus" % [level, far])
+		_check(ids[-1].size() == 4 and far <= reach, "au niveau %d, quatre voisins au classement, à %d places au plus" % [level, far])
 		_check(career.offers.any(func(o: Dictionary) -> bool: return o.chance >= 0.5), "et toujours un combat jouable")
 	_check(ids[0] == ids[1] and ids[1] == ids[2], "les mêmes adversaires, quelles que soient les stats")
 	for rank: int in [0, world.nation_ranking[0].size() - 1]:
@@ -304,23 +315,79 @@ func test_affiches() -> void:
 
 func test_reputation() -> void:
 	var world: World = _world(12, 260)
+	var size: int = world.ranking.size()
 	var mean: Callable = func(from: int, to: int) -> float:
 		return world.ranking.slice(from, to).reduce(func(sum: float, b: Boxer) -> float: return sum + b.reputation, 0.0) / (to - from)
 	_check(mean.call(0, 10) > 85.0, "le top 10 mondial est célèbre : %.0f" % mean.call(0, 10))
-	_check(mean.call(700, 1000) < 25.0, "le bas du classement est inconnu : %.0f" % mean.call(700, 1000))
+	_check(mean.call(size - size * 3 / 10, size) < 25.0, "le bas du classement est inconnu : %.0f" % mean.call(size - size * 3 / 10, size))
 	var old: Dictionary = world.to_dict()
 	old.boxers = old.boxers.map(func(a: Array) -> Array: return a.slice(0, 21))
 	var back: World = World.from_dict(old)
-	_check(back.ranking[0].reputation > 85.0 and back.ranking[999].reputation < 25.0, "une sauvegarde sans réputation en retrouve une")
+	_check(back.ranking[0].reputation > 85.0 and back.ranking[-1].reputation < 25.0, "une sauvegarde sans réputation en retrouve une")
 	var career: Career = Career.start(world, _identity())
 	_check(career.player.reputation == 0.0, "le joueur débute inconnu")
-	var foe: Boxer = world.ranking[500]
+	var foe: Boxer = world.ranking[size / 2]
 	var known: float = foe.reputation
 	world.record_result(career.player, foe, true)
 	_check(career.player.reputation > 0.0 and foe.reputation < known, "battre plus connu que soi fait parler")
 	var fame: float = career.player.reputation
 	world.record_result(foe, career.player, false)
 	_check(career.player.reputation <= fame and career.player.reputation > 0.0, "une défaite n'efface pas tout")
+
+
+## Tout se compte en euros, tout s'affiche dans la monnaie du pays.
+func test_monnaies() -> void:
+	var at: Callable = func(id: String) -> int: return Data.countries.find_custom(func(c: Dictionary) -> bool: return c.id == id)
+	for entry: Array in [["FRA", 5000.0, "5 000 €"], ["USA", 100.0, "110 $"], ["GBR", 23.0, "19,32 £"], ["GBR", 100.0, "84 £"],
+			["JPN", 5000.0, "850 000 ¥"], ["SEN", 10000.0, "6,6 M FCFA"], ["VNM", 464000.0, "12,99 Md dongs"], ["FRA", 0.0, "0 €"],
+			["FRA", 999999.9, "999 999 €"], ["FRA", 1000000.0, "1 M €"], ["FRA", 1234567.0, "1,234 M €"], ["FRA", 30500000.0, "30,5 M €"]]:
+		var shown: String = Money.text(entry[1], at.call(entry[0])).replace(Money.NBSP, " ")
+		_check(shown == entry[2], "%d € en %s : %s" % [entry[1], entry[0], shown])
+	var career: Career = Career.start(_world(12), _identity(at.call("JPN")))
+	_check(career.cash(career.money).ends_with("¥") and career.money == Career.start(_world(12), _identity()).money,
+		"la monnaie change l'affichage, pas la somme")
+
+
+## Une partie d'avant les 193 pays : mille boxeurs, 27 pays, 33 ceintures.
+func test_monde_agrandi() -> void:
+	var balance: Dictionary = Data.balance.world
+	var kept: Array = [balance.population, balance.stat_bands]
+	balance.population = 1000
+	balance.stat_bands = [[10, 5], [20, 6], [30, 8], [40, 12], [50, 50], [60, 8, "nation"], [70, 6, "nation"], [80, 3, "continent"], [90, 2]]
+	var career: Career = Career.start(_world(33, 260), _identity(13))
+	balance.population = kept[0]
+	balance.stat_bands = kept[1]
+	var world: World = career.world
+	for b in world.boxers:
+		if not b.is_player and b.country >= 27:
+			b.country = b.country % 27
+	career.player.points = world.ranking[1].points + 0.5
+	world.refresh()
+	world.settle_title(6 + 13, career.player, world.nation_ranking[13][1])
+	world.belts = world.belts.slice(0, 33)
+	for b in world.boxers:
+		if b.belt >= 33:
+			b.belt = -1
+	world.history = world.history.filter(func(r: Dictionary) -> bool: return r.belt < 33)
+	career.refresh_offers()
+	var old: Dictionary = bytes_to_var(var_to_bytes(career.to_dict()))
+	var before: Dictionary = {}
+	for a: Array in old.world.boxers:
+		before[a[0]] = var_to_str(a.slice(4))
+	var back: Career = Career.from_dict(old)
+	_check(back.world.boxers.size() == int(kept[0]) + 1, "le monde passe à %d boxeurs" % (back.world.boxers.size() - 1))
+	_check(back.world.belts.size() == 199 and back.world.belts[6 + 100].of == Data.countries[100].of, "une ceinture par pays")
+	_check(before.keys().all(func(id: int) -> bool: return var_to_str(back.world.by_id[id].to_array().slice(4)) == before[id]), "personne n'a changé parmi les anciens")
+	_check(back.player.belt == 19 and back.world.belts[19].holder == back.player.id, "le joueur garde sa ceinture")
+	_check(back.world.rank_world(back.player) <= 12, "et sa place parmi les meilleurs : n° %d" % back.world.rank_world(back.player))
+	_check(back.offers.size() == career.offers.size() and not back.world.redealt, "les affiches signées tiennent")
+	_check(Array(back.world._crowd).min() >= int(balance.min_per_country), "aucun pays vide : %d boxeurs au moins" % Array(back.world._crowd).min())
+	_check(_guests_in(back.world).all(func(n: int) -> bool: return n == 1), "les invités sont toujours là, une fois chacun")
+	var again: World = World.from_dict(bytes_to_var(var_to_bytes(back.world.to_dict())))
+	_check(again.boxers.size() == back.world.boxers.size() and not again.redealt, "une seule fois")
+	for i in 60:
+		back.world.tick()
+	_check(back.world.belts.slice(33).filter(func(b: Dictionary) -> bool: return b.holder >= 0).size() > 150, "les nouveaux pays ont vite leur champion")
 
 
 func test_popularite() -> void:
@@ -415,7 +482,7 @@ func test_realisme() -> void:
 	_check(age > 26 and age < 34, "âge médian du champion : %.1f ans" % age)
 	_check(d.countries.size() >= 6, "champions de %d pays différents" % d.countries.size())
 	_check(d.per_country.values().min() >= 8, "aucun pays désert")
-	_check(d.ms_per_week < 15, "%.1f ms par semaine" % d.ms_per_week)
+	_check(d.ms_per_week < 20, "%.1f ms par semaine" % d.ms_per_week)
 
 
 func test_carriere() -> void:
@@ -664,6 +731,7 @@ func test_rivaux() -> void:
 	for i in 40:
 		career.world.tick()
 	_check(career.world.news.any(func(n: Dictionary) -> bool: return n.rival), "la gazette suit les rivaux")
+	career.refresh_offers()
 	SaveGame.write(career)
 	var loaded: Career = SaveGame.read().career
 	_check(loaded.met == career.met and loaded.world.followed == career.world.followed, "les rivaux survivent à la sauvegarde")
@@ -681,7 +749,7 @@ func test_partie_simulee() -> void:
 	_check(career.is_finished() and m.fights > 50, "carrière entière : %d combats" % m.fights)
 	_check(not m.goal.is_empty() and m.goal[1] > 10, "porte du titre national atteinte en [âge, combats, heures] : %s" % [m.goal])
 	var end: Dictionary = career.retire()
-	_check(career.world.boxers.size() == 1000 and career.world.player == null, "la retraite libère la place")
+	_check(career.world.boxers.size() == int(Data.balance.world.population) and career.world.player == null, "la retraite libère la place")
 	var heir: Career = Career.start(career.world, _identity(), end.coach, end.lineage)
 	_check(heir.prestige() == 1 and heir.training_rate(0) > Career.start(_world(42), _identity()).training_rate(0) * 1.1, "l'élève profite de l'héritage")
 

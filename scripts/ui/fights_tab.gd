@@ -116,7 +116,7 @@ func _work_card(ready_: bool) -> PanelContainer:
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
 	var pay: Label = Poster.title("", 24, colors.main)
-	_live.append(func() -> void: pay.text = Poster.money(career.wage()))
+	_live.append(func() -> void: pay.text = career.cash(career.wage()))
 	pay.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_captioned("Paie sûre", pay))
 	var go: Button = Poster.button("Travailler", func() -> void: work_requested.emit(), true)
@@ -174,10 +174,10 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	_live.append(func() -> void: odds.text = "%d %%" % roundi(offer.chance * 100))
 	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_captioned("Chances", odds))
-	var purse: Label = Poster.title(Poster.money(offer.purse), 21)
+	var purse: Label = Poster.title(career.cash(offer.purse), 21)
 	purse.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_captioned("Bourse", purse))
-	right.add_child(_captioned("Si défaite", Poster.text(Poster.money(offer.purse_loss), 14)))
+	right.add_child(_captioned("Si défaite", Poster.text(career.cash(offer.purse_loss), 14)))
 	var go: Button = Poster.button("Combattre", func() -> void: fight_requested.emit(offer), true)
 	go.disabled = not ready_
 	right.add_child(go)
@@ -193,6 +193,7 @@ func _billing(offer: Dictionary) -> Control:
 	var name_: Label = Poster.title(career.bill(offer), 24, colors.paper)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	name_.clip_text = true
+	name_.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(name_)
 	if offer.rival:
 		var s: PackedInt32Array = career.score(offer.boxer.id)

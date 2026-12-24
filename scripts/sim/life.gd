@@ -54,7 +54,7 @@ static func _apply(career: Career, entry: Dictionary) -> String:
 		var sum: float = maxf(-floorf(career.money), roundf(career.wage() * entry.money))
 		career.money += sum
 		if sum != 0.0:
-			said.append("%s%d €" % ["+" if sum > 0.0 else "-", absf(sum)])
+			said.append(("+" if sum > 0.0 else "-") + career.cash(absf(sum)))
 	if entry.has("fame"):
 		var b: Boxer = career.player
 		var least: float = Data.balance.reputation.title_floor[career.world.belts[b.belt].scope] if b.belt >= 0 else 0.0
@@ -78,6 +78,11 @@ static func _tell(career: Career, entry: Dictionary, effect: String) -> void:
 	if career.journal.size() > int(Data.life.journal_kept):
 		career.journal.remove_at(0)
 	_show(career, line.merged({"effect": effect, "trophy": false}))
+
+
+## Ce qu'il faut faire pour un trophée. {sum} : la somme demandée, en monnaie du pays.
+static func trophy_text(career: Career, trophy: Dictionary) -> String:
+	return trophy.text.replace("{sum}", career.cash(trophy.when.get("money", 0.0)))
 
 
 static func _show(career: Career, card: Dictionary) -> void:
@@ -162,7 +167,7 @@ static func award(career: Career, known: Dictionary = facts(career), silent: boo
 			continue
 		career.trophies.append({"id": trophy.id, "week": career.world.week, "age": int(career.age())})
 		if not silent:
-			_show(career, {"id": trophy.id, "art": trophy.shape, "title": trophy.name, "text": trophy.text, "effect": "", "trophy": true})
+			_show(career, {"id": trophy.id, "art": trophy.shape, "title": trophy.name, "text": trophy_text(career, trophy), "effect": "", "trophy": true})
 
 
 ## Carrière commencée avant tout ceci : le passé est rangé sans défilé de cartes.

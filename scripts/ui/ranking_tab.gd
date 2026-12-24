@@ -38,7 +38,7 @@ func _build() -> void:
 	var country: Dictionary = Data.countries[career.player.country]
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
-	var labels: Array[String] = [country.name, Data.continents[Data.continent_of[career.player.country]].name, "Monde", "Rivaux"]
+	var labels: Array[String] = [country.name if country.name.length() <= 14 else "Ton pays", Data.continents[Data.continent_of[career.player.country]].name, "Monde", "Rivaux"]
 	for i in labels.size():
 		var b: Button = _toggle(labels[i], scope == i, select.bind(i))
 		b.size_flags_horizontal = SIZE_EXPAND_FILL

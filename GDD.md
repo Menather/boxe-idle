@@ -47,9 +47,16 @@ Combattre ou travailler laisse sur l'onglet Combats, pour enchaîner.
 
 Chaque palier s'achète en cinq niveaux, qui relèvent chacun le plafond de 1 à 3 points. Chaque niveau a son nom (180 en tout, du « Sac à patates de 10 kg » au « Champ de force débranché ») : le bouton d'achat montre ce nom et le prix, jamais le gain de plafond. Les prix montent plus vite que les bourses. L'entraînement remplit la stat jusqu'au plafond en temps réel, à 80 % du rythme en récupération.
 
+## Monnaie
+
+Demandé par le directeur créatif : bourses, paie et prix s'affichent dans la monnaie du pays du boxeur (142 monnaies, `data/currencies.json`).
+
+- Le jeu compte tout en euros et ne convertit qu'à l'affichage : aucun pays n'est plus riche qu'un autre.
+- Les cours sont fixes, arrondis à deux chiffres, relevés le 24 décembre 2026. Au-delà du million, « 1,7 M », puis « 3,4 Md ».
+
 ## Combats
 
-- 3 à 5 adversaires proposés, avec bourse, risque et chances. Ils sont choisis à leur place au classement, juste au-dessus et juste au-dessous du joueur, sans regarder leurs stats (demandé par le directeur créatif) : on peut tomber sur un ancien facile ou sur un jeune prodige encore mal classé.
+- 3 à 5 adversaires proposés, avec bourse, risque et chances. Ils sont choisis à leur place au classement, juste au-dessus et juste au-dessous du joueur, sans regarder leurs stats (demandé par le directeur créatif). Les écarts s'élargissent dans les longs classements, et un petit pays complète ses galas avec des voisins du continent : on peut tomber sur un ancien facile ou sur un jeune prodige encore mal classé.
 - Quand tous les voisins sont trop forts, un combat de kermesse hors classement s'ajoute : la partie ne bloque jamais.
 - Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
 - Le résumé explique le résultat par ce qui a vraiment pesé.
@@ -152,21 +159,23 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 
 ## Monde vivant
 
-- 1000 boxeurs, 27 pays, 5 continents. Ils prennent leur retraite et sont remplacés.
+- 4 000 boxeurs, les 193 pays de l'ONU, 5 continents (découpage de l'ONU : la Turquie et Chypre sont en Asie). Ils prennent leur retraite et sont remplacés. Chaque pays a au moins une douzaine de boxeurs, les grandes nations une centaine.
+- À la création, on choisit le continent, puis le pays. L'élève commence dans le pays de son ancien, et peut en changer.
+- Une partie commencée avec 27 pays s'agrandit au chargement : les nouveaux venus reçoivent l'âge, les points et le palmarès d'un ancien de même niveau. Personne d'autre ne bouge, ni ceinture, ni stats, ni rivaux.
 - Chacun garde son niveau toute sa carrière, demandé par le directeur créatif. Ses six stats vivent dans la même dizaine (10-20, 20-30... 90-100), où elles montent et descendent au hasard. Une série de victoires les tire un peu vers le haut, une série de défaites vers le bas, et le style favorise deux stats. Ni progrès avec l'âge, ni déclin.
 - La courbe des niveaux ne bouge jamais, car un retraité est remplacé par un débutant de la même dizaine :
 
 | 10-20 | 20-30 | 30-40 | 40-50 | 50-60 | 60-70 | 70-80 | 80-90 | 90-100 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 5 % | 6 % | 8 % | 12 % | 50 % | 8 % | 6 % | 3 % | 2 % |
+| 5 % | 6 % | 8 % | 9,3 % | 50 % | 7 % | 9,7 % | 3 % | 2 % |
 
 - Les titres sont aussi durs partout. Chaque pays reçoit sa part égale des 60-70 et des 70-80, chaque continent sa part des 80-90, et un retraité y est remplacé sur place. Seuls les 90-100 naissent plutôt dans les grandes nations.
 - Les plus forts visent plus haut : un boxeur au-dessus de 80 ne dispute plus le titre national, au-dessus de 90 plus le continental. Un champion national vaut donc environ 78, un champion continental 88, un champion du monde 98.
 - Un débutant doué est déjà fort, mais inconnu : il part du bas du classement et grimpe à sa vraie place en quelques années. Seul le joueur progresse vraiment.
 - Sept invités, clins d'œil aux amis du directeur créatif, portent un nom fixe (`guests` de `data/names.json`) : stats, style et place sont tirés au hasard comme pour les autres. Ils sont présents en permanence : quand l'un se retire, un autre boxeur du pays reprend aussitôt son nom. Ils entrent aussi dans les parties déjà commencées.
-- Classements national, continental et mondial. 33 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
+- Classements national, continental et mondial. 199 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
-- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 4 au continent, 8 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
+- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 6 au continent, 28 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
 - Un titre gagné ou défendu se fête en image : le champion de son pays brandit son drapeau, le champion continental soulève sa ceinture, le champion du monde en soulève une bien plus belle, sous les confettis.
 - Le rang se compte aux points, pas à la ceinture : un champion peut être n° 2, et le résumé du combat le dit.
 - La gazette du ring, voir plus bas.

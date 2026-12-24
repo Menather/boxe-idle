@@ -379,7 +379,7 @@ func _flea_belt(at: Vector2, s: float) -> void:
 	line([tag * Vector2.ZERO, tag * Vector2(0, 14)], colors.ink, 2.5)
 	form(tag * Press.box(-15, 14, 30, 22), colors.paper, 0.3)
 	fg.draw_set_transform_matrix(tag)
-	words(fg, Vector2(0, 25), "3 €", 17, colors.main)
+	words(fg, Vector2(0, 25), "3 sous", 11, colors.main)
 	fg.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

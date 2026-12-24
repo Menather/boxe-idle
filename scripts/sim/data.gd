@@ -10,6 +10,7 @@ static var rivals: Dictionary = _load("rivals")
 static var news: Dictionary = _load("news")
 static var life: Dictionary = _load("life")
 static var geography: Dictionary = _load("countries")
+static var currencies: Dictionary = _load("currencies")
 static var names: Dictionary = _load("names")
 static var countries: Array = geography.countries
 static var continents: Array = geography.continents

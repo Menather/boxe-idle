@@ -148,15 +148,6 @@ static func defenses(count: int) -> String:
 	return "aucune défense" if count == 0 else "%d défense%s" % [count, "s" if count > 1 else ""]
 
 
-static func money(value: float) -> String:
-	var digits: String = str(int(value))
-	var out: String = ""
-	while digits.length() > 3:
-		out = "\u00a0" + digits.right(3) + out
-		digits = digits.left(-3)
-	return digits + out + "\u00a0€"
-
-
 ## Apparence des boxeurs du monde, stable car tirée de leur identifiant.
 static func look_of(b: Boxer) -> Dictionary:
 	var h: int = hash(b.last_name + str(b.id))
