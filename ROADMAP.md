@@ -138,6 +138,9 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 ## La 1.5 complète, publiée en 1.5.2
 
 - [x] Les entraîneurs à côté du ring, plus dessus
+- [x] Un surnom gagné selon la façon de gagner ou de perdre
+- [x] Combats de gala : un ours, un robot, ton propre facteur
+- [x] Trois adversaires de légende, chacun avec un point faible
 
 Ensuite, peut-être : Steam, puis Android.
 

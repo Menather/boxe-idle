@@ -531,7 +531,8 @@ func _process(delta: float) -> void:
 	var player: Boxer = career.player
 	_date.text = Lang.t("%d ans · %s") % [int(career.age()), Lang.t("semaine %d") % (week % 52 + 1)]
 	_money.text = career.cash(career.money)
-	_header.text = player.full_name() + (Lang.t(", champion %s") % career.world.belts[player.belt].of if player.belt >= 0 else "")
+	var called: String = Career.nickname_text(career.nickname)
+	_header.text = player.full_name() + (Lang.t(", champion %s") % career.world.belts[player.belt].of if player.belt >= 0 else (Lang.t(", « %s »") % called if called != "" else ""))
 	_speed.text = Lang.t("Vitesse ×%d") % int(speed)
 	var tier: int = career.tier(career.training)
 	var stat: String = Data.stat_ids[career.training]

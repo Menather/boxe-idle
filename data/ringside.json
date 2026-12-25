@@ -140,6 +140,11 @@
    ["Tout se passe comme prévu !", "Le plan prévoit l'ambulance ?"],
    ["{nom} le laisse prendre confiance.", "Et ça marche très fort."]
   ],
+  "weak": [
+   ["Il a trouvé la faille ! La faille !", "Un coup de chance, {toi}. Un gros."],
+   ["{nom} a tout compris !", "C'est bien la première fois."],
+   ["{autre} vacille ! Que se passe-t-il ?", "Il se passe que je change mon article."]
+  ],
   "careful": [
    ["{nom} gère. Un vrai comptable.", "Un comptable en fuite, {toi}."],
    ["Prudence de grand champion !", "Prudence de grand-mère, oui."],

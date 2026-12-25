@@ -1,0 +1,55 @@
+{
+	"gala": {
+		"foes": [
+			{
+				"name": "Biscuit", "title": "the bear from the circus next door",
+				"before": {"lines": ["Grrr.", "Grrr? Grrr.", "Sniff. Sniff. Honey?"]},
+				"won": {"lines": ["Grrr. (He wants a rematch, and some salmon.)", "He licked your eyebrow. That's respect."]},
+				"lost": {"lines": ["Grrr! (He takes a bow. He was trained to.)", "He carried you to the locker room. In his mouth."]}
+			},
+			{
+				"name": "Boxotron 3000", "title": "the robot from the science fair",
+				"before": {"lines": ["BEEP. ANALYSIS: SOFT TARGET.", "BEEP. MERCY: FILE NOT FOUND.", "BEEP. I WAS A TOASTER ONCE. NEVER AGAIN."]},
+				"won": {"lines": ["BEEP. ERROR. ERROR. MOMMY.", "BEEP. WARRANTY EXPIRED YESTERDAY."]},
+				"lost": {"lines": ["BEEP. VICTORY. WOULD YOU LIKE SOME TOAST?", "BEEP. THANK YOU FOR BEING A PUNCHING BAG."]}
+			},
+			{
+				"name": "Marvin", "title": "your very own mailman",
+				"before": {"lines": ["Special delivery for your jaw.", "Your dog bit me eleven times. Eleven.", "You weren't home. So I came back."]},
+				"won": {"lines": ["Your mail will be late. For years.", "I'll leave a missed delivery slip."]},
+				"lost": {"lines": ["Sign here. And there. And get up.", "Package delivered in person."]}
+			}
+		]
+	},
+	"legend": {
+		"foes": [
+			{
+				"name": "Granny Wallop", "title": "82 years old, never beaten at bingo",
+				"before": {"lines": ["Hurry up, dear. I nap at four.", "I left a roast in the oven. Let's make this quick.", "You look pale. Come here, I'll give you some color."]},
+				"hints": {"lines": ["She's yawning already. Got all night, kid?", "Look at the clock. She sure is."]},
+				"found": {"lines": ["She's nodding off! Keep it slow, drag it out!"]},
+				"weak": {"text": "Granny falls asleep if you drag it out. Fight careful."},
+				"won": {"lines": ["Well done, dear. Have some more roast.", "You box like your grandfather. I let him win too."]},
+				"lost": {"lines": ["There, there. Kiss, and off to bed.", "Stand up straight when you fall down."]}
+			},
+			{
+				"name": "Baron Blowout", "title": "the finest hair in the ring",
+				"before": {"lines": ["Not the head. Three hours at the salon.", "Blood stains, you know. Yours, then.", "I don't sweat. I sparkle."]},
+				"hints": {"lines": ["He guards his hair more than his chin.", "One good breeze and that one panics."]},
+				"found": {"lines": ["His hair! He's fixing it! Hit him, hit him!"]},
+				"weak": {"text": "The Baron panics when his hair gets messed up. Go for the KO."},
+				"won": {"lines": ["A mirror! No. No mirrors.", "You beat me. But look at your hair."]},
+				"lost": {"lines": ["Not a hair out of place. I'm amazing.", "I'll send you my hairdresser. And flowers."]}
+			},
+			{
+				"name": "Professor Protractor", "title": "he worked it all out, even your fall",
+				"before": {"lines": ["Your next twelve punches are on the board.", "You will fall at 9:14. Bring a sweater.", "I have a formula for you. It ends in \"ouch\"."]},
+				"hints": {"lines": ["He reads you like a bus schedule.", "He counts everything. What if the count changed?"]},
+				"found": {"lines": ["He lost his place! Change the plan again!"]},
+				"weak": {"text": "The Professor gets lost when you change the plan. Change it often."},
+				"won": {"lines": ["Impossible. I had carried the one.", "You are not logical. It's most upsetting."]},
+				"lost": {"lines": ["9:14. As expected.", "Zero out of twenty. Nice handwriting, though."]}
+			}
+		]
+	}
+}

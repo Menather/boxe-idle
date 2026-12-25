@@ -13,6 +13,7 @@ signal title_expired(of: String)
 const SAVE_VERSION: int = 2
 ## Paliers d'une carrière : dans les premiers, puis champion, de son pays, de son continent, du monde.
 const MERIT_TOP: int = 6
+const WAYS: Array[String] = ["kos_taken", "points_won", "points_lost", "fast_kos", "late_kos", "comebacks", "upsets", "galas"]
 
 var world: World
 var player: Boxer
@@ -57,6 +58,15 @@ var told: Dictionary = {}
 var trophies: Array = []
 ## Combats et missions terminés.
 var steps: int = 0
+## Façons de gagner et de perdre, en nombre de combats : clés de WAYS. Elles font les surnoms.
+var ways: Dictionary = {}
+## Dernier surnom gagné, id de life.json > nicknames, vide au début.
+var nickname: String = ""
+## Légendes battues dans cette carrière (ids), points faibles trouvés (id -> true), et nombre
+## de combats et de missions à partir duquel la suivante peut se montrer.
+var legends: Array = []
+var secrets: Dictionary = {}
+var legend_from: int = 0
 ## Le dialogue d'arrivée (Rocco, ou l'ancien boxeur) reste à voir.
 var arrival: bool = false
 ## Mode auto, transmis au boxeur suivant avec ses réglages.
@@ -415,6 +425,10 @@ func refresh_offers() -> void:
 		var slot: Array = _c.offer_places[world.rng.randi() % _c.offer_places.size()]
 		_offer_to(_neighbor(circuit, slot[0], slot[1], spread, used), used)
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.chance > b.chance)
+	# Hors du monde et en plus des autres, en tête de liste.
+	for foe: Dictionary in [Specials.gala_now(self), Specials.legend_now(self)]:
+		if not foe.is_empty():
+			offers.push_front(Specials.offer(self, foe))
 
 
 ## Le plus proche au classement dans une fourchette de chances, de plus en plus loin du pays.
@@ -707,6 +721,8 @@ func _line(lines: Array, id: int) -> String:
 
 ## Titre de l'affiche, vide pour un combat ordinaire.
 func bill(offer: Dictionary) -> String:
+	if offer.has("special"):
+		return Lang.t("Adversaire de légende" if Specials.is_legend(offer) else "Combat de gala")
 	if offer.belt >= 0:
 		return Lang.cap(Lang.t("Défense du titre %s" if offer.holder == 0 else "Championnat %s") % world.belts[offer.belt].of)
 	if offer.fair or not is_rival(offer.boxer.id):
@@ -723,6 +739,8 @@ func bill(offer: Dictionary) -> String:
 ## La presse se déplace pour une ceinture, et pour un rival si les deux boxeurs sont connus.
 ## outcome : ce que rend `fight`, dont l'affiche et les deux popularités d'avant le combat.
 static func draws_press(outcome: Dictionary) -> bool:
+	if outcome.offer.has("special"):
+		return false
 	if outcome.offer.belt >= 0:
 		return true
 	return outcome.bill != "" and minf(outcome.reputation[0], outcome.reputation[1]) >= Data.press.rival_fame
@@ -776,7 +794,8 @@ func fight(offer: Dictionary, record: bool = true, plan: String = "normal") -> D
 func enter(offer: Dictionary, record: bool = true) -> Dictionary:
 	var foe: Boxer = offer.boxer
 	# La salle se remplit selon la réputation d'avant le combat.
-	bout = {"offer": offer, "seed": world.rng.randi(), "orders": [], "bill": bill(offer), "taunt": taunt(foe.id),
+	bout = {"offer": offer, "seed": world.rng.randi(), "orders": [], "bill": bill(offer),
+		"taunt": Specials.line(self, Specials.of(offer), "before") if offer.has("special") else taunt(foe.id),
 		"score_before": score(foe.id), "reputation": PackedFloat32Array([player.reputation, maxf(0.0, foe.reputation)])}
 	_play_bout(record)
 	return bout
@@ -793,7 +812,7 @@ func _play_bout(record: bool) -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = bout.seed
 	var rounds: int = FightEngine.round_count(minf(player.level(), offer.boxer.level()), offer.belt >= 0)
-	bout.result = FightEngine.simulate(player, offer.boxer, rounds, rng, record, offer.holder, bout.orders)
+	bout.result = FightEngine.simulate(player, offer.boxer, rounds, rng, record, offer.holder, bout.orders, Specials.of(offer).get("weak", {}))
 
 
 ## Du temps réel passé sans jouer. En plein combat, il compte après : les stats ne bougent pas sur le ring.
@@ -825,6 +844,10 @@ func settle() -> Dictionary:
 	var won: bool = result.winner == 0
 	var ko: bool = result.method != "points"
 	var reasons: Dictionary = FightSummary.explain(player, foe, result, offer.holder)
+	var special: Dictionary = Specials.of(offer)
+	var word: String = Specials.line(self, special, "won" if won else "lost") if not special.is_empty() else ""
+	var found: bool = result.exposed > 0 and not knows_weakness(special.id)
+	_note_ways(offer, result)
 	if offer.fair:
 		player.last_opponent = -1
 	else:
@@ -870,7 +893,35 @@ func settle() -> Dictionary:
 		"world_before": world_before, "world_after": world_after, "score": score(foe.id), "title": title, "given_up": given_up,
 		"expired": world.belts[now_held].of if now_held >= 0 and player.belt < 0 else "",
 		"new_rival": is_rival(foe.id) and not was_rival,
-		"reply": _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)})
+		"found": found, "reply": word if word != "" else _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)})
+
+
+## Compte ce que ce combat dit du boxeur, et ce qu'il a appris d'une légende.
+func _note_ways(offer: Dictionary, r: FightEngine.Result) -> void:
+	var won: bool = r.winner == 0
+	var ko: bool = r.method != "points"
+	var seen: Dictionary = {"kos_taken": ko and not won, "points_won": won and not ko, "points_lost": not won and not ko,
+		"fast_kos": won and ko and r.last_round == 1, "late_kos": won and ko and r.last_round == r.rounds,
+		"comebacks": won and r.knockdowns[0] > 0, "upsets": won and offer.chance < _c.upset_chance,
+		"galas": won and offer.has("special") and not Specials.is_legend(offer)}
+	for way: String in WAYS:
+		ways[way] = ways.get(way, 0) + int(seen[way])
+	if Specials.is_legend(offer):
+		legend_from = steps + 1 + int(Data.specials.legend.again)
+		if r.exposed > 0:
+			secrets[offer.special] = true
+		if won and not legends.has(offer.special):
+			legends.append(offer.special)
+
+
+## Vrai si ce boxeur, ou un ancien de la lignée, a trouvé le point faible d'une légende.
+func knows_weakness(id: String) -> bool:
+	return secrets.has(id) or lineage.any(func(entry: Dictionary) -> bool: return entry.get("secrets", {}).has(id))
+
+
+## Le surnom gagné sur le ring, sans guillemets, vide au début.
+static func nickname_text(id: String) -> String:
+	return Life._entry(Data.life, ["nicknames"], id).get("name", "")
 
 
 # --- Travail -----------------------------------------------------------------
@@ -1040,7 +1091,8 @@ func retire() -> Dictionary:
 		"wins": player.wins, "losses": player.losses, "kos": player.kos, "shifts": shifts,
 		"from": player.birth_week + int(_time.start_age * _time.weeks_per_year), "to": world.week,
 		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self),
-		"merit": best_merit, "bonus": merit_bonus(), "places": nation_places()}
+		"merit": best_merit, "bonus": merit_bonus(), "places": nation_places(),
+		"nickname": nickname, "legends": legends, "secrets": secrets}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
 	# Une carrière qui ne mérite rien ne lègue rien, ni bonus ni expérience d'entraîneur.
@@ -1059,6 +1111,7 @@ func to_dict() -> Dictionary:
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
+		"ways": ways, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
@@ -1080,7 +1133,14 @@ func _pack_offer(offer: Dictionary) -> Dictionary:
 
 static func _open_offer(from: World, packed: Dictionary) -> Dictionary:
 	packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else from.by_id[packed.boxer]
+	_rename(packed)
 	return packed
+
+
+## Une affiche spéciale porte son nom dans la langue du jeu.
+static func _rename(offer: Dictionary) -> void:
+	if offer.has("special"):
+		Specials.name_it(offer.boxer, Specials.of(offer))
 
 
 ## Un combat interrompu revient dans bout : à régler tout de suite, il ne se rejoue pas.
@@ -1140,6 +1200,12 @@ static func from_dict(d: Dictionary) -> Career:
 	career.best_merit = d.get("merit", merit_of({"titles": d.titles, "best_nation": d.best_nation, "best_world": d.best_world}) if career.player.wins > 0 else 0)
 	career.steps = d.get("steps", 0)
 	career.arrival = d.get("arrival", false)
+	# Absents des sauvegardes d'avant les surnoms et les légendes.
+	career.ways = d.get("ways", {})
+	career.nickname = d.get("nickname", "")
+	career.legends = d.get("legends", [])
+	career.secrets = d.get("secrets", {})
+	career.legend_from = d.get("legend_from", 0)
 	career.auto = AutoMode.from_dict(d.get("auto", {}))
 	if d.has("told"):
 		career.told = d.told
@@ -1157,6 +1223,8 @@ static func from_dict(d: Dictionary) -> Career:
 ## Remet tout ce que la carrière garde d'écrit dans la langue du jeu, après Lang.use.
 func retell() -> void:
 	world.retell()
+	for offer in offers:
+		_rename(offer)
 	Life.retell(self)
 
 

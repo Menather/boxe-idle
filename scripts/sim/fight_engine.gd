@@ -34,6 +34,8 @@ class Result:
 	var cards: Array = [[0, 0], [0, 0], [0, 0]]
 	var events: Array[Dictionary] = []
 	var duration: float = 0.0
+	## Échanges joués alors que le point faible de b était touché.
+	var exposed: int = 0
 
 
 static func round_count(level: float, is_title: bool) -> int:
@@ -50,8 +52,10 @@ static func round_count(level: float, is_title: bool) -> int:
 ## damage[i] et knockdowns[i] sont subis par i ; thrown et landed sont donnés par i.
 ## orders : consignes données à a, [instant, nom], dans l'ordre. Une consigne vaut pour les échanges
 ## qui commencent après elle : avec la même graine, tout ce qui précède reste identique.
+## weak : point faible de b, voir data/specials.json. `order` est la consigne qui le touche, ou
+## « switch » pour les `seconds` qui suivent chaque changement. Vide : rien ne change.
 static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator, record: bool = true,
-		holder: int = -1, orders: Array = []) -> Result:
+		holder: int = -1, orders: Array = [], weak: Dictionary = {}) -> Result:
 	var c: Dictionary = Data.balance.fight_engine
 	var punches: Dictionary = c.punches
 	var kinds: Array = punches.keys()
@@ -85,6 +89,11 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 				plan = c.orders[orders[next_order][1]]
 				weights = _weights(punches, plan)
 				next_order += 1
+			var exposed: bool = not weak.is_empty() and _is_exposed(weak, orders, next_order, time)
+			if exposed:
+				if record and r.exposed == 0:
+					r.events.append({"t": time, "type": "weak"})
+				r.exposed += 1
 			var tired: PackedFloat32Array = [(1.0 - energy[0]) * c.fatigue_points - r.form[0], (1.0 - energy[1]) * c.fatigue_points - r.form[1]]
 			var lead: float = (s[0][SPEED] - tired[0] - s[1][SPEED] + tired[1]) / c.initiative_scale
 			var who: int = 0 if rng.randf() < 1.0 / (1.0 + exp(-lead)) else 1
@@ -102,6 +111,13 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 			else:
 				aim -= plan.guard
 			var effort: float = plan.energy if who == 0 else 1.0
+			if exposed:
+				if who == 0:
+					aim += weak.aim
+					power *= weak.power
+				else:
+					aim -= weak.guard
+					effort *= weak.drain
 			for h in hits:
 				var kind: String = kinds[rng.rand_weighted(weights if who == 0 else normal)]
 				var punch: Dictionary = punches[kind]
@@ -157,6 +173,12 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 	r.energy = energy
 	r.duration = time
 	return r
+
+
+static func _is_exposed(weak: Dictionary, orders: Array, given: int, time: float) -> bool:
+	if given == 0:
+		return false
+	return time - orders[given - 1][0] < weak.seconds if weak.order == "switch" else orders[given - 1][1] == weak.order
 
 
 static func _weights(punches: Dictionary, plan: Dictionary) -> PackedFloat32Array:

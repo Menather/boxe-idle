@@ -430,5 +430,15 @@
  "Non merci (%d)": "No thanks (%d)",
  "Quoi de neuf ?": "What's new?",
  "%s, version %s": "%s, version %s",
- "Compris, coach !": "Got it, coach!"
+ "Compris, coach !": "Got it, coach!",
+ "Adversaire de légende": "Legendary opponent",
+ "Combat de gala": "Gala fight",
+ "%s : « %s »": "%s: \"%s\"",
+ "Point faible trouvé ! %s": "Weak spot found! %s",
+ "Personne n'est sans point faible. Essaie une autre consigne du coin.": "Everybody has a weak spot. Try another corner order.",
+ "Hors classement, à battre une fois": "Unranked, beat them once",
+ "Hors classement, pour rire": "Unranked, just for laughs",
+ "Point faible : à découvrir avec les consignes du coin.": "Weak spot: find it with the corner orders.",
+ ", « %s »": ", \"%s\"",
+ "Nouveau surnom": "New nickname"
 }

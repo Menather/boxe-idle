@@ -34,12 +34,12 @@ func setup(ours: Dictionary, theirs: Dictionary) -> void:
 
 
 ## Une réplique. kind : une liste de `corner`, ou vide pour le bavardage de chacun.
-func say(side: int, kind: String = "", shout: bool = false) -> void:
+func say(side: int, kind: String = "", shout_: bool = false) -> void:
 	if _men.is_empty():
 		return
 	var man: Dictionary = _men[side]
 	# Une consigne criée reste à l'écran : seule une autre la remplace.
-	if man.shout and not shout and view.clock - man.said < data.times.talk:
+	if man.shout and not shout_ and view.clock - man.said < data.times.talk:
 		return
 	var lines: Array = data.corner[kind] if kind != "" else man.lines
 	var key: String = kind + str(side)
@@ -47,11 +47,22 @@ func say(side: int, kind: String = "", shout: bool = false) -> void:
 	if _said.get(key, -1) == pick:
 		pick = (pick + 1) % lines.size()
 	_said[key] = pick
-	man.line = lines[pick].format({"nom": view.fighters[side].first_name})
+	_speak(side, lines[pick].format({"nom": view.fighters[side].first_name}), shout_)
+
+
+func _speak(side: int, line: String, shout_: bool) -> void:
+	var man: Dictionary = _men[side]
+	man.line = line
 	man.said = view.clock
-	man.shout = shout
+	man.shout = shout_
 	_next[side] = view.clock + data.times.between * randf_range(0.7, 1.4)
 	view.clear_bubbles(bubble_box(side))
+
+
+## Une phrase écrite ailleurs, criée par notre entraîneur comme une consigne.
+func shout(line: String) -> void:
+	if not _men.is_empty():
+		_speak(0, line, true)
 
 
 ## Chute d'un boxeur : l'un saute de joie, l'autre se prend la tête.

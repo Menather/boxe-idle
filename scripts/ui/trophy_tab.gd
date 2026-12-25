@@ -32,7 +32,7 @@ static func family(career_: Career) -> Array:
 			"journal": [], "farewell": "", "country": -1}.merged(entry, true).merged({"now": false}))
 	list.append({"name": career_.player.full_name(), "record": career_.player.record(), "age": int(career_.age()), "look": career_.look,
 		"titles": career_.titles_won, "best_nation": career_.best_nation_rank, "best_world": career_.best_world_rank,
-		"nemesis": career_.nemesis(), "journal": career_.journal, "country": career_.player.country, "farewell": "", "now": true})
+		"nemesis": career_.nemesis(), "journal": career_.journal, "country": career_.player.country, "farewell": "", "nickname": career_.nickname, "now": true})
 	return list
 
 
@@ -131,6 +131,9 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 	var name_: Label = Poster.title("%s. %s" % [Lang.ordinal(place + 1), entry.name], 24 if entry.name.length() < 20 else 18)
 	name_.clip_text = true
 	middle.add_child(name_)
+	var called: String = Career.nickname_text(entry.get("nickname", ""))
+	if called != "":
+		middle.add_child(Poster.title(Lang.t("« %s »") % called, 18, colors.main))
 	var home: String = "" if entry.country < 0 else "%s, " % Data.countries[entry.country].name
 	middle.add_child(Poster.text("%s%s" % [home, Lang.t("%d ans, en activité") % entry.age if entry.now else Lang.t("retiré à %d ans") % entry.age], 14, true))
 	middle.add_child(Poster.text(Lang.t("%s. Au mieux n° %d au pays, n° %d mondial.") % [Life.record_of(entry), entry.best_nation, entry.best_world], 14, true))

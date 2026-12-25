@@ -258,6 +258,9 @@ func play_career(new_career: Career) -> Dictionary:
 	m.record = career.family_merit()
 	m.bonus = career.merit_bonus()
 	m.factor = career.prestige_factor()
+	m.nicknames = career.told.keys().filter(func(id: String) -> bool: return id.begins_with("surnom_")).map(func(id: String) -> String: return id.trim_prefix("surnom_"))
+	m.galas = career.ways.get("galas", 0)
+	m.legends = career.legends
 	m.best_nation = career.best_nation_rank
 	m.best_world = career.best_world_rank
 	m.hours = snappedf(seconds / 3600.0, 0.1)

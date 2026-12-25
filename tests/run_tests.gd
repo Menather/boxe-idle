@@ -978,7 +978,7 @@ func test_vie() -> void:
 	var life: Dictionary = Data.life
 	var unknown: Array = []
 	var missing: String = ""
-	for entry: Dictionary in life.milestones + life.events + life.trophies + life.farewells:
+	for entry: Dictionary in life.milestones + life.events + life.nicknames + life.trophies + life.farewells:
 		for key: String in entry.get("when", {}):
 			if not known.has(key):
 				unknown.append(key)
@@ -1362,6 +1362,11 @@ func _phone_tour(label: String) -> void:
 	for i in 5:
 		main.screen.show_tab(i)
 		await _spill(main, "onglet %d" % i, wrong)
+	var plain: Array = career.offers.duplicate()
+	career.offers.assign([Specials.offer(career, Specials.find("ours")), Specials.offer(career, Specials.find("mamie"))])
+	main.screen.show_tab(1)
+	await _spill(main, "affiches spéciales", wrong)
+	career.offers.assign(plain)
 	main.screen.show_tab(2)
 	for scope in 4:
 		main.screen._body.get_child(0).select(scope, scope == 1)
@@ -1982,6 +1987,90 @@ func test_langue_des_parties() -> void:
 	Lang.use("fr")
 
 
+## Galas, légendes et surnoms, demandés par le directeur créatif pour la 1.5.
+func test_speciaux() -> void:
+	var career: Career = Career.start(_world(33, 104), _identity())
+	career.gear.fill(24)
+	career.player.stats.fill(50.0)
+	career.player.reputation = 95.0
+	career.world.refresh()
+	var seen: Dictionary = {}
+	var galas: int = 0
+	for step in 120:
+		career.steps = step
+		career.refresh_offers()
+		var names: Array = career.offers.filter(func(o: Dictionary) -> bool: return o.has("special")).map(func(o: Dictionary) -> String: return o.special)
+		_check_quiet(names.size() <= 2 and career.offers.size() <= 8, "trop d'affiches au pas %d" % step)
+		if not Specials.gala_now(career).is_empty():
+			galas += 1
+			seen[Specials.gala_now(career).id] = true
+	_check(galas >= 17 and galas <= 20 and seen.size() == 3, "un gala tous les six combats, chacun son tour (%d, %s)" % [galas, seen.keys()])
+	_check(Specials.legend_now(career).id == "mamie", "la première légende d'abord")
+	for foe: Dictionary in Specials.foes("gala") + Specials.foes("legend"):
+		var offer: Dictionary = Specials.offer(career, foe)
+		_check(absf(offer.chance - foe.chance) < 0.03 and offer.purse > 0.0, "%s : %d %% annoncés" % [foe.name, roundi(offer.chance * 100.0)])
+		if not foe.has("weak"):
+			continue
+		var wins: Array[int] = [0, 0]
+		var orders: Array = [[1.0, foe.weak.order]] if foe.weak.order != "switch" else range(12).map(func(i: int) -> Array: return [1.0 + i * 6.0, FightEngine.ORDERS[(i + 2) % 3]])
+		for n in 300:
+			for k in 2:
+				var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+				rng.seed = n
+				var r: FightEngine.Result = FightEngine.simulate(career.player, offer.boxer, 8, rng, false, -1, orders if k == 1 else [], foe.weak)
+				wins[k] += int(r.winner == 0)
+		_check(wins[0] < 90 and wins[1] > 180, "%s : %d victoires sur 300 sans son point faible, %d avec" % [foe.name, wins[0], wins[1]])
+	career.steps = 30
+	career.legend_from = 0
+	career.refresh_offers()
+	var legend: Dictionary = career.offers.filter(func(o: Dictionary) -> bool: return Specials.is_legend(o))[0]
+	career.auto.on = true
+	career.auto.chance = 20
+	_check(not Specials.is_legend(career.auto.pick(career)), "l'auto laisse les légendes au joueur")
+	career.auto.on = false
+	var before: Array = [career.player.fights(), career.player.points]
+	career.enter(legend)
+	_check(career.bout.bill != "" and career.bout.taunt != "" and not Career.draws_press(career.bout), "une affiche et une pique, sans la presse")
+	career.order("careful", 5.0)
+	_check(career.bout.result.events.filter(func(e: Dictionary) -> bool: return e.type == "weak").size() == 1, "le point faible se voit une fois à l'écran")
+	var back: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	_check(back.bout.result.winner == career.bout.result.winner and back.bout.offer.special == "mamie", "un combat de légende survit à la fermeture")
+	Lang.use("en")
+	back.retell()
+	_check(back.offers.any(func(o: Dictionary) -> bool: return o.boxer.full_name() == "Granny Wallop"), "et parle anglais")
+	Lang.use("fr")
+	var outcome: Dictionary = career.settle()
+	_check(outcome.found and career.knows_weakness("mamie") and outcome.reply != "", "le point faible est retenu")
+	_check(before == [career.player.fights(), career.player.points] and career.best_merit == 0, "hors classement et hors mérite")
+	_check(career.legend_from > career.steps and Specials.legend_now(career).is_empty(), "la légende se fait attendre")
+	career.legends = ["mamie"]
+	career.legend_from = 0
+	_check(Specials.legend_now(career).id == "baron", "battue, elle laisse sa place")
+	var coded: Dictionary = SaveCode.read(SaveCode.write(career.to_dict().merged({"saved_at": 0.0})))
+	_check(coded.error == SaveCode.OK_ and Career.from_dict(coded.data).secrets.has("mamie"), "le code emporte les secrets")
+
+	career.cards.clear()
+	career.nickname = ""
+	career.ways = {"kos_taken": 4}
+	Life.step(career, {"fight": 1})
+	_check(career.nickname == "", "quatre K.-O. subis : pas encore")
+	career.ways.kos_taken = 5
+	Life.step(career, {"fight": 1})
+	_check(Career.nickname_text(career.nickname) == "La Serpillière" and career.cards.any(func(c: Dictionary) -> bool: return c.id == career.nickname), "cinq K.-O. subis : La Serpillière")
+	var end: Dictionary = career.retire()
+	var heir: Career = Career.start(career.world, _identity(), end.coach, end.lineage)
+	_check(end.entry.nickname == "surnom_serpilliere" and heir.nickname == "" and heir.legends.is_empty() and heir.knows_weakness("mamie"),
+		"l'élève repart sans surnom, mais l'ancien lui souffle le point faible")
+	for foe: Dictionary in Specials.foes("gala") + Specials.foes("legend"):
+		var skin: String = foe.look.get("hide", "paper")
+		_check(Color(Poster.inks.get(skin, skin)).h < 0.17, "%s en encres chaudes" % foe.name)
+
+
+func _check_quiet(condition: bool, label: String) -> void:
+	if not condition:
+		_check(false, label)
+
+
 ## Tous les écrans en anglais : rien d'oublié, rien qui dépasse de sa place.
 func test_ecrans_anglais() -> void:
 	Lang.use("en")
@@ -2041,7 +2130,7 @@ func test_ecrans_anglais() -> void:
 	await _look(main, "récupération")
 	career.recovery = 0.0
 	var tall: Array = []
-	for entry: Dictionary in Data.life.events + Data.life.milestones:
+	for entry: Dictionary in Data.life.events + Data.life.milestones + Data.life.nicknames:
 		career.cards.clear()
 		if main.screen._card != null:
 			main.screen._clear_card()
@@ -2059,6 +2148,17 @@ func test_ecrans_anglais() -> void:
 	main.open_word()
 	await _look(main, "mot de Rocco")
 	await _share_tour(main, _look)
+	var plain: Array = career.offers.duplicate()
+	for foe: Dictionary in Specials.foes("gala") + Specials.foes("legend"):
+		career.offers.assign([Specials.offer(career, foe)])
+		for known: bool in [false, true]:
+			career.secrets = {foe.id: true} if known else {}
+			main.show_camp()
+			main.screen.show_tab(1)
+			await _look(main, "affiche %s" % foe.id)
+	career.offers.assign(plain)
+	career.secrets = {}
+	main.show_camp()
 	main.start_fight(career.offers[0])
 	await _look(main, "combat")
 	_check(not main.can_change_language(), "pas de changement de langue en plein combat")

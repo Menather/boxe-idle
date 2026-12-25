@@ -101,6 +101,20 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 - Un rival trop dominé (trois victoires d'avance et au moins 75 % de chances pour le joueur) devient un ancien rival, demandé par le directeur créatif : il a sa section dans l'onglet Rivaux et n'est plus proposé, sauf pour une ceinture. S'il gagne ce jour-là, la rivalité repart.
 - La rivalité ne change ni la bourse ni les chances. À la retraite, le jeu nomme le grand rival de la carrière.
 
+## Galas et légendes
+
+Demandé par le directeur créatif : des combats pour rire, et des boss parodiques. Ils s'ajoutent aux quatre affiches et ne comptent ni au classement, ni pour le mérite.
+
+- Un gala tous les six combats ou missions environ, chacun son tour : Biscotte l'ours du cirque, le Boxotron 3000, et Marcel, ton propre facteur. Bien payé, sans gloire.
+- Trois légendes, à battre une fois par carrière, dans l'ordre et selon la popularité : Mamie Castagne (gloire locale), le Baron Brushing (espoir national), le Professeur Équerre (vedette nationale).
+- Une légende laisse environ 20 % de chances, mais elle a un point faible, à trouver avec les consignes du coin. Leur pique et l'entraîneur mettent sur la piste. Une fois touché, on passe à 75 % ; trouvé au bout de vingt secondes, à 55 %.
+- Le point faible trouvé est noté sur l'affiche, et transmis aux élèves.
+- Le mode auto ne prend jamais une légende : elle se bat à la main.
+
+## Surnom gagné
+
+Demandé par le directeur créatif. Douze surnoms, selon la façon de gagner ou de perdre : La Serpillière après cinq K.-O. subis, L'Expresso pour deux combats finis au premier round, Le Notaire pour quinze victoires aux points... Le dernier gagné s'affiche au camp, dans la lignée, et le public le crie.
+
 ## Conférence de presse
 
 Demandée par le directeur créatif : une courte cinématique à la place de l'affiche de face-à-face, pas un dialogue.

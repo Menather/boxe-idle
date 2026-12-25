@@ -29,11 +29,11 @@ const POSES: Dictionary = {
 ## Carrure de l'affiche.
 const BODY: Dictionary = {"bulk": 1.12, "leg_bulk": 1.08, "chest": 1.12, "head": 1.06, "glove": 1.0, "boot": 1.0}
 ## Détails trop petits pour être modelés : simples aplats.
-const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face", "sore"]
+const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face", "sore", "guise", "kit"]
 ## Ce qu'une tenue de ville cache.
 const BARE: Array[String] = ["mark", "stripe", "shine", "belt"]
 ## Tout ce qui se repeint pour garder un visage lisible devant un éclat.
-const HEAD: Array[String] = ["head", "face", "bruise", "bump", "sore", "drip", "beard", "hair", "shine", "band"]
+const HEAD: Array[String] = ["head", "face", "bruise", "bump", "sore", "drip", "beard", "hair", "shine", "band", "guise"]
 
 
 static func pose(name: String) -> Dictionary:
@@ -113,7 +113,11 @@ static func _ink(mat: String, look: Dictionary, colors: Poster) -> Color:
 	if foe:
 		trunk = colors.main if int(look.get("color", 0)) == 0 else colors.paper
 	match mat:
+		"paper", "main", "second":
+			return colors.get(mat)
 		"skin":
+			if look.has("hide"):
+				return Color(Poster.inks.get(look.hide, look.hide))
 			var tone: int = int(look.get("tone", 0))
 			return colors.second if foe or (tone == 0 and look.has("mirror")) else colors.dye("skins", tone)
 		"hair":
@@ -130,6 +134,9 @@ static func _ink(mat: String, look: Dictionary, colors: Poster) -> Color:
 			return colors.paper
 		"band":
 			return colors.paper if _ink("hair", look, colors) == colors.main else colors.main
+		"blood" when look.get("guise", "") == "robot":
+			# Un robot saigne de l'huile.
+			return colors.ink
 		"dye", "blood":
 			return colors.main
 		"shine":
@@ -152,7 +159,8 @@ static func limb(a: Vector2, b: Vector2, profile: Array, k: float) -> PackedVect
 ## Construit les parties, de l'arrière vers l'avant, en repère écran.
 static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: Dictionary, gloves: bool = true) -> Dictionary:
 	var frame: Transform2D = Transform2D(0.0, Vector2(facing * size, size), 0.0, at + Vector2(0, p.drop * size)) * Transform2D(p.rot, Vector2.ZERO)
-	var b: Dictionary = BODY.merged({"gloves": gloves, "look": look})
+	var b: Dictionary = BODY.merged({"gloves": gloves, "look": look}).merged(look.get("build", {}), true)
+	var guise: String = look.get("guise", "")
 	var parts: Array[Dictionary] = []
 	var points: Dictionary = {}
 	var add: Callable = func(id: String, poly: PackedVector2Array, mat: String) -> void:
@@ -185,6 +193,7 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 		var u: float = 46 - k * 13
 		add.call("mark", Press.smooth([tr.call(21, u + 1), tr.call(14, u - 2), tr.call(5, u), tr.call(14, u + 1)], 3), "mark")
 	add.call("mark", Press.smooth([tr.call(3, 54), tr.call(1.5, 34), tr.call(3, 14), tr.call(4.5, 34)], 3), "mark")
+	Guise.chest(guise, add, tr)
 	_body_wounds(add, tr, look.get("wounds", {}).get("body", 0.0))
 	_head(add, points, hc, p.lean * 0.45, b)
 	_leg(add, points, "f", hip + side * 10, p.ff, b)
@@ -196,6 +205,7 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 		add.call("belt", Press.smooth([tr.call(-28, -2), tr.call(-27.5, 8), tr.call(-26, 19), tr.call(0, 16.5), tr.call(24, 19), tr.call(26, 8), tr.call(27, -2), tr.call(0, -5)], 3), "trim")
 	else:
 		add.call("belt", Press.smooth([tr.call(-28, 5), tr.call(-27.5, 11), tr.call(-26, 17), tr.call(0, 14.5), tr.call(24, 17), tr.call(26, 11), tr.call(26.5, 5), tr.call(0, 2.5)], 3), "trim")
+	Guise.skirt(guise, add, hip)
 	if jacket:
 		# Le bas de la veste passe par-dessus la ceinture, le col par-dessus la nuque.
 		add.call("hem", Press.smooth([tr.call(-31, 24), tr.call(-33, -14), tr.call(-6, -22), tr.call(19, -14), tr.call(17, 22), tr.call(-6, 28)], 3), "wrap")
@@ -288,6 +298,10 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 		add.call("hair", sh.call([-20, -14, -38, -4, -44, 16, -36, 38, -14, 50, 12, 48, 30, 36, 30, 18, 10, 6]), "hair")
 	elif hair == 4:
 		add.call("hair", sh.call([-14, 22, -26, 24, -44, 14, -54, -6, -56, -30, -44, -16, -34, -2, -20, 6]), "hair")
+	var guise: String = b.look.get("guise", "")
+	if Guise.head(guise, add, sh):
+		_face_wounds(add, sh, b.look.get("wounds", {}).get("face", 0.0))
+		return
 	# Profil : front, arcade, nez, menton volontaire.
 	add.call("head", sh.call([-14, -20, -23, -6, -25, 9, -18, 22, -5, 28, 9, 27, 18, 20, 21, 12, 23, 8, 21, 4, 26, -3, 29, -7, 22, -10, 24, -14, 21, -17, 23, -23, 19, -30, 9, -31, -2, -25]), "skin")
 	add.call("face", sh.call([12, 9, 23, 10, 24, 6, 15, 5], 2), "brow")
@@ -320,6 +334,7 @@ static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b:
 			add.call("hair", sh.call([-8, -4, -19, -12, -28, 6, -23, 25, -6, 33, 12, 32, 22, 21, 8, 17, -3, 10], 3), "hair")
 			add.call("band", sh.call([-28, 6, -26, 14, -4, 21, 21, 20, 22, 13, -2, 13], 2), "band")
 			add.call("band", sh.call([-26, 10, -42, 4, -48, -8, -36, -4, -25, 4], 2), "band")
+	Guise.hat(guise, add, sh)
 	if b.look.get("outfit", {}).has("hat"):
 		# Chapeau mou à ruban, un peu de travers, et un sparadrap sur le nez.
 		add.call("hat", sh.call([-28, 14, -30, 36, -20, 51, -6, 47, 6, 53, 19, 47, 26, 20, 0, 14]), "hat")
