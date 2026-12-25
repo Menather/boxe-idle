@@ -61,6 +61,9 @@ var steps: int = 0
 var arrival: bool = false
 ## Mode auto, transmis au boxeur suivant avec ses réglages.
 var auto: AutoMode = AutoMode.new()
+## Contrat en cours et sponsors intéressés, voir Sponsors.
+var deal: Dictionary = {}
+var courted: Dictionary = {}
 
 var _c: Dictionary = Data.balance.career
 var _time: Dictionary = Data.balance.time
@@ -170,6 +173,7 @@ func live(seconds: float) -> void:
 			_end_shift()
 	if _train_for(effort / 60.0):
 		_update_chances()
+		Sponsors.scout(self)
 
 
 ## Travaille la stat choisie jusqu'à son plafond, puis enchaîne sur la plus faible qui a
@@ -229,7 +233,7 @@ func _pass_weeks(weeks: int) -> void:
 
 ## Points gagnés par minute réelle de pleine forme.
 func training_rate(stat: int) -> float:
-	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute * prestige_factor() * tempo(prestige())
+	var rate: float = Data.equipment.tiers[tier(stat) - 1].gain_per_minute * prestige_factor() * tempo(prestige()) * Sponsors.pace(self, stat)
 	if favored(player.style, stat):
 		rate *= _c.style_training_factor
 	return rate * (1.0 + minf(coach_points * _c.heritage.training_per_point, _c.heritage.training_max))
@@ -859,6 +863,7 @@ func settle() -> Dictionary:
 		recovery += _c.recovery_ko
 		weeks += int(_c.weeks_ko)
 	recovery /= tempo(prestige())
+	weeks += Sponsors.after_bout(self, card, purse)
 	auto.rest()
 	_pass_weeks(weeks)
 	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won), "ko_won": int(ko and won), "ko_lost": int(knocked_out),
@@ -1059,6 +1064,7 @@ func to_dict() -> Dictionary:
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
+		"deal": deal, "courted": courted,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
@@ -1141,6 +1147,9 @@ static func from_dict(d: Dictionary) -> Career:
 	career.steps = d.get("steps", 0)
 	career.arrival = d.get("arrival", false)
 	career.auto = AutoMode.from_dict(d.get("auto", {}))
+	career.deal = d.get("deal", {})
+	career.courted = d.get("courted", {})
+	Sponsors.scout(career)
 	if d.has("told"):
 		career.told = d.told
 	else:

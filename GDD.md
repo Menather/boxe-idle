@@ -37,7 +37,7 @@ Demandé par le directeur créatif, d'après son image : le boxeur de dos, accou
 3. Acheter du matériel, qui relève le plafond.
 4. Viser plus fort.
 
-Les seules décisions sont l'adversaire ou le travail, la stat et le matériel.
+Les seules décisions sont l'adversaire ou le travail, la stat, le matériel et le sponsor.
 
 L'argent est la vraie limite. À chaque étape, trois choix : un combat facile, sûr et mal payé mais bon pour le rang ; le travail, payé à coup sûr mais sans gloire, et qui ne vaut plus le coup une fois connu ; un combat difficile, très bien payé, avec une défaite presque gratuite pour l'organisateur et parfois un K.-O. qui coûte des mois. Aucune voie ne doit dominer les autres, et chacune consomme de la jeunesse.
 
@@ -128,7 +128,7 @@ Après le premier titre, de retour au camp, Rocco propose de laisser un avis sur
 ## La vie autour du ring
 
 - Après un combat ou une mission, une fois sur trois environ, un imprévu : une carte illustrée se pose sur l'affiche du camp. Une lettre de Roger, un vase cassé, un conseil de l'ancien boxeur devenu entraîneur.
-- Aucun choix à faire : les seules décisions du joueur restent l'adversaire, la stat et le matériel. La carte raconte, l'effet est déjà appliqué, on la range quand on veut. Quand plusieurs attendent, « Tout passer » les range d'un coup.
+- Aucun choix à faire : les seules décisions du joueur restent l'adversaire, la stat, le matériel et le sponsor. La carte raconte, l'effet est déjà appliqué, on la range quand on veut. Quand plusieurs attendent, « Tout passer » les range d'un coup.
 - Les effets sont petits : moins d'un tiers de paie, un peu de popularité, une récupération plus courte ou plus longue, quelques minutes d'entraînement. Gains et pertes d'argent s'annulent à peu près.
 - Les imprévus dépendent de la situation (célébrité, âge, ceinture, rivaux, défaites de suite, lignée), et ceux que la lignée n'a pas encore vus passent d'abord.
 - Quatorze étapes marquent chaque carrière : première victoire, premier K.-O. subi, premier autographe, trente ans, titres.
@@ -171,6 +171,19 @@ Demandé par le directeur créatif : l'entraîneur est toujours là, dans un coi
 - Un trophée se gagne une fois pour toute la lignée, porte le nom de celui qui l'a rapporté et n'a aucun effet sur le jeu.
 - La lignée montre chaque ancien : portrait, pays, bilan, ceintures, grand rival, mot de la fin et carnet.
 - L'ancien boxeur reste présent : la gazette l'annonce dans le coin de son élève, et il a ses propres imprévus.
+
+## Sponsors
+
+Demandé par le directeur créatif : un onglet, et des sponsors à débloquer selon les stats et la popularité.
+
+- Treize marques ridicules, des Sardines La Rescapée au Spa Les Bains Douteux. Les sardines viennent après la première victoire, six autres suivent la popularité, et chaque stat attire la sienne. Une marque intéressée le reste toute la carrière, et l'onglet passe au jaune quand il y en a une nouvelle.
+- Un seul contrat à la fois, pour cinq combats classés au moins. Ensuite il continue tout seul, et on part quand on veut : le mode auto n'a rien à gérer.
+- Chacun apporte une seule chose : une part de bourse en plus (de 10 à 50 %), une récupération plus courte ou un entraînement plus rapide. Jamais de points de stats ni de chances de victoire.
+- Chacun a sa contrainte. Les uns ne paient que si le combat leur plaît : quelqu'un au tapis, un combat allé au bout, un boxeur amoché pour la photo. Les autres paient toujours mais se font sentir : l'odeur de sardine rallonge la récupération, la raclette ralentit la vitesse, la perruque cache une part de la gloire.
+- La consigne du coin prend du sens : au K.-O., les Matelas et la Démolition paient deux à trois fois plus souvent ; en prudent, c'est l'Assurance.
+- En moyenne, un contrat ajoute 6 à 25 % aux bourses et avance la carrière d'un an environ. Le titre national reste au premier boxeur, le mondial arrive vers le quatrième (`sim_careers` avec `sponsor=mieux`).
+- Le logo est cousu sur le short, partout, et reste sur la photo de l'ancien.
+- La kermesse ne compte pas : personne n'y filme.
 
 ## Mode auto
 

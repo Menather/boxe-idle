@@ -1063,6 +1063,7 @@ func test_ecrans() -> void:
 	for i in main.screen.TABS.size():
 		main.screen.show_tab(i)
 		await process_frame
+	main.screen.show_tab(CampScreen.TROPHIES)
 	for page in 3:
 		main.screen._body.get_child(0).select(page)
 		await process_frame
@@ -1355,11 +1356,14 @@ func _phone_tour(label: String) -> void:
 	var career: Career = main.career
 	career.auto.told = 9
 	career.money = 987654.0
+	_court_all(career)
 	main.show_arrival()
 	await _spill(main, "arrivée", wrong)
 	career.arrival = false
 	main.show_camp()
-	for i in 5:
+	Sponsors.sign(career, "sardines")
+	career.deal.merge({"left": 0, "earned": 98765.0, "last": {"paid": true, "prime": 12345.0}}, true)
+	for i in main.screen.TABS.size():
 		main.screen.show_tab(i)
 		await _spill(main, "onglet %d" % i, wrong)
 	main.screen.show_tab(2)
@@ -2001,9 +2005,18 @@ func test_ecrans_anglais() -> void:
 	career.auto.told = 9
 	career.cards.clear()
 	main.show_camp()
-	for i in 5:
+	for i in main.screen.TABS.size():
 		main.screen.show_tab(i)
 		await _look(main, "onglet %d" % i)
+	_court_all(career)
+	main.screen.show_tab(CampScreen.SPONSORS)
+	await _look(main, "sponsors")
+	for sponsor: Dictionary in Sponsors.data.list:
+		career.deal = {}
+		Sponsors.sign(career, sponsor.id)
+		career.deal.merge({"left": 0, "earned": 98765.0, "last": {"paid": not sponsor.has("miss"), "prime": 12345.0}}, true)
+		main.screen.show_tab(CampScreen.SPONSORS)
+		await _look(main, "contrat %s" % sponsor.id)
 	main.screen.show_tab(2)
 	for scope in 4:
 		for history in 2:
@@ -2137,7 +2150,7 @@ func _told(career: Career) -> Array:
 
 ## Compare un livre et son calque anglais : rien en trop, mêmes trous, et tout texte écrit
 ## pour être lu est traduit.
-const READ_KEYS: Array[String] = ["name", "text", "title", "of", "head", "heads", "lines", "label", "labels", "levels", "nicknames", "description"]
+const READ_KEYS: Array[String] = ["name", "text", "title", "of", "head", "heads", "lines", "label", "labels", "levels", "nicknames", "description", "clause", "miss"]
 
 func _compare(at: String, french: Variant, english: Variant, lost: Array[String]) -> void:
 	if french is Dictionary:
@@ -2198,6 +2211,98 @@ func _scripts(folder: String) -> Array[String]:
 
 
 # --- Le coin du ring ---------------------------------------------------------
+
+## Tous les sponsors s'intéressent au boxeur.
+func _court_all(career: Career) -> void:
+	for sponsor: Dictionary in Sponsors.data.list:
+		career.courted[sponsor.id] = Sponsors.NEW
+
+
+func test_sponsors() -> void:
+	var broken: Array = []
+	for sponsor: Dictionary in Sponsors.data.list:
+		if SponsorArt.shapes(sponsor.id).is_empty() or SponsorArt.shapes(sponsor.id).any(func(s: Array) -> bool: return Geometry2D.triangulate_polygon(PackedVector2Array(s[0])).is_empty()):
+			broken.append("%s : emblème" % sponsor.id)
+		if not (sponsor.has("cost") or sponsor.has("need")) or sponsor.has("need") != sponsor.has("miss"):
+			broken.append("%s : contrainte" % sponsor.id)
+		if Sponsors.clause_text(sponsor).contains("{") or Sponsors.gain_text(sponsor).contains("%s"):
+			broken.append("%s : texte" % sponsor.id)
+		for c in sponsor.name + Data.read("sponsors", "en").list[Sponsors.data.list.find(sponsor)].name:
+			if not Poster.FONT.has_char(c.unicode_at(0)):
+				broken.append("%s : lettre %s" % [sponsor.id, c])
+	_check(broken.is_empty(), "chaque sponsor a son emblème, sa contrainte et ses textes %s" % [broken])
+	for id: String in Data.stat_ids:
+		_check(Sponsors.data.list.any(func(s: Dictionary) -> bool: return s.when.get("stat", [""])[0] == id), "un sponsor attiré par la stat : %s" % id)
+
+	var career: Career = Career.start(_world(61, 104), _identity())
+	_check(career.courted.is_empty() and not Sponsors.sign(career, "sardines"), "personne ne s'intéresse à un débutant")
+	career.player.wins = 1
+	Sponsors.scout(career)
+	_check(career.courted == {"sardines": Sponsors.NEW}, "la première victoire attire les sardines")
+	career.player.reputation = 9.0
+	career.player.stats[Data.stat_ids.find("force")] = 41.0
+	Sponsors.scout(career)
+	career.player.reputation = 0.0
+	career.player.stats[Data.stat_ids.find("force")] = 5.0
+	Sponsors.scout(career)
+	_check(career.courted.has("matelas") and career.courted.has("demolition"), "la popularité et les stats en attirent d'autres, pour de bon")
+	_check(Sponsors.sign(career, "sardines") and career.look.sponsor == "sardines", "le contrat signé, le logo est sur le short")
+	_check(not Sponsors.sign(career, "matelas") and not Sponsors.leave(career), "un seul contrat, jusqu'au bout de l'engagement")
+	var plain: Dictionary = Figure.build(Vector2.ZERO, 1.0, 1.0, Figure.pose(""), {"hair": 1})
+	var dressed: Dictionary = Figure.build(Vector2.ZERO, 1.0, 1.0, Figure.pose(""), career.look)
+	_check(plain.parts.all(func(p: Dictionary) -> bool: return p.id != "patch") and dressed.parts.any(func(p: Dictionary) -> bool: return p.id == "patch"), "l'écusson se dessine")
+
+	# Une même carrière, avec et sans contrat : seuls la prime et la contrainte changent.
+	var saved: PackedByteArray = var_to_bytes(career.to_dict())
+	var signed_: Career = Career.from_dict(bytes_to_var(saved))
+	var bare: Career = Career.from_dict(bytes_to_var(saved))
+	bare.deal = {}
+	_check(signed_.deal == career.deal and signed_.courted == career.courted, "la sauvegarde garde le contrat")
+	var offer: int = signed_.offers.find_custom(func(o: Dictionary) -> bool: return not o.fair)
+	var with_: Dictionary = signed_.fight(signed_.offers[offer], false)
+	var without: Dictionary = bare.fight(bare.offers[offer], false)
+	_check(with_.won == without.won and with_.purse == without.purse and signed_.deal.last.prime > 0.0, "le contrat ne change ni le combat ni la bourse")
+	_check(is_equal_approx(with_.recovery, without.recovery * 1.2), "l'odeur de sardine rallonge la récupération")
+	_check(signed_.deal.left == int(Sponsors.data.engagement) - 1 and signed_.deal.earned == signed_.deal.last.prime, "le combat compte dans l'engagement")
+	_check(Sponsors.report(signed_).contains("+"), "et la prime s'annonce : %s" % Sponsors.report(signed_))
+	signed_.deal.left = 0
+	_check(Sponsors.sign(signed_, "matelas") and signed_.look.sponsor == "matelas", "l'engagement tenu, on signe ailleurs")
+	signed_.deal.left = 0
+	_check(Sponsors.leave(signed_) and not signed_.look.has("sponsor") and signed_.deal.is_empty(), "ou nulle part")
+
+	# Chaque condition, dans les deux sens. Le combat : [vainqueur, fin, tapis, PV, chances, combats].
+	var cases: Dictionary = {"canvas": [[0, "points", 1, 90, 0.5, 1], [0, "points", 0, 90, 0.5, 1]], "hurt": [[0, "points", 0, 20, 0.5, 1], [0, "points", 0, 90, 0.5, 1]],
+		"safe": [[0, "points", 0, 90, 0.5, 1], [0, "points", 0, 20, 0.5, 1]], "points": [[1, "points", 0, 90, 0.5, 1], [0, "tko", 1, 90, 0.5, 1]],
+		"ko": [[0, "ko", 1, 90, 0.5, 1], [1, "ko", 1, 0, 0.5, 1]], "risk": [[0, "points", 0, 90, 0.3, 1], [0, "points", 0, 90, 0.7, 1]],
+		"won": [[0, "points", 0, 90, 0.5, 1], [1, "points", 0, 90, 0.5, 1]], "turn": [[0, "points", 0, 90, 0.5, 1], [0, "points", 0, 90, 0.5, 2]]}
+	var met: Callable = func(need: Dictionary, c: Array) -> bool:
+		var r: FightEngine.Result = FightEngine.Result.new()
+		r.winner = c[0]
+		r.method = c[1]
+		r.knockdowns = [0, c[2]]
+		r.health = [c[3], 50]
+		return Sponsors._is_met(need, {"result": r, "offer": {"chance": c[4]}}, c[5])
+	var wrong: Array = Sponsors.data.list.filter(func(s: Dictionary) -> bool:
+		return s.has("need") and not (met.call(s.need, cases[s.need.keys()[0]][0]) and not met.call(s.need, cases[s.need.keys()[0]][1])))
+	_check(wrong.is_empty(), "chaque condition paie quand il faut, et pas autrement %s" % [wrong])
+
+	_court_all(career)
+	career.deal = {}
+	var usual: float = career.training_rate(Data.stat_ids.find("vitesse"))
+	Sponsors.sign(career, "raclette")
+	_check(is_equal_approx(career.training_rate(Data.stat_ids.find("vitesse")), usual * 0.5), "la raclette alourdit les jambes")
+	career.deal = {}
+	Sponsors.sign(career, "cafe")
+	_check(is_equal_approx(career.training_rate(Data.stat_ids.find("vitesse")), usual * 1.2), "le café accélère l'entraînement")
+	career.player.reputation = 40.0
+	Sponsors._dim(career, 30.0, 0.4)
+	_check(is_equal_approx(career.player.reputation, 36.0), "la perruque cache une part de la gloire")
+	var old: Dictionary = career.to_dict()
+	old.erase("deal")
+	old.erase("courted")
+	_check(Career.from_dict(bytes_to_var(var_to_bytes(old))).courted.has("sardines"), "une ancienne partie s'ouvre, sponsors compris")
+	_check(career.retire().lineage[-1].look.sponsor == "cafe", "l'ancien garde son logo sur la photo")
+
 
 func test_consignes() -> void:
 	var a: Boxer = Boxer.new()
