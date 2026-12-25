@@ -296,9 +296,9 @@ func talk(ci: CanvasItem) -> void:
 
 
 ## Coupe une réplique en lignes de bulle, aussi égales que possible.
-static func rows_of(text: String) -> PackedStringArray:
-	var rows: PackedStringArray = _cut(text, ROOM)
-	for room in range(int(ROOM) - 12, 60, -12):
+static func rows_of(text: String, widest: float = ROOM) -> PackedStringArray:
+	var rows: PackedStringArray = _cut(text, widest)
+	for room in range(int(widest) - 12, 60, -12):
 		var tighter: PackedStringArray = _cut(text, room)
 		if tighter.size() > rows.size():
 			break

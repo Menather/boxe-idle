@@ -57,6 +57,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - Saisie de texte : un champ du jeu n'ouvre pas le clavier d'un téléphone. Sur le web, `TouchName` (`scripts/ui/touch_name.gd`) passe par un champ de la page (`nameField`, `web/shell.template.html`), ouvert pendant le toucher même (exigé par iPhone). Jamais `prompt()` : interdit dans le cadre d'itch.io.
 - Code de sauvegarde : `SaveCode` (`scripts/sim/save_code.gd`) part de `Career.to_dict()`, donc un champ ajouté à la carrière ou à la lignée voyage seul. Un champ ajouté à `Boxer.to_array()` ou à `World.to_dict()` se vérifie avec `test_code`. Rester sous 65 000 lettres (limite de WhatsApp). Changer ce qu'écrit `_pack_world` impose d'augmenter `FORMAT` et de continuer à lire l'ancien : des joueurs gardent leur code.
 - Copier, coller et partager sur le web passent par la fiche de la page (`PageSheet`, `pageSheet` dans `web/shell.template.html`), jamais par `DisplayServer.clipboard_*` : le cadre d'itch.io peut le refuser.
+- Conférence de presse : `PressConference` prend la place de `VersusCard` (même interface) quand `Career.draws_press` le dit ; elle est jouée avant la fin du combat, donc sans lire qui gagne. Seuil des rivaux, durées et répliques dans `data/press.json`, dessin dans `PressScene`.
+- Mot de Rocco : `WordPanel`, une fois par appareil, noté hors de la sauvegarde. Une adresse s'ouvre par `PageSheet.visit`, jamais `OS.shell_open` seul.
 - Affiche de champion : `TitlePoster`, imprimée hors de l'écran par `print_out`, montrée par `main.share`.
 - Retour d'absence : `main._catch_up` mesure, `AwayPanel` raconte à partir de `time.report_after_seconds`.
 
@@ -82,6 +84,7 @@ Entraîneur et vieille salle, par génération et par humeur (rapide) : `xvfb-ru
 Bilan au retour, code et affiches, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_share.gd -- build/shots --lang=fr`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`
 Gazette, événements, trophées et lignée : `xvfb-run -a godot --path . --script res://tools/shots_life.gd -- build/shots`
+Conférence de presse et mot de Rocco, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_press.gd -- build/shots --lang=fr`
 Bonus de retraite selon le palier (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_merit.gd -- build/shots [debout ou petit]`
 Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/shots_auto.gd -- build/shots`
 Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`

@@ -97,9 +97,22 @@ Style choisi par le directeur créatif parmi quatre : « le mur de visages ». D
 Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux fois. Rien n'est scripté : il vit sa carrière, gagne des ceintures, vieillit et prend sa retraite.
 
 - Plus il y a eu de combats, de défaites, de K.-O. et de titres en jeu, plus la rivalité est brûlante, et plus il revient souvent dans les affiches. Le temps la refroidit.
-- Chaque retrouvaille a son nom (« La revanche », « La belle », « Acte 5 »), un face-à-face avant le combat, une pique selon le passé commun et un commentaire après.
+- Chaque retrouvaille a son nom (« La revanche », « La belle », « Acte 5 »), une conférence de presse ou un face-à-face avant le combat, une pique selon le passé commun et un commentaire après.
 - Un rival trop dominé (trois victoires d'avance et au moins 75 % de chances pour le joueur) devient un ancien rival, demandé par le directeur créatif : il a sa section dans l'onglet Rivaux et n'est plus proposé, sauf pour une ceinture. S'il gagne ce jour-là, la rivalité repart.
 - La rivalité ne change ni la bourse ni les chances. À la retraite, le jeu nomme le grand rival de la carrière.
+
+## Conférence de presse
+
+Demandée par le directeur créatif : une courte cinématique à la place de l'affiche de face-à-face, pas un dialogue.
+
+- Avant chaque combat de ceinture, et contre un rival seulement si les deux boxeurs sont au moins « Espoir national ». Les autres retrouvailles gardent l'affiche.
+- Six secondes et demie : un journaliste pose une question, l'un des deux répond, puis ils se lèvent front contre front sous les flashs. Un clic ou « Passer » mène au combat.
+- Costumes loués, mur de sponsors, ceinture ou Gisèle sur la table. Plus le boxeur le plus connu est populaire, plus il y a de photographes.
+- Un rival répond avec sa pique habituelle. Sans rival, les questions changent selon la ceinture : pays, continent, monde ou défense.
+
+## Le mot de Rocco
+
+Après le premier titre, de retour au camp, Rocco propose de laisser un avis sur la page itch.io du jeu : « Dis-leur ce que t'en penses, gamin. » Une seule fois par appareil, sans rien offrir en échange. Une lignée déjà titrée le voit à sa prochaine victoire. Quand l'auto joue seul, le panneau se referme sans compter comme vu.
 
 ## La gazette du ring
 
@@ -198,7 +211,7 @@ Demandé par le directeur créatif pour sortir du choix « des nuls qui ne paien
 - Sept invités, clins d'œil aux amis du directeur créatif, portent un nom fixe (`guests` de `data/names.json`) : stats, style et place sont tirés au hasard comme pour les autres. Ils sont présents en permanence : quand l'un se retire, un autre boxeur du pays reprend aussitôt son nom. Ils entrent aussi dans les parties déjà commencées.
 - Classements national, continental et mondial. 199 ceintures avec défenses, vacances et historique. Gagner une ceinture supérieure libère l'ancienne.
 - L'onglet Classement montre pays, continent et monde : le champion et sa ceinture, le trait qui sépare les prétendants, et le palmarès de tous les règnes.
-- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 10 au continent, 28 au monde, sans compter ceux qui visent plus haut) et s'annonce par une affiche de face-à-face, ceinture au milieu.
+- Une seule ceinture à la fois, à défendre avant 40 semaines. Un titre se joue parmi les premiers prétendants (5 au pays, 10 au continent, 28 au monde, sans compter ceux qui visent plus haut) et s'annonce par une conférence de presse, ceinture sur la table.
 - Un titre gagné ou défendu se fête en image : le champion de son pays brandit son drapeau, le champion continental soulève sa ceinture, le champion du monde en soulève une bien plus belle, sous les confettis.
 - Le rang se compte aux points, pas à la ceinture : un champion peut être n° 2, et le résumé du combat le dit.
 - La gazette du ring, voir plus bas.
