@@ -32,8 +32,13 @@ var at_home: bool = false
 var speed: float = 1.0
 var clock: float = -1.6
 
-## Place des boutons de FightScreen, en bas à droite.
+## Place des boutons de FightScreen, en bas à droite, et de la consigne, en bas à gauche.
 var reserve: float = 374.0
+var reserve_left: float = 0.0
+## Apparence et répliques des deux entraîneurs, voir RingCorners.setup. Vide : personne au bord du ring.
+var coaches: Array[Dictionary] = []
+var corners: RingCorners
+var booth: Booth
 
 var _phrases: Dictionary = Data._load("phrases")
 var _next: int = 0
@@ -45,8 +50,6 @@ var _down: Array[Dictionary] = [{}, {}]
 var _impact: Dictionary = {}
 var _round: int = 1
 var _round_at: float = -1.6
-var _comment: String = ""
-var _comment_at: float = -9.0
 var _done: bool = false
 var _crowd: Array[Control] = []
 ## Spectateurs présents : at, g (rayon de la tête), s (graine), side (son idole), row.
@@ -68,6 +71,7 @@ var _said: Dictionary = {}
 var _boxers: Control
 var _words: Control
 var _since: float = 0.0
+var _odd: bool = false
 ## Sons à venir, calés sur l'image : at, id, db.
 var _cues: Array[Dictionary] = []
 
@@ -88,6 +92,7 @@ func skip() -> void:
 func _process(delta: float) -> void:
 	if _people.is_empty():
 		_seat_people()
+		booth.tell("open", 0)
 	clock += delta * speed
 	while _next < result.events.size() and result.events[_next].t <= clock:
 		_play(result.events[_next])
@@ -96,6 +101,7 @@ func _process(delta: float) -> void:
 		_shown[i] = lerpf(_shown[i], maxf(0.0, _health[i]), 1.0 - exp(-delta * 9.0 * speed))
 	if clock >= result.duration and clock - delta * speed < result.duration:
 		_cue("cloche_fin")
+		booth.tell("points" if result.method == "points" else "ko", 1 - result.winner, {}, true)
 		_react("clameur")
 	_play_cues()
 	Sound.crowd(_filled() * (0.45 + 0.55 * _fervor))
@@ -105,6 +111,7 @@ func _process(delta: float) -> void:
 	for i in TIERS:
 		_crowd[i].position.y = sin(clock * (4.0 + _fervor * 5.0) + i * 1.9) * (0.6 + 2.0 * _filled() + 7.0 * _fervor)
 	_cheer()
+	corners.tick()
 	_shoot(delta)
 	_since += delta
 	if _since >= FRAME:
@@ -113,6 +120,20 @@ func _process(delta: float) -> void:
 		_flash_layer.queue_redraw()
 		_voices.queue_redraw()
 		_words.queue_redraw()
+		booth.queue_redraw()
+		# Les entraîneurs se contentent d'une image sur deux.
+		_odd = not _odd
+		if _odd:
+			corners.queue_redraw()
+			corners.talk.queue_redraw()
+
+
+## Le joueur a changé la consigne : son entraîneur la crie, la cabine la commente.
+func call_order(plan: String) -> void:
+	corners.say(0, plan, true)
+	Sound.play("consigne")
+	if plan != "normal":
+		booth.tell(plan, 0, {}, true)
 
 
 func _play(e: Dictionary) -> void:
@@ -125,7 +146,7 @@ func _play(e: Dictionary) -> void:
 			if e.round > 1 and _filled() == 0.0:
 				_cue("toux" if e.round % 2 == 0 else "deux_fideles", 0.0, 1.2)
 			if e.round > 1:
-				_say(_pick("round" if attendance() > 0.35 else "round_empty"))
+				_talk_between_rounds()
 		"punch":
 			var foe: int = 1 - e.who
 			_health = e.health
@@ -145,10 +166,11 @@ func _play(e: Dictionary) -> void:
 				if e.damage > 5.0:
 					_burst = _filled()
 					_shout(e.who, "cheer_hit")
+					corners.on_hit(e.who)
 				if e.damage > 6.5:
-					_say(_pick("hit").format({"nom": fighters[e.who].first_name, "coup": Data.balance.fight_engine.punches[e.kind].label}))
-			elif e.kind in ["hook", "uppercut"] and clock - _comment_at > 5.0:
-				_say(_pick("miss").format({"nom": fighters[e.who].first_name}))
+					booth.tell("hit", e.who, {"coup": Data.balance.fight_engine.punches[e.kind].label})
+			elif e.kind in ["hook", "uppercut"]:
+				booth.tell("miss", e.who)
 		"down":
 			_health = e.health
 			_down[e.who] = {"at": clock, "up": e.up}
@@ -157,7 +179,8 @@ func _play(e: Dictionary) -> void:
 			_fall_sound(e.up)
 			_shout(e.who, "cheer_down")
 			_shout(1 - e.who, "cheer_hit")
-			_say(_pick("down").format({"nom": fighters[e.who].first_name}))
+			corners.on_down(e.who)
+			booth.tell("down", e.who, {}, true)
 
 
 func _pick(kind: String) -> String:
@@ -165,9 +188,17 @@ func _pick(kind: String) -> String:
 	return list[(_next * 7 + int(clock)) % list.size()]
 
 
-func _say(line: String) -> void:
-	_comment = line
-	_comment_at = clock
+## Entre deux rounds : le commentateur du mené n'a rien vu, sinon ils bavardent.
+func _talk_between_rounds() -> void:
+	var gap: float = _health[0] - _health[1]
+	if absf(gap) > Booth.data.times.behind and _round % 2 == 0:
+		booth.tell("behind", 0 if gap < 0.0 else 1)
+	else:
+		booth.tell("round" if attendance() > 0.35 else "empty", _round % 2)
+
+
+func is_over() -> bool:
+	return clock > result.duration
 
 
 # --- Sons --------------------------------------------------------------------
@@ -233,9 +264,9 @@ func battered(i: int) -> Dictionary:
 ## Gouttes qui partent du visage touché et tachent le tapis.
 func _bleed(foe: int, count: int) -> void:
 	var away: float = -1.0 if foe == 0 else 1.0
-	var from: Vector2 = Vector2(size.x * 0.5 + sin(clock * 0.6) * 46.0 + away * (SPREAD - 30.0), _ground() - 270.0)
+	var from: Vector2 = Vector2(size.x * 0.5 + sin(clock * 0.6) * 46.0 + away * (SPREAD - 30.0), ground() - 270.0)
 	for i in count:
-		_drops.append({"at": clock + 0.08, "from": from, "to": Vector2(from.x + away * randf_range(10, 210), _ground() + randf_range(-30, 50)),
+		_drops.append({"at": clock + 0.08, "from": from, "to": Vector2(from.x + away * randf_range(10, 210), ground() + randf_range(-30, 50)),
 			"r": randf_range(2.5, 6.0), "fell": false})
 	if _drops.size() > 70:
 		_drops = _drops.slice(_drops.size() - 70)
@@ -276,17 +307,31 @@ func _filled() -> float:
 
 
 ## Téléphone debout : la salle est plus haute que large, le commentaire passe sous le ring.
-func _narrow() -> bool:
+func is_narrow() -> bool:
 	return size.x < size.y
+
+
+## Où sont assis les commentateurs : entre les boutons, ou au-dessus d'eux sur un téléphone.
+func booth_rect() -> Rect2:
+	if is_narrow():
+		return Rect2(8, ground() + 74, size.x - 16, size.y - ground() - 96)
+	if Phone.on:
+		return Rect2(size.x * 0.5 - 600, ground() + 70, 1200, 50)
+	return Rect2(reserve_left, ground() + 67, size.x - reserve - reserve_left, 64)
+
+
+## Une bulle d'entraîneur chasse celles du public.
+func clear_bubbles(box: Rect2) -> void:
+	_bubbles = _bubbles.filter(func(b: Dictionary) -> bool: return not b.box.grow(8.0).intersects(box))
 
 
 ## Agrandit les gradins d'une salle tout en hauteur.
 func _rise() -> float:
-	return clampf((_ground() - 130.0) / 456.0, 1.0, 1.4) if _narrow() else 1.0
+	return clampf((ground() - 130.0) / 456.0, 1.0, 1.4) if is_narrow() else 1.0
 
 
 func _tier_y(row: int) -> float:
-	return _ground() + (-456.0 + row * 34.0 + row * row * 1.3) * _rise()
+	return ground() + (-456.0 + row * 34.0 + row * row * 1.3) * _rise()
 
 
 func _tier_g(row: int) -> float:
@@ -298,7 +343,7 @@ func _seat_people() -> void:
 	_people.clear()
 	var filled: float = _filled()
 	for i in 2:
-		var row: int = (2 if _narrow() else 4) + i
+		var row: int = (2 if is_narrow() else 4) + i
 		var side: float = minf(428.0 - i * 20.0, size.x * 0.5 - 70.0)
 		_people.append({"at": Vector2(size.x * 0.5 + (-side if i == 0 else side), _tier_y(row)), "g": lerpf(25.0, _tier_g(row), minf(1.0, filled * 3.0)),
 			"s": 43 if i == 0 else 2, "side": i, "row": row})
@@ -372,10 +417,10 @@ func _speak(side: int, kind: String) -> void:
 		var x: float = clampf(seat.x - wide * 0.5, 14.0, size.x - wide - 14.0)
 		var box: Rect2 = Rect2(x, seat.y - 90.0, wide, 41.0)
 		# Jamais derrière les boxeurs, ni sur une autre bulle.
-		var beside: bool = _narrow() and box.end.y < _ground() - 330.0
+		var beside: bool = is_narrow() and box.end.y < ground() - 330.0
 		if seat.x < 24.0 or seat.x > size.x - 24.0 or (not beside and box.end.x > size.x * 0.5 - 285.0 and box.position.x < size.x * 0.5 + 285.0):
 			continue
-		if _bubbles.any(func(b: Dictionary) -> bool: return b.box.grow(8.0).intersects(box)):
+		if _bubbles.any(func(b: Dictionary) -> bool: return b.box.grow(8.0).intersects(box)) or corners.hides(box):
 			continue
 		_bubbles.append({"at": clock, "box": box, "seat": seat, "line": line, "side": side})
 		return
@@ -438,13 +483,34 @@ func _init() -> void:
 	_flash_layer = _layer(_draw_flashes)
 	_ring = _layer(_draw_ring)
 	_stains = _layer(_draw_stains)
+	corners = _join(RingCorners.new())
 	_voices = _layer(_draw_voices)
 	_boxers = _layer(_draw_boxers)
 	_words = _layer(_draw_words_layer)
+	booth = _join(Booth.new())
+	corners.talk = _layer(corners.draw_talk)
 
 
 func _ready() -> void:
-	resized.connect(_seat_people)
+	if not coaches.is_empty():
+		corners.setup(coaches[0], coaches[1])
+	resized.connect(_on_resized)
+	_on_resized()
+
+
+## Salle étroite : les entraîneurs passent derrière les cordes.
+func _on_resized() -> void:
+	move_child(corners, _ring.get_index() if is_narrow() else _stains.get_index())
+	_seat_people()
+
+
+func _join(layer: Control) -> Control:
+	layer.view = self
+	layer.use_parent_material = true
+	layer.mouse_filter = MOUSE_FILTER_IGNORE
+	layer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(layer)
+	return layer
 
 
 ## Calque imprimé à part, pour ne redessiner que ce qui bouge.
@@ -458,30 +524,13 @@ func _layer(action: Callable) -> Control:
 	return c
 
 
-func _ground() -> float:
-	return size.y - (240.0 if _narrow() else 132.0)
-
-
-## Au milieu de l'écran si possible, décalé ou rétréci sinon : les boutons du bas (FightScreen)
-## prennent `reserve` à droite.
-func _draw_comment() -> void:
-	var font: Font = ThemeDB.fallback_font
-	if _narrow():
-		_words.draw_multiline_string(font, Vector2(24, _ground() + 122), _comment, HORIZONTAL_ALIGNMENT_CENTER, size.x - 48.0, 26, 3, colors.paper)
-		return
-	var right: float = size.x - reserve
-	var fit: int = Phone.pick(22, 27)
-	var width: float = font.get_string_size(_comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x
-	while width > right - 24.0 and fit > 12:
-		fit -= 1
-		width = font.get_string_size(_comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x
-	var x: float = maxf(24.0, minf((size.x - width) * 0.5, right - width))
-	_words.draw_string(font, Vector2(x, _ground() + 106), _comment, HORIZONTAL_ALIGNMENT_LEFT, -1, fit, colors.paper)
+func ground() -> float:
+	return size.y - (240.0 if is_narrow() else Phone.pick(132.0, 225.0))
 
 
 ## Zone illustrée, entre le bandeau des noms et celui des commentaires.
 func picture() -> Rect2:
-	return Rect2(0, 98, size.x, _ground() + 62 - 98)
+	return Rect2(0, 98, size.x, ground() + 62 - 98)
 
 
 ## Gradins vides : marches tramées de plus en plus claires vers le ring, deux allées.
@@ -494,11 +543,11 @@ func _draw() -> void:
 		draw_rect(Rect2(0, y + 4, size.x, tall), colors.ink)
 		Press.fill(self, Press.box(0, y + 4, size.x, tall), Press.dots(colors.main, 0.12 + row * 0.05))
 	var c: float = size.x * 0.5
-	if _narrow():
+	if is_narrow():
 		_draw_lamps()
 		return
 	for x: float in [-1.0, 1.0]:
-		Press.fill(self, [Vector2(c + x * 300, 97), Vector2(c + x * 326, 97), Vector2(c + x * 470, _ground() - 68), Vector2(c + x * 424, _ground() - 68)], colors.ink)
+		Press.fill(self, [Vector2(c + x * 300, 97), Vector2(c + x * 326, 97), Vector2(c + x * 470, ground() - 68), Vector2(c + x * 424, ground() - 68)], colors.ink)
 
 
 ## Projecteurs au plafond d'une salle tout en hauteur, au-dessus des gradins.
@@ -525,7 +574,7 @@ func _draw_tier(row: int) -> void:
 			continue
 		var pick: float = Press.noise(q.s + 41)
 		# Derrière les boxeurs et tout en haut, la foule passe à l'ombre : les boxeurs restent lisibles.
-		var shade: bool = filled > 0.0 and (row < 3 or Vector2(q.at.x - size.x * 0.5, q.at.y - _ground() + 188.0).length() < 330.0)
+		var shade: bool = filled > 0.0 and (row < 3 or Vector2(q.at.x - size.x * 0.5, q.at.y - ground() + 188.0).length() < 330.0)
 		var skin: Color = colors.main if shade else (colors.second if pick < 0.5 and filled > 0.0 else colors.paper)
 		var coat: Color = colors.ink if pick < 0.5 or shade or filled == 0.0 else (colors.main if pick < 0.85 else colors.second)
 		Spectator.draw(ci, q.at, q.g, q.s, colors, skin, coat, 0.85 * filled)
@@ -552,7 +601,7 @@ func _draw_sign(ci: Control, p: Vector2, side: int, s: int) -> void:
 func _draw_ring() -> void:
 	var ci: Control = _ring
 	var c: float = size.x * 0.5
-	var g: float = _ground()
+	var g: float = ground()
 	Press.flat(ci, [Vector2(c - 530, g - 68), Vector2(c + 530, g - 68), Vector2(c + 760, g + 62), Vector2(c - 760, g + 62)], colors.paper)
 	Press.fill(ci, [Vector2(c - 530, g - 68), Vector2(c + 530, g - 68), Vector2(c + 560, g - 48), Vector2(c - 564, g - 48)], Press.dots(colors.ink, 0.5))
 	Press.fill(ci, [Vector2(c - 700, g + 28), Vector2(c + 700, g + 28), Vector2(c + 760, g + 62), Vector2(c - 760, g + 62)], Press.dots(colors.main, 0.35))
@@ -567,7 +616,7 @@ func _draw_ring() -> void:
 
 
 func _draw_boxers() -> void:
-	var g: float = _ground()
+	var g: float = ground()
 	var center: float = size.x * 0.5
 	var shake: Vector2 = Vector2.ZERO
 	if not _impact.is_empty() and _impact.big and clock > _impact.at and clock - _impact.at < 0.22:
@@ -606,7 +655,7 @@ func _draw_impact(built: Array[Dictionary]) -> void:
 		Figure.paint(_boxers, built[foe], colors, Figure.HEAD)
 	Figure.paint(_boxers, built[1 - foe], colors, ["cuff_f", "glove_f", "thumb_f"] if _impact.arm == "f" else ["cuff_b", "glove_b", "thumb_b"])
 	if _impact.big:
-		_boxers.draw_set_transform(Vector2(size.x * 0.5 - facing * minf(410.0, size.x * 0.5 - 130.0), _ground() - (440.0 if _narrow() else 330.0)), -0.13)
+		_boxers.draw_set_transform(Vector2(size.x * 0.5 - facing * minf(410.0, size.x * 0.5 - 130.0), ground() - (440.0 if is_narrow() else 330.0)), -0.13)
 		_center_text(_impact.word, Vector2.ZERO, 92, colors.paper, colors.ink, _boxers, 20)
 		_boxers.draw_set_transform(Vector2.ZERO)
 
@@ -641,19 +690,17 @@ func _draw_bars() -> void:
 func _draw_words(center: float) -> void:
 	var intro: float = clock - _round_at
 	if clock < 0.0:
-		_banner(headline, center, _ground() + 6)
+		_banner(headline, center, ground() + 6)
 	elif intro < 0.9:
-		_banner("Round %d" % _round, center, _ground() + 6)
+		_banner("Round %d" % _round, center, ground() + 6)
 	for i in 2:
 		if not _down[i].is_empty():
 			var since: float = clock - _down[i].at
 			if since > 0.5 and (since < 2.4 or (not _down[i].up and since < 3.0)):
-				_center_text(Lang.t("%d !") % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), _ground() - 420.0 if _narrow() else 260.0), 120, colors.paper, colors.ink, _words, 22)
+				_center_text(Lang.t("%d !") % (int((since - 0.5) * 3.2) + 1), Vector2(center + (170.0 if i == 1 else -170.0), ground() - 420.0 if is_narrow() else 260.0), 120, colors.paper, colors.ink, _words, 22)
 	if clock > result.duration + 0.5:
-		_banner({"ko": Lang.t("K.-O. !"), "tko": Lang.t("Arrêt de l'arbitre"), "points": Lang.t("Décision des juges")}[result.method], center, _ground() + 6)
-		_center_text(Lang.t("Vainqueur : %s") % fighters[result.winner].full_name(), Vector2(center, _ground() - 66), 34, colors.paper, colors.ink)
-	if clock - _comment_at < 4.0:
-		_draw_comment()
+		_banner({"ko": Lang.t("K.-O. !"), "tko": Lang.t("Arrêt de l'arbitre"), "points": Lang.t("Décision des juges")}[result.method], center, ground() + 6)
+		_center_text(Lang.t("Vainqueur : %s") % fighters[result.winner].full_name(), Vector2(center, ground() - 66), 34, colors.paper, colors.ink)
 
 
 func _banner(content: String, center: float, y: float) -> void:

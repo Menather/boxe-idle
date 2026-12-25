@@ -3,9 +3,12 @@ extends Control
 ## Combat automatique, puis résumé qui explique le résultat.
 
 signal closed
+## Le combat est réglé : outcome est complet, voir Career.settle.
+signal settled
 
 var colors: Poster
 var career: Career
+## D'abord Career.enter, puis Career.settle quand le combat finit.
 var outcome: Dictionary
 var foe_look: Dictionary
 ## Secondes avant que le résumé se referme seul, 0 pour attendre le joueur.
@@ -14,6 +17,8 @@ var auto_close: float = 0.0
 var _view: FightView
 var _versus: VersusCard
 var _controls: HBoxContainer
+## Les trois consignes du coin, dans l'ordre de FightEngine.ORDERS.
+var _orders: HBoxContainer
 var _summary: Control
 var _countdown: Tween
 
@@ -30,7 +35,8 @@ func _ready() -> void:
 	_view.at_home = offer.fair
 	_view.headline = outcome.bill if outcome.bill != "" else Lang.t("Que le meilleur gagne")
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_view.finished.connect(_show_summary)
+	_view.coaches = [{"look": StoryScreen.coach_of(career), "lines": RingCorners.data.own[CornerScene.voice_of(career.lineage)]}, RingCorners.stranger(offer.boxer)]
+	_view.finished.connect(_settle)
 	add_child(_view)
 	if outcome.bill != "":
 		_show_versus()
@@ -49,8 +55,48 @@ func _ready() -> void:
 	var skip: Button = Poster.button(Lang.t("Passer"), _skip)
 	skip.size_flags_horizontal = SIZE_EXPAND_FILL
 	_controls.add_child(skip)
+	_build_orders()
 	resized.connect(adapt)
 	adapt()
+	if career.player.fights() == 0:
+		_view.corners.say(0, "first")
+
+
+func _build_orders() -> void:
+	_orders = HBoxContainer.new()
+	_orders.add_theme_constant_override("separation", 6)
+	_orders.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	add_child(_orders)
+	var group: ButtonGroup = ButtonGroup.new()
+	var labels: Array[String] = [Lang.t("Prudent"), Lang.t("Normal"), Lang.t("K.-O.")]
+	for i in FightEngine.ORDERS.size():
+		var button: Button = Poster.button(labels[i], _give_order.bind(FightEngine.ORDERS[i]))
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_pressed = FightEngine.ORDERS[i] == career.plan()
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		# Sur la bande noire, le noir des boutons enfoncés disparaîtrait.
+		for state: String in ["pressed", "hover_pressed"]:
+			var red: StyleBox = colors.theme().get_stylebox("normal", "Primary").duplicate()
+			red.border_color = colors.paper
+			button.add_theme_stylebox_override(state, red)
+		_orders.add_child(button)
+
+
+## La suite du combat est rejouée avec la nouvelle consigne ; ce qui est passé ne bouge pas.
+func _give_order(plan: String) -> void:
+	if plan == career.plan() or _view.is_over() or career.bout.is_empty():
+		return
+	career.order(plan, _view.clock)
+	_view.result = career.bout.result
+	_view.call_order(plan)
+
+
+func _process(_delta: float) -> void:
+	if _orders != null:
+		_orders.visible = _versus == null
+		for button: Button in _orders.get_children():
+			button.disabled = _view.is_over()
 
 
 ## Sur téléphone, la salle et le face-à-face sont réduits. Le combat continue si l'écran tourne.
@@ -63,6 +109,10 @@ func adapt() -> void:
 	_controls.offset_top = Phone.pick(-58, -62, -60)
 	_controls.offset_right = Phone.pick(-16, -12)
 	_controls.offset_bottom = Phone.pick(-12, -8)
+	_orders.offset_left = Phone.pick(16, 12)
+	_orders.offset_right = Phone.pick(316, size.x - 12.0, 330)
+	_orders.offset_top = Phone.pick(-58, -124, -60)
+	_orders.offset_bottom = Phone.pick(-12, -70, -8)
 	for drawing: Control in [_view, _versus]:
 		if drawing == null:
 			continue
@@ -71,11 +121,12 @@ func adapt() -> void:
 			drawing.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 			continue
 		drawing.set_anchors_preset(PRESET_TOP_LEFT)
-		var area: Rect2 = Rect2(Vector2.ZERO, size - Vector2(0, 66.0 if Phone.tall else 0.0))
-		Phone.shrink(drawing, area, Phone.pick(0, 600.0 if drawing == _view else size.x, size.x * 640.0 / size.y))
+		var area: Rect2 = Rect2(Vector2.ZERO, size - Vector2(0, (128.0 if drawing == _view else 66.0) if Phone.tall else 0.0))
+		Phone.shrink(drawing, area, Phone.pick(0, 600.0 if drawing == _view else size.x, size.x * (733.0 if drawing == _view else 640.0) / size.y))
+	_view.reserve_left = 328.0
 	_view.reserve = 374.0 if not Phone.on else 385.0 / _view.scale.x
 	if _versus != null:
-		_versus.reserve = _view.reserve if Phone.on and not Phone.tall else 0.0
+		_versus.reserve = 385.0 / _versus.scale.x if Phone.on and not Phone.tall else 0.0
 	_view.queue_redraw()
 
 
@@ -118,8 +169,16 @@ func _skip() -> void:
 		_view.skip()
 
 
+func _settle() -> void:
+	outcome = career.settle()
+	settled.emit()
+	_show_summary()
+
+
 func _show_summary() -> void:
 	_controls.queue_free()
+	_orders.queue_free()
+	_orders = null
 	Sound.play({"won": "ceinture"}.get(outcome.title, "victoire") if outcome.won else "defaite")
 	_view.set_process(false)
 	_build_summary()

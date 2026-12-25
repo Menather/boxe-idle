@@ -17,6 +17,8 @@ var strategy: String = "equilibre"
 var patient: bool = true
 ## Chances minimales du mode auto, 0 pour ne jamais s'en servir. Il prend la main dès la première carrière.
 var auto_chance: int = 0
+## Consigne donnée à chaque combat, ou « malin » : K.-O. pour un combat mal parti, prudent s'il est facile.
+var order: String = "normal"
 var career: Career
 var seconds: float = 0.0
 var _measures: Dictionary = {}
@@ -42,7 +44,13 @@ func play_step() -> void:
 		career.work()
 		return
 	seconds += Data.balance.fight_engine.duration_seconds
-	_note_bout(offer, career.fight(offer, false))
+	_note_bout(offer, career.fight(offer, false, _order(offer)))
+
+
+func _order(offer: Dictionary) -> String:
+	if order != "malin":
+		return order
+	return "knockout" if offer.chance < 0.45 else ("careful" if offer.chance > 0.75 else "normal")
 
 
 func _note_bout(offer: Dictionary, outcome: Dictionary) -> void:
@@ -72,7 +80,7 @@ func _play_auto() -> void:
 		var offer: Dictionary = auto.next_fight(career, 1.0)
 		if not offer.is_empty():
 			seconds += Data.balance.fight_engine.duration_seconds + Data.balance.auto.summary_seconds
-			_note_bout(offer, career.fight(offer, false))
+			_note_bout(offer, career.fight(offer, false, _order(offer)))
 			return
 		var stuck: bool = not AutoMode.full_unlocked(career) and auto.wait <= 0.0 and career.can_fight() and _all_capped()
 		if stuck:

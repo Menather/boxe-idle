@@ -36,6 +36,7 @@
 		"deux_fideles": {"db": -8, "gap": 2.5},
 		"toux": {"db": -13, "gap": 2.5},
 		"flash": {"db": -22, "gap": 0.12, "pitch": 0.15},
+		"consigne": {"db": -12, "gap": 0.3, "pitch": 0.03},
 		"tampon": {"db": -6, "gap": 0.5, "pitch": 0},
 		"clic": {"db": -11, "gap": 0.05, "pitch": 0.02},
 		"achat": {"db": -12, "gap": 0.1, "pitch": 0},

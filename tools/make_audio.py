@@ -810,6 +810,7 @@ SFX = {
     "ooh": lambda: (lambda x: x * hump(len(x), 0.25, 1.2))(crowd(1.3, 13, 280, 750) + 0.35 * voice(lambda u: 215 - 40 * u, 1.3, ((430, 1), (800, 0.5)), 0.6, 2)),
     "deux_fideles": lambda: claps([0, 0.13, 0.27, 0.41, 0.52, 0.70, 0.83, 1.04, 1.12, 1.42], 30),
     "toux": lambda: mix(*[((lambda x: x * hump(len(x), 0.08))(voice(lambda u: 170 - 50 * u, 0.16, ((620, 1), (1300, 0.7), (2700, 0.3)), 1.6, i)), i * 0.26, 1 - 0.3 * i) for i in range(2)]),
+    "consigne": lambda: np.tanh(1.6 * mix(*[((lambda x: x * hump(len(x), 0.12))(voice(lambda u, a=a, b=b: a + b * np.sin(np.pi * u), s, ((640, 1), (1180, 0.8), (2600, 0.3)), 0.5, i)), d, k) for i, (d, s, a, b, k) in enumerate(((0, 0.13, 190, 45, 0.8), (0.17, 0.3, 235, 60, 1)))])),
     "flash": lambda: mix((step(2500, 9000, 130, 0), 0, 1), (step(1800, 7000, 90, 0, 1), 0.05, 0.6)),
     "tampon": lambda: np.tanh(mix((thump(48, 150, 11, 0.7, 4000, 0.5, 14), 0, 1.4), (swish(400, 5000, 0.3, 15, 0.9), 0, 0.0))),
     # Interface

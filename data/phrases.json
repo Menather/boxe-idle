@@ -1,17 +1,11 @@
 {
   "impact": ["PAF !", "BIM !", "VLAN !", "TCHAC !", "BOUM !", "AÏE !"],
-  "round": ["Les mâchoires se serrent.", "Le public tape du pied.", "Le soigneur a perdu l'éponge.", "Quelqu'un a crié « Vas-y Roger ». Personne ne s'appelle Roger.", "L'arbitre remonte son pantalon."],
-  "round_empty": ["Le public, c'est surtout la famille.", "On entend le néon grésiller.", "Le vendeur de cacahuètes est parti.", "Les chaises vides restent très attentives.", "L'arbitre remonte son pantalon. Tout le monde l'a entendu."],
   "cheer": ["Allez {nom} !", "Vas-y {nom} !", "Courage {nom} !", "Avec les jambes, {nom} !", "Respire, {nom} !", "Garde haute !", "On y croit !"],
   "cheer_unknown": ["C'est mon neveu !", "Pense à respirer !", "Je t'ai fait des sandwichs !", "C'est qui, {nom} ?", "Le loto, c'est ici ?", "Allez... euh... {nom} !"],
   "cheer_fair": ["Vas-y, on est mal garés !", "Pense à lundi, {nom} !", "Tout l'atelier est là !", "Comme au boulot, {nom} !"],
   "cheer_star": ["{nom} ! {nom} !", "On t'aime, {nom} !", "Une photo, {nom} !", "J'ai ton poster !", "{nom} président !", "Mon fils porte ton nom !", "Le roi {nom} !"],
   "cheer_hit": ["Ouaiiis !", "Encore !", "Bien envoyé, {nom} !", "Ça, c'est {nom} !", "Oh la belle !"],
   "cheer_down": ["Debout, {nom} !", "Relève-toi, {nom} !", "Noooon !", "C'est rien, {nom} !"],
-  "hit": ["{nom} place un gros {coup} !", "Quel {coup} ! {nom} y a mis toute sa semaine."],
-  "miss": ["{nom} frappe dans le vide. Le vide encaisse bien.", "{nom} salue un moustique d'un grand geste."],
-  "down": ["{nom} est au tapis !", "{nom} visite le tapis. Il a l'air confortable."],
-  "up": ["{nom} se relève, vexé.", "{nom} se relève et demande quel jour on est."],
   "heirs": ["Cette fois, la ceinture nationale est à sa taille.", "La ceinture continentale commence à transpirer.", "Le titre mondial se joue enfin à pile ou face.", "Le monde est à prendre.", "Le monde est à garder."],
   "recovering": ["Poche de glace et soupe à l'oignon.", "On compte les dents : elles sont presque toutes là.", "Entraînement au ralenti, orgueil en convalescence."]
 }

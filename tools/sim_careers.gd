@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [auto=60]
 ## strategie : equilibre, farm, risque, travail, usine, moyen ou expert. presse : combat sans attendre le plafond.
 ## auto : chances minimales du mode auto, qui joue dès qu'il est débloqué (0 : jamais).
+## consigne : careful, normal, knockout ou malin, donnée à tous les combats.
 ## style : numéro du style de départ pour toute la lignée, dans l'ordre de data/styles.json (sinon au hasard).
 ## lignee : nombre de carrières successives dans chaque monde, avec l'héritage.
 ## Pour essayer un réglage sans toucher aux données : world.drift_step=1, career.gear_cost.growth=0.1, equipment.tiers=[...]
@@ -11,10 +12,13 @@ extends SceneTree
 func _initialize() -> void:
 	var o: Dictionary = {"mondes": 2, "graine": 1, "lignee": 2, "auto": 0, "style": -1}
 	var strategy: String = "equilibre"
+	var order: String = "normal"
 	var patient: bool = true
 	for arg in Lang.args():
 		if arg.begins_with("strategie="):
 			strategy = arg.get_slice("=", 1)
+		elif arg.begins_with("consigne="):
+			order = arg.get_slice("=", 1)
 		elif "." in arg.get_slice("=", 0):
 			var path: PackedStringArray = arg.get_slice("=", 0).split(".")
 			var node: Variant = Data.equipment if path[0] == "equipment" else Data.balance[path[0]]
@@ -43,6 +47,7 @@ func _initialize() -> void:
 			var bot: Bot = Bot.new()
 			bot.strategy = strategy
 			bot.patient = patient
+			bot.order = order
 			bot.auto_chance = int(o.auto)
 			var m: Dictionary = bot.play_career(career)
 			var end: Dictionary = career.retire()

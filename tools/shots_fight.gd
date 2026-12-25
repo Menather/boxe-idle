@@ -58,11 +58,17 @@ func _hall(hall: Array) -> void:
 	view.fame = [hall[0], hall[1]]
 	view.headline = "Que le meilleur gagne"
 	view.result = FightEngine.simulate(view.fighters[0], view.fighters[1], 6, rng)
+	view.coaches = [{"look": StoryScreen.data.rocco.look, "lines": RingCorners.data.own.rocco}, RingCorners.data.coaches[HALLS.find(hall)]]
+	view.reserve_left = 328.0
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(view)
-	for at: float in [0.25, 0.6, 0.95]:
+	for at: float in [0.0, 0.25, 0.6, 0.95, 1.02]:
 		# Avance rapide par petits pas, pour que le public vive comme dans un vrai combat.
 		while view.clock < view.result.duration * at:
+			view._process(0.05)
+		view.call_order(["normal", "careful", "knockout"][int(at * 4.0) % 3])
+		view.corners.say(1)
+		for i in 6:
 			view._process(0.05)
 		await _shot("salle_%d_%d_%d" % [hall[0], hall[1], at * 100])
 	view.queue_free()

@@ -1,17 +1,11 @@
 {
   "impact": ["POW!", "BAM!", "WHAM!", "SMACK!", "BOOM!", "OUCH!"],
-  "round": ["Jaws are clenching.", "The crowd stomps its feet.", "The cutman has lost his sponge.", "Someone yelled \"Go Roger\". Nobody here is called Roger.", "The referee hitches up his pants."],
-  "round_empty": ["The crowd is mostly family.", "You can hear the neon buzzing.", "The peanut vendor went home.", "The empty chairs are very attentive.", "The referee hitches up his pants. Everyone heard it."],
   "cheer": ["Come on {nom}!", "Go {nom}!", "Hang in there {nom}!", "Use your legs, {nom}!", "Breathe, {nom}!", "Hands up!", "We believe!"],
   "cheer_unknown": ["That's my nephew!", "Remember to breathe!", "I made you sandwiches!", "Who's {nom}?", "Is this the bingo?", "Go... uh... {nom}!"],
   "cheer_fair": ["Hurry up, we're double-parked!", "Think of Monday, {nom}!", "The whole shop is here!", "Just like at work, {nom}!"],
   "cheer_star": ["{nom}! {nom}!", "We love you, {nom}!", "A photo, {nom}!", "I have your poster!", "{nom} for president!", "My son has your name!", "King {nom}!"],
   "cheer_hit": ["Yeaaah!", "Again!", "Nice one, {nom}!", "That's our {nom}!", "What a beauty!"],
   "cheer_down": ["Up, {nom}!", "Get up, {nom}!", "Nooooo!", "It's nothing, {nom}!"],
-  "hit": ["{nom} lands a big {coup}!", "What a {coup}! {nom} put his whole week into it."],
-  "miss": ["{nom} hits thin air. The air takes it well.", "{nom} greets a mosquito with a sweeping gesture."],
-  "down": ["{nom} is down!", "{nom} visits the canvas. He looks comfortable."],
-  "up": ["{nom} gets up, offended.", "{nom} gets up and asks what day it is."],
   "heirs": ["This time, the national belt is his size.", "The continental belt is starting to sweat.", "The world title is finally a coin toss.", "The world is there for the taking.", "The world is there for the keeping."],
   "recovering": ["Ice pack and onion soup.", "Counting the teeth: nearly all present.", "Light training, wounded pride."]
 }

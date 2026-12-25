@@ -33,6 +33,9 @@ var shift_pay: float = 0.0
 ## Missions terminées : elles font monter en grade.
 var shifts: int = 0
 var offers: Array[Dictionary] = []
+## Combat commencé dont rien n'est encore réglé, vide sinon : offer, seed, orders (voir
+## FightEngine.simulate), et ce que l'écran du combat montre. Voir enter, order et settle.
+var bout: Dictionary = {}
 ## Adversaires déjà croisés : id -> bilan, voir _new_tally().
 var met: Dictionary = {}
 var titles_won: Dictionary = {"nation": 0, "continent": 0, "world": 0}
@@ -749,25 +752,68 @@ func defense_weeks_left() -> int:
 
 
 func can_fight() -> bool:
-	return recovery <= 0.0 and shift <= 0.0 and not is_finished()
+	return bout.is_empty() and recovery <= 0.0 and shift <= 0.0 and not is_finished()
 
 
-## Joue le combat et applique tout de suite ses conséquences.
-func fight(offer: Dictionary, record: bool = true) -> Dictionary:
+## Joue un combat d'un bloc, sous une seule consigne : pour le joueur automatique et les tests.
+func fight(offer: Dictionary, record: bool = true, plan: String = "normal") -> Dictionary:
+	enter(offer, record)
+	if plan != "normal":
+		order(plan, -1.0, record)
+	return settle()
+
+
+## Monte sur le ring. Le combat est déjà calculé, mais une consigne peut encore en changer la
+## suite : ses conséquences attendent settle(). Renvoie bout, qui n'a ni vainqueur ni bourse.
+func enter(offer: Dictionary, record: bool = true) -> Dictionary:
+	var foe: Boxer = offer.boxer
+	# La salle se remplit selon la réputation d'avant le combat.
+	bout = {"offer": offer, "seed": world.rng.randi(), "orders": [], "bill": bill(offer), "taunt": taunt(foe.id),
+		"score_before": score(foe.id), "reputation": PackedFloat32Array([player.reputation, maxf(0.0, foe.reputation)])}
+	_play_bout(record)
+	return bout
+
+
+## La consigne crie à l'instant at du combat : les échanges suivants sont rejoués, pas les autres.
+func order(plan: String, at: float, record: bool = true) -> void:
+	bout.orders.append([at, plan])
+	_play_bout(record)
+
+
+func _play_bout(record: bool) -> void:
+	var offer: Dictionary = bout.offer
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = bout.seed
+	var rounds: int = FightEngine.round_count(minf(player.level(), offer.boxer.level()), offer.belt >= 0)
+	bout.result = FightEngine.simulate(player, offer.boxer, rounds, rng, record, offer.holder, bout.orders)
+
+
+## Du temps réel passé sans jouer. En plein combat, il compte après : les stats ne bougent pas sur le ring.
+func miss(seconds: float) -> void:
+	if bout.is_empty():
+		live_offline(seconds)
+	else:
+		bout.away = bout.get("away", 0.0) + seconds
+
+
+## La consigne en cours.
+func plan() -> String:
+	return bout.orders[-1][1] if not bout.get("orders", []).is_empty() else "normal"
+
+
+## Le combat est fini : applique toutes ses conséquences.
+func settle() -> Dictionary:
+	var card: Dictionary = bout
+	bout = {}
+	var offer: Dictionary = card.offer
 	var foe: Boxer = offer.boxer
 	var is_title: bool = offer.belt >= 0
-	var headline: String = bill(offer)
-	var words: String = taunt(foe.id)
-	var tally: PackedInt32Array = score(foe.id)
 	var was_rival: bool = is_rival(foe.id)
 	var payback: bool = met.has(foe.id) and met[foe.id].ko and not met[foe.id].won
 	var held: int = player.belt
 	var before: int = world.rank_nation(player)
 	var world_before: int = world.rank_world(player)
-	# La salle se remplit selon la réputation d'avant le combat.
-	var fame: PackedFloat32Array = [player.reputation, maxf(0.0, foe.reputation)]
-	var rounds: int = FightEngine.round_count(minf(player.level(), foe.level()), is_title)
-	var result: FightEngine.Result = FightEngine.simulate(player, foe, rounds, world.rng, record, offer.holder)
+	var result: FightEngine.Result = card.result
 	var won: bool = result.winner == 0
 	var ko: bool = result.method != "points"
 	var reasons: Dictionary = FightSummary.explain(player, foe, result, offer.holder)
@@ -810,13 +856,13 @@ func fight(offer: Dictionary, record: bool = true) -> Dictionary:
 	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won), "ko_won": int(ko and won), "ko_lost": int(knocked_out),
 		"underdog": 1.0 - offer.chance, "payback": int(payback)})
 	refresh_offers()
-	return {"won": won, "result": result, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
+	live_offline(card.get("away", 0.0))
+	return card.merged({"won": won, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
 		"advice": reasons.advice, "rank_before": before, "rank_after": after,
-		"world_before": world_before, "world_after": world_after, "offer": offer, "reputation": fame,
-		"bill": headline, "taunt": words, "score_before": tally, "score": score(foe.id), "title": title, "given_up": given_up,
+		"world_before": world_before, "world_after": world_after, "score": score(foe.id), "title": title, "given_up": given_up,
 		"expired": world.belts[now_held].of if now_held >= 0 and player.belt < 0 else "",
 		"new_rival": is_rival(foe.id) and not was_rival,
-		"reply": _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)}
+		"reply": _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)})
 
 
 # --- Travail -----------------------------------------------------------------
@@ -1004,7 +1050,8 @@ func to_dict() -> Dictionary:
 		"shift": shift, "shift_length": shift_length, "shift_pay": shift_pay, "shifts": shifts, "met": met, "titles": titles_won,
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
-		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival}
+		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
+		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
 ## Sauvegarde du prototype à deux stats : les quatre autres reçoivent le matériel qui
@@ -1023,6 +1070,12 @@ func _pack_offer(offer: Dictionary) -> Dictionary:
 	return packed
 
 
+static func _open_offer(from: World, packed: Dictionary) -> Dictionary:
+	packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else from.by_id[packed.boxer]
+	return packed
+
+
+## Un combat interrompu revient dans bout : à régler tout de suite, il ne se rejoue pas.
 static func from_dict(d: Dictionary) -> Career:
 	if d.get("version", 0) != SAVE_VERSION:
 		return null
@@ -1064,8 +1117,7 @@ static func from_dict(d: Dictionary) -> Career:
 		career.world.welcome_guests()
 	career._follow_rivals()
 	for packed: Dictionary in d.offers:
-		packed.boxer = Boxer.from_array(packed.boxer) if packed.fair else career.world.by_id[packed.boxer]
-		career.offers.append(packed)
+		career.offers.append(_open_offer(career.world, packed))
 	# Avant la popularité, les bourses suivaient le niveau : les affiches sont refaites.
 	if not d.get("popularity", false):
 		career.world.settle_reputations()
@@ -1086,6 +1138,11 @@ static func from_dict(d: Dictionary) -> Career:
 	else:
 		Life.catch_up(career)
 	Life.retell(career)
+	var left: Dictionary = d.get("bout", {})
+	if not left.is_empty():
+		career.enter(_open_offer(career.world, left.offer), false)
+		career.bout.merge({"seed": left.seed, "orders": left.orders, "away": left.away}, true)
+		career._play_bout(false)
 	return career
 
 

@@ -1,0 +1,123 @@
+{
+ "own": {
+  "rocco": ["Go forward! No, not towards me!", "Gisèle is watching you!", "Breathe! It's free!", "One round at a time, kid!", "The bag never argued this much.", "I did the same. I lost."],
+  "none": ["Usually I'm the one falling over.", "Avoid everything I used to do!", "That referee is shady. They all are.", "Win! I want to see what it's like!", "I lent you my laces. Be careful."],
+  "nation": ["I'd be done by now!", "Do it like me, in the good year!", "My butcher is watching you!", "The belt! Think of the belt!", "For me, the whole country stood up. To leave."],
+  "continent": ["I yell it in twelve languages: hit him!", "I don't limp, I dance. Dance!", "My rival was worse. And prettier.", "Save some strength for the airport!", "Abroad, they punch more politely!"],
+  "world": ["As world champion, I used to smile.", "Taking notes? Left, right, autograph.", "I'd have beaten him sitting down.", "Make me proud! Or pretend to!", "My statue is watching you!"]
+ },
+ "corner": {
+  "first": ["You pick the orders. I yell them!"],
+  "careful": ["Hands up! Higher!", "Back off! Breathe!", "Cover up, kid!", "Run down the clock!"],
+  "normal": ["Just like at the gym!", "Find your rhythm!", "Calm down. Just box."],
+  "knockout": ["Throw everything!", "Put him to bed!", "Hit him! I have a table at eight!", "Show him some stars!"],
+  "foe_down": ["You stay down there!", "Don't get up, the floor is wet!", "I taught him that one!", "Count faster, ref!"],
+  "down": ["Get up! That canvas is filthy!", "Up! I bet my dentures on you!", "This is no time for a nap!", "Follow my voice! Not the light!"],
+  "hurt": ["Dodge! It's not a hug!", "Your head! Move your head!", "Stop blocking with your nose!", "That one was avoidable."],
+  "hit": ["Yes! Same again!", "That's my student!", "He felt the wind. Then the glove.", "Nice! Now do it better!"]
+ },
+ "coaches": [
+  {
+   "lines": ["Every punch costs, {nom}!", "Stay profitable!", "I wrote that one down. Plus tax.", "No needless losses!"]
+  },
+  {
+   "lines": ["Eat him, {nom}! Eat!", "Your mother is watching!", "Did you bring your scarf?", "Then we go home. Right away."]
+  },
+  {
+   "lines": ["Who is really punching, {nom}?", "The ring is square. Meditate.", "Pain is an opinion.", "Be water. But hit him."]
+  },
+  {
+   "lines": ["Left! Right! Left!", "Hooks, fall in!", "No resting, {nom}!", "I didn't hear that punch!"]
+  },
+  {
+   "lines": ["Rhythm, {nom}! Rhythm!", "And one, and two, and pivot!", "Move those hips!", "It's flat! Add some style!"]
+  },
+  {
+   "lines": ["Huh? Has it started?", "Which one is ours?", "Carry on, I'm thinking.", "Wake me for the last round."]
+  },
+  {
+   "lines": ["Punch! The second one is free!", "{nom} is good for two rounds!", "Show him the deluxe model!", "Your stitches back guaranteed!"]
+  },
+  {
+   "lines": ["More emotion, {nom}!", "Suffer better! Nobody buys it!", "Face the crowd, not the referee!", "What a finale! Well, I hope."]
+  }
+ ],
+ "commentators": ["Max Volume", "Al Legedly"],
+ "first_names": ["Max", "Al"],
+ "air": {
+  "open": [
+   ["Max Volume here. Tonight, I'll be neutral. Go {nom}!", "Al Legedly on the mic. Also neutral. {nom} will lose."],
+   ["{nom} is in top shape. His cousin told me so.", "{autre} doesn't need a cousin."],
+   ["What an atmosphere, ladies and gentlemen!", "That's the air conditioning, Max."],
+   ["I've known {nom} forever. Well, since earlier today.", "I already wrote my article. {autre} wins."],
+   ["Look at those champion's eyes!", "He's looking for the restroom, Max."]
+  ],
+  "hit": [
+   ["What a {coup}! We felt it from here!", "It slid off the glove, that's all."],
+   ["{nom} lands a textbook {coup}!", "That book is out of print, {toi}."],
+   ["Magnificent {coup} from {nom}!", "Pure luck. And a bit of wind."],
+   ["{autre} just changed time zones!", "He's resting his jaw. Big difference."],
+   ["{nom} put his whole week into it!", "And {autre} didn't blink. With the good eye."],
+   ["That {coup} belongs in a frame!", "{autre} let it through to be polite."]
+  ],
+  "miss": [
+   ["That was a warning.", "The third row feels very warned."],
+   ["{nom} hits thin air. It's tactical.", "The air takes it well, indeed."],
+   ["He was measuring the distance!", "It's six feet, {toi}."],
+   ["{nom} swats a mosquito. What composure!", "The mosquito is ahead on points."],
+   ["The air was out of position.", "Blame the air. Of course."]
+  ],
+  "down": [
+   ["{nom} spotted a coin on the floor.", "He can keep it for the doctor!"],
+   ["He's inspecting the canvas. Very professional.", "Very closely, {toi}. With his cheek."],
+   ["He slipped! It was a slip!", "Yes. On a glove. With his chin."],
+   ["{nom} is taking a rest. Clever.", "No hurry. Ten seconds is fine."],
+   ["The referee is counting too fast!", "He can count. That's already something."]
+  ],
+  "round": [
+   ["I hear the cutman lost his sponge.", "He ate it. I saw him."],
+   ["Someone yelled \"Go Roger\".", "Nobody here is called Roger."],
+   ["The referee hitches up his pants.", "Finest technical move of the round."],
+   ["My scorecard says ten to zero.", "You filled it in at the car park, {toi}."],
+   ["What a round! I didn't miss a thing!", "You were eating a sandwich, {toi}."],
+   ["Let me remind you I'm impartial.", "You're wearing his shirt, {toi}."],
+   ["Jaws are clenching.", "Mostly mine, listening to you."],
+   ["Fun fact: {nom} always wins when he wins.", "And they pay you for this?"]
+  ],
+  "empty": [
+   ["The crowd is holding its breath.", "The crowd is his aunt."],
+   ["We are live!", "The mic isn't plugged in, {toi}."],
+   ["You can hear the neon buzzing.", "It's the life of the party."],
+   ["Full house tonight!", "Yes, the empty chairs are very attentive."],
+   ["Good evening to our listener!", "He hung up."],
+   ["The peanut vendor went home.", "He was our technical expert."]
+  ],
+  "behind": [
+   ["{nom} is well ahead, in my opinion.", "In yours alone, {toi}."],
+   ["He's wearing him down. With his face.", "A costly method."],
+   ["{nom} is hiding his game.", "He's hiding it very, very well."],
+   ["All going according to plan!", "Does the plan include the ambulance?"],
+   ["{nom} is letting him gain confidence.", "It's working beautifully."]
+  ],
+  "careful": [
+   ["{nom} is managing. A true accountant.", "An accountant on the run, {toi}."],
+   ["The caution of a great champion!", "The caution of a grandmother, yes."],
+   ["He raises his guard. So clever!", "All I can see is his eyebrows."]
+  ],
+  "knockout": [
+   ["{nom} is looking for the K.O.! Cover the kids!", "Let him look. This morning it was his keys."],
+   ["He attacks! Finally, a real movie!", "A comedy, I assume."],
+   ["{nom} opens fire!", "Mostly, he opens his guard."]
+  ],
+  "ko": [
+   ["Robbery! He was about to wake up!", "Around Tuesday, yes."],
+   ["He's not asleep, he's thinking!", "Good night then, {nom}!"],
+   ["I demand the replay!", "I'm saving it for Christmas, {toi}."]
+  ],
+  "points": [
+   ["The judges are blind!", "Just one, {toi}. And he voted well."],
+   ["Scandal! I'm recounting!", "On your fingers, as usual?"],
+   ["A moral victory for {nom}!", "The moral belt is made of cardboard."]
+  ]
+ }
+}

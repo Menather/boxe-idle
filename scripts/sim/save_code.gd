@@ -136,7 +136,7 @@ static func _strip_news(item: Dictionary) -> Dictionary:
 static func _pack_world(data: Dictionary) -> Dictionary:
 	var world: Dictionary = data.world.duplicate()
 	var known: Dictionary = data.met.duplicate()
-	for offer: Dictionary in data.offers:
+	for offer: Dictionary in data.offers + ([data.bout.offer] if not data.get("bout", {}).is_empty() else []):
 		if not offer.fair:
 			known[offer.boxer] = true
 	var pools: Dictionary = {}

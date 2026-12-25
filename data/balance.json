@@ -105,6 +105,11 @@
     "get_up_per_health": 0.012,
     "max_knockdowns": 3,
     "judge_noise": 5,
+    "orders": {
+      "careful": {"aim": -0.1, "guard": 0.22, "power": 0.9, "energy": 0.9, "heavy": 0.6},
+      "normal": {"aim": 0.0, "guard": 0.0, "power": 1.0, "energy": 1.0, "heavy": 1.0},
+      "knockout": {"aim": 0.0, "guard": -0.24, "power": 1.12, "energy": 1.15, "heavy": 1.8}
+    },
     "punches": {
       "jab": {"weight": 40, "damage": 1.9, "accuracy": 0.25, "label": "jab"},
       "cross": {"weight": 24, "damage": 3.6, "accuracy": 0.0, "label": "direct"},

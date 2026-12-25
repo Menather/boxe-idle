@@ -171,7 +171,12 @@ func load_career() -> void:
 	if career.arrival:
 		show_arrival()
 		return
-	_return_to_camp(data.away)
+	# Parti en plein combat : il s'est fini sans le joueur, avec sa dernière consigne.
+	var news: String = ""
+	if not career.bout.is_empty():
+		var foe: String = career.bout.offer.boxer.full_name()
+		news = (Lang.t("Le combat s'est fini sans toi : victoire contre %s.") if career.settle().won else Lang.t("Le combat s'est fini sans toi : défaite contre %s.")) % foe
+	_return_to_camp(data.away, news)
 
 
 ## Premier jour à la salle : Rocco pour le premier boxeur, l'ancien pour les suivants.
@@ -226,12 +231,12 @@ func show_camp(notice: String = "", bout: Dictionary = {}, report: Dictionary = 
 
 
 ## Retour au camp après une absence : quelques mots, ou le bilan complet si elle a duré.
-func _return_to_camp(seconds: float) -> void:
+func _return_to_camp(seconds: float, news: String = "") -> void:
 	var report: Dictionary = _catch_up(seconds)
 	if seconds < Data.balance.time.report_after_seconds:
-		show_camp(_sum_up(report))
+		show_camp(news if news != "" else _sum_up(report))
 		return
-	show_camp("", {}, report)
+	show_camp(news, {}, report)
 
 
 func start_fight(offer: Dictionary) -> void:
@@ -246,11 +251,11 @@ func start_fight(offer: Dictionary) -> void:
 	fight.foe_look.color = int(Poster.looks.colors[int(career.look.get("color", 0))][2])
 	fight.foe_look.skin = 1
 	var known: int = career.popularity_level()
-	fight.outcome = career.fight(offer)
+	fight.outcome = career.enter(offer)
 	if career.auto.on:
 		fight.auto_close = Data.balance.auto.summary_seconds
-	var news: String = _popularity_news(known)
-	fight.closed.connect(func() -> void: show_camp(news, {"won": fight.outcome.won, "wounds": fight.marks()}), CONNECT_ONE_SHOT)
+	fight.settled.connect(save, CONNECT_ONE_SHOT)
+	fight.closed.connect(func() -> void: show_camp(_popularity_news(known), {"won": fight.outcome.won, "wounds": fight.marks()}), CONNECT_ONE_SHOT)
 	save()
 	_show(fight)
 
@@ -465,7 +470,7 @@ func _process(delta: float) -> void:
 	if not screen is CampScreen:
 		# En auto, on s'absente aussi pendant un combat : rien ne doit être perdu.
 		if gap > SLEEP_GAP:
-			career.live_offline(gap)
+			career.miss(gap)
 		return
 	if gap > SLEEP_GAP:
 		# Parti chercher un code dans un message : le panneau doit être là au retour.
