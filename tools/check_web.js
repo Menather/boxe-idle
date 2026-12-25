@@ -107,7 +107,7 @@ const server = http.createServer((req, res) => {
     console.log(`${fps.toFixed(0)} images par seconde en ×300 (rendu logiciel)`);
     await listen('camp en ×300', 2500);
     await snap('camp');
-    await click(933, 101); // Onglet Combats
+    await click(859, 101); // Onglet Combats
     await click(1178, 665); // Travailler
     await snap('travail');
     await page.waitForTimeout(1500); // La mission passe en ×300, l'onglet Combats reste ouvert
