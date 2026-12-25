@@ -8,6 +8,7 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - `build/` et les `.exe` ne vont jamais dans Git.
 - L'export web reste sans threads : GitHub Pages n'envoie pas les en-têtes COOP/COEP.
 - Commiter les fichiers `.uid` générés par Godot.
+- `tools/patch_web.py`, lancé par `release.sh`, corrige `index.js` après l'export web : sans lui, l'image se fige après une heure ou deux de jeu (numéros d'objets graphiques jamais repris par Emscripten). Ne jamais publier un export web qui n'est pas passé par `release.sh`. S'il échoue après un changement de Godot, regarder si `getNewId` a été corrigé.
 
 - `data/*.json` porte tout l'équilibrage et les textes de contenu : aucune valeur de jeu dans le code.
 - `scripts/sim/` ne connaît pas l'interface. L'interface et le joueur automatique n'agissent que par les fonctions publiques de `Career`.
