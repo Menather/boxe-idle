@@ -147,7 +147,7 @@ Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle,
 
 Demandé par le directeur créatif : pendant le combat, on voit les deux entraîneurs, et le nôtre crie la consigne.
 
-- À gauche, Rocco puis l'ancien boxeur, avec Gisèle. À droite, l'un des huit entraîneurs adverses, tiré au hasard mais fidèle à son boxeur : le comptable, le père de famille, le philosophe, l'adjudant, le danseur, l'endormi, le vendeur, le tragédien. Ils n'apportent aucun bonus.
+- Ils se tiennent au sol, à côté du ring, jamais dessus (demandé par le directeur créatif). À gauche, Rocco puis l'ancien boxeur, avec Gisèle. À droite, l'un des huit entraîneurs adverses, tiré au hasard mais fidèle à son boxeur : le comptable, le père de famille, le philosophe, l'adjudant, le danseur, l'endormi, le vendeur, le tragédien. Ils n'apportent aucun bonus.
 - Trois consignes, à changer quand on veut : prudent, normal, K.-O. Chaque combat commence en normal, qui est exactement le combat d'avant ; le mode auto ne change rien.
 - Prudent : moins de coups donnés et pris, donc moins de blessures, mais presque plus de K.-O. K.-O. : deux fois plus d'arrêts ou davantage, mais plus de coups reçus et plus de risques d'y rester.
 - Aucune consigne ne domine : les chances de victoire bougent de quelques points au plus. Un joueur attentif, prudent quand il mène et au K.-O. quand il est mené, gagne un ou deux points (`tools/sim_orders.gd`).
