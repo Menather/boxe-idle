@@ -130,7 +130,7 @@ Après le premier titre, de retour au camp, Rocco propose de laisser un avis sur
 
 ## Les nouveautés
 
-À chaque nouvelle version, Rocco accueille les habitués avec un petit mot sur l'accueil : ce qui a changé, en trois points au plus. Une fois par version. Un nouveau joueur ne le voit pas : pour lui, tout est neuf. Qui a manqué plusieurs versions les retrouve ensemble, les plus récentes d'abord.
+À chaque nouvelle version, Rocco accueille les habitués avec un petit mot sur l'accueil : les grandes nouveautés, chacune avec sa petite histoire, puis les petites, une ligne simple chacune. Une fois par version. Un nouveau joueur ne le voit pas : pour lui, tout est neuf. Qui a manqué plusieurs versions les retrouve ensemble, les plus récentes d'abord.
 
 ## La gazette du ring
 

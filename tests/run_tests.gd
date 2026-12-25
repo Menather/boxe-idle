@@ -1704,6 +1704,10 @@ func test_nouveautes() -> void:
 		for entry: Dictionary in Data.read("whatsnew", code):
 			if entry.points.is_empty() or entry.points.size() > WhatsNew.MOST:
 				wrong.append(entry)
+			# Une petite nouveauté tient sur une ligne, sur PC.
+			for line: String in entry.get("small", []):
+				if line.length() > 72:
+					wrong.append(line)
 			for text: String in _strings(entry.points.map(func(p: Dictionary) -> String: return p.title)):
 				if Array(text.split("")).any(func(c: String) -> bool: return not Poster.FONT.has_char(c.unicode_at(0))):
 					wrong.append(text)
@@ -1727,6 +1731,13 @@ func test_nouveautes() -> void:
 	main.show_title()
 	await process_frame
 	_check(main._modal is WhatsNew, "personne devant l'écran : il attend")
+	# La 1.5.0 a été essayée sous des numéros plus grands : ces joueurs-là la voient aussi.
+	var tried: FileAccess = FileAccess.open(WhatsNew.path, FileAccess.WRITE)
+	tried.store_string("1.5.3")
+	tried.close()
+	main.show_title()
+	await process_frame
+	_check(main._modal is WhatsNew and WhatsNew.unseen().size() == WhatsNew.data.size(), "un numéro d'essai déjà vu ne cache pas la version sortie")
 	main._modal._input(InputEventMouseMotion.new())
 	main.show_title()
 	await process_frame

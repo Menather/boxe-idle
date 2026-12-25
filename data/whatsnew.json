@@ -1,28 +1,20 @@
 [
 	{
-		"version": "1.5.3",
-		"hello": "Assieds-toi, gamin. Longtemps, cette fois : la salle tient le coup.",
+		"version": "1.5.0",
+		"hello": "Assieds-toi, gamin. J'en ai pour un moment. La salle a changé. La fuite, non, elle est d'époque.",
 		"points": [
-			{"title": "Fini, l'image figée", "text": "Dans le navigateur, le jeu pouvait se bloquer après une longue séance. C'est réparé. La fuite, elle, attend toujours."}
-		]
-	},
-	{
-		"version": "1.5.2",
-		"covers": ["1.5.1"],
-		"hello": "Assieds-toi, gamin. La salle a changé. La fuite, non, elle est d'époque.",
-		"points": [
-			{"title": "Ton coin, la presse, le micro", "text": "En plein combat, dis-moi : K.-O., prudent ou normal. Moi, je crie. La presse vient avant les ceintures, et deux commentateurs parlent sans arrêt."},
-			{"title": "Des sponsors sur ton short", "text": "Treize marques dans leur onglet, une à la fois. Lis les petites lignes : chacune a une exigence ridicule. Gisèle a refusé la sienne."},
-			{"title": "Des adversaires pas nets", "text": "Un ours, un robot, ton facteur. Et trois légendes, avec un point faible à trouver. Selon tes combats, la foule te donnera un surnom. Pas toujours gentil."}
-		]
-	},
-	{
-		"version": "1.5.1",
-		"hello": "Assieds-toi, gamin. J'ai fait des travaux. La fuite, non, elle est d'époque.",
-		"points": [
-			{"title": "Je suis au bord du ring", "text": "En plein combat, dis-moi : K.-O., prudent ou normal. Moi, je crie. C'est mon seul talent."},
-			{"title": "La presse débarque", "text": "Une conférence avant chaque ceinture, et avant tes rivaux, quand on vous connaît tous les deux. Gisèle ne répond à rien."},
-			{"title": "Deux commentateurs", "text": "Jean Rajoute t'adore, Paul Émique ne t'aime pas. Ils ne sont d'accord que sur le buffet."}
+			{"title": "Je suis au bord du ring", "text": "Avant, je te regardais boxer depuis la buvette. On m'a prié d'avancer. En plein combat, dis-moi : prudent, normal ou K.-O. Moi, je crie. C'est mon seul talent."},
+			{"title": "La presse débarque", "text": "Un journaliste cherchait les toilettes. Il est tombé sur Gisèle, elle a fait la une. Depuis, ils viennent avant chaque ceinture, et avant tes rivaux connus."},
+			{"title": "Deux commentateurs", "text": "Jean Rajoute et Paul Émique partagent un micro : la salle n'en a qu'un. Le premier t'adore, l'autre pas du tout. Ils ne sont d'accord que sur le buffet."},
+			{"title": "Des sponsors sur ton short", "text": "J'ai loué ton short, gamin. Treize marques, une à la fois, dans l'onglet Sponsors. Lis les petites lignes. Moi, j'ai signé sans lire, et je sens la sardine."},
+			{"title": "Des galas pas nets", "text": "J'ai mis une annonce : « cherche adversaire sérieux ». Un ours, un robot et ton facteur ont répondu. Ça ne rapporte aucune gloire, mais ça paie bien."},
+			{"title": "Trois légendes", "text": "De mon temps, on baissait la voix pour dire leurs noms. Je les ai affrontées. J'ai oublié la suite. Chacune a un point faible : ouvre l'oreille, je te souffle des pistes."}
+		],
+		"small": [
+			"La foule te donne un surnom, selon ta façon de gagner ou de perdre.",
+			"Le jeu ne se fige plus dans le navigateur après une longue partie.",
+			"Après un premier titre, un lien permet de laisser un avis sur le jeu.",
+			"Les nouveautés s'affichent ici à chaque mise à jour."
 		]
 	}
 ]

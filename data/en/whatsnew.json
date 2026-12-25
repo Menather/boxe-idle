@@ -1,24 +1,19 @@
 [
 	{
-		"hello": "Sit down, kid. Stay a while this time: the gym can take it.",
+		"hello": "Sit down, kid. This'll take a while. The gym has changed. Not the leak, the leak is vintage.",
 		"points": [
-			{"title": "No more frozen screen", "text": "In the browser, the game could lock up after a long session. That's fixed. The leak is still waiting its turn."}
-		]
-	},
-	{
-		"hello": "Sit down, kid. The gym has changed. Not the leak, the leak is vintage.",
-		"points": [
-			{"title": "Your corner, the press, the mic", "text": "Mid-fight, just tell me: careful, normal or knockout. I do the yelling. The press shows up before title fights, and two commentators never shut up."},
-			{"title": "Sponsors on your trunks", "text": "Thirteen brands in their own tab, one at a time. Read the fine print: each one wants something ridiculous. Gisèle turned hers down."},
-			{"title": "Some very odd opponents", "text": "A bear, a robot, your mailman. And three legends, each with a weak spot to find. Fight your way and the crowd will give you a nickname. Not always a nice one."}
-		]
-	},
-	{
-		"hello": "Sit down, kid. I fixed the place up. Not the leak, the leak is vintage.",
-		"points": [
-			{"title": "I'm at ringside", "text": "Mid-fight, just tell me: careful, normal or knockout. I do the yelling. It's my only talent."},
-			{"title": "The press is here", "text": "A press conference before every belt, and before your rivals, once you're both known. Gisèle has no comment."},
-			{"title": "Two commentators", "text": "Max Volume loves you, Al Legedly doesn't. They only agree on the buffet."}
+			{"title": "I'm at ringside", "text": "I used to watch you fight from the snack bar. They asked me to move up. Mid-fight, just tell me: careful, normal or knockout. I do the yelling. It's my only talent."},
+			{"title": "The press is here", "text": "A reporter was looking for the restroom. He found Gisèle, and she made the front page. Now they show up before every belt, and before your well-known rivals."},
+			{"title": "Two commentators", "text": "Max Volume and Al Legedly share a mic: the gym only has one. Max loves you, Al really doesn't. They only agree on the buffet."},
+			{"title": "Sponsors on your trunks", "text": "I rented out your trunks, kid. Thirteen brands, one at a time, in the Sponsors tab. Read the fine print. I signed without reading, and now I smell like sardines."},
+			{"title": "Some very odd galas", "text": "I put up an ad: \"serious opponent wanted\". A bear, a robot and your mailman wrote back. There's no glory in it, but the pay is good."},
+			{"title": "Three legends", "text": "In my day, we whispered their names. I fought all three. I forget the rest. Each one has a weak spot: keep an ear open, I'll drop you some hints."}
+		],
+		"small": [
+			"The crowd gives you a nickname, based on how you win or lose.",
+			"The game no longer freezes in the browser after a long session.",
+			"After a first title, a link lets you leave a review of the game.",
+			"What's new shows up here with every update."
 		]
 	}
 ]
