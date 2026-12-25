@@ -10,6 +10,10 @@ const STAMINA: int = 2
 const DEFENSE: int = 3
 const TECHNIQUE: int = 4
 const CHIN: int = 5
+## Consignes du coin, noms de fight_engine.orders. « normal » ne change rien au combat.
+const ORDERS: Array[String] = ["careful", "normal", "knockout"]
+## Coups que la consigne K.-O. cherche et que la prudence évite.
+const HEAVY: Array[String] = ["hook", "uppercut"]
 
 
 class Result:
@@ -44,14 +48,17 @@ static func round_count(level: float, is_title: bool) -> int:
 
 
 ## damage[i] et knockdowns[i] sont subis par i ; thrown et landed sont donnés par i.
+## orders : consignes données à a, [instant, nom], dans l'ordre. Une consigne vaut pour les échanges
+## qui commencent après elle : avec la même graine, tout ce qui précède reste identique.
 static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator, record: bool = true,
-		holder: int = -1) -> Result:
+		holder: int = -1, orders: Array = []) -> Result:
 	var c: Dictionary = Data.balance.fight_engine
 	var punches: Dictionary = c.punches
 	var kinds: Array = punches.keys()
-	var weights: PackedFloat32Array = []
-	for kind: String in kinds:
-		weights.append(punches[kind].weight)
+	var normal: PackedFloat32Array = _weights(punches, c.orders.normal)
+	var weights: PackedFloat32Array = normal
+	var plan: Dictionary = c.orders.normal
+	var next_order: int = 0
 	var r: Result = Result.new()
 	r.rounds = rounds
 	var s: Array[PackedFloat32Array] = [a.stats, b.stats]
@@ -74,6 +81,10 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 		if record:
 			r.events.append({"t": time, "type": "round", "round": n})
 		for x in per_round:
+			while next_order < orders.size() and time > orders[next_order][0]:
+				plan = c.orders[orders[next_order][1]]
+				weights = _weights(punches, plan)
+				next_order += 1
 			var tired: PackedFloat32Array = [(1.0 - energy[0]) * c.fatigue_points - r.form[0], (1.0 - energy[1]) * c.fatigue_points - r.form[1]]
 			var lead: float = (s[0][SPEED] - tired[0] - s[1][SPEED] + tired[1]) / c.initiative_scale
 			var who: int = 0 if rng.randf() < 1.0 / (1.0 + exp(-lead)) else 1
@@ -85,8 +96,14 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 			var guard: float = s[foe][DEFENSE] * 0.85 + s[foe][SPEED] * 0.15 - tired[foe]
 			var aim: float = base_logit + (skill - guard + (edge if who == 0 else -edge)) / c.accuracy_scale
 			var power: float = exp((s[who][FORCE] - s[foe][CHIN]) / c.damage_scale)
+			if who == 0:
+				aim += plan.aim
+				power *= plan.power
+			else:
+				aim -= plan.guard
+			var effort: float = plan.energy if who == 0 else 1.0
 			for h in hits:
-				var kind: String = kinds[rng.rand_weighted(weights)]
+				var kind: String = kinds[rng.rand_weighted(weights if who == 0 else normal)]
 				var punch: Dictionary = punches[kind]
 				var hit: bool = rng.randf() < 1.0 / (1.0 + exp(-(aim + punch.accuracy)))
 				var dealt: float = 0.0
@@ -97,7 +114,7 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 					health[foe] -= dealt
 					r.damage[foe] += dealt
 					round_damage[foe] += dealt
-				energy[who] = maxf(0.0, energy[who] - c.energy_cost * exp((s[foe][STAMINA] - s[who][STAMINA]) / c.energy_scale))
+				energy[who] = maxf(0.0, energy[who] - effort * c.energy_cost * exp((s[foe][STAMINA] - s[who][STAMINA]) / c.energy_scale))
 				if record:
 					r.events.append({"t": time + step * h / hits, "type": "punch", "who": who, "kind": kind, "hit": hit,
 						"damage": dealt, "health": health.duplicate(), "energy": energy.duplicate()})
@@ -140,3 +157,10 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 	r.energy = energy
 	r.duration = time
 	return r
+
+
+static func _weights(punches: Dictionary, plan: Dictionary) -> PackedFloat32Array:
+	var list: PackedFloat32Array = []
+	for kind: String in punches:
+		list.append(punches[kind].weight * (plan.heavy if kind in HEAVY else 1.0))
+	return list

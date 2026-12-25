@@ -1,0 +1,164 @@
+{
+ "own": {
+  "rocco": ["Avance ! Non, pas vers moi !", "Gisèle te regarde !", "Respire ! C'est gratuit !", "Un round à la fois, petit !", "Le sac, lui, se laissait faire.", "J'ai fait pareil. J'ai perdu."],
+  "none": ["D'habitude, c'est moi qui tombe.", "Évite tout ce que je faisais !", "L'arbitre est louche. Ils le sont tous.", "Gagne ! Je verrai enfin comment ça fait !", "Je t'ai prêté mes lacets. Méfie-toi."],
+  "nation": ["Moi, j'aurais déjà fini !", "Fais comme moi, la bonne année !", "Mon boucher te regarde !", "La ceinture ! Pense à la ceinture !", "Avec moi, tout le pays était debout. Pour partir."],
+  "continent": ["Je l'ai crié en douze langues : cogne !", "Je ne boite pas, je danse. Danse !", "Mon rival était pire. Et plus beau.", "Garde des forces pour l'aéroport !", "À l'étranger, on frappe plus poliment !"],
+  "world": ["Moi, champion du monde, je souriais.", "Tu notes ? Gauche, droite, autographe.", "Je l'aurais battu assis.", "Fais-moi honneur ! Ou fais semblant !", "Ma statue te regarde !"]
+ },
+ "corner": {
+  "first": ["Toi, tu choisis la consigne. Moi, je la crie !"],
+  "careful": ["Lève les mains ! Plus haut !", "Recule ! Respire !", "On se protège, petit !", "Joue la montre !"],
+  "normal": ["Comme à la salle !", "Reprends ton rythme !", "On se calme. On boxe."],
+  "knockout": ["Envoie tout !", "Couche-le-moi !", "Cogne ! J'ai une table à vingt heures !", "Fais-lui voir les étoiles !"],
+  "foe_down": ["Reste couché, toi !", "Ne te relève pas, c'est mouillé !", "C'est moi qui lui ai appris !", "Compte plus vite, l'arbitre !"],
+  "down": ["Debout ! Le tapis est sale !", "Relève-toi ! J'ai parié mon dentier !", "Pas maintenant, la sieste !", "Suis ma voix ! Pas la lumière !"],
+  "hurt": ["Esquive ! C'est pas un câlin !", "Ta tête ! Bouge ta tête !", "Arrête de bloquer avec le nez !", "Ça, c'était évitable."],
+  "hit": ["Voilà ! Encore le même !", "Ça, c'est mon élève !", "Il a senti le vent. Et le gant.", "Joli ! Refais-le, en mieux !"]
+ },
+ "coaches": [
+  {
+   "look": {
+    "hair": 4,
+    "face": 0,
+    "outfit": {"top": "ink", "legs": "ink", "jacket": "paper", "hat": "second", "belly": 0.2}
+   },
+   "lines": ["Chaque coup coûte, {nom} !", "Reste rentable !", "J'ai noté ce coup. Avec la TVA.", "Pas de pertes inutiles !"]
+  },
+  {
+   "look": {
+    "hair": 0,
+    "face": 1,
+    "outfit": {"top": "paper", "legs": "main", "old": true, "belly": 1.0}
+   },
+   "lines": ["Mange-le, {nom} ! Mange !", "Ta mère regarde !", "Tu as mis ton écharpe ?", "Après, on rentre. Tout de suite."]
+  },
+  {
+   "look": {
+    "hair": 2,
+    "face": 2,
+    "outfit": {"top": "second", "legs": "paper", "jacket": "paper", "old": true, "belly": 0.3}
+   },
+   "lines": ["Qui frappe vraiment, {nom} ?", "Le ring est carré. Médite.", "La douleur est une opinion.", "Sois l'eau. Mais cogne."]
+  },
+  {
+   "look": {
+    "hair": 0,
+    "face": 3,
+    "outfit": {"top": "main", "legs": "ink", "belly": 0.1}
+   },
+   "lines": ["Gauche ! Droite ! Gauche !", "En rang, les crochets !", "Repos interdit, {nom} !", "Je n'ai pas entendu ce coup !"]
+  },
+  {
+   "look": {
+    "hair": 2,
+    "face": 1,
+    "outfit": {"top": "paper", "legs": "paper", "jacket": "main", "belly": 0.3}
+   },
+   "lines": ["Du rythme, {nom} ! Du rythme !", "Et un, et deux, et pivote !", "Bouge ces hanches !", "C'est plat ! Mets du style !"]
+  },
+  {
+   "look": {
+    "hair": 1,
+    "face": 2,
+    "outfit": {"top": "ink", "legs": "main", "jacket": "second", "old": true, "belly": 0.8}
+   },
+   "lines": ["Hein ? C'est commencé ?", "Lequel est le nôtre ?", "Continue, je réfléchis.", "Réveille-moi au dernier round."]
+  },
+  {
+   "look": {
+    "hair": 1,
+    "face": 1,
+    "outfit": {"top": "second", "legs": "ink", "jacket": "main", "belly": 0.6}
+   },
+   "lines": ["Frappe ! Le deuxième est offert !", "{nom} est garanti deux rounds !", "Montre-lui le modèle de luxe !", "Satisfait ou recousu !"]
+  },
+  {
+   "look": {
+    "hair": 5,
+    "face": 3,
+    "outfit": {"top": "ink", "legs": "second", "belly": 0.2}
+   },
+   "lines": ["Plus d'émotion, {nom} !", "Souffre mieux ! On n'y croit pas !", "Regarde la salle, pas l'arbitre !", "Quel final ! Enfin, j'espère."]
+  }
+ ],
+ "times": {"talk": 3.0, "between": 11.0, "joy": 2.4, "fear": 2.4, "pause": 1.2, "comment": 4.2, "reply": 2.2, "rest": 4.6, "behind": 12.0, "big": 6.5, "heavy": 5.0},
+ "commentators": ["Jean Rajoute", "Paul Émique"],
+ "first_names": ["Jean", "Paul"],
+ "air": {
+  "open": [
+   ["Ici Jean Rajoute. Ce soir, je serai neutre. Allez {nom} !", "Paul Émique au micro. Neutre aussi. {nom} va perdre."],
+   ["{nom} est en pleine forme. Je le tiens de son cousin.", "{autre}, lui, n'a pas besoin de cousin."],
+   ["Quelle ambiance, mesdames et messieurs !", "C'est la ventilation, Jean."],
+   ["Je connais {nom} depuis toujours. Enfin, depuis tout à l'heure.", "Moi, j'ai déjà écrit l'article. {autre} gagne."],
+   ["Regardez-moi ce regard de champion !", "Il cherche les toilettes, Jean."]
+  ],
+  "hit": [
+   ["Quel {coup} ! On l'a senti jusqu'ici !", "Il a glissé sur le gant, c'est tout."],
+   ["{nom} place un {coup} d'école !", "Une école qui a fermé, {toi}."],
+   ["Magnifique {coup} de {nom} !", "Un coup de chance. Et un peu de vent."],
+   ["{autre} vient de changer de fuseau horaire !", "Il repose sa mâchoire, nuance."],
+   ["{nom} y a mis toute sa semaine !", "Et {autre} n'a pas cligné. De l'œil qui marche."],
+   ["Ce {coup}, je le fais encadrer !", "{autre} l'a laissé passer par politesse."]
+  ],
+  "miss": [
+   ["C'était un avertissement.", "Il a surtout averti le troisième rang."],
+   ["{nom} frappe dans le vide. C'est tactique.", "Le vide encaisse bien, en effet."],
+   ["Il mesurait la distance !", "Elle est de deux mètres, {toi}."],
+   ["{nom} chasse un moustique. Quel sang-froid !", "Le moustique mène aux points."],
+   ["L'air était mal placé.", "Faute de l'air. Évidemment."]
+  ],
+  "down": [
+   ["{nom} a vu une pièce par terre.", "Qu'il la garde pour le médecin !"],
+   ["Il inspecte le tapis. Très professionnel.", "De très près, {toi}. Avec la joue."],
+   ["Glissade ! C'est une glissade !", "Oui. Sur un gant. Avec le menton."],
+   ["{nom} se repose. C'est malin.", "Qu'il prenne son temps. Dix secondes, c'est bien."],
+   ["L'arbitre compte trop vite !", "Il sait compter, c'est déjà beau."]
+  ],
+  "round": [
+   ["On me dit que le soigneur a perdu l'éponge.", "Il l'a mangée. Je l'ai vu."],
+   ["Quelqu'un a crié « Vas-y Roger ».", "Personne ne s'appelle Roger, ici."],
+   ["L'arbitre remonte son pantalon.", "Le plus beau geste technique du round."],
+   ["Mon carton dit dix à zéro.", "Tu l'as rempli au parking, {toi}."],
+   ["Quel round ! Je n'ai rien raté !", "Tu mangeais un sandwich, {toi}."],
+   ["Je rappelle que je suis impartial.", "Tu portes son maillot, {toi}."],
+   ["Les mâchoires se serrent.", "Surtout la mienne, à t'écouter."],
+   ["Statistique : {nom} gagne toujours quand il gagne.", "Et on te paie pour ça ?"]
+  ],
+  "empty": [
+   ["Le public retient son souffle.", "Le public, c'est sa tante."],
+   ["Nous sommes en direct !", "Le micro n'est pas branché, {toi}."],
+   ["On entend le néon grésiller.", "C'est lui qui met l'ambiance."],
+   ["Salle comble ce soir !", "Oui, les chaises vides sont très attentives."],
+   ["Bonsoir à notre auditeur !", "Il a raccroché."],
+   ["Le vendeur de cacahuètes est parti.", "C'était notre expert technique."]
+  ],
+  "behind": [
+   ["{nom} mène largement, selon moi.", "Selon toi seul, {toi}."],
+   ["Il l'use. Avec son visage.", "La méthode est coûteuse."],
+   ["{nom} cache bien son jeu.", "Il le cache même très, très bien."],
+   ["Tout se passe comme prévu !", "Le plan prévoit l'ambulance ?"],
+   ["{nom} le laisse prendre confiance.", "Et ça marche très fort."]
+  ],
+  "careful": [
+   ["{nom} gère. Un vrai comptable.", "Un comptable en fuite, {toi}."],
+   ["Prudence de grand champion !", "Prudence de grand-mère, oui."],
+   ["Il lève la garde. Quelle intelligence !", "On ne voit plus que ses sourcils."]
+  ],
+  "knockout": [
+   ["{nom} cherche le K.-O. ! Couvrez les enfants !", "Qu'il cherche. Ce matin, il cherchait ses clés."],
+   ["Il passe à l'attaque ! Enfin du cinéma !", "Une comédie, sans doute."],
+   ["{nom} ouvre le feu !", "Il ouvre surtout sa garde."]
+  ],
+  "ko": [
+   ["Volé ! Il allait se réveiller !", "Vers mardi, oui."],
+   ["Il ne dort pas, il réfléchit !", "Alors bonne nuit, {nom} !"],
+   ["Je demande la vidéo !", "Je la garde pour Noël, {toi}."]
+  ],
+  "points": [
+   ["Les juges sont aveugles !", "Un seul, {toi}. Et il a bien voté."],
+   ["Scandale ! Je recompte !", "Sur tes doigts, comme d'habitude ?"],
+   ["Victoire morale de {nom} !", "La ceinture morale est en carton."]
+  ]
+ }
+}

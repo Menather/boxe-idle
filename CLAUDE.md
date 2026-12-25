@@ -28,6 +28,9 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - Le décor fixe se dessine une fois, les acteurs sur un calque à part : ils sont coûteux à redessiner.
 - Entraînements : une classe par stat dans `scripts/ui/training/`, outils et lieux partagés dans `scene.gd`. Enseignes et répliques dans `signs` de `data/equipment.json`.
 - Entraîneur dans le coin : `CornerScene` (`corner_scene.gd`), sur un calque à part, sans aucun effet sur le jeu. Sa place par stat et par palier est dans `PLACES` ; un décor ou un entraînement changé se vérifie avec `tools/shots_corner.gd` et `shots_training.gd`. Répliques et durées dans `data/coach.json`. Son apparence et sa voix viennent de `StoryScreen.coach_of(career)`.
+- Combat en deux temps : `Career.enter(offer)` calcule, `order(consigne, instant)` rejoue la suite avec la même graine, `settle()` applique tout, à la fin. Entre les deux, `bout` est sauvegardé (fermer le jeu ne l'annule pas) et rien ne doit toucher aux stats : le temps réel passe par `miss()`. Avant `settle()`, ne pas annoncer `result.winner`, qui peut encore changer.
+- Consignes : `fight_engine.orders` de `balance.json`. `normal` reste neutre (0 et 1), donc sans `calibrate.gd`. Y toucher impose de relancer `tools/sim_orders.gd` (moins de 5 points d'écart de victoires) et `sim_careers` avec `consigne=careful`, `knockout` et `malin`.
+- Bord du ring : `RingCorners` (les deux entraîneurs) et `Booth` (les commentateurs), textes et durées dans `data/ringside.json`. Aucun effet sur le combat. Dans `air`, chaque paire est une phrase et sa réplique ; le premier défend `{nom}`, `{toi}` est l'autre commentateur. À vérifier avec `tools/shots_ring.gd`.
 - Vieille salle : `RoomScene` tient les murs et la fuite, partagés entre `StoryScene` (dialogues) et `GymScene` (stat `salle` de `TrainingView`, après un combat). Ce qui change avec la lignée se lit sur `v.kin` (les anciens) et `v.belts`.
 - Chaque écran a une fonction `picture()` : la zone où l'impression est usée. Pas de texte à lire dedans, sauf en lettres d'affiche de 25 px ou plus.
 - La popularité (`Boxer.reputation`, 0 à 100) s'affiche par niveaux nommés (`reputation.levels` de `balance.json`), jamais en chiffre, et se lit dans la salle (`FightView.attendance`). Les bourses et la paie ne dépendent que d'elle et du risque, jamais du niveau du joueur. Les blessures passent par `look.wounds` (`face`, `body`, de 0 à 1).
@@ -69,6 +72,7 @@ godot --headless --path . --import                                   # une fois 
 godot --headless --path . --script res://tests/run_tests.gd          # tests ; ajouter -- filtre pour un groupe
 godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde : années, graine
 godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, usine, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
+godot --headless --path . --script res://tools/sim_orders.gd -- 1500 # ce que change chaque consigne du coin, selon l'écart de niveau
 sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, et deux zips Windows (joueurs, atelier)
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
 node tools/check_phone.js build/web build/tel                        # l'export au doigt, dans un cadre comme sur itch.io : Android et iPhone simulés, debout et couchés
@@ -80,6 +84,7 @@ godot --headless --path . --script res://tools/check_audio.gd -- build/audio sta
 Écran de chargement : `xvfb-run -a godot --path . --script res://tools/make_splash.gd` le fabrique ; après un export web, `node tools/check_loading.js build/web build/shots` l'essaie sur réseau lent, en trois formats.
 Entraînements en planches (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_training.gd -- build/shots [stat] [palier]`
 Blessures et salles seules (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_fight.gd -- build/shots`
+Bord du ring et consignes, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_ring.gd -- build/shots [forme]`
 Entraîneur et vieille salle, par génération et par humeur (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_corner.gd -- build/shots`
 Bilan au retour, code et affiches, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_share.gd -- build/shots --lang=fr`
 Classements, titres et rivaux : `xvfb-run -a godot --path . --script res://tools/shots_titles.gd -- build/shots`

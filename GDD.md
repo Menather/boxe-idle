@@ -69,7 +69,7 @@ Demandé par le directeur créatif : bourses, paie et prix s'affichent dans la m
 - Quatre affiches aux rôles clairs, demandées par le directeur créatif : un adversaire de niveau à peu près égal (42 à 58 % de chances), un classé à peu près pareil, un difficile mais jouable (15 à 35 %), et le rival ou une affiche libre. Quand aucun ne passe 62 % de chances, un combat accessible (62 à 80 %) complète : le joueur prudent et le mode auto ont toujours de quoi faire.
 - Le niveau égal, le difficile et l'accessible se cherchent d'abord au plus près au classement, puis sur le continent, puis dans le monde : même un petit pays en a toujours. Les chances valent au moment où l'affiche est signée, s'entraîner les améliore.
 - Quand tout le monde est trop fort, un combat de kermesse hors classement s'ajoute : la partie ne bloque jamais. Un joueur plus fort que tout le monde n'a, lui, plus d'égal.
-- Combat 100 % automatique, environ une minute, avec vitesse ×2 et « Passer ».
+- Combat automatique, environ une minute, avec vitesse ×2 et « Passer ». Seule la consigne du coin est au joueur.
 - Le résumé explique le résultat par ce qui a vraiment pesé.
 - La bourse monte avec la popularité du joueur, et de plus en plus vite avec le risque, jusqu'à 20 % de chances : au-dessous elle ne monte plus, pour que se faire démolir ne soit pas un métier. Une défaite n'en rapporte que 15 %, coûte du rang, et un K.-O. subi ajoute 8 semaines de convalescence. Les affiches attendent le joueur : se préparer améliore les chances, la bourse ne bouge pas.
 - Les boxeurs s'abîment à mesure que leurs PV baissent : joue rouge, œil au beurre noir, nez qui coule, bosse, arcade ouverte, œil fermé. Les coups au corps laissent des bleus, le sang tache le tapis. Rien ne guérit pendant le combat, et le résumé garde les traces.
@@ -138,6 +138,17 @@ Deux dialogues écrits avec le directeur créatif, joués dans la vieille salle,
 - Boxeurs suivants : l'ancien, cheveux blancs et survêtement, passe les clés. Quatre scènes selon son plus haut titre : aucun, national, continental, mondial. Cette fois, le nouveau attrape les clés.
 - Gisèle, la tortue, est de toutes les générations. La fuite d'eau aussi, mais elle tombe dans de plus en plus beau.
 - « Revoir l'introduction » sur l'accueil rejoue la scène sans toucher à la partie. Dans l'atelier, les cinq scènes y sont accessibles.
+
+## Le coin du ring
+
+Demandé par le directeur créatif : pendant le combat, on voit les deux entraîneurs, et le nôtre crie la consigne.
+
+- À gauche, Rocco puis l'ancien boxeur, avec Gisèle. À droite, l'un des huit entraîneurs adverses, tiré au hasard mais fidèle à son boxeur : le comptable, le père de famille, le philosophe, l'adjudant, le danseur, l'endormi, le vendeur, le tragédien. Ils n'apportent aucun bonus.
+- Trois consignes, à changer quand on veut : prudent, normal, K.-O. Chaque combat commence en normal, qui est exactement le combat d'avant ; le mode auto ne change rien.
+- Prudent : moins de coups donnés et pris, donc moins de blessures, mais presque plus de K.-O. K.-O. : deux fois plus d'arrêts ou davantage, mais plus de coups reçus et plus de risques d'y rester.
+- Aucune consigne ne domine : les chances de victoire bougent de quelques points au plus. Un joueur attentif, prudent quand il mène et au K.-O. quand il est mené, gagne un ou deux points (`tools/sim_orders.gd`).
+- Seule la suite du combat change. Fermer le jeu en route ne l'annule pas : il finit avec la dernière consigne.
+- Jean Rajoute et Paul Émique (Max Volume et Al Legedly en anglais) commentent, chacun de mauvaise foi pour son boxeur. Dans une salle vide, personne ne les écoute, et ils le savent.
 
 ## L'entraîneur et la vieille salle
 

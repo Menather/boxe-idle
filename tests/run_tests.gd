@@ -1224,6 +1224,8 @@ func test_mode_auto() -> void:
 
 
 func test_ecrans_auto() -> void:
+	# Le mot de Rocco, déjà dit : il viendrait ici après une victoire.
+	FileAccess.open(WordPanel.path, FileAccess.WRITE).close()
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -1285,6 +1287,7 @@ func test_ecrans_auto() -> void:
 	main.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(SaveGame.path)
+	DirAccess.remove_absolute(WordPanel.path)
 
 
 ## Sur téléphone, rien ne sort de l'écran par le côté, et chaque bouton se touche au doigt.
@@ -2141,3 +2144,132 @@ func _scripts(folder: String) -> Array[String]:
 	for sub in DirAccess.get_directories_at(folder):
 		all.append_array(_scripts(folder.path_join(sub)))
 	return all
+
+
+# --- Le coin du ring ---------------------------------------------------------
+
+func test_consignes() -> void:
+	var a: Boxer = Boxer.new()
+	var b: Boxer = Boxer.new()
+	a.stats.fill(50)
+	b.stats.fill(50)
+	var play: Callable = func(n: int, orders: Array) -> FightEngine.Result:
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = n
+		return FightEngine.simulate(a, b, 8, rng, true, -1, orders)
+	var same: bool = true
+	var changed: int = 0
+	var wins: Dictionary = {"careful": 0, "normal": 0, "knockout": 0}
+	var kos: Dictionary = wins.duplicate()
+	var hurt: Dictionary = {"careful": 0.0, "normal": 0.0, "knockout": 0.0}
+	for n in 500:
+		for plan: String in FightEngine.ORDERS:
+			var r: FightEngine.Result = play.call(n, [[-1.0, plan]])
+			wins[plan] += int(r.winner == 0)
+			kos[plan] += int(r.winner == 0 and r.method != "points")
+			hurt[plan] += r.damage[0]
+		if n < 60:
+			var free: FightEngine.Result = play.call(n, [])
+			same = same and free.events == play.call(n, [[-1.0, "normal"]]).events
+			var late: FightEngine.Result = play.call(n, [[20.0, "knockout"], [35.0, "careful"]])
+			var past: Callable = func(e: Dictionary) -> bool: return e.t <= 20.0
+			same = same and free.events.filter(past) == late.events.filter(past) and late.duration >= 20.0
+			changed += int(free.events != late.events)
+	_check(same, "« normal » est le combat d'avant, et une consigne ne touche pas au passé")
+	_check(changed > 50, "mais elle change la suite")
+	_check(kos.knockout > kos.normal * 2 and hurt.knockout > hurt.normal, "K.-O. : plus d'arrêts, plus de coups pris %s" % [kos])
+	_check(hurt.careful < hurt.normal * 0.93, "prudent : moins de coups pris")
+	_check(absi(wins.careful - wins.normal) < 45 and absi(wins.knockout - wins.normal) < 45, "aucune consigne ne fait gagner à coup sûr %s" % [wins])
+
+	var career: Career = Career.start(_world(21, 60), _identity(), 0.0, [])
+	var offer: Dictionary = career.offers[0]
+	var before: Array = [career.money, career.world.week, career.player.fights()]
+	career.enter(offer)
+	_check(not career.can_fight() and career.plan() == "normal" and before == [career.money, career.world.week, career.player.fights()], "rien n'est réglé avant la fin")
+	career.order("knockout", 12.0)
+	_check(career.plan() == "knockout", "la consigne est retenue")
+	career.miss(120.0)
+	_check(career.player.fights() == before[2] and career.bout.away == 120.0, "l'absence attend la fin du combat")
+	var winner: int = career.bout.result.winner
+	var back: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	_check(back.bout.result.winner == winner and back.bout.orders == career.bout.orders, "un combat quitté en route garde son issue")
+	var coded: Dictionary = SaveCode.read(SaveCode.write(career.to_dict().merged({"saved_at": 0.0})))
+	_check(coded.error == SaveCode.OK_ and not Career.from_dict(coded.data).bout.is_empty(), "et voyage dans un code")
+	var outcome: Dictionary = career.settle()
+	_check(career.bout.is_empty() and career.world.week > before[1] and outcome.won == (winner == 0), "puis tout tombe d'un coup")
+	_check(back.settle().won == outcome.won, "des deux côtés")
+
+
+func test_coin_du_ring() -> void:
+	var wrong: Array = []
+	var font: Font = ThemeDB.fallback_font
+	for code in Lang.CODES:
+		var book: Dictionary = Data.read("ringside", code)
+		for line: String in _strings([book.own, book.corner, book.coaches.map(func(c: Dictionary) -> Array: return c.lines)]):
+			line = line.format({"nom": "Maximilien"})
+			if CornerScene.rows_of(line).size() > 3:
+				wrong.append(line)
+			for letter in line:
+				if not Poster.FONT.has_char(letter.unicode_at(0)):
+					wrong.append(letter)
+		for kind: String in book.air:
+			for pair: Array in book.air[kind]:
+				if pair.size() != 2:
+					wrong.append(pair)
+				for line: String in pair:
+					line = line.format({"nom": "Maximilien", "autre": "Barthélemy", "toi": "Jean", "coup": "coup au corps"})
+					# La place la plus étroite : entre les boutons, sur PC.
+					if line.contains("{") or Booth.fit_line(line, 418.0, 41.0, 21)[0] < 14:
+						wrong.append(line)
+	_check(wrong.is_empty(), "chaque réplique tient dans sa bulle ou sa cabine %s" % [wrong])
+	var seen: Dictionary = {}
+	for i in 60:
+		var foe: Boxer = Boxer.new()
+		foe.first_name = "Essai %d" % i
+		seen[RingCorners.stranger(foe).lines[0]] = true
+	_check(seen.size() == RingCorners.data.coaches.size(), "tous les entraîneurs adverses se croisent")
+
+	var view: FightView = _view(60, 60)
+	view.coaches = [{"look": StoryScreen.data.rocco.look, "lines": RingCorners.data.own.rocco}, RingCorners.data.coaches[2]]
+	root.add_child(view)
+	await process_frame
+	var spoke: Array[Dictionary] = [{}, {}]
+	var aired: Array[Dictionary] = [{}, {}]
+	var hidden: bool = false
+	while not view._done:
+		view._process(0.05)
+		for side in 2:
+			if view.corners.line_of(side) != "":
+				spoke[side][view.corners.line_of(side)] = true
+			for bubble: Dictionary in view._bubbles:
+				hidden = hidden or bubble.box.intersects(view.corners.bubble_box(side))
+		var said: Dictionary = view.booth.now()
+		if not said.is_empty():
+			aired[said.who][said.line] = true
+	_check(spoke[0].size() > 1 and spoke[1].size() > 1, "les deux entraîneurs parlent : %d et %d répliques" % [spoke[0].size(), spoke[1].size()])
+	_check(aired[0].size() > 3 and aired[1].size() > 3, "les deux commentateurs aussi : %d et %d" % [aired[0].size(), aired[1].size()])
+	_check(not hidden, "le public ne parle jamais par-dessus un entraîneur")
+	view.free()
+
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.career = Career.start(_world(22, 60), _identity(), 0.0, [])
+	main.career.auto.told = 9
+	main.career.arrival = false
+	main.show_camp()
+	main.start_fight(main.career.offers[0])
+	var fight: FightScreen = main.screen
+	if fight._versus != null:
+		fight._skip()
+	await process_frame
+	_check(fight._view.corners.line_of(0) in RingCorners.data.corner.first, "au premier combat, Rocco explique la consigne")
+	fight._orders.get_child(2).pressed.emit()
+	_check(main.career.plan() == "knockout" and fight._view.corners.line_of(0) in RingCorners.data.corner.knockout, "l'entraîneur crie la consigne choisie")
+	_check(fight._view.result == main.career.bout.result, "et le combat à l'écran la suit")
+	main.save()
+	main.load_career()
+	_check(main.screen is CampScreen and main.career.recovery > 0.0 and main.screen.notice != "", "fermer le jeu en plein combat ne l'annule pas : %s" % main.screen.notice)
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
