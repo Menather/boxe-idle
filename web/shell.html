@@ -325,6 +325,11 @@ window.pageSheet = (function () {
 				a.click();
 			};
 		},
+		/* Ouvre une adresse, quand le navigateur l'a refusé au jeu. */
+		visit(json, url) {
+			open(JSON.parse(json));
+			first.onclick = () => { window.open(url, '_blank'); close(); };
+		},
 		close,
 	};
 }());

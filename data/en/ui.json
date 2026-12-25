@@ -415,5 +415,13 @@
  "%d ans, %s": "Age %d, %s",
  "Enregistrer l'image": "Save picture",
  "Rangée ici : %s": "Saved here: %s",
- "Impossible d'enregistrer l'image dans %s": "Couldn't save the picture in %s"
+ "Impossible d'enregistrer l'image dans %s": "Couldn't save the picture in %s",
+ "Chez Gisèle": "Gisèle's",
+ "La page du jeu": "The game's page",
+ "Ouvrir la page": "Open the page",
+ "Dis-leur ce que t'en penses, gamin.": "Tell 'em what you think, kid.",
+ "Une note ou un commentaire sur la page du jeu, même pour râler. Rocco lit tout, et fait la lecture à Gisèle.": "A rating or a comment on the game's page, even just to complain. Rocco reads them all, out loud, to Gisèle.",
+ "Laisser un mot": "Leave a word",
+ "Non merci": "No thanks",
+ "Non merci (%d)": "No thanks (%d)"
 }

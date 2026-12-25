@@ -123,6 +123,11 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Sauvegarde à emporter, en un code à copier
 - [x] Affiche à partager après chaque titre, et pour chaque champion de la lignée
 
+## Version 1.5.0 : l'avant-combat
+
+- [x] Conférence de presse avant les ceintures et les rivaux connus
+- [x] Le mot de Rocco après le premier titre, avec un lien vers la page du jeu
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant
