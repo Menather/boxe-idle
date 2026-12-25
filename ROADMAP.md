@@ -141,6 +141,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Un surnom gagné selon la façon de gagner ou de perdre
 - [x] Combats de gala : un ours, un robot, ton propre facteur
 - [x] Trois adversaires de légende, chacun avec un point faible
+- [x] Onglet Sponsors : treize marques à débloquer, un contrat à la fois, une contrainte chacune et leur logo sur le short
 
 Ensuite, peut-être : Steam, puis Android.
 

@@ -29,9 +29,9 @@ const POSES: Dictionary = {
 ## Carrure de l'affiche.
 const BODY: Dictionary = {"bulk": 1.12, "leg_bulk": 1.08, "chest": 1.12, "head": 1.06, "glove": 1.0, "boot": 1.0}
 ## Détails trop petits pour être modelés : simples aplats.
-const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face", "sore", "guise", "kit"]
+const FLAT: Array[String] = ["mark", "shine", "lace", "stripe", "face", "sore", "guise", "kit", "patch"]
 ## Ce qu'une tenue de ville cache.
-const BARE: Array[String] = ["mark", "stripe", "shine", "belt"]
+const BARE: Array[String] = ["mark", "stripe", "shine", "belt", "patch"]
 ## Tout ce qui se repeint pour garder un visage lisible devant un éclat.
 const HEAD: Array[String] = ["head", "face", "bruise", "bump", "sore", "drip", "beard", "hair", "shine", "band", "guise"]
 
@@ -139,6 +139,8 @@ static func _ink(mat: String, look: Dictionary, colors: Poster) -> Color:
 			return colors.ink
 		"dye", "blood":
 			return colors.main
+		"gold":
+			return colors.second
 		"shine":
 			return colors.second if _ink("hair", look, colors).get_luminance() < 0.3 else colors.paper
 	return colors.ink
@@ -206,6 +208,8 @@ static func build(at: Vector2, size: float, facing: float, p: Dictionary, look: 
 	else:
 		add.call("belt", Press.smooth([tr.call(-28, 5), tr.call(-27.5, 11), tr.call(-26, 17), tr.call(0, 14.5), tr.call(24, 17), tr.call(26, 11), tr.call(26.5, 5), tr.call(0, 2.5)], 3), "trim")
 	Guise.skirt(guise, add, hip)
+	if look.has("sponsor"):
+		_patch(add, hip + side * 10, points.knee_f, look.sponsor)
 	if jacket:
 		# Le bas de la veste passe par-dessus la ceinture, le col par-dessus la nuque.
 		add.call("hem", Press.smooth([tr.call(-31, 24), tr.call(-33, -14), tr.call(-6, -22), tr.call(19, -14), tr.call(17, 22), tr.call(-6, 28)], 3), "wrap")
@@ -280,6 +284,15 @@ static func _leg(add: Callable, points: Dictionary, k: String, h: Vector2, foot:
 	for x: float in ([0.0] if style == 1 and k == "f" else ([-14.0, 2.0, 18.0] if style == 3 else [])):
 		var w: float = 6.0 if style == 1 else 3.4
 		add.call("stripe", PackedVector2Array([h + n * (x * 0.8 + w) - d * 4, hem + n * (x + w * 1.3) + d, hem + n * (x - w * 1.3) + d, h + n * (x * 0.8 - w) - d * 4]), "trim")
+
+
+## Écusson du sponsor, cousu sur la jambe avant du short et penché comme elle.
+static func _patch(add: Callable, h: Vector2, knee: Vector2, sponsor: String) -> void:
+	var f: Transform2D = Transform2D((knee - h).angle() - PI / 2, h + (knee - h).normalized() * 34)
+	add.call("patch", f * Press.ellipse(Vector2.ZERO, 20.5, 20.5), "mark")
+	add.call("patch", f * Press.ellipse(Vector2.ZERO, 18, 18), "wrap")
+	for shape: Array in SponsorArt.shapes(sponsor):
+		add.call("patch", f * Transform2D(0.0, Vector2.ONE * 0.32, 0.0, Vector2.ZERO) * PackedVector2Array(shape[0]), {"ink": "mark", "paper": "wrap", "main": "dye", "second": "gold"}[shape[1]])
 
 
 static func _head(add: Callable, points: Dictionary, c: Vector2, tilt: float, b: Dictionary) -> void:

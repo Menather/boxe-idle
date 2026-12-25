@@ -19,13 +19,20 @@ var patient: bool = true
 var auto_chance: int = 0
 ## Consigne donnée à chaque combat, ou « malin » : K.-O. pour un combat mal parti, prudent s'il est facile.
 var order: String = "normal"
+## Sponsor : aucun si vide, « mieux » pour le plus rentable, sinon toujours celui de ce nom.
+var sponsor: String = ""
+## Part des combats où chaque condition est remplie, à peu près, pour choisir au mieux.
+const LUCK: Dictionary = {"canvas": 0.35, "hurt": 0.5, "safe": 0.25, "points": 0.85, "ko": 0.15, "risk": 0.2, "won": 0.6, "turn": 0.5}
 var career: Career
 var seconds: float = 0.0
 var _measures: Dictionary = {}
+var _purses: float = 0.0
+var _primes: float = 0.0
 
 
 ## Achète, s'entraîne, récupère, puis combat une fois.
 func play_step() -> void:
+	_sign()
 	if auto_chance > 0:
 		_play_auto()
 		return
@@ -47,6 +54,22 @@ func play_step() -> void:
 	_note_bout(offer, career.fight(offer, false, _order(offer)))
 
 
+func _sign() -> void:
+	if sponsor == "" or not Sponsors.is_free(career):
+		return
+	var best: String = sponsor
+	if sponsor == "mieux":
+		var top: float = 0.0
+		for s: Dictionary in Sponsors.data.list.filter(func(s: Dictionary) -> bool: return career.courted.has(s.id)):
+			var worth: float = s.gain.get("money", 0.0) * (LUCK[s.need.keys()[0]] if s.has("need") else 1.0)
+			# Une semaine de plus ou une popularité freinée mangent une part du gain.
+			worth -= s.get("cost", {}).get("weeks", 0.0) * 0.11 + s.get("cost", {}).get("fame", 0.0) * 0.25
+			if worth > top:
+				top = worth
+				best = s.id
+	Sponsors.sign(career, best)
+
+
 func _order(offer: Dictionary) -> String:
 	if order != "malin":
 		return order
@@ -54,6 +77,9 @@ func _order(offer: Dictionary) -> String:
 
 
 func _note_bout(offer: Dictionary, outcome: Dictionary) -> void:
+	_purses += outcome.purse
+	if not career.deal.is_empty() and not offer.fair:
+		_primes += career.deal.last.prime
 	if offer.belt >= 0 and not _measures.is_empty():
 		var bout: String = ("keep " if offer.holder == 0 else "take ") + career.world.belts[offer.belt].scope
 		var tally: Array = _measures.bouts.get_or_add(bout, [0, 0])
@@ -213,6 +239,8 @@ func _note_odds(odds: Dictionary) -> void:
 func play_career(new_career: Career) -> Dictionary:
 	career = new_career
 	seconds = 0.0
+	_purses = 0.0
+	_primes = 0.0
 	var m: Dictionary = {"titles": {}, "goal": [], "full_gear": [], "stall": 0, "levels": {}, "ranks": {},
 		"country": Data.countries[career.player.country].id, "strategy": strategy,
 		"bouts": {}, "odds": {"nation": [], "continent": [], "world": []}}
@@ -253,6 +281,7 @@ func play_career(new_career: Career) -> Dictionary:
 	m.peak = snappedf(career.peak_level, 0.1)
 	m.fights = count - career.shifts
 	m.shifts = career.shifts
+	m.primes = snappedf(_primes / maxf(_purses, 1.0), 0.001)
 	m.wins = career.player.wins
 	m.merit = career.best_merit
 	m.record = career.family_merit()

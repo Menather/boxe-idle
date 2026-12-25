@@ -1,5 +1,13 @@
 [
 	{
+		"hello": "Sit down, kid. The gym has changed. Not the leak, the leak is vintage.",
+		"points": [
+			{"title": "Your corner, the press, the mic", "text": "Mid-fight, just tell me: careful, normal or knockout. I do the yelling. The press shows up before title fights, and two commentators never shut up."},
+			{"title": "Sponsors on your trunks", "text": "Thirteen brands in their own tab, one at a time. Read the fine print: each one wants something ridiculous. Gisèle turned hers down."},
+			{"title": "Some very odd opponents", "text": "A bear, a robot, your mailman. And three legends, each with a weak spot to find. Fight your way and the crowd will give you a nickname. Not always a nice one."}
+		]
+	},
+	{
 		"hello": "Sit down, kid. I fixed the place up. Not the leak, the leak is vintage.",
 		"points": [
 			{"title": "I'm at ringside", "text": "Mid-fight, just tell me: careful, normal or knockout. I do the yelling. It's my only talent."},

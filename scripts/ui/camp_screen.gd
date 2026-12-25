@@ -13,7 +13,10 @@ const TROPHIES: int = 4
 const POSTER_WIDTH: float = 716.0
 ## Hauteur qu'il leur faut pour montrer le boxeur de la tête aux pieds.
 const POSTER_HEIGHT: float = 470.0
-const TABS: Array[String] = ["Camp", "Combats", "Classement", "Actus", "Trophées"]
+const TABS: Array[String] = ["Camp", "Combats", "Classement", "Actus", "Trophées", "Sponsors"]
+const SPONSORS: int = 5
+## Ordre des onglets à l'écran, par numéro dans TABS.
+const ORDER: Array[int] = [0, 1, SPONSORS, 2, 3, TROPHIES]
 
 var career: Career
 var colors: Poster
@@ -241,7 +244,8 @@ func _make_notice() -> void:
 func _make_tabs() -> HBoxContainer:
 	var tabs: HBoxContainer = HBoxContainer.new()
 	var group: ButtonGroup = ButtonGroup.new()
-	for i in TABS.size():
+	_tab_buttons.resize(TABS.size())
+	for i in ORDER:
 		var b: Button = Poster.button(Lang.t(TABS[i]), show_tab.bind(i))
 		b.theme_type_variation = "Tab"
 		b.toggle_mode = true
@@ -249,7 +253,7 @@ func _make_tabs() -> HBoxContainer:
 		b.button_pressed = i == tab
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		tabs.add_child(b)
-		_tab_buttons.append(b)
+		_tab_buttons[i] = b
 	return tabs
 
 
@@ -308,6 +312,9 @@ func _build_phone() -> void:
 	for b: Button in _tab_buttons:
 		b.add_theme_font_size_override("font_size", 19)
 		b.clip_text = true
+		# Six onglets : chacun prend la place de son mot, et le camp celle de ses cartes en attente.
+		var word: String = Lang.t("Camp (%d)") % 9 if b == _tab_buttons[0] else b.text
+		b.size_flags_stretch_ratio = Poster.FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 10.0
 		b.custom_minimum_size.y = Phone.pick(0, 58, 48)
 		for state: String in ["normal", "hover", "pressed"]:
 			var style: StyleBoxFlat = b.get_theme_stylebox(state).duplicate()
@@ -394,6 +401,27 @@ func _auto_plan() -> String:
 	return Lang.t("%s%s (%d %%)") % [Lang.t("l'entraînement, puis ") if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
 
 
+## Du nouveau derrière un onglet : il passe au jaune.
+func _light_tab(index: int, on: bool) -> void:
+	var style: StyleBoxFlat = _tab_buttons[index].get_theme_stylebox("normal")
+	var fill: Color = colors.second if on else Color.TRANSPARENT
+	if style.bg_color != fill:
+		style = style.duplicate()
+		style.bg_color = fill
+		_tab_buttons[index].add_theme_stylebox_override("normal", style)
+
+
+## Les sponsors qui viennent de remarquer le boxeur, une fois le bandeau libre.
+func _announce_sponsors() -> void:
+	_light_tab(SPONSORS, tab != SPONSORS and not Sponsors.waiting(career, Sponsors.TOLD).is_empty())
+	if notice != "" or tab == SPONSORS:
+		return
+	var fresh: Array = Sponsors.waiting(career, Sponsors.NEW)
+	if not fresh.is_empty():
+		Sponsors.mark(career, Sponsors.TOLD)
+		announce(Lang.t("Un sponsor s'intéresse à toi : %s") % fresh[0].name if fresh.size() == 1 else Lang.t("%d sponsors s'intéressent à toi") % fresh.size())
+
+
 ## Où en est la salle, d'une génération à l'autre.
 func _gym_text() -> String:
 	return [Lang.t("Un seau, une fuite, une tortue. Tout ce qu'il faut."), Lang.t("Une photo au mur. Ça cache une fissure."),
@@ -459,6 +487,10 @@ func show_tab(index: int) -> void:
 			_body.add_child(fights)
 		2: _body.add_child(RankingTab.create(career, colors, _ranking_view))
 		3: _body.add_child(NewsTab.create(career, colors, _news_view))
+		SPONSORS:
+			var sponsors: SponsorsTab = SponsorsTab.create(career, colors)
+			sponsors.places = _places
+			_body.add_child(sponsors)
 		TROPHIES: _body.add_child(TrophyTab.create(career, colors, _trophy_view))
 
 
@@ -522,6 +554,7 @@ func _signature() -> Variant:
 		0: return [career.gear.duplicate(), career.training, career.can_retire()]
 		1: return [career.offers.map(func(o: Dictionary) -> int: return o.boxer.id), career.can_fight(), career.world.week, career.shifts]
 		2: return career.world.week
+		SPONSORS: return SponsorsTab.signature(career)
 		TROPHIES: return [career.trophies.size(), career.journal.size(), career.player.fights()]
 	return [career.world.news.size(), career.world.news[-1] if not career.world.news.is_empty() else null]
 
@@ -579,6 +612,7 @@ func _process(delta: float) -> void:
 		_caption.text = Lang.t("La salle des trophées")
 		_caption_text.text = Lang.t("Vitrine d'occasion. Le verre a déjà encaissé un crochet.") if won > 0 else Lang.t("Pour l'instant, on y range surtout la poussière.")
 	_deal_card()
+	_announce_sponsors()
 	if Phone.tall:
 		_tab_buttons[0].text = Lang.t("Camp") if career.cards.is_empty() or tab == 0 else Lang.t("Camp (%d)") % career.cards.size()
 	_throttle -= delta

@@ -37,6 +37,17 @@ static func mark() -> void:
 		file.close()
 
 
+## Les nouveautés à raconter. covers : les versions qu'une entrée raconte déjà, à ne pas répéter.
+static func points(missed: Array) -> Array:
+	var told: Array = []
+	var all: Array = []
+	for entry: Dictionary in missed:
+		if not told.has(entry.version):
+			all.append_array(entry.points)
+		told.append_array(entry.get("covers", []))
+	return all.slice(0, MOST)
+
+
 ## Ce qu'il y a à dire, gardé par le panneau : il doit pouvoir se refaire une fois noté comme vu.
 var entries: Array = unseen()
 
@@ -59,10 +70,7 @@ func _fill(column: VBoxContainer) -> void:
 	words.add_child(Poster.title(Lang.t("Quoi de neuf ?"), Phone.pick(40, 30), colors.main))
 	words.add_child(Poster.text(Lang.t("« %s »") % entries[0].hello, Phone.pick(19, 17), true))
 	words.add_child(Poster.text(Lang.t("%s, version %s") % [rocco.name, entries[0].version], 15, true))
-	var points: Array = []
-	for entry: Dictionary in entries:
-		points.append_array(entry.points)
-	for point: Dictionary in points.slice(0, MOST):
+	for point: Dictionary in points(entries):
 		var part: VBoxContainer = VBoxContainer.new()
 		part.add_theme_constant_override("separation", 0)
 		part.add_child(Poster.title(point.title, Phone.pick(26, 22)))

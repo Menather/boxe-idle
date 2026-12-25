@@ -266,9 +266,15 @@ func start_fight(offer: Dictionary) -> void:
 	if career.auto.on:
 		fight.auto_close = Data.balance.auto.summary_seconds
 	fight.settled.connect(save, CONNECT_ONE_SHOT)
-	fight.closed.connect(func() -> void: show_camp(_popularity_news(known), {"won": fight.outcome.won, "wounds": fight.marks()}), CONNECT_ONE_SHOT)
+	fight.closed.connect(func() -> void: show_camp(_after_fight(known), {"won": fight.outcome.won, "wounds": fight.marks()}), CONNECT_ONE_SHOT)
 	save()
 	_show(fight)
+
+
+## Le bandeau au retour d'un combat : la popularité si elle a bougé, sinon le mot du sponsor.
+func _after_fight(known: int) -> String:
+	var news: String = _popularity_news(known)
+	return news if news != "" else Sponsors.report(career)
 
 
 ## Ce que la rue pense du dernier combat. Vide si le niveau de popularité n'a pas bougé.
