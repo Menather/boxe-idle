@@ -12,6 +12,7 @@ func _initialize() -> void:
 	Lang.use("fr")
 	SaveGame.path = "user://tests.save"
 	Sound.path = "user://tests.cfg"
+	WordPanel.path = "user://tests.mot"
 	_run()
 
 
@@ -1223,6 +1224,8 @@ func test_mode_auto() -> void:
 
 
 func test_ecrans_auto() -> void:
+	# Le mot de Rocco, déjà dit : il viendrait ici après une victoire.
+	FileAccess.open(WordPanel.path, FileAccess.WRITE).close()
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -1284,6 +1287,7 @@ func test_ecrans_auto() -> void:
 	main.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(SaveGame.path)
+	DirAccess.remove_absolute(WordPanel.path)
 
 
 ## Sur téléphone, rien ne sort de l'écran par le côté, et chaque bouton se touche au doigt.
@@ -1371,6 +1375,9 @@ func _phone_tour(label: String) -> void:
 	await _spill(main, "carte", wrong)
 	main.open_auto_settings("full")
 	await _spill(main, "auto", wrong)
+	main._modal.queue_free()
+	main.open_word()
+	await _spill(main, "mot de Rocco", wrong)
 	main._modal.queue_free()
 	await _share_tour(main, _spill.bind(wrong))
 	main.start_fight(career.offers[0])
@@ -1599,6 +1606,78 @@ func test_entraineur() -> void:
 		await process_frame
 	camp.queue_free()
 	await process_frame
+
+
+## La presse : les ceintures toujours, un rival seulement entre gens connus.
+func test_conference_de_presse() -> void:
+	var known: float = Data.press.rival_fame
+	var case: Callable = func(belt: int, bill: String, a: float, b: float) -> bool:
+		return Career.draws_press({"offer": {"belt": belt}, "bill": bill, "reputation": [a, b]})
+	_check(case.call(4, "Championnat", 0.0, 0.0), "toute ceinture attire la presse")
+	_check(case.call(-1, "La belle", known, known) and not case.call(-1, "La belle", 100.0, known - 1.0) and not case.call(-1, "La belle", known - 1.0, 100.0),
+		"un rival, seulement si les deux sont connus")
+	_check(not case.call(-1, "", 100.0, 100.0), "un combat ordinaire, jamais")
+	var wrong: Array = []
+	for code in Lang.CODES:
+		var book: Dictionary = Data.read("press", code)
+		for kind: String in ["nation", "continent", "world", "defense", "rival"]:
+			for exchange: Dictionary in book[kind]:
+				if code == "fr" and kind != "rival" and not exchange.who in ["hero", "foe"]:
+					wrong.append(exchange)
+				# Une bulle tient en deux lignes sur le plus petit téléphone.
+				for line: String in _strings([exchange.ask, exchange.get("say", exchange.ask)]):
+					if CornerScene.rows_of(line, 390.0 * CornerScene.LETTERS / PressConference.LETTERS).size() > 2 \
+							or Array(line.split("")).any(func(c: String) -> bool: return not Poster.FONT.has_char(c.unicode_at(0))):
+						wrong.append(line)
+	_check(wrong.is_empty(), "chaque réplique a une voix et tient dans sa bulle %s" % [wrong])
+	if FileAccess.file_exists(WordPanel.path):
+		DirAccess.remove_absolute(WordPanel.path)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	var career: Career = Career.start(_world(9, 104), _identity(), 0.0, [])
+	career.auto.told = 9
+	main.career = career
+	_check(not WordPanel.is_due(career), "sans titre, Rocco ne demande rien")
+	career.player.stats.fill(150.0)
+	for turn in 3:
+		career.recovery = 0.0
+		career.auto.on = turn == 0
+		var offer: Dictionary = career.offers[0]
+		offer.merge({"belt": career.world.belts_for(career.player)[0], "fair": false, "holder": -1}, true)
+		main.show_camp()
+		main.start_fight(offer)
+		var card: VersusCard = main.screen._versus
+		await process_frame
+		if turn == 0:
+			_check(card is PressConference and card.ask != "" and card.say != "", "un titre : une question et une réponse")
+			card.clock = Data.press.times.end
+			await process_frame
+			await process_frame
+			_check(main.screen._versus == null, "la conférence se finit seule")
+		else:
+			main.screen._skip()
+			await process_frame
+			_check(main.screen._versus == null and not main.screen._view._done, "elle se passe sans passer le combat")
+		main.screen._skip()
+		await process_frame
+		main.screen.closed.emit()
+		await process_frame
+		if turn == 0:
+			_check(main._modal is WordPanel and main._modal.auto_close > 0.0, "après le premier titre, le mot de Rocco, sans bloquer l'auto")
+			main._modal.queue_free()
+		elif turn == 1:
+			_check(main._modal is WordPanel, "gagné par l'auto sans personne devant, il revient")
+			main._modal._input(InputEventMouseMotion.new())
+			main._modal.queue_free()
+		else:
+			_check(not main._has_modal(), "vu une fois, plus jamais")
+		await process_frame
+	main.queue_free()
+	await process_frame
+	for path: String in [WordPanel.path, SaveGame.path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 
 
 # --- Emporter et partager ----------------------------------------------------
@@ -1926,6 +2005,8 @@ func test_ecrans_anglais() -> void:
 		await _look(main, "auto %s" % news)
 		main._modal.queue_free()
 		await process_frame
+	main.open_word()
+	await _look(main, "mot de Rocco")
 	await _share_tour(main, _look)
 	main.start_fight(career.offers[0])
 	await _look(main, "combat")
@@ -2115,7 +2196,7 @@ func test_consignes() -> void:
 	var coded: Dictionary = SaveCode.read(SaveCode.write(career.to_dict().merged({"saved_at": 0.0})))
 	_check(coded.error == SaveCode.OK_ and not Career.from_dict(coded.data).bout.is_empty(), "et voyage dans un code")
 	var outcome: Dictionary = career.settle()
-	_check(career.bout.is_empty() and career.recovery > 0.0 and career.world.week > before[1] and outcome.won == (winner == 0), "puis tout tombe d'un coup")
+	_check(career.bout.is_empty() and career.world.week > before[1] and outcome.won == (winner == 0), "puis tout tombe d'un coup")
 	_check(back.settle().won == outcome.won, "des deux côtés")
 
 

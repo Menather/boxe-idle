@@ -123,6 +123,14 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Sauvegarde à emporter, en un code à copier
 - [x] Affiche à partager après chaque titre, et pour chaque champion de la lignée
 
+## Version 1.5.0 : le coin du ring
+
+- [x] Les deux entraîneurs au bord du ring, Rocco ou l'ancien d'un côté, un inconnu de l'autre, avec leurs bulles
+- [x] Consigne du coin, changée en plein combat : prudent, normal ou K.-O.
+- [x] Deux commentateurs de mauvaise foi
+- [x] Conférence de presse avant les ceintures et les rivaux connus
+- [x] Le mot de Rocco après le premier titre, avec un lien vers la page du jeu
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

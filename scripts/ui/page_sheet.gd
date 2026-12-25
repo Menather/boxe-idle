@@ -33,3 +33,12 @@ static func take(main: Node) -> void:
 static func picture(jpg: PackedByteArray, file: String, message: String) -> void:
 	_page().picture(JSON.stringify({"title": Lang.t("Affiche à partager"), "first": Lang.t("Partager"), "second": Lang.t("Enregistrer"), "close": Lang.t("Fermer"),
 		"text": Lang.t("Sur téléphone, un appui long sur l'image marche aussi."), "message": message}), Marshalls.raw_to_base64(jpg), file)
+
+
+## Ouvre une adresse dans un nouvel onglet. Un navigateur qui le refuse à un bouton dessiné
+## par le jeu l'accepte d'un bouton de la page.
+static func visit(url: String) -> void:
+	if not is_there():
+		OS.shell_open(url)
+	elif JavaScriptBridge.eval("!window.open(%s, '_blank')" % JSON.stringify(url)):
+		_page().visit(JSON.stringify({"title": Lang.t("La page du jeu"), "first": Lang.t("Ouvrir la page"), "close": Lang.t("Fermer"), "text": url.trim_prefix("https://")}), url)

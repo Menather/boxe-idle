@@ -25,7 +25,7 @@ var clock: float = 0.0
 var _top: float:
 	get: return 84.0 if _narrow() else 104.0
 var _bottom: float:
-	get: return 196.0 if _narrow() else 164.0
+	get: return _foot()
 var _faces: Control
 var _center: Control
 
@@ -74,6 +74,11 @@ func close() -> void:
 
 func picture() -> Rect2:
 	return Rect2(0, _top, size.x, size.y - _top - _bottom)
+
+
+## Hauteur du bandeau du bas.
+func _foot() -> float:
+	return 196.0 if _narrow() else 164.0
 
 
 ## Téléphone debout : l'adversaire en haut, le héros en bas.
@@ -144,6 +149,12 @@ func _draw_stacked_faces() -> void:
 
 
 func _draw_center() -> void:
+	_draw_bands()
+	_draw_stamp()
+
+
+## L'affiche en haut, les noms et le bilan en bas.
+func _draw_bands() -> void:
 	var ci: Control = _center
 	ci.draw_rect(Rect2(0, 0, size.x, _top), colors.ink)
 	ci.draw_rect(Rect2(0, _top - 5, size.x, 5), colors.paper)
@@ -163,6 +174,11 @@ func _draw_center() -> void:
 		_text(ci, "%d - %d" % [score[0], score[1]], Vector2(size.x * 0.5, y + 52), 46, colors.paper)
 	if taunt != "" and not _narrow():
 		ci.draw_string(ThemeDB.fallback_font, Vector2(36, y + 88), Lang.t("« %s »") % taunt, Phone.pick(HORIZONTAL_ALIGNMENT_RIGHT, HORIZONTAL_ALIGNMENT_LEFT), size.x - 72 - reserve, Phone.pick(23, 25), colors.paper)
+
+
+func _draw_stamp() -> void:
+	var ci: Control = _center
+	var y: float = size.y - _bottom
 	var pop: float = clampf((clock - SLIDE) / 0.18, 0.0, 1.0)
 	if pop <= 0.0:
 		return

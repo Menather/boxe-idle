@@ -135,10 +135,10 @@ func marks() -> Dictionary:
 	return _view.wounds(0)
 
 
-## Titre ou rival : l'affiche du face-à-face d'abord, le combat ensuite.
+## Titre ou rival : la conférence de presse ou l'affiche du face-à-face d'abord, le combat ensuite.
 func _show_versus() -> void:
 	var offer: Dictionary = outcome.offer
-	_versus = VersusCard.new()
+	_versus = PressConference.of_fight(career, outcome) if Career.draws_press(outcome) else VersusCard.new()
 	_versus.colors = colors
 	_versus.looks = [career.look, foe_look]
 	_versus.names = [career.player.full_name(), offer.boxer.full_name()]

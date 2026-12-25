@@ -1,0 +1,41 @@
+{
+	"nation": [
+		{"ask": "What's the plan tonight?", "say": "Hit him. Then hit him again."},
+		{"ask": "Did you sleep well?", "say": "Not as well as he will later."},
+		{"ask": "A word for the country?", "say": "Hi, Mom."},
+		{"ask": "Who's the favorite?", "say": "Me. My mother is still undecided."},
+		{"ask": "Are you ready?", "say": "No. But the suit is a rental."},
+		{"ask": "Why is there a turtle here?", "say": "She's my lawyer."}
+	],
+	"continent": [
+		{"ask": "How do you find the city?", "say": "With a map."},
+		{"ask": "Any forecast?", "say": "Showers. Mostly on him."},
+		{"ask": "How many languages do you speak?", "say": "One. And left hook."},
+		{"ask": "Did you have a good trip?", "say": "My fists paid extra baggage."},
+		{"ask": "And the turtle?", "say": "She has a passport. I don't."},
+		{"ask": "Do you respect him?", "say": "A lot. Mostly from afar."}
+	],
+	"world": [
+		{"ask": "The world is watching. A word?", "say": "Does anyone know a plumber?"},
+		{"ask": "Are you afraid?", "say": "Only of the buffet."},
+		{"ask": "What will you do with the belt?", "say": "Add a hole. I ate well."},
+		{"ask": "Where do you come from?", "say": "A gym with a leak."},
+		{"ask": "What's your secret?", "say": "The turtle makes all the calls."},
+		{"ask": "How many rounds?", "say": "One. I have a train to catch."}
+	],
+	"defense": [
+		{"ask": "Another title defense?", "say": "Without it, my pants fall down."},
+		{"ask": "Has the title changed you?", "say": "The baker says hello now."},
+		{"ask": "Why you, tonight?", "say": "The others had swimming class."},
+		{"ask": "Would you give the belt back?", "say": "I lost the receipt."},
+		{"ask": "A word about the champion?", "say": "Nice suit. He'll need it."},
+		{"ask": "Are you tired?", "say": "Mostly of questions."}
+	],
+	"rival": [
+		{"ask": "A word for your rival?"},
+		{"ask": "Are you two still talking?"},
+		{"ask": "Is it personal now?"},
+		{"ask": "What do you tell him tonight?"},
+		{"ask": "Still not friends?"}
+	]
+}

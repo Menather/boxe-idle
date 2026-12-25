@@ -720,6 +720,14 @@ func bill(offer: Dictionary) -> String:
 	return Lang.t("Acte %d") % (s[0] + s[1] + 1)
 
 
+## La presse se déplace pour une ceinture, et pour un rival si les deux boxeurs sont connus.
+## outcome : ce que rend `fight`, dont l'affiche et les deux popularités d'avant le combat.
+static func draws_press(outcome: Dictionary) -> bool:
+	if outcome.offer.belt >= 0:
+		return true
+	return outcome.bill != "" and minf(outcome.reputation[0], outcome.reputation[1]) >= Data.press.rival_fame
+
+
 func _note_meeting(foe: Boxer, won: bool, ko: bool, is_title: bool) -> void:
 	var tally: Dictionary = met.get(foe.id, _new_tally(foe.full_name()))
 	tally.fights += 1

@@ -1,0 +1,44 @@
+{
+	"rival_fame": 35,
+	"times": {"ask": 0.5, "say": 2.2, "rise": 4.5, "clash": 5.1, "blank": 6.2, "end": 6.5},
+	"crowd": {"fewest": 4, "most": 11},
+	"nation": [
+		{"ask": "Votre tactique pour ce soir ?", "who": "hero", "say": "Taper. Puis retaper."},
+		{"ask": "Vous avez bien dormi ?", "who": "foe", "say": "Moins bien que lui tout à l'heure."},
+		{"ask": "Un mot pour le pays ?", "who": "hero", "say": "Coucou, maman."},
+		{"ask": "Qui est le favori ?", "who": "foe", "say": "Moi. Ma mère hésite encore."},
+		{"ask": "Vous êtes prêt ?", "who": "hero", "say": "Non. Mais le costume est loué."},
+		{"ask": "Que fait cette tortue ici ?", "who": "hero", "say": "C'est mon avocate."}
+	],
+	"continent": [
+		{"ask": "Comment trouvez-vous la ville ?", "who": "hero", "say": "Avec un plan."},
+		{"ask": "Un pronostic ?", "who": "foe", "say": "Des averses. Surtout sur lui."},
+		{"ask": "Vous parlez combien de langues ?", "who": "hero", "say": "Une. Et le crochet du gauche."},
+		{"ask": "Vous avez fait bon voyage ?", "who": "foe", "say": "Mes poings ont payé un supplément."},
+		{"ask": "Et la tortue ?", "who": "hero", "say": "Elle a son passeport. Pas moi."},
+		{"ask": "Vous le respectez ?", "who": "foe", "say": "Beaucoup. Surtout de loin."}
+	],
+	"world": [
+		{"ask": "Le monde vous regarde. Un mot ?", "who": "hero", "say": "Quelqu'un connaît un plombier ?"},
+		{"ask": "Vous avez peur ?", "who": "hero", "say": "Seulement du buffet."},
+		{"ask": "Que ferez-vous de la ceinture ?", "who": "foe", "say": "Un trou de plus. J'ai bien mangé."},
+		{"ask": "D'où venez-vous ?", "who": "hero", "say": "D'une salle avec une fuite."},
+		{"ask": "Quel est votre secret ?", "who": "hero", "say": "La tortue décide de tout."},
+		{"ask": "En combien de rounds ?", "who": "foe", "say": "Un. Après, j'ai un train."}
+	],
+	"defense": [
+		{"ask": "Encore une défense ?", "who": "hero", "say": "Sans elle, mon pantalon tombe."},
+		{"ask": "Le titre vous a changé ?", "who": "hero", "say": "Le boulanger me dit bonjour."},
+		{"ask": "Pourquoi vous, ce soir ?", "who": "foe", "say": "Les autres avaient piscine."},
+		{"ask": "Vous rendriez la ceinture ?", "who": "hero", "say": "J'ai perdu le ticket de caisse."},
+		{"ask": "Un mot sur le champion ?", "who": "foe", "say": "Joli costume. Il servira."},
+		{"ask": "Vous êtes fatigué ?", "who": "hero", "say": "Surtout des questions."}
+	],
+	"rival": [
+		{"ask": "Un mot pour votre rival ?"},
+		{"ask": "Vous vous parlez encore ?"},
+		{"ask": "C'est devenu personnel ?"},
+		{"ask": "Que lui dites-vous ce soir ?"},
+		{"ask": "Vous êtes toujours fâchés ?"}
+	]
+}

@@ -92,6 +92,8 @@ func _on_window_resized() -> void:
 		open_saves()
 	elif panel is AwayPanel:
 		_open_report(panel.report)
+	elif panel is WordPanel:
+		open_word()
 	elif panel is SharePanel:
 		var again: SharePanel = SharePanel.new()
 		again.image = panel.image
@@ -224,10 +226,13 @@ func show_camp(notice: String = "", bout: Dictionary = {}, report: Dictionary = 
 	camp.work_requested.connect(start_work)
 	camp.retire_requested.connect(retire)
 	_show(camp)
-	if report.is_empty():
-		_announce_unlock()
-	else:
+	if not report.is_empty():
 		_open_report(report)
+		return
+	_announce_unlock()
+	# Le mot de Rocco, au retour d'une victoire, dès que la lignée a un titre.
+	if bout.get("won", false) and not _has_modal() and WordPanel.is_due(career):
+		open_word()
 
 
 ## Retour au camp après une absence : quelques mots, ou le bilan complet si elle a duré.
@@ -355,6 +360,14 @@ func open_auto_settings(news: String = "") -> void:
 	var panel: AutoPanel = AutoPanel.new()
 	panel.career = career
 	panel.news = news
+	_open(panel)
+
+
+## Rocco propose de laisser un avis sur la page du jeu.
+func open_word() -> void:
+	var panel: WordPanel = WordPanel.new()
+	if career != null and career.auto.on:
+		panel.auto_close = Data.balance.auto.summary_seconds
 	_open(panel)
 
 
