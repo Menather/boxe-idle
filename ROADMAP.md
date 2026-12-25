@@ -143,6 +143,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Trois adversaires de légende, chacun avec un point faible
 - [x] Onglet Sponsors : treize marques à débloquer, un contrat à la fois, une contrainte chacune et leur logo sur le short
 
+## Version 1.5.3
+
+- [x] La version web ne se fige plus après une longue session
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant
