@@ -2256,6 +2256,7 @@ func test_coin_du_ring() -> void:
 	await process_frame
 	main.career = Career.start(_world(22, 60), _identity(), 0.0, [])
 	main.career.auto.told = 9
+	main.career.arrival = false
 	main.show_camp()
 	main.start_fight(main.career.offers[0])
 	var fight: FightScreen = main.screen
