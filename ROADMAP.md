@@ -130,22 +130,15 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Deux commentateurs de mauvaise foi
 - [x] Conférence de presse avant les ceintures et les rivaux connus
 - [x] Le mot de Rocco après le premier titre, avec un lien vers la page du jeu
-
-## Version 1.5.1
-
-- [x] À chaque version, Rocco annonce les nouveautés à ceux qui jouaient déjà
-
-## La 1.5 complète, publiée en 1.5.2
-
 - [x] Les entraîneurs à côté du ring, plus dessus
-- [x] Un surnom gagné selon la façon de gagner ou de perdre
+- [x] Onglet Sponsors : treize marques à débloquer, un contrat à la fois, une contrainte chacune et leur logo sur le short
 - [x] Combats de gala : un ours, un robot, ton propre facteur
 - [x] Trois adversaires de légende, chacun avec un point faible
-- [x] Onglet Sponsors : treize marques à débloquer, un contrat à la fois, une contrainte chacune et leur logo sur le short
-
-## Version 1.5.3
-
+- [x] Un surnom gagné selon la façon de gagner ou de perdre
+- [x] À chaque version, Rocco annonce les nouveautés à ceux qui jouaient déjà : un petit texte pour les grandes, une ligne pour les petites
 - [x] La version web ne se fige plus après une longue session
+
+Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 
 Ensuite, peut-être : Steam, puis Android.
 
