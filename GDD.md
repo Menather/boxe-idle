@@ -114,6 +114,10 @@ Demandée par le directeur créatif : une courte cinématique à la place de l'a
 
 Après le premier titre, de retour au camp, Rocco propose de laisser un avis sur la page itch.io du jeu : « Dis-leur ce que t'en penses, gamin. » Une seule fois par appareil, sans rien offrir en échange. Une lignée déjà titrée le voit à sa prochaine victoire. Quand l'auto joue seul, le panneau se referme sans compter comme vu.
 
+## Les nouveautés
+
+À chaque nouvelle version, Rocco accueille les habitués avec un petit mot sur l'accueil : ce qui a changé, en trois points au plus. Une fois par version. Un nouveau joueur ne le voit pas : pour lui, tout est neuf. Qui a manqué plusieurs versions les retrouve ensemble, les plus récentes d'abord.
+
 ## La gazette du ring
 
 - Une nouvelle à la une, avec portrait et gros titre : la plus forte des douze dernières semaines, et le joueur passe avant tout le monde. Dessous, les brèves par rubrique : toi et tes rivaux, les titres, le ring, les échos.

@@ -1,5 +1,5 @@
 extends SceneTree
-## Conférence de presse, moment par moment, puis le mot de Rocco, sur PC et téléphone :
+## Conférence de presse, moment par moment, puis le mot de Rocco et ses nouveautés, sur PC et téléphone :
 ## xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_press.gd -- dossier [--lang=fr]
 
 const SHAPES: Dictionary = {"pc": Vector2i(1280, 720), "debout": Vector2i(412, 860), "petit": Vector2i(360, 640), "couche": Vector2i(844, 390)}
@@ -16,6 +16,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	SaveGame.path = "user://captures_presse.save"
 	WordPanel.path = "user://captures_presse.txt"
+	WhatsNew.path = "user://captures_nouveautes.txt"
 	Phone.forced = true
 	seed(4)
 	_run()
@@ -61,10 +62,13 @@ func _run() -> void:
 			await process_frame
 		main.screen.closed.emit()
 		await _shot("mot_%s" % shape)
+		main.show_title()
+		main.open_news(WhatsNew.data)
+		await _shot("nouveautes_%s" % shape)
 		world.retire(career.player)
 		main.queue_free()
 		await process_frame
-	for path: String in [SaveGame.path, WordPanel.path]:
+	for path: String in [SaveGame.path, WordPanel.path, WhatsNew.path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 	quit()

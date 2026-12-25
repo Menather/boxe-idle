@@ -94,6 +94,8 @@ func _on_window_resized() -> void:
 		_open_report(panel.report)
 	elif panel is WordPanel:
 		open_word()
+	elif panel is WhatsNew:
+		open_news(panel.entries)
 	elif panel is SharePanel:
 		var again: SharePanel = SharePanel.new()
 		again.image = panel.image
@@ -127,6 +129,8 @@ func show_title() -> void:
 		_prepare_world()
 		show_create())
 	_show(title)
+	if WhatsNew.is_due():
+		open_news(WhatsNew.unseen())
 
 
 func _prepare_world() -> void:
@@ -158,6 +162,8 @@ func start_career(identity: Dictionary) -> void:
 	_tab = 0
 	show_arrival()
 	save()
+	# Un nouveau joueur découvre tout : rien n'est « nouveau » pour lui.
+	WhatsNew.mark()
 
 
 func load_career() -> void:
@@ -368,6 +374,13 @@ func open_word() -> void:
 	var panel: WordPanel = WordPanel.new()
 	if career != null and career.auto.on:
 		panel.auto_close = Data.balance.auto.summary_seconds
+	_open(panel)
+
+
+## Rocco annonce ce qui a changé depuis la dernière version vue.
+func open_news(entries: Array) -> void:
+	var panel: WhatsNew = WhatsNew.new()
+	panel.entries = entries
 	_open(panel)
 
 
