@@ -1,0 +1,30 @@
+{
+  "list": [
+    {"id": "sardines", "name": "Last One Out Sardines", "text": "In oil, in tomato sauce, and now on your trunks.",
+     "clause": "The smell scares off the physio: recovery takes {n} longer."},
+    {"id": "matelas", "name": "Big Nap Mattresses", "text": "Tested by professionals, often by accident.",
+     "clause": "Pays if somebody hits the canvas. Even you.", "miss": "nobody took a nap."},
+    {"id": "pansements", "name": "Owie Bandages", "text": "The only sponsor hoping to see you damaged.",
+     "clause": "You must end the fight under {n} health. For the photo.", "miss": "too clean for the photo."},
+    {"id": "raclette", "name": "Papa Melt's Cheese", "text": "Delivered to the locker room, by the wheel.",
+     "clause": "Tasting is mandatory: your speed trains {n} slower."},
+    {"id": "colle", "name": "Boniface Superglue", "text": "Boniface got it everywhere. He's still there.",
+     "clause": "Pays if the fight goes the distance. Like the glue.", "miss": "it didn't hold to the end."},
+    {"id": "plomberie", "name": "Tomorrow Morning Plumbing", "text": "About the leak in the gym: he's waiting on a part.",
+     "clause": "Shows up to pay every other fight. Still better than for the leak.", "miss": "he'll come tomorrow, promise."},
+    {"id": "demolition", "name": "Bish & Bash Demolition", "text": "Free quotes. Neighbors notified afterwards.",
+     "clause": "Pays only if you win by stoppage.", "miss": "the other guy was still standing."},
+    {"id": "cafe", "name": "Twitchy Eye Coffee", "text": "One quart in the morning, one to digest the first.",
+     "clause": "You no longer sleep: recovery takes {n} longer."},
+    {"id": "assurance", "name": "Fine Print Insurance", "text": "Everything is covered, except what happens.",
+     "clause": "Pays if you finish with more than {n} health. Page 48, in tiny print.", "miss": "one bruise, page 48, claim denied."},
+    {"id": "perruques", "name": "Gusty Day Wigs", "text": "Good up to a light breeze. Avoid outdoors.",
+     "clause": "People don't recognize you: your wins make you {n} less popular."},
+    {"id": "avion", "name": "Maybe Airlines", "text": "Takeoff guaranteed. We'll see about the rest.",
+     "clause": "You fly with them: {n} extra week of layovers per fight."},
+    {"id": "banque", "name": "Tightfist Bank", "text": "They care about your money. You, a bit less.",
+     "clause": "Pays if you win with odds under {n}. They love other people's risks.", "miss": "a low-interest investment."},
+    {"id": "spa", "name": "Murky Waters Spa", "text": "You can't see the bottom, but it's warm.",
+     "clause": "Robe and bath for winners only.", "miss": "no robe for losers."}
+  ]
+}

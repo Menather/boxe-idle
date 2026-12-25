@@ -138,6 +138,7 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 ## La 1.5 complète, publiée en 1.5.2
 
 - [x] Les entraîneurs à côté du ring, plus dessus
+- [x] Onglet Sponsors : treize marques à débloquer, un contrat à la fois, une contrainte chacune et leur logo sur le short
 
 Ensuite, peut-être : Steam, puis Android.
 
