@@ -65,7 +65,8 @@ func accepts(offer: Dictionary) -> bool:
 func pick(career: Career) -> Dictionary:
 	var best: Dictionary = {}
 	for offer in career.offers:
-		if not accepts(offer):
+		# Une légende se bat à la main : son point faible demande de changer de consigne.
+		if not accepts(offer) or Specials.is_legend(offer):
 			continue
 		var title: bool = offer.belt >= 0
 		if best.is_empty() or (title and best.belt < 0) or (title == (best.belt >= 0) and offer.purse > best.purse):

@@ -7,6 +7,8 @@ extends RefCounted
 ## Effets : money en part d'une paie, fame et rest en multiplicateurs de la popularité et de la
 ## récupération, train en minutes d'entraînement offertes. Les argents s'annulent à peu près.
 
+## Listes de life.json dont une ligne du carnet peut venir.
+const TOLD: Array[String] = ["milestones", "events", "nicknames"]
 const CONTEXT: Array[String] = ["fight", "work", "won", "lost", "ko_won", "ko_lost", "underdog", "payback"]
 
 
@@ -20,6 +22,14 @@ static func step(career: Career, context: Dictionary) -> void:
 			career.told[entry.id] = true
 			_tell(career, entry)
 			quiet = false
+	for entry: Dictionary in Data.life.nicknames:
+		if not career.told.has(entry.id) and holds(entry, known):
+			# Un seul à la fois : le dernier gagné est celui qu'on crie.
+			career.told[entry.id] = true
+			career.nickname = entry.id
+			_tell(career, entry)
+			quiet = false
+			break
 	award(career, known)
 	if quiet and career.steps > int(Data.life.first_after) and career.world.rng.randf() < Data.life.chance:
 		_surprise(career, known)
@@ -127,7 +137,7 @@ static func _retell_lines(lines: Array) -> void:
 	for line: Dictionary in lines:
 		if not line.has("words"):
 			_recover(line)
-		var entry: Dictionary = _entry(Data.life, ["milestones", "events"], line.id)
+		var entry: Dictionary = _entry(Data.life, TOLD, line.id)
 		if line.has("words") and not entry.is_empty():
 			_write(line, entry)
 
@@ -193,6 +203,12 @@ static func facts(career: Career, context: Dictionary = {}) -> Dictionary:
 		"full_gear": int(range(Boxer.STAT_COUNT).all(func(i: int) -> bool: return career.upgrade_cost(i) < 0.0)),
 		"awards": career.world.awards.filter(func(a: Dictionary) -> bool: return a.id == b.id).size(),
 		"all_kos": b.kos + past_kos})
+	for way: String in Career.WAYS:
+		known[way] = career.ways.get(way, 0)
+	var beaten: Dictionary = {}
+	for id: String in career.legends + career.lineage.reduce(func(all: Array, e: Dictionary) -> Array: return all + e.get("legends", []), []):
+		beaten[id] = true
+	known.merge({"legends": career.legends.size(), "all_legends": beaten.size()})
 	for scope: String in titles:
 		known["%s_titles" % scope] = career.titles_won[scope]
 		known["all_%s_titles" % scope] = titles[scope]

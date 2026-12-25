@@ -32,7 +32,10 @@ func _ready() -> void:
 	_view.looks = [career.look, foe_look]
 	_view.result = outcome.result
 	_view.fame = outcome.reputation
-	_view.at_home = offer.fair
+	_view.at_home = offer.fair and not offer.has("special")
+	_view.called[0] = Career.nickname_text(career.nickname)
+	if Specials.is_legend(offer):
+		_view.legend = Specials.of(offer)
 	_view.headline = outcome.bill if outcome.bill != "" else Lang.t("Que le meilleur gagne")
 	_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_view.coaches = [{"look": StoryScreen.coach_of(career), "lines": RingCorners.data.own[CornerScene.voice_of(career.lineage)]}, RingCorners.stranger(offer.boxer)]
@@ -60,6 +63,10 @@ func _ready() -> void:
 	adapt()
 	if career.player.fights() == 0:
 		_view.corners.say(0, "first")
+	elif not _view.legend.is_empty():
+		# Le point faible se devine, sauf si la lignée l'a déjà trouvé.
+		var known: bool = career.knows_weakness(_view.legend.id)
+		_view.corners.shout(_view.legend.weak.text if known else Specials.line(career, _view.legend, "hints"))
 
 
 func _build_orders() -> void:
@@ -319,6 +326,14 @@ func _stakes() -> Array[String]:
 		lines.append(Lang.t("Une ceinture à la fois : tu rends celle %s.") % outcome.given_up)
 	if outcome.expired != "":
 		lines.append(Lang.t("Pas défendue à temps, la ceinture %s est repartie.") % outcome.expired)
+	if outcome.offer.has("special"):
+		var foe: Dictionary = Specials.of(outcome.offer)
+		lines.append(Lang.t("%s : « %s »") % [foe.name, outcome.reply])
+		if outcome.found:
+			lines.append(Lang.t("Point faible trouvé ! %s") % foe.weak.text)
+		elif Specials.is_legend(outcome.offer) and not outcome.won and not career.knows_weakness(foe.id):
+			lines.append(Lang.t("Personne n'est sans point faible. Essaie une autre consigne du coin."))
+		return lines
 	if outcome.reply != "":
 		var s: PackedInt32Array = outcome.score
 		if outcome.quit:

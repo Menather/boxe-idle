@@ -25,7 +25,7 @@ const FAR_REIGNS: int = 1
 const NEWS_KEPT: int = 40
 const AWARDS_KEPT: int = 10
 ## Ce que contient une ligne de carnet ; une ligne plus riche voyage telle quelle.
-const JOURNAL_LISTS: Array[String] = ["milestones", "events"]
+const JOURNAL_LISTS: Array[String] = Life.TOLD
 const LINE_KEYS: Array[String] = ["id", "art", "week", "age", "words", "title", "text"]
 
 

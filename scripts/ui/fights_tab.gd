@@ -131,7 +131,8 @@ func _work_card(ready_: bool) -> PanelContainer:
 func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	var b: Boxer = offer.boxer
 	var panel: PanelContainer = PanelContainer.new()
-	if offer.belt >= 0:
+	var special: Dictionary = Specials.of(offer)
+	if offer.belt >= 0 or not special.is_empty():
 		panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
 	var card: VBoxContainer = VBoxContainer.new()
 	card.add_theme_constant_override("separation", 6)
@@ -141,14 +142,19 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	card.add_child(row)
-	var face: Portrait = Portrait.create(colors, Poster.look_of(b), false, -1.0)
+	var face: Portrait = Portrait.create(colors, Poster.look_of(b) if special.is_empty() else Specials.look(special), false, -1.0)
 	face.custom_minimum_size = Vector2(74, 88)
+	if not special.is_empty():
+		# Sa carte est plus haute : le portrait garde sa taille.
+		face.size_flags_vertical = SIZE_SHRINK_BEGIN
 	row.add_child(face)
 	var middle: VBoxContainer = VBoxContainer.new()
 	middle.size_flags_horizontal = SIZE_EXPAND_FILL
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
 	var name_: Label = Poster.title(b.full_name() if not offer.fair else "%s, %s" % [b.first_name, b.called()], 25)
+	if not special.is_empty():
+		name_.text = special.name
 	Poster.fit(name_, 16)
 	middle.add_child(name_)
 	var tag: String = Lang.t("Kermesse, hors classement")
@@ -158,6 +164,8 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 			tag = tag % [career.world.scope_ranking(offer.belt).find(b) + 1, career.among(offer.belt)]
 		elif offer.holder == 1:
 			tag = tag % Poster.defenses(career.world.belts[offer.belt].defenses)
+	elif not special.is_empty():
+		tag = Lang.cap(special.title)
 	elif not offer.fair:
 		tag = Lang.t("« %s », n° %d %s") % [b.called(), career.world.rank_nation(b), Lang.among(Data.countries[b.country])]
 	var tag_label: Label = Poster.text(tag, 14)
@@ -165,13 +173,19 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	middle.add_child(tag_label)
 	var facts: Label = Poster.text(Lang.t("%s, %d ans, %s") % [Data.styles[b.style].name, int(b.age(career.world.week)),
 		b.record() if not offer.fair else Lang.t("palmarès inconnu")], 14)
+	if not special.is_empty():
+		facts.text = Lang.t("Hors classement, à battre une fois") if special.has("weak") else Lang.t("Hors classement, pour rire")
 	Poster.fit(facts, 11)
 	middle.add_child(facts)
 	middle.add_child(Poster.text([Lang.t("Risque faible, %d semaines"), Lang.t("Risque moyen, %d semaines"), Lang.t("Risque élevé, %d semaines")][offer.risk] % offer.weeks, 14))
 	var words: String = career.taunt(b.id)
+	if not special.is_empty():
+		words = Specials.line(career, special, "before")
 	if words != "":
 		middle.add_child(Poster.text(Lang.t("« %s »") % words, 14, true))
-	var odds: Label = Poster.title("", Phone.pick(32, 28), colors.main if offer.belt < 0 else colors.ink)
+	if special.has("weak"):
+		middle.add_child(Poster.text(special.weak.text if career.knows_weakness(special.id) else Lang.t("Point faible : à découvrir avec les consignes du coin."), 14, true))
+	var odds: Label = Poster.title("", Phone.pick(32, 28), colors.main if offer.belt < 0 and special.is_empty() else colors.ink)
 	_live.append(func() -> void: odds.text = Lang.percent(roundi(offer.chance * 100)))
 	var purse: Label = Poster.title(career.cash(offer.purse), 21)
 	var loss: Label = Poster.text(career.cash(offer.purse_loss), 14)

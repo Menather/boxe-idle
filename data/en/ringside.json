@@ -99,6 +99,11 @@
    ["All going according to plan!", "Does the plan include the ambulance?"],
    ["{nom} is letting him gain confidence.", "It's working beautifully."]
   ],
+  "weak": [
+   ["He found the weak spot! The weak spot!", "A lucky guess, {toi}. A big one."],
+   ["{nom} figured it out!", "First time for everything."],
+   ["{autre} is wobbling! What's going on?", "What's going on is I'm rewriting my article."]
+  ],
   "careful": [
    ["{nom} is managing. A true accountant.", "An accountant on the run, {toi}."],
    ["The caution of a great champion!", "The caution of a grandmother, yes."],

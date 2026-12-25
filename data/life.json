@@ -19,6 +19,20 @@
     {"id": "declin", "art": "horloge", "title": "Trente-trois ans, et des poussières", "when": {"age": 33}, "text": "Le matin, ton corps commence sans toi. Il faudra du métier là où il y avait des jambes."},
     {"id": "adieu", "art": "valise", "title": "On te parle de retraite", "when": {"age": 34}, "text": "Un jeune t'a appelé « monsieur » à la salle. Tu lui as montré ton jab. Il a dit « merci monsieur »."}
   ],
+  "nicknames": [
+    {"id": "surnom_serpilliere", "art": "glace", "name": "La Serpillière", "title": "« La Serpillière »", "when": {"kos_taken": 5}, "text": "Cinq K.-O. dans la musette. Le tapis t'appelle par ton prénom."},
+    {"id": "surnom_somnifere", "art": "horloge", "name": "Le Somnifère", "title": "« Le Somnifère »", "when": {"kos": 12}, "text": "Douze adversaires endormis. La pharmacie se plaint de la concurrence."},
+    {"id": "surnom_notaire", "art": "lettre", "name": "Le Notaire", "title": "« Le Notaire »", "when": {"points_won": 15}, "text": "Quinze victoires aux points. Avec toi, tout finit par des signatures."},
+    {"id": "surnom_incompris", "art": "lettre", "name": "L'Incompris", "title": "« L'Incompris »", "when": {"points_lost": 14}, "text": "Battu quatorze fois aux points. Les juges ont tous le même opticien."},
+    {"id": "surnom_culbuto", "art": "gant", "name": "Le Culbuto", "title": "« Le Culbuto »", "when": {"comebacks": 3}, "text": "Trois fois au tapis, trois fois vainqueur. On te pousse, tu reviens."},
+    {"id": "surnom_expresso", "art": "sandwich", "name": "L'Expresso", "title": "« L'Expresso »", "when": {"fast_kos": 2}, "text": "Deux combats finis au premier round. Serré, brûlant, avalé debout."},
+    {"id": "surnom_dernier_metro", "art": "valise", "name": "Le Dernier Métro", "title": "« Le Dernier Métro »", "when": {"late_kos": 5}, "text": "Cinq K.-O. au dernier round. Tu arrives tard, mais tu arrives."},
+    {"id": "surnom_grain", "art": "etoile", "name": "Le Grain de Sable", "title": "« Le Grain de Sable »", "when": {"upsets": 3}, "text": "Trois favoris par terre. Les parieurs te saluent de loin, sans la main."},
+    {"id": "surnom_rouleau", "art": "camion", "name": "Le Rouleau Compresseur", "title": "« Le Rouleau Compresseur »", "when": {"streak": 12}, "text": "Douze victoires de suite. Le tapis est bien plat, maintenant."},
+    {"id": "surnom_robinet", "art": "glace", "name": "Le Robinet", "title": "« Le Robinet »", "when": {"loss_streak": 6}, "text": "Six défaites d'affilée. Ça goutte, ça goutte, et personne n'appelle le plombier."},
+    {"id": "surnom_forain", "art": "poule", "name": "Le Forain", "title": "« Le Forain »", "when": {"galas": 4}, "text": "Quatre galas gagnés. Un cirque t'a proposé une roulotte, et le lion à nourrir."},
+    {"id": "surnom_deboulonneur", "art": "coupe", "name": "Le Déboulonneur", "title": "« Le Déboulonneur »", "when": {"legends": 3}, "text": "Trois légendes, trois socles vides. Les pigeons ne savent plus où se poser."}
+  ],
   "events": [
     {"id": "roger", "art": "lettre", "title": "Une lettre de Roger", "when": {"fight": 1}, "fame": 1.04, "text": "« Vas-y Roger », c'était lui. Il s'appelle Roger, il s'encourageait tout seul. Il promet de crier ton nom."},
     {"id": "poule", "art": "poule", "title": "La poule est revenue", "text": "Celle de tes débuts. Elle a fait un tour de camp, t'a battu au sprint et elle est repartie."},
@@ -105,7 +119,10 @@
     {"id": "monde", "shape": "coupe", "name": "Le monde à la taille", "text": "Gagner le titre mondial.", "when": {"all_world_titles": 1}},
     {"id": "laboratoire", "shape": "carton", "name": "Laboratoire privé", "text": "Acheter tout le matériel des six stats.", "when": {"full_gear": 1}},
     {"id": "cadran", "shape": "bocal", "name": "Au-delà du cadran", "text": "Dépasser 100 dans une stat.", "when": {"best_stat": 100.5}},
-    {"id": "bail", "shape": "etoile", "name": "Bail à vie", "text": "Défendre le titre mondial dix fois.", "when": {"best_world_reign": 10}}
+    {"id": "bail", "shape": "etoile", "name": "Bail à vie", "text": "Défendre le titre mondial dix fois.", "when": {"best_world_reign": 10}},
+    {"id": "foire", "shape": "medaille", "name": "Bête de foire", "text": "Gagner un combat de gala.", "when": {"galas": 1}},
+    {"id": "legende", "shape": "etoile", "name": "Tombeur de légende", "text": "Battre un adversaire de légende.", "when": {"all_legends": 1}},
+    {"id": "legendes", "shape": "plaque", "name": "Musée vidé", "text": "Battre les trois légendes avec la même lignée.", "when": {"all_legends": 3}}
   ],
   "farewells": [
     {"when": {"world_titles": 1}, "lines": ["Il a porté le monde à la taille. Son dos s'en souvient.", "Il a été le meilleur du monde. Il le dit surtout à la boulangerie.", "Après le sommet du monde, il a choisi une maison de plain-pied."]},

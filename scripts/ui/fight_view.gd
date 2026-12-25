@@ -37,6 +37,10 @@ var clock: float = -1.6
 ## Place des boutons de FightScreen, en bas à droite, et de la consigne, en bas à gauche.
 var reserve: float = 374.0
 var reserve_left: float = 0.0
+## Surnom que le public crie, par côté, vide sans surnom.
+var called: PackedStringArray = ["", ""]
+## Une légende, voir Specials : le coin parle de son point faible. Vide sinon.
+var legend: Dictionary = {}
 ## Apparence et répliques des deux entraîneurs, voir RingCorners.setup. Vide : personne au bord du ring.
 var coaches: Array[Dictionary] = []
 var corners: RingCorners
@@ -53,6 +57,7 @@ var _impact: Dictionary = {}
 var _round: int = 1
 var _round_at: float = -1.6
 var _done: bool = false
+var _found: bool = false
 var _crowd: Array[Control] = []
 ## Spectateurs présents : at, g (rayon de la tête), s (graine), side (son idole), row.
 var _people: Array[Dictionary] = []
@@ -183,6 +188,14 @@ func _play(e: Dictionary) -> void:
 			_shout(1 - e.who, "cheer_hit")
 			corners.on_down(e.who)
 			booth.tell("down", e.who, {}, true)
+		"weak":
+			# Ne se rejoue pas quand la consigne change encore.
+			if not _found:
+				_found = true
+				_fervor = 1.0
+				Sound.play("ooh")
+				corners.shout(legend.found.lines.pick_random())
+				booth.tell("weak", 0, {}, true)
 
 
 func _pick(kind: String) -> String:
@@ -407,7 +420,7 @@ func _speak(side: int, kind: String) -> void:
 	if _said.get(kind, -1) == pick:
 		pick = (pick + 1) % lines.size()
 	_said[kind] = pick
-	var line: String = lines[pick].format({"nom": fighters[side].first_name})
+	var line: String = lines[pick].format({"nom": _idol(side, randi())})
 	var wide: float = Poster.FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 26.0
 	var seats: Array[Vector2] = []
 	for q: Dictionary in _people:
@@ -589,9 +602,14 @@ func _draw_tier(row: int) -> void:
 		_draw_sign(ci, q.at, q.side, q.s)
 
 
+## Comment la foule appelle son idole : son prénom, ou une fois sur deux son surnom.
+func _idol(side: int, pick: int) -> String:
+	return called[side] if called[side] != "" and pick % 2 == 0 else fighters[side].first_name
+
+
 ## Pancarte au prénom de l'idole.
 func _draw_sign(ci: Control, p: Vector2, side: int, s: int) -> void:
-	var word: String = fighters[side].first_name
+	var word: String = _idol(side, s)
 	var wide: float = Poster.FONT.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x + 18.0
 	Press.flat(ci, Press.box(p.x + 27, p.y - 62, 5, 110), colors.ink)
 	ci.draw_set_transform(p + Vector2(30, -68), (Press.noise(s + 2) - 0.5) * 0.22)

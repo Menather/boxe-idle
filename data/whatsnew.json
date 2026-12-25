@@ -1,5 +1,15 @@
 [
 	{
+		"version": "1.5.2",
+		"covers": ["1.5.1"],
+		"hello": "Assieds-toi, gamin. La salle a changé. La fuite, non, elle est d'époque.",
+		"points": [
+			{"title": "Ton coin, la presse, le micro", "text": "En plein combat, dis-moi : K.-O., prudent ou normal. Moi, je crie. La presse vient avant les ceintures, et deux commentateurs parlent sans arrêt."},
+			{"title": "Des sponsors sur ton short", "text": "Treize marques dans leur onglet, une à la fois. Lis les petites lignes : chacune a une exigence ridicule. Gisèle a refusé la sienne."},
+			{"title": "Des adversaires pas nets", "text": "Un ours, un robot, ton facteur. Et trois légendes, avec un point faible à trouver. Selon tes combats, la foule te donnera un surnom. Pas toujours gentil."}
+		]
+	},
+	{
 		"version": "1.5.1",
 		"hello": "Assieds-toi, gamin. J'ai fait des travaux. La fuite, non, elle est d'époque.",
 		"points": [

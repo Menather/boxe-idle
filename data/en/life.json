@@ -15,6 +15,20 @@
     {"id": "declin", "title": "Thirty-three and change", "text": "In the morning, your body starts without you. You'll need craft where there used to be legs."},
     {"id": "adieu", "title": "People mention retirement", "text": "A youngster at the gym called you \"sir\". You showed him your jab. He said \"thank you, sir\"."}
   ],
+  "nicknames": [
+    {"id": "surnom_serpilliere", "name": "The Mop", "title": "\"The Mop\"", "text": "Knocked out five times. You and the canvas are on a first-name basis."},
+    {"id": "surnom_somnifere", "name": "The Sleeping Pill", "title": "\"The Sleeping Pill\"", "text": "Twelve opponents put to sleep. The drugstore is complaining about unfair competition."},
+    {"id": "surnom_notaire", "name": "The Notary", "title": "\"The Notary\"", "text": "Fifteen wins on points. With you, everything ends in signatures."},
+    {"id": "surnom_incompris", "name": "The Misunderstood", "title": "\"The Misunderstood\"", "text": "Beaten fourteen times on points. The judges all share the same optician."},
+    {"id": "surnom_culbuto", "name": "The Jack-in-the-Box", "title": "\"The Jack-in-the-Box\"", "text": "Down three times, winner three times. They push you, you pop back up."},
+    {"id": "surnom_expresso", "name": "The Espresso", "title": "\"The Espresso\"", "text": "Two fights over in the first round. Short, hot, gone in one gulp."},
+    {"id": "surnom_dernier_metro", "name": "The Last Train", "title": "\"The Last Train\"", "text": "Five knockouts in the last round. You arrive late, but you arrive."},
+    {"id": "surnom_grain", "name": "The Loose Screw", "title": "\"The Loose Screw\"", "text": "Three favorites on the floor. Gamblers wave at you, from far away."},
+    {"id": "surnom_rouleau", "name": "The Steamroller", "title": "\"The Steamroller\"", "text": "Twelve wins in a row. The canvas is nice and flat now."},
+    {"id": "surnom_robinet", "name": "The Leaky Faucet", "title": "\"The Leaky Faucet\"", "text": "Six losses in a row. Drip, drip, and nobody calls the plumber."},
+    {"id": "surnom_forain", "name": "The Showman", "title": "\"The Showman\"", "text": "Four gala wins. A circus offered you a trailer and top billing under the elephant."},
+    {"id": "surnom_deboulonneur", "name": "The Statue Breaker", "title": "\"The Statue Breaker\"", "text": "Three legends, three empty pedestals. The pigeons have nowhere left to sit."}
+  ],
   "events": [
     {"id": "roger", "title": "A letter from Roger", "text": "\"Go Roger\", that was him. His name is Roger, he was cheering himself on. He promises to shout your name."},
     {"id": "poule", "title": "The chicken is back", "text": "The one from your early days. She did a lap of the camp, beat you in a sprint and left again."},
@@ -100,7 +114,10 @@
     {"id": "monde", "name": "The world around your waist", "text": "Win the world title."},
     {"id": "laboratoire", "name": "Private laboratory", "text": "Buy all the gear for all six stats."},
     {"id": "cadran", "name": "Off the dial", "text": "Get a stat above 100."},
-    {"id": "bail", "name": "Lease for life", "text": "Defend the world title ten times."}
+    {"id": "bail", "name": "Lease for life", "text": "Defend the world title ten times."},
+    {"id": "foire", "name": "Fairground attraction", "text": "Win a gala fight."},
+    {"id": "legende", "name": "Legend slayer", "text": "Beat a legendary opponent."},
+    {"id": "legendes", "name": "Empty museum", "text": "Beat all three legends with the same lineage."}
   ],
   "farewells": [
     {"lines": ["He wore the world around his waist. His back remembers.", "He was the best in the world. He mostly mentions it at the bakery.", "After the top of the world, he chose a house without stairs."]},

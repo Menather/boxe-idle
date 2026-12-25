@@ -257,7 +257,7 @@ func start_fight(offer: Dictionary) -> void:
 	var fight: FightScreen = FightScreen.new()
 	fight.colors = colors
 	fight.career = career
-	fight.foe_look = Poster.look_of(offer.boxer)
+	fight.foe_look = Poster.look_of(offer.boxer) if not offer.has("special") else Specials.look(Specials.of(offer))
 	# Les deux boxeurs portent des couleurs opposées.
 	fight.foe_look.color = int(Poster.looks.colors[int(career.look.get("color", 0))][2])
 	fight.foe_look.skin = 1

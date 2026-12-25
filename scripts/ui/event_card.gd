@@ -36,6 +36,8 @@ func _ready() -> void:
 	row.add_child(column)
 	if card.trophy:
 		column.add_child(Poster.title(Lang.t("Nouveau trophée"), 19, colors.main))
+	elif card.get("id", "").begins_with("surnom_"):
+		column.add_child(Poster.title(Lang.t("Nouveau surnom"), 19, colors.main))
 	var name_: Label = Poster.title(card.title, Phone.pick(27, 23))
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(name_)

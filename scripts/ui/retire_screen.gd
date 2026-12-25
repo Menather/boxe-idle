@@ -41,6 +41,9 @@ func _ready() -> void:
 	var name_: Label = Poster.title(entry.name, Phone.pick(68, 48) if entry.name.length() < 20 else Phone.pick(46, 36))
 	name_.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(name_)
+	var called: String = Career.nickname_text(entry.nickname)
+	if called != "":
+		column.add_child(Poster.title(Lang.t("« %s »") % called, 30, colors.main))
 	column.add_child(Poster.text(Lang.t("Il raccroche les gants à %d ans. %s") % [entry.age, Data.twin(entry.farewell)], 18, true))
 	column.add_child(Poster.title(Life.record_of(entry), 30))
 	column.add_child(Poster.title(Lang.t("Au mieux n° %d de son pays, n° %d mondial") % [entry.best_nation, entry.best_world], Phone.pick(26, 22)))
