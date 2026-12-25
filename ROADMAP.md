@@ -135,6 +135,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 - [x] À chaque version, Rocco annonce les nouveautés à ceux qui jouaient déjà
 
+## La 1.5 complète, publiée en 1.5.2
+
+- [x] Les entraîneurs à côté du ring, plus dessus
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

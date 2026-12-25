@@ -7,6 +7,8 @@ signal finished
 const SIZE: float = 1.42
 ## Demi-distance entre les boxeurs.
 const SPREAD: float = 146.0
+## De combien un boxeur tombe vers le milieu : couché, il tient sur le tapis.
+const FALL_IN: float = 132.0
 ## Image par image, comme une affiche qui bouge.
 const FRAME: float = 1.0 / 30.0
 ## Dégâts au corps qui couvrent les côtes de bleus.
@@ -498,7 +500,7 @@ func _ready() -> void:
 	_on_resized()
 
 
-## Salle étroite : les entraîneurs passent derrière les cordes.
+## Salle étroite : les entraîneurs passent derrière le ring, qui leur cache les jambes.
 func _on_resized() -> void:
 	move_child(corners, _ring.get_index() if is_narrow() else _stains.get_index())
 	_seat_people()
@@ -545,6 +547,7 @@ func _draw() -> void:
 	var c: float = size.x * 0.5
 	if is_narrow():
 		_draw_lamps()
+		_draw_floor(self)
 		return
 	for x: float in [-1.0, 1.0]:
 		Press.fill(self, [Vector2(c + x * 300, 97), Vector2(c + x * 326, 97), Vector2(c + x * 470, ground() - 68), Vector2(c + x * 424, ground() - 68)], colors.ink)
@@ -597,22 +600,52 @@ func _draw_sign(ci: Control, p: Vector2, side: int, s: int) -> void:
 	ci.draw_set_transform(Vector2.ZERO)
 
 
-## Tapis, poteaux, cordes.
+## Demi-largeur du tapis, au fond puis devant. Les entraîneurs restent à côté, au sol.
+func ring_half() -> Vector2:
+	return Vector2(size.x * 0.5 - 92.0, size.x * 0.5 + 34.0) if is_narrow() else Vector2(404, 498)
+
+
+## La salle autour du ring, le tapis surélevé et son tablier, puis les poteaux et les cordes.
 func _draw_ring() -> void:
 	var ci: Control = _ring
 	var c: float = size.x * 0.5
 	var g: float = ground()
-	Press.flat(ci, [Vector2(c - 530, g - 68), Vector2(c + 530, g - 68), Vector2(c + 760, g + 62), Vector2(c - 760, g + 62)], colors.paper)
-	Press.fill(ci, [Vector2(c - 530, g - 68), Vector2(c + 530, g - 68), Vector2(c + 560, g - 48), Vector2(c - 564, g - 48)], Press.dots(colors.ink, 0.5))
-	Press.fill(ci, [Vector2(c - 700, g + 28), Vector2(c + 700, g + 28), Vector2(c + 760, g + 62), Vector2(c - 760, g + 62)], Press.dots(colors.main, 0.35))
+	var back: float = ring_half().x
+	var front: float = ring_half().y
+	if not is_narrow():
+		_draw_floor(ci)
+	Press.flat(ci, [Vector2(c - back, g - 68), Vector2(c + back, g - 68), Vector2(c + front, g + 42), Vector2(c - front, g + 42)], colors.paper)
+	var slope: float = (front - back) / 110.0
+	Press.fill(ci, [Vector2(c - back, g - 68), Vector2(c + back, g - 68), Vector2(c + back + slope * 20, g - 48), Vector2(c - back - slope * 20, g - 48)], Press.dots(colors.ink, 0.5))
+	Press.fill(ci, [Vector2(c - front + slope * 26, g + 16), Vector2(c + front - slope * 26, g + 16), Vector2(c + front, g + 42), Vector2(c - front, g + 42)], Press.dots(colors.main, 0.35))
+	Press.form(ci, Press.box(c - front - 6, g + 40, front * 2 + 12, 24), colors.second, colors, 0.5)
 	for s: float in [-1.0, 1.0]:
-		var x: float = c + s * 510
-		Press.form(ci, Press.box(x - 13, g - 294, 26, 240), colors.ink, colors, 0.9, -s)
-		Press.form(ci, Press.box(x - 18, g - 280, 36, 128), colors.main if s < 0 else colors.second, colors, 0.75, -s)
+		_draw_post(ci, Vector2(c + s * (back - 8), g - 54), 1.0, s)
 	for i in 3:
-		Press.form(ci, Press.box(c - 510, g - 142 - i * 56, 1020, 7), colors.main if i == 1 else colors.paper, colors, 0.45)
+		var high: float = 88.0 + i * 56.0
+		var ink: Color = colors.main if i == 1 else colors.paper
+		Press.form(ci, Press.box(c - back + 8, g - 54 - high, back * 2 - 16, 7), ink, colors, 0.45)
+		for s: float in [-1.0, 1.0]:
+			var from: Vector2 = Vector2(c + s * (back - 8), g - 54 - high)
+			var to: Vector2 = Vector2(c + s * (front - 14), g + 34 - high * 1.12)
+			Press.form(ci, [from, to, to + Vector2(0, 9), from + Vector2(0, 7)], ink, colors, 0.45)
+	for s: float in [-1.0, 1.0]:
+		_draw_post(ci, Vector2(c + s * (front - 14), g + 40), 1.12, s)
 	ci.draw_rect(Rect2(0, g + 60, size.x, size.y), colors.ink)
 	ci.draw_rect(Rect2(0, g + 60, size.x, 6), colors.main)
+
+
+func _draw_floor(ci: Control) -> void:
+	var g: float = ground()
+	ci.draw_rect(Rect2(0, g - 56, size.x, 120), colors.ink)
+	Press.fill(ci, Press.box(0, g - 56, size.x, 120), Press.dots(colors.second, 0.3))
+	ci.draw_rect(Rect2(0, g - 58, size.x, 5), colors.second)
+
+
+## Poteau et son coussin. at : son pied, side : -1 pour notre coin, 1 pour l'autre.
+func _draw_post(ci: Control, at: Vector2, k: float, side: float) -> void:
+	Press.form(ci, Press.box(at.x - 13 * k, at.y - 240 * k, 26 * k, 240 * k), colors.ink, colors, 0.9, -side)
+	Press.form(ci, Press.box(at.x - 18 * k, at.y - 226 * k, 36 * k, 128 * k), colors.main if side < 0 else colors.second, colors, 0.75, -side)
 
 
 func _draw_boxers() -> void:
@@ -626,7 +659,7 @@ func _draw_boxers() -> void:
 	for i: int in [1, 0]:
 		var x: float = center + sway + (-SPREAD if i == 0 else SPREAD)
 		if not _down[i].is_empty() and (clock - _down[i].at < 3.0 or not _down[i].up):
-			x += (50.0 if i == 0 else -50.0) * smoothstep(0.0, 0.4, clock - _down[i].at)
+			x += (FALL_IN if i == 0 else -FALL_IN) * smoothstep(0.0, 0.4, clock - _down[i].at)
 		var at: Vector2 = Vector2(x, g + 30 - i * 5) + shake
 		Press.shadow(_boxers, at + Vector2(0, 2), 150, colors)
 		built[i] = Figure.build(at, SIZE, 1.0 if i == 0 else -1.0, _pose(i), battered(i))

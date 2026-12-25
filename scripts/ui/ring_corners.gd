@@ -1,6 +1,6 @@
 class_name RingCorners
 extends Control
-## Les deux entraîneurs au bord du ring : Rocco ou l'ancien boxeur à gauche, un inconnu tiré au
+## Les deux entraîneurs à côté du ring, jamais dessus (demandé par le directeur créatif) : Rocco ou l'ancien boxeur à gauche, un inconnu tiré au
 ## hasard à droite. Ils crient, sautent et s'arrachent les cheveux, sans rien changer au combat.
 ## Répliques, apparences et durées dans data/ringside.json.
 
@@ -97,12 +97,12 @@ func _scale() -> float:
 	return 0.72 if view.is_narrow() else 0.9
 
 
-## Sous ses pieds. Salle étroite : derrière les cordes, sinon à côté du poteau.
+## Sous ses pieds, au sol de la salle. Salle étroite : au coin du fond, le tapis lui cache les jambes.
 func _spot(side: int) -> Vector2:
 	var way: float = -1.0 if side == 0 else 1.0
 	if view.is_narrow():
-		return Vector2(size.x * 0.5 + way * (size.x * 0.5 - 52.0), view.ground() - 58.0)
-	return Vector2(size.x * 0.5 + way * minf(576.0, size.x * 0.5 - 62.0), view.ground() + 22.0)
+		return Vector2(size.x * 0.5 + way * (size.x * 0.5 - 46.0), view.ground() + 14.0)
+	return Vector2(size.x * 0.5 + way * minf(600.0, size.x * 0.5 - 52.0), view.ground() + 48.0)
 
 
 func _pose(side: int) -> Dictionary:
@@ -143,7 +143,7 @@ func _draw() -> void:
 			lift = absf(sin(view.clock * 7.0)) * 26.0 * s
 		Press.shadow(self, at, 70.0 * s, colors)
 		if side == 0 and not view.is_narrow():
-			Turtle.draw(self, colors, at + Vector2(96, 18), 0.42, absf(sin(view.clock * 2.5)), -1.0)
+			Turtle.draw(self, colors, at + Vector2(74, 9), 0.46, absf(sin(view.clock * 2.5)), -1.0)
 		var f: Dictionary = Figure.build(at - Vector2(0, lift), s, facing, _pose(side), _men[side].look, false)
 		for part: Dictionary in f.parts:
 			if part.id in CornerScene.EDGES:
