@@ -1,5 +1,11 @@
 [
 	{
+		"hello": "Sit down, kid. Stay a while this time: the gym can take it.",
+		"points": [
+			{"title": "No more frozen screen", "text": "In the browser, the game could lock up after a long session. That's fixed. The leak is still waiting its turn."}
+		]
+	},
+	{
 		"hello": "Sit down, kid. The gym has changed. Not the leak, the leak is vintage.",
 		"points": [
 			{"title": "Your corner, the press, the mic", "text": "Mid-fight, just tell me: careful, normal or knockout. I do the yelling. The press shows up before title fights, and two commentators never shut up."},

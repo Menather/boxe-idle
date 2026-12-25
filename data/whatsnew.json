@@ -1,5 +1,12 @@
 [
 	{
+		"version": "1.5.3",
+		"hello": "Assieds-toi, gamin. Longtemps, cette fois : la salle tient le coup.",
+		"points": [
+			{"title": "Fini, l'image figée", "text": "Dans le navigateur, le jeu pouvait se bloquer après une longue séance. C'est réparé. La fuite, elle, attend toujours."}
+		]
+	},
+	{
 		"version": "1.5.2",
 		"covers": ["1.5.1"],
 		"hello": "Assieds-toi, gamin. La salle a changé. La fuite, non, elle est d'époque.",

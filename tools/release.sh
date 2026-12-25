@@ -9,6 +9,7 @@ cd "$(dirname "$0")/.."
 rm -rf build/web build/windows build/itch.zip build/windows.zip build/atelier-windows.zip
 mkdir -p build/web build/windows
 godot --headless --path . --export-release Web build/web/index.html
+python3 tools/patch_web.py build/web/index.js
 godot --headless --path . --export-release Windows build/windows/one-round-at-a-time.exe
 (cd build/web && python3 -m zipfile -c ../itch.zip ./*)
 # L'atelier recharge les fichiers de la racine : même version, même adresse, donc mêmes parties.
