@@ -131,6 +131,10 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 - [x] Conférence de presse avant les ceintures et les rivaux connus
 - [x] Le mot de Rocco après le premier titre, avec un lien vers la page du jeu
 
+## Version 1.5.1
+
+- [x] À chaque version, Rocco annonce les nouveautés à ceux qui jouaient déjà
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

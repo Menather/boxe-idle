@@ -13,6 +13,9 @@ func _initialize() -> void:
 	SaveGame.path = "user://tests.save"
 	Sound.path = "user://tests.cfg"
 	WordPanel.path = "user://tests.mot"
+	WhatsNew.path = "user://tests.nouveautes"
+	# Les nouveautés, déjà lues : elles viendraient par-dessus l'accueil, sauf dans test_nouveautes.
+	WhatsNew.mark()
 	_run()
 
 
@@ -1379,6 +1382,9 @@ func _phone_tour(label: String) -> void:
 	main.open_word()
 	await _spill(main, "mot de Rocco", wrong)
 	main._modal.queue_free()
+	main.open_news(WhatsNew.data)
+	await _spill(main, "nouveautés", wrong)
+	main._modal.queue_free()
 	await _share_tour(main, _spill.bind(wrong))
 	main.start_fight(career.offers[0])
 	await _spill(main, "combat", wrong)
@@ -1678,6 +1684,51 @@ func test_conference_de_presse() -> void:
 	for path: String in [WordPanel.path, SaveGame.path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
+
+
+## Rocco annonce chaque version, une fois, à qui avait déjà une partie.
+func test_nouveautes() -> void:
+	var now: String = ProjectSettings.get_setting("application/config/version")
+	_check(WhatsNew.data[0].version == now, "la version %s a son mot de Rocco dans data/whatsnew.json" % now)
+	var wrong: Array = []
+	for code in Lang.CODES:
+		for entry: Dictionary in Data.read("whatsnew", code):
+			if entry.points.is_empty() or entry.points.size() > WhatsNew.MOST:
+				wrong.append(entry)
+			for text: String in _strings(entry.points.map(func(p: Dictionary) -> String: return p.title)):
+				if Array(text.split("")).any(func(c: String) -> bool: return not Poster.FONT.has_char(c.unicode_at(0))):
+					wrong.append(text)
+	_check(wrong.is_empty(), "quelques nouveautés par version, lisibles %s" % [wrong])
+	for path: String in [WhatsNew.path, SaveGame.path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	_check(not main._has_modal(), "un nouveau joueur ne voit rien")
+	_check(not FileAccess.file_exists(WhatsNew.path), "rien ne s'écrit au démarrage : sur le web, cela retarde les écritures suivantes")
+	main._world = _world(9, 60)
+	main.start_career(_identity())
+	main.show_title()
+	_check(not main._has_modal(), "même une fois sa partie commencée")
+	DirAccess.remove_absolute(WhatsNew.path)
+	main.show_title()
+	await process_frame
+	_check(main._modal is WhatsNew, "une partie d'une version d'avant : Rocco annonce")
+	main.show_title()
+	await process_frame
+	_check(main._modal is WhatsNew, "personne devant l'écran : il attend")
+	main._modal._input(InputEventMouseMotion.new())
+	main.show_title()
+	await process_frame
+	_check(not main._has_modal(), "vu une fois, plus jamais")
+	WhatsNew.data.push_front({"version": "99.0.0", "hello": "", "points": []})
+	_check(WhatsNew.unseen().size() == 1, "la version suivante n'annonce que ce qui manque")
+	WhatsNew.data.pop_front()
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+	WhatsNew.mark()
 
 
 # --- Emporter et partager ----------------------------------------------------

@@ -1,0 +1,11 @@
+[
+	{
+		"version": "1.5.1",
+		"hello": "Assieds-toi, gamin. J'ai fait des travaux. La fuite, non, elle est d'époque.",
+		"points": [
+			{"title": "Je suis au bord du ring", "text": "En plein combat, dis-moi : K.-O., prudent ou normal. Moi, je crie. C'est mon seul talent."},
+			{"title": "La presse débarque", "text": "Une conférence avant chaque ceinture, et avant tes rivaux, quand on vous connaît tous les deux. Gisèle ne répond à rien."},
+			{"title": "Deux commentateurs", "text": "Jean Rajoute t'adore, Paul Émique ne t'aime pas. Ils ne sont d'accord que sur le buffet."}
+		]
+	}
+]
