@@ -15,7 +15,7 @@ func _ready() -> void:
 	veil.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	veil.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:
-			queue_free())
+			dismiss())
 	add_child(veil)
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -41,6 +41,11 @@ func _ready() -> void:
 		column.add_theme_constant_override("separation", 16)
 		panel.add_child(column)
 	_fill(column)
+
+
+## Un clic à côté, ou Échap. Un panneau qui attend une vraie réponse n'en tient pas compte.
+func dismiss() -> void:
+	queue_free()
 
 
 ## Contenu du panneau, écrit par chaque panneau.

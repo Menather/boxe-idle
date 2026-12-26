@@ -44,7 +44,7 @@ func _run() -> void:
 	for i in range(1, HEIRS.size()):
 		_live(38.0)
 		main.retire()
-		main.screen.next_requested.emit()
+		main.show_create()
 		if i == 1:
 			await _wait(0.4)
 			await _shot("creation")

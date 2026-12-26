@@ -17,10 +17,15 @@ static func _file() -> String:
 	return FILE if path == "" else path
 
 
+## Ce qui se note une fois la version vue : son numéro, ou mark quand ce numéro a déjà servi à un essai.
+static func _name_of(entry: Dictionary) -> String:
+	return entry.get("mark", entry.version)
+
+
 ## Les versions que ce joueur n'a pas encore vues.
 static func unseen() -> Array:
 	var seen: String = FileAccess.get_file_as_string(_file()) if FileAccess.file_exists(_file()) else ""
-	var known: int = data.find_custom(func(entry: Dictionary) -> bool: return entry.version == seen)
+	var known: int = data.find_custom(func(entry: Dictionary) -> bool: return _name_of(entry) == seen)
 	return data if known < 0 else data.slice(0, known)
 
 
@@ -33,7 +38,7 @@ static func mark() -> void:
 		return
 	var file: FileAccess = FileAccess.open(_file(), FileAccess.WRITE)
 	if file != null:
-		file.store_string(data[0].version)
+		file.store_string(_name_of(data[0]))
 		file.close()
 
 

@@ -1,7 +1,7 @@
 class_name AutoButton
 extends Button
 ## Marche et arrêt des combats auto. Rouge avec un signe lecture à l'arrêt, jaune avec un
-## signe pause en marche : le signe se dessine, il n'existe pas dans les polices du web.
+## signe pause en marche ou en attente : le signe se dessine, il n'existe pas dans les polices du web.
 
 const ICON: float = 40.0
 
@@ -10,6 +10,12 @@ var running: bool = false:
 	set(on):
 		if running != on or text == "":
 			running = on
+			_dress()
+## Vrai quand il attend le joueur, voir AutoMode.is_stuck.
+var stuck: bool = false:
+	set(on):
+		if stuck != on:
+			stuck = on
 			_dress()
 
 
@@ -23,7 +29,7 @@ static func create(palette: Poster, action: Callable) -> AutoButton:
 
 
 func _dress() -> void:
-	text = Lang.t("Auto en marche") if running else Lang.t("Combats auto")
+	text = (Lang.t("Auto en attente") if stuck else Lang.t("Auto en marche")) if running else Lang.t("Combats auto")
 	tooltip_text = Lang.t("Met les combats auto en pause.") if running else Lang.t("Ton entraîneur choisit et lance les combats à ta place.")
 	var ink: Color = colors.ink if running else colors.paper
 	for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:

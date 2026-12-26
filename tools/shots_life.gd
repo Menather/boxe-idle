@@ -37,7 +37,7 @@ func _run() -> void:
 		_live(39.0)
 		main.retire()
 		await _shot("retraite_%s" % heir[0].to_lower())
-		main.screen.next_requested.emit()
+		main.show_create()
 		await _shot("creation_%s" % heir[0].to_lower())
 		main.start_career({"first_name": heir[0], "last_name": heir[1], "country": 0, "style": 1,
 			"look": {"hair": heir[2], "face": 2, "shorts": 0, "color": 0}})

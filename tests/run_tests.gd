@@ -1112,9 +1112,12 @@ func test_ecrans() -> void:
 	await process_frame
 	_check(main.screen is CampScreen, "reprise de la sauvegarde")
 	main.career.best_merit = 1
+	# Le mot de Rocco, déjà dit : voir test_demande_d_avis.
+	FileAccess.open(WordPanel.path, FileAccess.WRITE).close()
 	main.retire()
 	await process_frame
 	main.screen.next_requested.emit()
+	DirAccess.remove_absolute(WordPanel.path)
 	await process_frame
 	_check(main.screen is CreateScreen and main._coach > 0.0, "passage de flambeau")
 	main._lineage = [_ancestor(), _ancestor().merged({"name": "Jean Ancien", "titles": {"nation": 2, "continent": 1, "world": 0}}, true)]
@@ -1163,7 +1166,7 @@ func test_mode_auto() -> void:
 	world.retire(second.player)
 	var third: Career = Career.start(world, _identity(), 0.0, [_ancestor(), _ancestor()])
 	var auto: AutoMode = third.auto
-	_check(auto.news(third) == "full" and not auto.on, "deux retraites débloquent la version complète, à l'arrêt")
+	_check(auto.news(third) == "train" and not auto.on, "deux retraites débloquent l'entraînement d'abord, à l'arrêt")
 	for offer in third.offers:
 		offer.chance = 0.5
 		offer.belt = -1
@@ -1187,13 +1190,12 @@ func test_mode_auto() -> void:
 	auto.patient = false
 	auto.chance = 95
 	_check(auto.next_fight(third, 60.0).is_empty(), "aucune affiche au-dessus de la barre : pas de combat")
-	_check(auto.should_work(third), "il va plutôt travailler")
+	auto.buying = true
+	_check(not auto.should_work(third) and auto.is_stuck(third) and AutoMode.best_chance(third) == 90, "avant quatre retraites, il attend au lieu de travailler, et sait dire pourquoi")
+	auto.buying = false
 	auto.chance = 60
-	_check(not auto.should_work(third), "mais jamais quand un combat convient")
+	_check(not auto.is_stuck(third), "un combat qui convient le débloque")
 	auto.chance = 95
-	auto.pause()
-	_check(not auto.should_work(third), "ni en pause")
-	auto.launch()
 	auto.shift_chance(1)
 	var top: int = auto.chance
 	auto.shift_chance(-100)
@@ -1215,6 +1217,19 @@ func test_mode_auto() -> void:
 	_check(fifth.auto.on and fifth.auto.chance == 20 and fifth.auto.news(fifth) == "buy", "le boxeur suivant les garde, et débloque les achats")
 	fifth.money = fifth.upgrade_cost(fifth.cheapest_upgrade())
 	var bought: int = fifth.auto.shop(fifth, 60.0)
+	fifth.recovery = 0.0
+	fifth.auto.chance = 95
+	fifth.auto.wait = 0.0
+	fifth.auto.patient = false
+	for offer in fifth.offers:
+		offer.chance = 0.5
+	_check(fifth.auto.should_work(fifth) and not fifth.auto.is_stuck(fifth), "avec les achats, il va aussi travailler")
+	fifth.auto.buying = false
+	_check(not fifth.auto.should_work(fifth) and fifth.auto.is_stuck(fifth), "sans les achats, jamais : il tournerait en rond")
+	fifth.auto.buying = true
+	fifth.offers[0].chance = 0.96
+	_check(not fifth.auto.should_work(fifth), "ni quand un combat convient")
+	fifth.offers[0].chance = 0.5
 	_check(bought >= 0 and fifth.gear[bought] > 0 and fifth.money < 1.0, "il achète le moins cher")
 	_check(fifth.auto.shop(fifth, 60.0) < 0, "sans argent, il n'achète rien")
 	fifth.auto.pause()
@@ -1228,8 +1243,6 @@ func test_mode_auto() -> void:
 
 
 func test_ecrans_auto() -> void:
-	# Le mot de Rocco, déjà dit : il viendrait ici après une victoire.
-	FileAccess.open(WordPanel.path, FileAccess.WRITE).close()
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -1251,7 +1264,7 @@ func test_ecrans_auto() -> void:
 	var career: Career = main.career
 	main.show_camp()
 	await process_frame
-	_check(main._modal is AutoPanel and main._modal.news == "full", "le déblocage s'annonce")
+	_check(main._modal is AutoPanel and main._modal.news == "train", "le déblocage s'annonce")
 	career.auto.launch()
 	career.auto.wait = 0.0
 	career.auto.chance = 20
@@ -1277,7 +1290,16 @@ func test_ecrans_auto() -> void:
 		offer.chance = 0.5
 	await process_frame
 	await process_frame
-	_check(career.shift > 0.0 and main.screen is CampScreen, "sans combat à son goût, l'auto part travailler")
+	_check(career.shift == 0.0 and main.screen._auto.text == "Auto en attente" and main.screen._status.text.contains("95 %")
+		and main.screen._status.text.contains("le meilleur combat"), "sans combat à son goût, l'auto dit pourquoi il attend")
+	career.lineage.append_array([_ancestor(), _ancestor()])
+	career.auto.told = 9
+	await process_frame
+	_check(career.shift == 0.0 and main.screen._status.text.contains("achat auto"), "après quatre retraites, il propose l'achat auto")
+	career.auto.buying = true
+	await process_frame
+	await process_frame
+	_check(career.shift > 0.0 and main.screen is CampScreen, "qui l'envoie aussi travailler")
 	career.cards.clear()
 	for i in 3:
 		Life._show(career, {"id": "essai", "art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})
@@ -1291,7 +1313,6 @@ func test_ecrans_auto() -> void:
 	main.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(SaveGame.path)
-	DirAccess.remove_absolute(WordPanel.path)
 
 
 ## Sur téléphone, rien ne sort de l'écran par le côté, et chaque bouton se touche au doigt.
@@ -1347,6 +1368,8 @@ func _phone_tour(label: String) -> void:
 	await _spill(main, "accueil", wrong)
 	main.toggle_settings()
 	await _spill(main, "réglages", wrong)
+	main.open_trouble()
+	await _spill(main, "souci", wrong)
 	main._modal.queue_free()
 	main.show_create()
 	await _spill(main, "création", wrong)
@@ -1385,7 +1408,7 @@ func _phone_tour(label: String) -> void:
 		Life._show(career, {"id": "essai", "art": "coupe", "title": "Essai", "text": "Essai", "effect": "Essai", "trophy": true})
 	await process_frame
 	await _spill(main, "carte", wrong)
-	main.open_auto_settings("full")
+	main.open_auto_settings("train")
 	await _spill(main, "auto", wrong)
 	main._modal.queue_free()
 	main.open_word()
@@ -1645,15 +1668,12 @@ func test_conference_de_presse() -> void:
 							or Array(line.split("")).any(func(c: String) -> bool: return not Poster.FONT.has_char(c.unicode_at(0))):
 						wrong.append(line)
 	_check(wrong.is_empty(), "chaque réplique a une voix et tient dans sa bulle %s" % [wrong])
-	if FileAccess.file_exists(WordPanel.path):
-		DirAccess.remove_absolute(WordPanel.path)
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
 	var career: Career = Career.start(_world(9, 104), _identity(), 0.0, [])
 	career.auto.told = 9
 	main.career = career
-	_check(not WordPanel.is_due(career), "sans titre, Rocco ne demande rien")
 	career.player.stats.fill(150.0)
 	for turn in 3:
 		career.recovery = 0.0
@@ -1678,21 +1698,54 @@ func test_conference_de_presse() -> void:
 		await process_frame
 		main.screen.closed.emit()
 		await process_frame
-		if turn == 0:
-			_check(main._modal is WordPanel and main._modal.auto_close > 0.0, "après le premier titre, le mot de Rocco, sans bloquer l'auto")
-			main._modal.queue_free()
-		elif turn == 1:
-			_check(main._modal is WordPanel, "gagné par l'auto sans personne devant, il revient")
-			main._modal._input(InputEventMouseMotion.new())
-			main._modal.queue_free()
-		else:
-			_check(not main._has_modal(), "vu une fois, plus jamais")
-		await process_frame
+		_check(not main._has_modal(), "un titre ne demande pas d'avis")
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+
+
+## Rocco demande un avis à la première retraite, une seule fois, et attend une vraie réponse.
+func test_demande_d_avis() -> void:
+	if FileAccess.file_exists(WordPanel.path):
+		DirAccess.remove_absolute(WordPanel.path)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.career = Career.start(_world(9, 104), _identity(), 0.0, [])
+	main.career.arrival = false
+	main.career.auto.told = 9
+	main.career.auto.on = true
+	main.show_camp()
+	main.retire()
+	await process_frame
+	_check(main.screen is RetireScreen and not main._has_modal(), "les adieux d'abord")
+	main.screen.next_requested.emit()
+	await process_frame
+	_check(main._modal is WordPanel, "puis le mot de Rocco")
+	main.toggle_settings()
+	main._modal.dismiss()
+	await create_timer(0.3).timeout
+	_check(main._has_modal() and main._modal is WordPanel and WordPanel.is_due(), "ni l'auto, ni Échap, ni un clic à côté ne répondent à la place du joueur")
+	main._modal._answer()
+	await process_frame
+	_check(main.screen is CreateScreen and not main._has_modal() and not WordPanel.is_due(), "une réponse, et place au suivant")
+	main.show_farewell()
+	main.screen.next_requested.emit()
+	await process_frame
+	_check(main.screen is CreateScreen and not main._has_modal(), "plus jamais ensuite, même pour qui l'avait vu après un titre")
 	main.queue_free()
 	await process_frame
 	for path: String in [WordPanel.path, SaveGame.path]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
+
+
+## « Signaler un souci » donne la version et la durée, sans rien du joueur.
+func test_souci() -> void:
+	var career: Career = Career.start(_world(9, 20), _identity(), 0.0, [_ancestor()])
+	var said: String = TroublePanel.note(career)
+	_check(said.contains(ProjectSettings.get_setting("application/config/version")) and said.contains("boxeur n° 2") and said.contains("Jeu ouvert depuis"), "version, partie et durée")
+	_check(not said.contains("Essai") and not TroublePanel.note(null).contains("Partie"), "sans le nom du boxeur, et sans partie sur l'accueil")
 
 
 ## Rocco annonce chaque version, une fois, à qui avait déjà une partie.
@@ -1731,13 +1784,16 @@ func test_nouveautes() -> void:
 	main.show_title()
 	await process_frame
 	_check(main._modal is WhatsNew, "personne devant l'écran : il attend")
-	# La 1.5.0 a été essayée sous des numéros plus grands : ces joueurs-là la voient aussi.
-	var tried: FileAccess = FileAccess.open(WhatsNew.path, FileAccess.WRITE)
-	tried.store_string("1.5.3")
-	tried.close()
-	main.show_title()
-	await process_frame
-	_check(main._modal is WhatsNew and WhatsNew.unseen().size() == WhatsNew.data.size(), "un numéro d'essai déjà vu ne cache pas la version sortie")
+	# Ce que notait chaque version d'avant. Les numéros 1.5.1 à 1.5.3 ont servi à des essais :
+	# celui qui les a vus doit voir la version sortie sous le même numéro.
+	for seen: String in ["1.5.0", "1.5.1", "1.5.3"]:
+		var tried: FileAccess = FileAccess.open(WhatsNew.path, FileAccess.WRITE)
+		tried.store_string(seen)
+		tried.close()
+		main.show_title()
+		await process_frame
+		var latest: int = WhatsNew.data.find_custom(func(entry: Dictionary) -> bool: return entry.version == "1.5.0")
+		_check(main._modal is WhatsNew and WhatsNew.unseen().size() == (latest if seen == "1.5.0" else WhatsNew.data.size()), "qui a vu la %s voit la suite" % seen)
 	main._modal._input(InputEventMouseMotion.new())
 	main.show_title()
 	await process_frame
@@ -2097,6 +2153,8 @@ func test_ecrans_anglais() -> void:
 	await _look(main, "titre")
 	main.toggle_settings()
 	await _look(main, "réglages")
+	main.open_trouble()
+	await _look(main, "souci")
 	main._modal.queue_free()
 	main.show_create()
 	await _look(main, "création")
@@ -2166,7 +2224,7 @@ func test_ecrans_anglais() -> void:
 			tall.append(entry.id)
 	_check(tall.is_empty(), "les cartes gardent une taille raisonnable %s" % [tall])
 	career.cards.clear()
-	for news: String in ["", "fights", "full", "buy"]:
+	for news: String in ["", "fights", "train", "buy"]:
 		main.open_auto_settings(news)
 		await _look(main, "auto %s" % news)
 		main._modal.queue_free()

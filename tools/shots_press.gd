@@ -61,6 +61,7 @@ func _run() -> void:
 			main.screen._view.skip()
 			await process_frame
 		main.screen.closed.emit()
+		main.open_word()
 		await _shot("mot_%s" % shape)
 		main.show_title()
 		main.open_news(WhatsNew.data)

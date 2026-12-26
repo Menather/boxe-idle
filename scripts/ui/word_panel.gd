@@ -1,23 +1,20 @@
 class_name WordPanel
 extends Modal
-## Le mot de Rocco après le premier titre : dire ce qu'on pense du jeu, sur sa page.
-## Une seule fois par appareil, même d'une partie à l'autre, donc noté hors de la sauvegarde.
+## Le mot de Rocco à la première retraite : dire ce qu'on pense du jeu, sur sa page.
+## Il attend une réponse, que rien ne donne à la place du joueur. Une seule fois par appareil,
+## même d'une partie à l'autre, donc noté hors de la sauvegarde.
+
+signal answered
 
 const FILE: String = "user://mot_de_rocco.txt"
 
 ## Un autre fichier pour les tests ; vide, FILE.
 static var path: String
 
-## Secondes avant de se refermer seul, 0 pour attendre le joueur. L'auto ne doit pas rester bloqué.
-var auto_close: float = 0.0
 
-
-## La lignée a un titre, et Rocco n'a encore rien dit.
-static func is_due(career: Career) -> bool:
-	if FileAccess.file_exists(_file()):
-		return false
-	return ([career.titles_won] + career.lineage.map(func(e: Dictionary) -> Dictionary: return e.get("titles", {}))).any(
-		func(titles: Dictionary) -> bool: return StoryScreen.scene_of(titles) != "none")
+## Rocco n'a encore rien demandé. Avant la 1.5.1, il le faisait après un titre : cela compte aussi.
+static func is_due() -> bool:
+	return not FileAccess.file_exists(_file())
 
 
 static func _file() -> String:
@@ -47,26 +44,26 @@ func _fill(column: VBoxContainer) -> void:
 	var foot: HBoxContainer = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 10)
 	column.add_child(foot)
-	var no: Button = Poster.button(Lang.t("Non merci"), queue_free)
+	var no: Button = Poster.button(Lang.t("Non merci"), _answer)
 	for b: Button in [Poster.button(Lang.t("Laisser un mot"), _visit, true), no]:
 		b.custom_minimum_size.y = 54
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		foot.add_child(b)
-	if auto_close > 0.0:
-		var countdown: Tween = create_tween()
-		countdown.tween_method(func(left: float) -> void: no.text = Lang.t("Non merci (%d)") % ceili(left), auto_close, 0.0, auto_close)
-		countdown.tween_callback(queue_free)
 
 
-## Un geste du joueur : il est là, il l'a vu. Sinon l'auto a gagné sans lui, et Rocco attendra.
-func _input(event: InputEvent) -> void:
-	if (event is InputEventMouse or event is InputEventKey or event is InputEventScreenTouch) and not FileAccess.file_exists(_file()):
-		var file: FileAccess = FileAccess.open(_file(), FileAccess.WRITE)
-		if file != null:
-			file.store_string("1")
-			file.close()
+func dismiss() -> void:
+	pass
+
+
+func _answer() -> void:
+	var file: FileAccess = FileAccess.open(_file(), FileAccess.WRITE)
+	if file != null:
+		file.store_string("1")
+		file.close()
+	queue_free()
+	answered.emit()
 
 
 func _visit() -> void:
 	PageSheet.visit("https://" + TitlePoster.ADDRESS)
-	queue_free()
+	_answer()

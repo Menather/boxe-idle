@@ -4,8 +4,8 @@ extends Modal
 
 const NEWS: Dictionary = {
 	"fights": "Bien joué, tu sais te battre. Maintenant, ton entraîneur peut signer les combats à ta place : dis-lui à partir de quelles chances de victoire, et lance.",
-	"full": "Deux retraites, ça ouvre des portes : l'auto peut finir ton entraînement avant de combattre, et il va travailler quand aucun combat ne te convient.",
-	"buy": "Quatre retraites : le marchand de matériel a maintenant ta signature. L'auto peut faire les courses."}
+	"train": "Deux retraites, ça ouvre des portes : l'auto peut maintenant finir ton entraînement avant chaque combat.",
+	"buy": "Quatre retraites : le marchand de matériel a ta signature, et Lapoigne ton numéro. L'auto peut faire les courses, et partir travailler quand aucun combat ne te convient."}
 
 var career: Career
 ## Ce qui vient d'être débloqué, voir AutoMode.news. Vide pour de simples réglages.
@@ -26,7 +26,7 @@ static func locked_text(from_prestige: float, what: String) -> String:
 
 func _fill(column: VBoxContainer) -> void:
 	var auto: Dictionary = Data.balance.auto
-	column.add_child(Poster.title({"full": Lang.t("Auto complet débloqué !"), "buy": Lang.t("Achats auto débloqués !")}.get(news, Lang.t("Combats auto")), Phone.pick(54, 36), colors.main))
+	column.add_child(Poster.title({"train": Lang.t("Entraînement débloqué !"), "buy": Lang.t("Achats et travail auto !")}.get(news, Lang.t("Combats auto")), Phone.pick(54, 36), colors.main))
 	if news != "":
 		column.add_child(Poster.text(Lang.t(NEWS[news]), 17, true))
 
@@ -58,8 +58,8 @@ func _fill(column: VBoxContainer) -> void:
 	_patient = Poster.button("", Callable())
 	_patient.toggle_mode = true
 	_patient.button_pressed = career.auto.patient
-	_patient.disabled = not AutoMode.full_unlocked(career)
-	_patient.tooltip_text = locked_text(auto.full_from_prestige, Lang.t("Prends ta retraite %d fois pour débloquer l'entraînement et le travail auto")) if _patient.disabled else ""
+	_patient.disabled = not AutoMode.patience_unlocked(career)
+	_patient.tooltip_text = locked_text(auto.train_from_prestige, Lang.t("Prends ta retraite %d fois pour débloquer l'entraînement d'abord")) if _patient.disabled else ""
 	_patient.toggled.connect(func(on: bool) -> void:
 		career.auto.patient = on
 		_refresh())
@@ -70,13 +70,13 @@ func _fill(column: VBoxContainer) -> void:
 	_buying.toggle_mode = true
 	_buying.button_pressed = career.auto.buying
 	_buying.disabled = not AutoMode.buying_unlocked(career)
-	_buying.tooltip_text = locked_text(auto.buy_from_prestige, Lang.t("Prends ta retraite %d fois pour débloquer l'achat automatique")) if _buying.disabled else ""
+	_buying.tooltip_text = locked_text(auto.buy_from_prestige, Lang.t("Prends ta retraite %d fois pour débloquer l'achat et le travail automatiques")) if _buying.disabled else ""
 	_buying.toggled.connect(func(on: bool) -> void:
 		career.auto.buying = on
 		_refresh())
 	options.add_child(_buying)
 	options.add_child(Poster.text(_buying.tooltip_text + "." if _buying.disabled
-		else Lang.t("Tant que l'auto tourne, il achète le matériel le moins cher dès que tu peux le payer."), 16, true))
+		else Lang.t("Tant que l'auto tourne, il achète le matériel le moins cher dès que tu peux le payer, et part travailler quand aucun combat ne passe la barre."), 16, true))
 	column.add_child(Poster.text(Lang.t("Entre deux combats : %d secondes au moins, et le temps de récupérer. L'auto ne combat que si le jeu est ouvert.") % int(auto.pause_seconds), 15, true))
 
 	var foot: BoxContainer = BoxContainer.new()
@@ -128,10 +128,10 @@ func _refresh() -> void:
 
 
 func _count_offers() -> void:
-	var count: int = career.offers.filter(career.auto.accepts).size()
+	var count: int = career.offers.filter(career.auto.takes).size()
 	var total: int = career.offers.size()
 	if count == 0:
-		_count.text = (Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto ira travailler.") if AutoMode.full_unlocked(career)
+		_count.text = (Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto ira travailler.") if career.auto.works(career)
 			else Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto attendra.")) % total
 	else:
 		_count.text = (Lang.t("%d affiche sur %d passe la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée.") if count == 1

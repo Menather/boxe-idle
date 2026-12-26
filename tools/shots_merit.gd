@@ -52,7 +52,7 @@ func _run(phone: String) -> void:
 		await _shot("lignee_%d_%d" % row)
 		main.retire()
 		await _shot("retraite_%d_%d" % row)
-		main.screen.next_requested.emit()
+		main.show_create()
 		await _shot("creation_%d_%d" % row)
 		main.start_career(identity)
 	DirAccess.remove_absolute(SaveGame.path)
