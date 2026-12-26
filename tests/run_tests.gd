@@ -1112,12 +1112,9 @@ func test_ecrans() -> void:
 	await process_frame
 	_check(main.screen is CampScreen, "reprise de la sauvegarde")
 	main.career.best_merit = 1
-	# Le mot de Rocco, déjà dit : voir test_demande_d_avis.
-	FileAccess.open(WordPanel.path, FileAccess.WRITE).close()
 	main.retire()
 	await process_frame
 	main.screen.next_requested.emit()
-	DirAccess.remove_absolute(WordPanel.path)
 	await process_frame
 	_check(main.screen is CreateScreen and main._coach > 0.0, "passage de flambeau")
 	main._lineage = [_ancestor(), _ancestor().merged({"name": "Jean Ancien", "titles": {"nation": 2, "continent": 1, "world": 0}}, true)]
@@ -1413,7 +1410,7 @@ func _phone_tour(label: String) -> void:
 	main._modal.queue_free()
 	main.open_word()
 	await _spill(main, "mot de Rocco", wrong)
-	main._modal.queue_free()
+	main._word.free()
 	main.open_news(WhatsNew.data)
 	await _spill(main, "nouveautés", wrong)
 	main._modal.queue_free()
@@ -1704,35 +1701,72 @@ func test_conference_de_presse() -> void:
 	DirAccess.remove_absolute(SaveGame.path)
 
 
-## Rocco demande un avis à la première retraite, une seule fois, et attend une vraie réponse.
+## Rocco demande un avis après un K.-O. et un quart d'heure de jeu, une seule fois, et attend une vraie réponse.
 func test_demande_d_avis() -> void:
 	if FileAccess.file_exists(WordPanel.path):
 		DirAccess.remove_absolute(WordPanel.path)
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
-	main.career = Career.start(_world(9, 104), _identity(), 0.0, [])
-	main.career.arrival = false
-	main.career.auto.told = 9
-	main.career.auto.on = true
-	main.show_camp()
+	var career: Career = Career.start(_world(9, 104), _identity(), 0.0, [_ancestor().merged({"played": 500.0})])
+	main.career = career
+	career.arrival = false
+	career.auto.told = 9
+	career.auto.on = true
+	var knockout: Dictionary = {"won": true, "ko": true, "wounds": {}}
+	career.played = 390.0
+	main.show_camp("", knockout)
+	_check(main._word == null, "pas avant un quart d'heure de jeu, lignée comprise")
+	career.played = 401.0
+	_check(Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict()))).time_played() == 901.0, "le temps de jeu est sauvegardé")
+	for bout: Dictionary in [{}, {"won": true, "ko": false, "wounds": {}}, {"won": false, "ko": true, "wounds": {}}]:
+		main.show_camp("", bout)
+		_check(main._word == null, "rien après %s" % [bout])
+	career.recovery = 0.0
+	var before: float = career.played
+	main.start_fight(career.offers[0])
+	await process_frame
+	await process_frame
+	_check(career.played > before and main._word == null, "jamais pendant un combat, qui compte comme du temps de jeu")
+	while not main.screen._view._done:
+		main.screen._skip()
+		await process_frame
+	main.screen.outcome.won = true
+	main.screen.outcome.result.method = "ko"
+	main.screen.closed.emit()
+	await process_frame
+	var word: WordPanel = main._word
+	_check(main.screen is CampScreen and word != null, "après le résultat d'un K.-O. gagné, le mot de Rocco")
+	main.toggle_settings()
+	word.dismiss()
+	main._last_seen -= 600.0
+	await create_timer(0.3).timeout
+	_check(is_instance_valid(word) and not (main._modal is SettingsPanel), "ni Échap, ni un clic à côté, ni une veille ne répondent à la place du joueur")
+	if main._has_modal():
+		main._modal.free()
+	career.recovery = 0.0
+	career.auto.wait = 0.0
+	career.auto.chance = 20
+	career.offers[0].chance = 0.9
+	await process_frame
+	await process_frame
+	_check(main.screen is FightScreen and is_instance_valid(word) and main.get_child(-1) == word, "l'auto enchaîne derrière, la demande reste devant")
+	while not main.screen._view._done:
+		main.screen._skip()
+		await process_frame
+	main.screen.closed.emit()
+	await process_frame
+	main.show_camp("", knockout)
+	_check(main._word == word, "un autre K.-O. n'en ouvre pas une deuxième")
+	word._answer()
+	await process_frame
+	main.show_camp("", knockout)
+	_check(not is_instance_valid(main._word), "une réponse, et plus jamais")
 	main.retire()
 	await process_frame
-	_check(main.screen is RetireScreen and not main._has_modal(), "les adieux d'abord")
 	main.screen.next_requested.emit()
 	await process_frame
-	_check(main._modal is WordPanel, "puis le mot de Rocco")
-	main.toggle_settings()
-	main._modal.dismiss()
-	await create_timer(0.3).timeout
-	_check(main._has_modal() and main._modal is WordPanel and WordPanel.is_due(), "ni l'auto, ni Échap, ni un clic à côté ne répondent à la place du joueur")
-	main._modal._answer()
-	await process_frame
-	_check(main.screen is CreateScreen and not main._has_modal() and not WordPanel.is_due(), "une réponse, et place au suivant")
-	main.show_farewell()
-	main.screen.next_requested.emit()
-	await process_frame
-	_check(main.screen is CreateScreen and not main._has_modal(), "plus jamais ensuite, même pour qui l'avait vu après un titre")
+	_check(main._lineage[-1].played > 400.0 and main.screen is CreateScreen, "la retraite ne demande rien, et garde le temps de jeu")
 	main.queue_free()
 	await process_frame
 	for path: String in [WordPanel.path, SaveGame.path]:
@@ -2231,6 +2265,7 @@ func test_ecrans_anglais() -> void:
 		await process_frame
 	main.open_word()
 	await _look(main, "mot de Rocco")
+	main._word.free()
 	await _share_tour(main, _look)
 	var plain: Array = career.offers.duplicate()
 	for foe: Dictionary in Specials.foes("gala") + Specials.foes("legend"):
