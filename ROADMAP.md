@@ -145,6 +145,8 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [x] L'auto ne travaille qu'avec l'achat auto, à la quatrième retraite
 - [x] L'auto dit pourquoi il attend
 - [x] La demande d'avis après un K.-O. et 15 minutes de jeu, une seule fois
+- [x] L'auto choisit le meilleur pactole ou le mieux classé, et ne défend un titre qu'avant l'échéance
+- [x] « Pactole » au lieu de « bourse », « payout » au lieu de « purse »
 - [x] « Signaler un souci » dans les réglages
 - [x] Nouvelles répliques autour du ring, noms de boxeurs de chaque pays
 

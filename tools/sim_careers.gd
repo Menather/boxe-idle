@@ -2,7 +2,8 @@ extends SceneTree
 ## Joueur automatique sur des carrières entières :
 ## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [auto=60]
 ## strategie : equilibre, farm, risque, travail, usine, moyen ou expert. presse : combat sans attendre le plafond.
-## auto : chances minimales du mode auto, qui joue dès qu'il est débloqué (0 : jamais).
+## auto : chances minimales du mode auto, qui joue dès qu'il est débloqué (0 : jamais). rang : il préfère le mieux classé au mieux payé.
+## lost : ceintures perdues par abandon.
 ## consigne : careful, normal, knockout ou malin, donnée à tous les combats.
 ## sponsor : « mieux » (le plus rentable) ou un nom de data/sponsors.json ; sans lui, aucun contrat. primes : leur part des bourses.
 ## style : numéro du style de départ pour toute la lignée, dans l'ordre de data/styles.json (sinon au hasard).
@@ -16,11 +17,14 @@ func _initialize() -> void:
 	var order: String = "normal"
 	var sponsor: String = ""
 	var patient: bool = true
+	var climbing: bool = false
 	for arg in Lang.args():
 		if arg.begins_with("strategie="):
 			strategy = arg.get_slice("=", 1)
 		elif arg.begins_with("consigne="):
 			order = arg.get_slice("=", 1)
+		elif arg == "rang":
+			climbing = true
 		elif arg.begins_with("sponsor="):
 			sponsor = arg.get_slice("=", 1)
 		elif "." in arg.get_slice("=", 0):
@@ -53,6 +57,7 @@ func _initialize() -> void:
 			bot.patient = patient
 			bot.order = order
 			bot.sponsor = sponsor
+			bot.climbing = climbing
 			bot.auto_chance = int(o.auto)
 			var m: Dictionary = bot.play_career(career)
 			var end: Dictionary = career.retire()

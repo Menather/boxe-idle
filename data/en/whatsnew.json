@@ -3,13 +3,15 @@
 		"hello": "Quick visit, kid. I swept the floor and went over my notes. Gisèle supervised.",
 		"points": [
 			{"title": "Auto mode minds its pay", "text": "It hauled fridges all day, and the money slept under the mattress. Now it only goes to work if it does your shopping too: after four retirements."},
+			{"title": "Auto mode picks its fights", "text": "Me, I always followed the money. Look where I sleep. You choose: best payout, or highest ranked. And it defends your belt right before they take it back."},
 			{"title": "Names from everywhere", "text": "My address book fit on a receipt. I called every country back, one by one. New boxers now have names from back home."},
 			{"title": "More chatter at ringside", "text": "The crowd, the commentators and the trainers kept telling the same jokes. I bought them a book. Secondhand: the ending is missing."}
 		],
 		"small": [
 			"When auto mode waits, it says why, and what you can do about it.",
 			"\"Report a problem\", in the settings, copies what we need to help.",
-			"The review request comes later, after a knockout, only once."
+			"The review request comes later, after a knockout, only once.",
+			"The \"purse\" is now called the \"payout\"."
 		]
 	},
 	{

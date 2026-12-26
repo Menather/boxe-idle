@@ -788,6 +788,16 @@ func defense_weeks_left() -> int:
 	return maxi(0, world.belts[player.belt].next - world.week) if player.belt >= 0 else -1
 
 
+## Semaines que ce combat peut prendre au pire : mal fini, il se paie en convalescence.
+func longest_weeks(offer: Dictionary) -> int:
+	return offer.weeks + int(_c.weeks_ko) + int(_c.weeks_per_damage * Data.balance.auto.worst_damage) + Sponsors.extra_weeks(self)
+
+
+## Semaines d'une mission de travail.
+func work_weeks() -> int:
+	return int(_c.work.weeks)
+
+
 func can_fight() -> bool:
 	return bout.is_empty() and recovery <= 0.0 and shift <= 0.0 and not is_finished()
 
@@ -983,7 +993,7 @@ func work() -> bool:
 	shift_pay = wage()
 	shift_length = shift_seconds()
 	shift = shift_length
-	_pass_weeks(int(_c.work.weeks))
+	_pass_weeks(work_weeks())
 	refresh_offers()
 	return true
 

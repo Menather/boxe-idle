@@ -17,6 +17,8 @@ var strategy: String = "equilibre"
 var patient: bool = true
 ## Chances minimales du mode auto, 0 pour ne jamais s'en servir. Il prend la main dès la première carrière.
 var auto_chance: int = 0
+## Le mode auto préfère l'adversaire le mieux classé à l'affiche la mieux payée.
+var climbing: bool = false
 ## Consigne donnée à chaque combat, ou « malin » : K.-O. pour un combat mal parti, prudent s'il est facile.
 var order: String = "normal"
 ## Sponsor : aucun si vide, « mieux » pour le plus rentable, sinon toujours celui de ce nom.
@@ -95,6 +97,7 @@ func _play_auto() -> void:
 	auto.buying = true
 	auto.on = true
 	auto.patient = patient
+	auto.climbing = climbing
 	while true:
 		if AutoMode.buying_unlocked(career):
 			while auto.shop(career, Data.balance.auto.buy_seconds) >= 0:
@@ -245,6 +248,8 @@ func play_career(new_career: Career) -> Dictionary:
 		"country": Data.countries[career.player.country].id, "strategy": strategy,
 		"bouts": {}, "odds": {"nation": [], "continent": [], "world": []}}
 	_measures = m
+	m.lost = 0
+	career.title_expired.connect(func(_of: String) -> void: m.lost += 1)
 	var count: int = 0
 	var last_gain: int = 0
 	var best_gear: int = -1

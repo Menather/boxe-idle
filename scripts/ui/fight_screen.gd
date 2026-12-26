@@ -259,7 +259,7 @@ func _build_summary() -> void:
 	var doubt: String = _rank_note()
 	if doubt != "":
 		column.add_child(Poster.text(doubt, 16, true))
-	column.add_child(Poster.title(Lang.t("Bourse : %s") % career.cash(outcome.purse), 24))
+	column.add_child(Poster.title(Lang.t("Pactole : %s") % career.cash(outcome.purse), 24))
 	column.add_child(Poster.title(Lang.t("%d semaines ont passé") % outcome.weeks, 24))
 	column.add_child(Poster.text(Lang.t("Récupération : %s. Tu as %d ans.") % [Poster.duration(career.recovery), int(career.age())], 17, true))
 	var back: Button = Poster.button(Lang.t("Retour aux affiches"), func() -> void: closed.emit(), true)
