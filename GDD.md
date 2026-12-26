@@ -126,7 +126,7 @@ Demandée par le directeur créatif : une courte cinématique à la place de l'a
 
 ## Le mot de Rocco
 
-À la première retraite, entre les adieux et le boxeur suivant, Rocco propose de laisser un avis sur la page itch.io du jeu : « Dis-leur ce que t'en penses, gamin. » Une seule fois par appareil, sans rien offrir en échange. Le joueur laisse un mot ou passe : ni l'auto, ni Échap, ni un clic à côté ne répondent pour lui. Une lignée plus ancienne le voit à sa prochaine retraite, sauf si elle l'a déjà vu après un titre, comme avant la 1.5.1.
+À la première victoire par K.-O. après 15 minutes de jeu cumulées, une fois le résultat refermé, Rocco propose de laisser un avis sur la page itch.io du jeu : « Dis-leur ce que t'en penses, gamin. » Une seule fois par appareil, sans rien offrir en échange. Le joueur laisse un mot ou passe : ni l'auto, ni Échap, ni un clic à côté ne répondent pour lui. La demande reste affichée jusqu'à la réponse, et le jeu continue de tourner derrière : l'auto enchaîne ses combats. Le temps de jeu se compte depuis la 1.5.1, et qui a déjà vu la demande ne la revoit pas.
 
 Dans les réglages, « Signaler un souci » copie la version, l'appareil et la durée de jeu, à coller dans un commentaire. Rien n'est envoyé tout seul.
 

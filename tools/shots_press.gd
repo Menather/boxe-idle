@@ -63,6 +63,7 @@ func _run() -> void:
 		main.screen.closed.emit()
 		main.open_word()
 		await _shot("mot_%s" % shape)
+		main._word.free()
 		main.show_title()
 		main.open_news(WhatsNew.data)
 		await _shot("nouveautes_%s" % shape)
