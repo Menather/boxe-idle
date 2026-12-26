@@ -724,7 +724,7 @@ func _draw_bars() -> void:
 		var x: float = 28.0 if i == 0 else size.x - 28.0 - width
 		var align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 		var fit: int = 30
-		while Phone.on and fit > 17 and Poster.FONT.get_string_size(fighters[i].full_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > width:
+		while fit > 13 and Poster.FONT.get_string_size(fighters[i].full_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, fit).x > width:
 			fit -= 1
 		_words.draw_string(Poster.FONT, Vector2(x, 36), fighters[i].full_name(), align, width, fit, colors.paper)
 		var ratio: float = clampf(_shown[i] / 100.0, 0.0, 1.0)

@@ -13,7 +13,8 @@ enum {OK_, NOT_A_CODE, DAMAGED, TOO_RECENT}
 ## Ce qui entoure le code, pour le retrouver au milieu d'un message.
 const HEAD: String = "ROUND"
 const TAIL: String = "KO"
-const FORMAT: int = 1
+## 2 : les noms de la 1.5.1 (Names.numbers). Le 1 se lit toujours.
+const FORMAT: int = 2
 const LIMIT: int = 16 * 1024 * 1024
 ## Colonnes d'un boxeur ordinaire, dans l'ordre d'écriture.
 const COLUMNS: Array[String] = ["country", "first", "last", "band", "birth", "points", "wins", "losses", "kos"]
@@ -64,7 +65,7 @@ static func read(text: String) -> Dictionary:
 		return _refuse(DAMAGED)
 	if data.get("version", 0) != Career.SAVE_VERSION:
 		return _refuse(TOO_RECENT)
-	data.world = _unpack_world(data.world)
+	data.world = _unpack_world(data.world, int(found.get_string(1)) < 2)
 	data.journal = _unpack_journal(data.journal)
 	for entry: Dictionary in data.lineage:
 		if entry.has("journal"):
@@ -139,9 +140,8 @@ static func _pack_world(data: Dictionary) -> Dictionary:
 	for offer: Dictionary in data.offers + ([data.bout.offer] if not data.get("bout", {}).is_empty() else []):
 		if not offer.fair:
 			known[offer.boxer] = true
-	var pools: Dictionary = {}
-	for list: String in Data.names.pools:
-		pools[list] = [_places(Data.names.pools[list].first), _places(Data.names.pools[list].last)]
+	var pools: Array = range(Data.countries.size()).map(func(i: int) -> Array:
+		return [Names.numbers(i, "first"), Names.numbers(i, "last")])
 	var full: Array = []
 	var crowd: Array[Boxer] = []
 	var home: int = 0
@@ -167,7 +167,7 @@ static func _pack_world(data: Dictionary) -> Dictionary:
 	for key in order:
 		var b: Boxer = crowd[key & 0xFFFF]
 		ids[b.id] = world.next_id + ids.size()
-		var pool: Array = pools[Data.countries[b.country].names]
+		var pool: Array = pools[b.country]
 		var row: Array = [b.country, pool[0][b.first_name], pool[1][b.last_name], roundi(b.low(0)), (world.week - b.birth_week) / AGE_STEP,
 			(key >> 16) - points, b.wins, b.losses, b.kos]
 		points = key >> 16
@@ -184,13 +184,13 @@ static func _pack_world(data: Dictionary) -> Dictionary:
 	return world
 
 
-## Un boxeur ordinaire. Un invité, ou un nom d'une ancienne liste, passe en entier.
-static func _fits(b: Boxer, week: int, pools: Dictionary) -> bool:
-	var pool: Array = pools[Data.countries[b.country].names]
+## Un boxeur ordinaire. Un invité passe en entier.
+static func _fits(b: Boxer, week: int, pools: Array) -> bool:
+	var pool: Array = pools[b.country]
 	return pool[0].has(b.first_name) and pool[1].has(b.last_name) and b.low(0) >= 0.0 and b.birth_week <= week
 
 
-static func _unpack_world(packed: Dictionary) -> Dictionary:
+static func _unpack_world(packed: Dictionary, old: bool) -> Dictionary:
 	var world: Dictionary = packed.duplicate()
 	world.erase("crowd")
 	world.belts = _unpack_belts(packed.belts)
@@ -203,32 +203,27 @@ static func _unpack_world(packed: Dictionary) -> Dictionary:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = hash([world.week, world.next_id])
 	var points: int = 0
+	var lists: Array = range(Data.countries.size()).map(Names.shelves)
 	for i in columns[0].size():
 		var row: Dictionary = {}
 		for c in COLUMNS.size():
 			row[COLUMNS[c]] = columns[c][i]
 		points += row.points
 		row.points = points
+		row.first_name = Names.at(lists[row.country], "first", row.first, old)
+		row.last_name = Names.at(lists[row.country], "last", row.last, old)
 		world.boxers.append(_unpack_boxer(world.next_id, row, world.week, holding.get(world.next_id, -1), rng))
 		world.next_id += 1
 	return world
 
 
-static func _places(list: Array) -> Dictionary:
-	var places: Dictionary = {}
-	for i in list.size():
-		places[list[i]] = i
-	return places
-
-
 static func _unpack_boxer(id: int, row: Dictionary, week: int, belt: int, rng: RandomNumberGenerator) -> Array:
 	var w: Dictionary = Data.balance.world
 	var b: Boxer = Boxer.new()
-	var pool: Dictionary = Data.names.pools[Data.countries[row.country].names]
 	b.id = id
 	b.country = row.country
-	b.first_name = pool.first[row.first % pool.first.size()]
-	b.last_name = pool.last[row.last % pool.last.size()]
+	b.first_name = row.first_name
+	b.last_name = row.last_name
 	b.nickname = Data.names.nicknames[rng.randi() % Data.names.nicknames.size()]
 	b.style = rng.randi() % Data.styles.size()
 	b.birth_week = week - row.birth * AGE_STEP - rng.randi() % AGE_STEP

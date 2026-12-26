@@ -14,7 +14,7 @@ func _draw_row(i: int, y: float) -> void:
 		_draw_phone_row(y, color, r.name, "%s · %s · %s" % [Data.countries[r.country].id, Poster.span((world.week if now else r.to) - r.from, true), Lang.t("%d déf.") % r.defenses],
 			Lang.t("en cours") if now else Lang.t("il y a %s") % Poster.span(world.week - r.to, true))
 		return
-	draw_string(font, Vector2(42, y + 23), r.name, HORIZONTAL_ALIGNMENT_LEFT, size.x - 348, 17, color)
+	_draw_name(r.name, Vector2(42, y + 23), size.x - 348, 17, color)
 	draw_string(Poster.FONT, Vector2(size.x - 298, y + 25), Data.countries[r.country].id, HORIZONTAL_ALIGNMENT_LEFT, 50, 18, color)
 	draw_string(font, Vector2(size.x - 252, y + 23), Poster.span((world.week if now else r.to) - r.from, true), HORIZONTAL_ALIGNMENT_RIGHT, 60, 15, color)
 	draw_string(font, Vector2(size.x - 190, y + 23), Lang.t("%d déf.") % r.defenses, HORIZONTAL_ALIGNMENT_RIGHT, 62, 15, color)

@@ -57,6 +57,17 @@ func _stripe(i: int, y: float, mine: bool) -> Color:
 	return colors.ink
 
 
+## Écrit un nom, plus petit s'il est trop long pour sa place. Renvoie la largeur prise.
+func _draw_name(name_: String, at: Vector2, room: float, letters: int, color: Color) -> float:
+	var font: Font = ThemeDB.fallback_font
+	var width: float = font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x
+	while width > room and letters > 11:
+		letters -= 1
+		width = font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x
+	draw_string(font, at, name_, HORIZONTAL_ALIGNMENT_LEFT, room, letters, color)
+	return minf(room, width)
+
+
 ## Bord droit de la colonne d'une stat ; celle d'après les six stats est la fourchette.
 static func column(width: float, stat: int) -> float:
 	return width - 264.0 + stat * 36.0 if stat < Boxer.STAT_COUNT else width - 12.0
@@ -64,7 +75,7 @@ static func column(width: float, stat: int) -> float:
 
 func _draw_stats(b: Boxer, y: float, color: Color) -> void:
 	var font: Font = ThemeDB.fallback_font
-	draw_string(font, Vector2(78, y + 23), b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, column(size.x, 0) - 36.0 - 78.0, 16, color)
+	_draw_name(b.full_name(), Vector2(78, y + 23), column(size.x, 0) - 36.0 - 78.0 - 6.0, 16, color)
 	for i in Boxer.STAT_COUNT:
 		draw_string(font, Vector2(column(size.x, i) - 36.0, y + 23), str(int(b.stats[i])), HORIZONTAL_ALIGNMENT_RIGHT, 36, 15, color)
 	var band: String = Lang.t("libre") if b.is_player else "%d-%d" % [roundi(b.low(0)), roundi(b.caps[0])]
@@ -75,11 +86,11 @@ func _draw_stats(b: Boxer, y: float, color: Color) -> void:
 func _draw_phone_row(y: float, color: Color, name_: String, facts: String, tail: String, tag: String = "") -> void:
 	var font: Font = ThemeDB.fallback_font
 	var room: float = size.x - 78.0 - 14.0 - Poster.FONT.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x - 10.0
-	draw_string(font, Vector2(78, y + 21), name_, HORIZONTAL_ALIGNMENT_LEFT, room - (58.0 if tag != "" else 0.0), 18, color)
+	var width: float = _draw_name(name_, Vector2(78, y + 21), room - (58.0 if tag != "" else 0.0), 18, color)
 	draw_string(font, Vector2(78, y + 41), facts, HORIZONTAL_ALIGNMENT_LEFT, room, 15, color)
 	draw_string(Poster.FONT, Vector2(78, y + 31), tail, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 78.0 - 14.0, 20, color)
 	if tag != "":
-		var x: float = 86.0 + minf(room - 58.0, font.get_string_size(name_, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x)
+		var x: float = 86.0 + width
 		draw_rect(Rect2(x, y + 6, 50, 19), colors.ink)
 		draw_string(Poster.FONT, Vector2(x, y + 21), tag, HORIZONTAL_ALIGNMENT_CENTER, 50, 16, colors.paper)
 
@@ -102,13 +113,13 @@ func _draw_row(i: int, y: float) -> void:
 			facts = "%s · %s" % [Data.countries[b.country].id, facts]
 		_draw_phone_row(y, color, b.full_name(), facts, str(int(b.points)), Lang.t("Rival") if rivals.has(b.id) else "")
 		return
-	var room: float = size.x - (345.0 if abroad else 290.0)
+	var room: float = size.x - (348.0 if abroad else 290.0)
 	var tagged: bool = rivals.has(b.id)
 	if tagged:
 		room -= 58.0
-	draw_string(font, Vector2(78, y + 23), b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, room, 17, color)
+	var width: float = _draw_name(b.full_name(), Vector2(78, y + 23), room, 17, color)
 	if tagged:
-		var x: float = 86.0 + minf(room, font.get_string_size(b.full_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x)
+		var x: float = 86.0 + width
 		draw_rect(Rect2(x, y + 8, 50, 19), colors.ink)
 		draw_string(Poster.FONT, Vector2(x, y + 23), Lang.t("Rival"), HORIZONTAL_ALIGNMENT_CENTER, 50, 16, colors.paper)
 	if abroad:
