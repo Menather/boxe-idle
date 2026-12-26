@@ -186,6 +186,7 @@
     "launch_seconds": 3,
     "summary_seconds": 8,
     "buy_seconds": 0.6,
+    "worst_damage": 160,
     "chance": {"start": 60, "min": 20, "max": 95, "step": 5}
   },
   "test": {

@@ -1240,7 +1240,38 @@ func test_mode_auto() -> void:
 	_check(auto.pick(third) == third.offers[0], "60 % affichés passent une barre à 60 %, et la grosse bourse l'emporte")
 	third.offers[1].belt = 0
 	_check(auto.pick(third) == third.offers[1], "un titre passe avant l'argent")
+	third.offers[1].holder = 0
+	third.player.belt = 0
+	world.belts[0].next = world.week + 40
+	_check(auto.pick(third) == third.offers[0], "mais défendre sa ceinture attend quand rien ne presse")
+	world.belts[0].next = world.week + third.longest_weeks(third.offers[0])
+	_check(auto.pick(third) == third.offers[1], "et passe devant quand un autre combat pourrait la faire perdre")
+	third.offers[1].chance = 0.3
+	_check(auto.pick(third) == third.offers[1], "même sous la barre")
+	third.player.belt = -1
+	third.offers[1].chance = 0.9
+	third.offers[1].holder = -1
 	third.offers[1].belt = -1
+	var best: Dictionary = third.offers.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary:
+		return b if world.rank_world(b.boxer) < world.rank_world(a.boxer) else a)
+	for offer in third.offers:
+		offer.fair = false
+		offer.purse = 10.0 if offer == best else 100.0
+		offer.chance = 0.9
+	auto.climbing = true
+	_check(auto.pick(third) == best, "au choix du joueur, le mieux classé passe avant l'argent")
+	best.fair = true
+	_check(auto.pick(third) != best, "sauf une affiche hors classement")
+	best.fair = false
+	auto.climbing = false
+	_check(auto.pick(third) != best, "sinon, le meilleur pactole")
+	for offer in third.offers:
+		offer.chance = 0.5
+	third.offers[0].chance = 0.595
+	third.offers[0].purse = 100.0
+	third.offers[1].chance = 0.9
+	third.offers[1].purse = 50.0
+	auto.climbing = true
 	_check(auto.next_fight(third, 60.0).is_empty(), "en pause, rien ne part")
 	auto.launch()
 	auto.rest()
@@ -1293,6 +1324,13 @@ func test_mode_auto() -> void:
 	fifth.offers[0].chance = 0.96
 	_check(not fifth.auto.should_work(fifth), "ni quand un combat convient")
 	fifth.offers[0].chance = 0.5
+	var held: Dictionary = fifth.offers[0]
+	held.belt = 0
+	held.holder = 0
+	fifth.player.belt = 0
+	world.belts[0].next = world.week + fifth.work_weeks()
+	_check(fifth.auto.pick(fifth) == held and not fifth.auto.should_work(fifth), "ni quand la mission coûterait sa ceinture")
+	fifth.player.belt = -1
 	_check(bought >= 0 and fifth.gear[bought] > 0 and fifth.money < 1.0, "il achète le moins cher")
 	_check(fifth.auto.shop(fifth, 60.0) < 0, "sans argent, il n'achète rien")
 	fifth.auto.pause()
@@ -1318,6 +1356,14 @@ func test_ecrans_auto() -> void:
 	main._modal.queue_free()
 	await process_frame
 	main.screen._auto.pressed.emit()
+	await process_frame
+	main.open_auto_settings()
+	await process_frame
+	main._modal._climbing.button_pressed = true
+	_check(main.career.auto.climbing and main._modal._climbing.text.contains("mieux classé"), "la priorité se règle dès la première carrière")
+	main._modal._climbing.button_pressed = false
+	_check(not main.career.auto.climbing and main._modal._climbing.text.contains("pactole"), "et revient au meilleur pactole")
+	main._modal.queue_free()
 	await process_frame
 	_check(main.career.auto.on and main.screen._auto.running, "un clic lance les combats auto")
 	main.screen._auto.pressed.emit()

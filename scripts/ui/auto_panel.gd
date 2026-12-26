@@ -15,6 +15,7 @@ var _chance: Label
 var _count: Label
 var _less: Button
 var _more: Button
+var _climbing: Button
 var _patient: Button
 var _buying: Button
 
@@ -50,11 +51,19 @@ func _fill(column: VBoxContainer) -> void:
 
 	# Au premier contact, l'essentiel seulement : les options grisées attendent la roue crantée.
 	var options: VBoxContainer = VBoxContainer.new()
-	options.add_theme_constant_override("separation", 16)
+	options.add_theme_constant_override("separation", Phone.pick(10, 14))
 	options.visible = news != "fights"
 	column.add_child(options)
 	if news == "fights":
 		column.add_child(Poster.text(Lang.t("Mets-le en pause quand tu veux finir ton entraînement : tu monteras plus haut. La roue crantée rouvre ces réglages."), 16, true))
+	_climbing = Poster.button("", Callable())
+	_climbing.toggle_mode = true
+	_climbing.button_pressed = career.auto.climbing
+	_climbing.toggled.connect(func(on: bool) -> void:
+		career.auto.climbing = on
+		_refresh())
+	options.add_child(_climbing)
+	options.add_child(Poster.text(Lang.t("Une nouvelle ceinture passe toujours devant. La tienne est défendue juste avant d'être perdue."), 16, true))
 	_patient = Poster.button("", Callable())
 	_patient.toggle_mode = true
 	_patient.button_pressed = career.auto.patient
@@ -77,7 +86,8 @@ func _fill(column: VBoxContainer) -> void:
 	options.add_child(_buying)
 	options.add_child(Poster.text(_buying.tooltip_text + "." if _buying.disabled
 		else Lang.t("Tant que l'auto tourne, il achète le matériel le moins cher dès que tu peux le payer, et part travailler quand aucun combat ne passe la barre."), 16, true))
-	column.add_child(Poster.text(Lang.t("Entre deux combats : %d secondes au moins, et le temps de récupérer. L'auto ne combat que si le jeu est ouvert.") % int(auto.pause_seconds), 15, true))
+	if news == "":
+		column.add_child(Poster.text(Lang.t("Entre deux combats : %d secondes au moins, et le temps de récupérer. L'auto ne combat que si le jeu est ouvert.") % int(auto.pause_seconds), 15, true))
 
 	var foot: BoxContainer = BoxContainer.new()
 	foot.vertical = Phone.tall
@@ -122,6 +132,7 @@ func _refresh() -> void:
 	_chance.text = Lang.percent(auto.chance)
 	_less.disabled = auto.chance <= int(Data.balance.auto.chance.min)
 	_more.disabled = auto.chance >= int(Data.balance.auto.chance.max)
+	_climbing.text = Lang.t("Priorité : le mieux classé") if auto.climbing else Lang.t("Priorité : le meilleur pactole")
 	_patient.text = Lang.t("S'entraîner d'abord : oui") if auto.patient and not _patient.disabled else Lang.t("S'entraîner d'abord : non")
 	_buying.text = Lang.t("Achat automatique : oui") if auto.buying and not _buying.disabled else Lang.t("Achat automatique : non")
 	_count_offers()
@@ -134,5 +145,5 @@ func _count_offers() -> void:
 		_count.text = (Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto ira travailler.") if career.auto.works(career)
 			else Lang.t("Aucune des %d affiches du moment ne passe la barre : l'auto attendra.")) % total
 	else:
-		_count.text = (Lang.t("%d affiche sur %d passe la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée.") if count == 1
-			else Lang.t("%d affiches sur %d passent la barre en ce moment. L'auto prend un titre d'abord, sinon la mieux payée.")) % [count, total]
+		_count.text = (Lang.t("%d affiche sur %d passe la barre en ce moment.") if count == 1
+			else Lang.t("%d affiches sur %d passent la barre en ce moment.")) % [count, total]

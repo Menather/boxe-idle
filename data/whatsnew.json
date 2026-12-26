@@ -1,17 +1,19 @@
 [
 	{
 		"version": "1.5.1",
-		"mark": "1.5.1 publique",
+		"mark": "1.5.1 publique, auto",
 		"hello": "Petite visite, gamin. J'ai passé le balai et révisé mes fiches. Gisèle a surveillé.",
 		"points": [
 			{"title": "L'auto gère enfin sa paie", "text": "Il portait des frigos toute la journée, et l'argent dormait sous le matelas. Maintenant, il ne travaille que s'il fait aussi tes courses : après quatre retraites."},
+			{"title": "L'auto choisit ses combats", "text": "Moi, j'ai toujours suivi l'argent. Regarde où je dors. Toi, choisis : le meilleur pactole, ou le mieux classé. Et ta ceinture, il la défend juste avant qu'on te la reprenne."},
 			{"title": "Des noms du monde entier", "text": "Mon carnet d'adresses tenait sur un ticket de caisse. J'ai rappelé tous les pays, un par un. Les nouveaux boxeurs portent des noms de chez eux."},
 			{"title": "Ça cause autour du ring", "text": "Le public, les commentateurs et les coachs tournaient sur les mêmes blagues. Je leur ai offert un livre. D'occasion : il manque la fin."}
 		],
 		"small": [
 			"Quand l'auto attend, il dit pourquoi et ce que tu peux faire.",
 			"« Signaler un souci », dans les réglages, copie de quoi nous aider.",
-			"La demande d'avis vient plus tard, après un K.-O., une seule fois."
+			"La demande d'avis vient plus tard, après un K.-O., une seule fois.",
+			"La « bourse » s'appelle maintenant le « pactole »."
 		]
 	},
 	{

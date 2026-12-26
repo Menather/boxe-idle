@@ -11,6 +11,8 @@ var chance: int = int(Data.balance.auto.chance.start)
 var buying: bool = false
 ## Attend que toutes les stats soient au plafond du matériel avant de combattre.
 var patient: bool = false
+## Entre plusieurs affiches possibles : l'adversaire le mieux classé, sinon la mieux payée.
+var climbing: bool = false
 ## Dernière étape annoncée au joueur, voir step(). -1 : il ne connaît pas encore l'auto.
 var told: int = -1
 ## Secondes avant que l'auto ait le droit de lancer un combat.
@@ -71,16 +73,34 @@ func takes(offer: Dictionary) -> bool:
 	return accepts(offer) and not Specials.is_legend(offer)
 
 
-## Le combat que l'auto choisirait : un titre d'abord, puis la plus grosse bourse. Vide si
-## aucune affiche ne passe la barre.
+## Le combat que l'auto choisirait. Vide si aucune affiche ne passe la barre.
+## Une ceinture se défend juste avant l'échéance : quand le combat ou la mission d'après la
+## ferait perdre par abandon, même si le prétendant est sous la barre.
 func pick(career: Career) -> Dictionary:
+	var best: Dictionary = _favorite(career)
+	if best.is_empty() and not works(career):
+		return best
+	var weeks: int = career.work_weeks() if best.is_empty() else career.longest_weeks(best)
+	if career.player.belt >= 0 and weeks >= career.defense_weeks_left():
+		for offer in career.offers:
+			if offer.holder == 0:
+				return offer
+	return best
+
+
+## Une nouvelle ceinture d'abord, puis l'affiche que le joueur préfère : la mieux payée, ou le
+## mieux classé. Sans classement (gala, kermesse), une affiche passe alors en dernier.
+func _favorite(career: Career) -> Dictionary:
 	var best: Dictionary = {}
+	var top: Array = []
 	for offer in career.offers:
 		if not takes(offer):
 			continue
-		var title: bool = offer.belt >= 0
-		if best.is_empty() or (title and best.belt < 0) or (title == (best.belt >= 0) and offer.purse > best.purse):
+		var rank: int = -1000000 if offer.fair else -career.world.rank_world(offer.boxer)
+		var score: Array = [int(offer.belt >= 0 and offer.holder != 0), rank if climbing else 0, offer.purse]
+		if best.is_empty() or score > top:
 			best = offer
+			top = score
 	return best
 
 
@@ -156,7 +176,7 @@ func news(career: Career) -> String:
 
 
 func to_dict() -> Dictionary:
-	return {"on": on, "chance": chance, "buying": buying, "patient": patient, "told": told}
+	return {"on": on, "chance": chance, "buying": buying, "patient": patient, "climbing": climbing, "told": told}
 
 
 static func from_dict(d: Dictionary) -> AutoMode:
@@ -165,6 +185,7 @@ static func from_dict(d: Dictionary) -> AutoMode:
 	auto.chance = d.get("chance", auto.chance)
 	auto.buying = d.get("buying", false)
 	auto.patient = d.get("patient", false)
+	auto.climbing = d.get("climbing", false)
 	# Avant, l'auto n'existait qu'après deux retraites, et seule son annonce était notée.
 	var before: int = d.get("announced", 0)
 	auto.told = d.get("told", before if before > 0 else -1)

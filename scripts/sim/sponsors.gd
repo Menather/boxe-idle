@@ -120,6 +120,11 @@ static func after_bout(career: Career, card: Dictionary, purse: float) -> int:
 	return int(cost.get("weeks", 0))
 
 
+## Semaines que le contrat ajoute à chaque combat.
+static func extra_weeks(career: Career) -> int:
+	return int(0 if career.deal.is_empty() else current(career).get("cost", {}).get("weeks", 0))
+
+
 static func _is_met(need: Dictionary, card: Dictionary, fights: int) -> bool:
 	var r: FightEngine.Result = card.result
 	var health: float = r.health[0] / Data.balance.fight_engine.health
@@ -145,10 +150,10 @@ static func _dim(career: Career, before: float, share: float) -> void:
 
 # --- Textes ------------------------------------------------------------------
 
-## Ce que le sponsor apporte : « +15 % de bourse ».
+## Ce que le sponsor apporte : « +15 % de pactole ».
 static func gain_text(sponsor: Dictionary) -> String:
 	var kind: String = sponsor.gain.keys()[0]
-	return {"money": Lang.t("+%s de bourse"), "rest": Lang.t("Récupération %s plus courte"), "train": Lang.t("Entraînement %s plus rapide")}[kind] % _share(sponsor.gain[kind])
+	return {"money": Lang.t("+%s de pactole"), "rest": Lang.t("Récupération %s plus courte"), "train": Lang.t("Entraînement %s plus rapide")}[kind] % _share(sponsor.gain[kind])
 
 
 ## La contrainte. {n} : le nombre qui va avec, pour ne l'écrire qu'une fois.

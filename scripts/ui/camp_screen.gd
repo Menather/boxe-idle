@@ -398,7 +398,10 @@ func _auto_plan() -> String:
 	if offer.is_empty():
 		return (Lang.t("l'entraînement, puis au travail, aucune affiche à %d %%.") if career.auto.is_training(career) else Lang.t("au travail, aucune affiche à %d %%.")) % career.auto.chance
 	var foe: Boxer = offer.boxer
-	return Lang.t("%s%s (%d %%)") % [Lang.t("l'entraînement, puis ") if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
+	var before: String = Lang.t("l'entraînement, puis ") if career.auto.is_training(career) else ""
+	if offer.holder == 0:
+		before += Lang.t("ta ceinture contre ")
+	return Lang.t("%s%s (%d %%)") % [before, foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
 
 
 ## Pourquoi l'auto ne fait rien, puis ce que le joueur peut y faire.

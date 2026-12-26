@@ -74,7 +74,7 @@ func _popularity_strip() -> PanelContainer:
 	gauge.custom_minimum_size.y = 12
 	column.add_child(gauge)
 	# L'explication laisse sa place aux affiches une fois la leçon apprise.
-	panel.tooltip_text = Lang.t("Ta popularité fait tes bourses. Elle monte quand tu grimpes au classement.")
+	panel.tooltip_text = Lang.t("Ta popularité fait tes pactoles. Elle monte quand tu grimpes au classement.")
 	if career.popularity_level() < 2:
 		column.add_child(Poster.text(panel.tooltip_text, 14, Phone.on))
 	return panel
@@ -196,7 +196,7 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 		var foot: HBoxContainer = HBoxContainer.new()
 		foot.add_theme_constant_override("separation", 14)
 		card.add_child(foot)
-		for cell: Array in [["Chances", odds], ["Bourse", purse], ["Si défaite", loss]]:
+		for cell: Array in [["Chances", odds], ["Pactole", purse], ["Si défaite", loss]]:
 			foot.add_child(_cell(Lang.t(cell[0]), cell[1]))
 		go.size_flags_horizontal = SIZE_EXPAND_FILL
 		go.size_flags_vertical = SIZE_SHRINK_END
@@ -209,7 +209,7 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	for label: Label in [odds, purse]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(_captioned(Lang.t("Chances"), odds))
-	right.add_child(_captioned(Lang.t("Bourse"), purse))
+	right.add_child(_captioned(Lang.t("Pactole"), purse))
 	right.add_child(_captioned(Lang.t("Si défaite"), loss))
 	right.add_child(go)
 	return panel

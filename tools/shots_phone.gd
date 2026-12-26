@@ -79,6 +79,10 @@ func _tour(name_: String) -> void:
 	main.open_auto_settings("fights")
 	await _shot("auto")
 	main._modal.queue_free()
+	await process_frame
+	main.open_auto_settings()
+	await _shot("auto_reglages")
+	main._modal.queue_free()
 	for i in range(1, 5):
 		main.screen.show_tab(i)
 		await _wait(0.2)
