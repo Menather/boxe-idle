@@ -117,9 +117,12 @@ ACCENTS = {
     "ring": Polygon([(10, 740), (160, 740), (160, 890), (10, 890)]).difference(block(58, 788, 112, 842)),
     "dot": block(35, 760, 135, 860),
     "macron": block(-20, 770, 190, 840),
+    "double": unary_union([Polygon([(-20, 750), (45, 750), (105, 880), (5, 880)]), Polygon([(95, 750), (160, 750), (220, 880), (120, 880)])]),
+    "breve": Polygon([(-20, 880), (50, 880), (65, 825), (105, 825), (120, 880), (190, 880), (155, 750), (15, 750)]),
 }
 COMBOS = {"acute": "ÁÉÍÓÚÝŚŹŃĆ AEIOUYSZNC", "grave": "ÀÈÌÒÙ AEIOU", "circ": "ÂÊÎÔÛ AEIOU", "diaer": "ÄËÏÖÜŸ AEIOUY",
-          "caron": "ŠŽČ SZC", "tilde": "ÃÕÑ AON", "ring": "Å A", "dot": "Ż Z"}
+          "caron": "ŠŽČŘĚĎŤ SZCREDT", "tilde": "ÃÕÑ AON", "ring": "ÅŮ AU", "dot": "ŻĖİ ZEI",
+          "macron": "ĀĒĪŪ AEIU", "double": "ŐŰ OU", "breve": "ĂĞ AG"}
 for accent, pair in COMBOS.items():
     composed, bases = pair.split(" ")
     for char, base in zip(composed, bases):
@@ -128,9 +131,18 @@ for accent, pair in COMBOS.items():
         G[char] = [shape, translate(ACCENTS[accent], middle - 85, 0)]
 cedilla = Polygon([(130, 10), (210, 10), (230, -150), (110, -150), (110, -90), (160, -90), (150, -50), (130, -50)])
 G["Ç"] = G["C"] + [cedilla]
+G["Ş"] = G["S"] + [cedilla]
+# Virgule dessous, roumaine et lettone.
+for char, base in zip("ȘȚŅĻĢĶ", "STNLGK"):
+    shape = unary_union(G[base])
+    G[char] = [shape, translate(Polygon([(0, -40), (90, -40), (90, -90), (40, -170), (0, -170)]), (shape.bounds[0] + shape.bounds[2]) / 2 - 45, 0)]
 G["Ą"] = G["A"] + [translate(cedilla, 90, 0)]
 G["Ę"] = G["E"] + [translate(cedilla, 60, 0)]
 G["Ł"] = [translate(unary_union(G["L"]), 40, 0), Polygon([(0, 230), (0, 330), (240, 480), (240, 380)])]
+G["Ľ"] = G["L"] + [translate(G["'"][0], 160, 0)]
+G["Ø"] = [O, Polygon([(20, -40), (90, -40), (W - 20, H + 40), (W - 90, H + 40)])]
+G["Đ"] = G["Ð"] = [translate(unary_union(G["D"]), 50, 0), block(0, M - 40, 230, M + 40)]
+G["Þ"] = [stem, translate(unary_union([line((h, T), (R - C, T), (R, T - C), (R, M + C - 10), (R - C, M - 10), (h, M - 10))]), 0, -120)]
 G["Œ"] = [O.intersection(block(0, 0, 250, H)), translate(unary_union(G["E"]), 210, 0)]
 G["Æ"] = [unary_union(G["A"]), translate(unary_union(G["E"]), W - S, 0)]
 for alias, base in {"’": "'", "–": "-", "—": "-", "«": '"', "»": '"', "\u00a0": " "}.items():
@@ -167,6 +179,7 @@ for char, parts in G.items():
     glyphs[name] = pen.glyph()
     base_right = shape.bounds[2]
     metrics[name] = (round(base_right + GAP), round(shape.bounds[0]))
+cmap[ord("ı")] = "uni0049"
 fb = FontBuilder(1000, isTTF=True)
 fb.setupGlyphOrder(order)
 fb.setupCharacterMap(cmap)

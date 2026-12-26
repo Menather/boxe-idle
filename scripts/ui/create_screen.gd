@@ -281,8 +281,8 @@ func _swatches(key: String, list: String) -> Array:
 
 
 func _random_name() -> String:
-	var pool: Dictionary = Data.names.pools[Data.countries[identity.country].names]
-	return "%s %s" % [pool.first.pick_random(), pool.last.pick_random()]
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	return " ".join(Names.draw(identity.country, rng))
 
 
 func _refresh() -> void:

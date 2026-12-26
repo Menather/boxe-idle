@@ -148,7 +148,7 @@ func _champion_card(index: int) -> PanelContainer:
 	row.add_child(middle)
 	middle.add_child(_clipped(belt.name))
 	var name_: Label = Poster.title(Lang.t("Titre vacant") if holder == null else holder.full_name(), 27)
-	name_.clip_text = true
+	Poster.fit(name_, 14)
 	middle.add_child(name_)
 	if holder == null:
 		middle.add_child(Poster.text(Lang.t("Les deux premiers vont se le disputer."), 14, true))
@@ -254,7 +254,7 @@ func _rival_card(b: Boxer) -> PanelContainer:
 	middle.add_theme_constant_override("separation", 1)
 	row.add_child(middle)
 	var name_: Label = Poster.title(b.full_name(), 25)
-	name_.clip_text = true
+	Poster.fit(name_, 14)
 	middle.add_child(name_)
 	var status: String = Lang.t("%s, %d ans, n° %d %s") % [Data.styles[b.style].name, int(b.age(world.week)), world.rank_nation(b), Lang.among(Data.countries[b.country])]
 	if b.belt >= 0:

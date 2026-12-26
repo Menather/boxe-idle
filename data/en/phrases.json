@@ -1,11 +1,11 @@
 {
   "impact": ["POW!", "BAM!", "WHAM!", "SMACK!", "BOOM!", "OUCH!"],
-  "cheer": ["Come on {nom}!", "Go {nom}!", "Hang in there {nom}!", "Use your legs, {nom}!", "Breathe, {nom}!", "Hands up!", "We believe!"],
-  "cheer_unknown": ["That's my nephew!", "Remember to breathe!", "I made you sandwiches!", "Who's {nom}?", "Is this the bingo?", "Go... uh... {nom}!"],
-  "cheer_fair": ["Hurry up, we're double-parked!", "Think of Monday, {nom}!", "The whole shop is here!", "Just like at work, {nom}!"],
-  "cheer_star": ["{nom}! {nom}!", "We love you, {nom}!", "A photo, {nom}!", "I have your poster!", "{nom} for president!", "My son has your name!", "King {nom}!"],
-  "cheer_hit": ["Yeaaah!", "Again!", "Nice one, {nom}!", "That's our {nom}!", "What a beauty!"],
-  "cheer_down": ["Up, {nom}!", "Get up, {nom}!", "Nooooo!", "It's nothing, {nom}!"],
+  "cheer": ["Come on {nom}!", "Go {nom}!", "Hang in there {nom}!", "Use your legs, {nom}!", "Breathe, {nom}!", "Hands up!", "We believe!", "Your other left, {nom}!", "Hold on, {nom}!", "For the neighborhood, {nom}!"],
+  "cheer_unknown": ["That's my nephew!", "Remember to breathe!", "I made you sandwiches!", "Who's {nom}?", "Is this the bingo?", "Go... uh... {nom}!", "I came for the buffet!", "That's my plumber!", "So where's the band?"],
+  "cheer_fair": ["Hurry up, we're double-parked!", "Think of Monday, {nom}!", "The whole shop is here!", "Just like at work, {nom}!", "Coffee's getting cold, {nom}!", "The boss is watching, {nom}!"],
+  "cheer_star": ["{nom}! {nom}!", "We love you, {nom}!", "A photo, {nom}!", "I have your poster!", "{nom} for president!", "My son has your name!", "King {nom}!", "Marry me, {nom}!", "Sign my cast, {nom}!", "I named my dog {nom}!"],
+  "cheer_hit": ["Yeaaah!", "Again!", "Nice one, {nom}!", "That's our {nom}!", "What a beauty!", "That'll wake him up!", "I felt that one!", "Bullseye!"],
+  "cheer_down": ["Up, {nom}!", "Get up, {nom}!", "Nooooo!", "It's nothing, {nom}!", "Not now, {nom}!", "He moved! He moved!", "Count slower, you!"],
   "heirs": ["This time, the national belt is his size.", "The continental belt is starting to sweat.", "The world title is finally a coin toss.", "The world is there for the taking.", "The world is there for the keeping."],
   "recovering": ["Ice pack and onion soup.", "Counting the teeth: nearly all present.", "Light training, wounded pride."]
 }

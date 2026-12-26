@@ -44,6 +44,8 @@ var _absent: Array = Data.names.guests.duplicate()
 ## Boxeurs du monde par pays : au total, et par bas de fourchette. Tenus à jour à chaque
 ## entrée et départ, jamais sauvegardés : recompter des milliers de boxeurs coûte cher.
 var _crowd: PackedInt32Array = _zeros()
+## Par pays : prénom ou nom porté -> par combien de boxeurs.
+var _worn: Array[Dictionary] = _nobody()
 var _peers: Dictionary[int, PackedInt32Array] = {}
 
 var _c: Dictionary = Data.balance.world
@@ -171,9 +173,17 @@ static func _zeros() -> PackedInt32Array:
 	return counts
 
 
+static func _nobody() -> Array[Dictionary]:
+	var worn: Array[Dictionary] = []
+	for i in Data.countries.size():
+		worn.append({})
+	return worn
+
+
 ## Inscrit ou raye un boxeur des comptes par pays.
 func _count(boxer: Boxer, step: int) -> void:
 	_crowd[boxer.country] += step
+	_wear(boxer, step)
 	if boxer.is_player:
 		return
 	var band: int = roundi(boxer.low(0))
@@ -182,7 +192,17 @@ func _count(boxer: Boxer, step: int) -> void:
 	_peers[band][boxer.country] += step
 
 
+## Tient le compte des prénoms et des noms portés dans un pays, pour varier les suivants.
+func _wear(boxer: Boxer, step: int) -> void:
+	var names: Dictionary = _worn[boxer.country]
+	for name_: String in [boxer.first_name, boxer.last_name]:
+		names[name_] = names.get(name_, 0) + step
+		if names[name_] <= 0:
+			names.erase(name_)
+
+
 func _recount() -> void:
+	_worn = _nobody()
 	_crowd = _zeros()
 	_peers.clear()
 	for boxer in boxers:
@@ -636,8 +656,13 @@ func _is_guest(b: Boxer, guest: Dictionary) -> bool:
 
 ## Le nom seul change : stats, style et place au classement restent ceux du hasard.
 func _name_guest(b: Boxer, guest: Dictionary) -> void:
+	var listed: bool = by_id.has(b.id) and by_id[b.id] == b
+	if listed:
+		_wear(b, -1)
 	b.first_name = guest.first
 	b.last_name = guest.last
+	if listed:
+		_wear(b, 1)
 	b.nickname = guest.get("nickname", b.nickname)
 	_absent.erase(guest)
 	_tell_known(b)
@@ -686,10 +711,10 @@ func add_boxer(b: Boxer) -> void:
 ## sa carrière, mais personne ne le connaît : il part de bas et grimpe à sa vraie place.
 func generate(country: int, band: float) -> Boxer:
 	var b: Boxer = Boxer.new()
-	var pool: Dictionary = Data.names.pools[Data.countries[country].names]
+	var full: PackedStringArray = Names.draw(country, rng, _worn[country])
 	b.country = country
-	b.first_name = pool.first[rng.randi() % pool.first.size()]
-	b.last_name = pool.last[rng.randi() % pool.last.size()]
+	b.first_name = full[0]
+	b.last_name = full[1]
 	b.nickname = Data.names.nicknames[rng.randi() % Data.names.nicknames.size()]
 	b.style = rng.randi() % Data.styles.size()
 	b.retire_age = rng.randf_range(_c.retire_age[0], _c.retire_age[1])

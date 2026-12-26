@@ -76,7 +76,7 @@ func test_donnees() -> void:
 		for country: Dictionary in Data.countries:
 			seen[country[key]] = true
 		_check(seen.size() == 193, "tous différents : %s" % key)
-	_check(Data.countries.all(func(c: Dictionary) -> bool: return Data.names.pools.has(c.names) and Data.currencies.has(c.currency)),
+	_check(Data.countries.all(func(c: Dictionary) -> bool: return c.names.all(func(id: String) -> bool: return Data.names.pools.has(id)) and Data.currencies.has(c.currency)),
 		"chaque pays a ses noms et sa monnaie")
 	# Les parties en cours rangent pays et ceintures par numéro : on n'ajoute qu'à la fin.
 	_check(Data.countries[0].id == "FRA" and Data.countries[13].id == "CAN" and Data.countries[26].id == "WSM", "l'ordre des premiers pays n'a pas bougé")
@@ -232,6 +232,72 @@ func _guests_in(world: World) -> Array:
 	return Data.names.guests.map(func(g: Dictionary) -> int:
 		return world.boxers.filter(func(b: Boxer) -> bool:
 			return b.full_name() == "%s %s" % [g.first, g.last] and Data.countries[b.country].id == g.country).size())
+
+
+## Demandé par le directeur créatif : les noms les plus portés de chaque pays, sans toujours revoir les mêmes.
+func test_noms() -> void:
+	var twice: Array = []
+	var short: Array = []
+	for id: String in Data.names.pools:
+		for list: Array in [Data.names.pools[id].first, Data.names.pools[id].last]:
+			for word: String in list:
+				if list.count(word) > 1 or word != word.strip_edges() or word.length() > 14:
+					twice.append(word)
+	for i in Data.countries.size():
+		var lasts: int = 0
+		for id: String in Data.countries[i].names:
+			lasts += Data.names.pools[id].last.size()
+		if lasts < 35:
+			short.append(Data.countries[i].id)
+	_check(twice.is_empty(), "aucun nom en double ou trop long dans une liste %s" % [twice])
+	_check(short.is_empty(), "au moins 35 noms par pays %s" % [short])
+	var world: World = _world(31)
+	var full: Dictionary = {}
+	var mixed: Array = []
+	var foreign: Array = []
+	var most: Dictionary = {}
+	for b in world.boxers:
+		full["%s %d" % [b.full_name(), b.country]] = true
+		most[[b.last_name, b.country]] = most.get([b.last_name, b.country], 0) + 1
+		var pools: Array = Data.countries[b.country].names.map(func(id: String) -> Dictionary: return Data.names.pools[id])
+		if Data.names.guests.any(func(g: Dictionary) -> bool: return world._is_guest(b, g)):
+			continue
+		if not pools.any(func(p: Dictionary) -> bool: return b.last_name in p.last):
+			foreign.append(b.full_name())
+		elif not pools.any(func(p: Dictionary) -> bool: return b.first_name in p.first and b.last_name in p.last):
+			mixed.append(b.full_name())
+	_check(foreign.is_empty() and mixed.is_empty(), "chacun porte un nom de son pays, d'une seule langue %s %s" % [foreign, mixed])
+	_check(full.size() == world.boxers.size(), "4 000 boxeurs, aucun homonyme dans un pays")
+	_check(most.values().max() <= 2, "un nom de famille sert deux fois au plus par pays (%d)" % most.values().max())
+	for week in 520:
+		world.tick()
+	var kept: Array[Dictionary] = world._worn.duplicate(true)
+	world._recount()
+	_check(range(kept.size()).all(func(i: int) -> bool: return kept[i].recursive_equal(world._worn[i], 1)), "le compte des noms portés reste juste en dix ans")
+
+
+## Une partie d'avant la 1.5.1 : personne ne change de nom, et ses anciens noms tiennent dans un code.
+func test_anciens_noms() -> void:
+	var career: Career = Career.start(_world(32, 60), _identity())
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	for b in career.world.boxers:
+		if not b.is_player:
+			var pool: Dictionary = Names.shelves(b.country)[0]
+			b.first_name = pool.first[rng.randi() % pool.first.size()]
+			b.last_name = pool.last[rng.randi() % pool.last.size()]
+	var names: Callable = func(c: Career) -> Array: return c.world.ranking.map(func(b: Boxer) -> String: return b.full_name())
+	var back: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	for g: Dictionary in Data.names.guests:
+		career.world._absent.append(g)
+	career.world.welcome_guests()
+	var same: int = 0
+	for b in back.world.boxers:
+		same += int(b.full_name() == career.world.by_id[b.id].full_name())
+	_check(same >= back.world.boxers.size() - 14, "chacun garde son nom (%d sur %d)" % [same, back.world.boxers.size()])
+	var code: String = SaveCode.write(back.to_dict())
+	_check(code.length() < 65000 and names.call(Career.from_dict(SaveCode.read(code).data)) == names.call(back), "le code les garde aussi (%d lettres)" % code.length())
+	var france: Array = Names.shelves(0)
+	_check(Names.at(france, "last", 3, true) == "Moulinard" and Names.at(france, "last", Names.numbers(0, "last")["Martin"], false) == "Martin", "un code d'avant se lit avec l'ancienne liste")
 
 
 ## Les clins d'œil du directeur créatif : des noms, sans aucun avantage.
@@ -1886,7 +1952,7 @@ func test_code() -> void:
 	_check(SaveCode.read(code.left(20000)).error == SaveCode.DAMAGED, "un code coupé aussi")
 	var middle: int = code.length() / 2
 	_check(SaveCode.read(code.left(middle) + ("A" if code[middle] != "A" else "B") + code.substr(middle + 1)).error == SaveCode.DAMAGED, "une lettre changée aussi")
-	_check(SaveCode.read(code.replace("ROUND1-", "ROUND9-")).error == SaveCode.TOO_RECENT, "un code du futur aussi")
+	_check(SaveCode.read(code.replace("ROUND%d-" % SaveCode.FORMAT, "ROUND9-")).error == SaveCode.TOO_RECENT, "un code du futur aussi")
 
 
 ## Le code remplace la partie d'ici, seulement après accord, et l'absence compte.
@@ -2547,6 +2613,13 @@ func test_coin_du_ring() -> void:
 					line = line.format({"nom": "Maximilien", "autre": "Barthélemy", "toi": "Jean", "coup": "coup au corps"})
 					# La place la plus étroite : entre les boutons, sur PC.
 					if line.contains("{") or Booth.fit_line(line, 418.0, 41.0, 21)[0] < 14:
+						wrong.append(line)
+		# Un cri plus large que les gradins à côté du ring ne s'afficherait jamais.
+		var cries: Dictionary = Data.read("phrases", code)
+		for kind: String in cries:
+			if kind.begins_with("cheer"):
+				for line: String in cries[kind]:
+					if Poster.FONT.get_string_size(line.format({"nom": "Gaspard"}), HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 26.0 > 1280 * 0.5 - 285.0 - 14.0:
 						wrong.append(line)
 	_check(wrong.is_empty(), "chaque réplique tient dans sa bulle ou sa cabine %s" % [wrong])
 	var seen: Dictionary = {}
