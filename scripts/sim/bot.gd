@@ -87,7 +87,7 @@ func _note_bout(offer: Dictionary, outcome: Dictionary) -> void:
 		tally[1] += int(outcome.won)
 
 
-## Laisse faire le mode auto. Avant sa version complète, il attendrait toujours si rien ne
+## Laisse faire le mode auto. Avant les achats auto, il attendrait toujours si rien ne
 ## passe la barre alors que tout est au plafond : le joueur revient et travaille une fois.
 func _play_auto() -> void:
 	var auto: AutoMode = career.auto
@@ -108,7 +108,7 @@ func _play_auto() -> void:
 			seconds += Data.balance.fight_engine.duration_seconds + Data.balance.auto.summary_seconds
 			_note_bout(offer, career.fight(offer, false, _order(offer)))
 			return
-		var stuck: bool = not AutoMode.full_unlocked(career) and auto.wait <= 0.0 and career.can_fight() and _all_capped()
+		var stuck: bool = not AutoMode.buying_unlocked(career) and auto.wait <= 0.0 and career.can_fight() and _all_capped()
 		if stuck:
 			_measures.stuck = _measures.get("stuck", 0) + 1
 		if stuck or auto.should_work(career):

@@ -126,7 +126,9 @@ Demandée par le directeur créatif : une courte cinématique à la place de l'a
 
 ## Le mot de Rocco
 
-Après le premier titre, de retour au camp, Rocco propose de laisser un avis sur la page itch.io du jeu : « Dis-leur ce que t'en penses, gamin. » Une seule fois par appareil, sans rien offrir en échange. Une lignée déjà titrée le voit à sa prochaine victoire. Quand l'auto joue seul, le panneau se referme sans compter comme vu.
+À la première retraite, entre les adieux et le boxeur suivant, Rocco propose de laisser un avis sur la page itch.io du jeu : « Dis-leur ce que t'en penses, gamin. » Une seule fois par appareil, sans rien offrir en échange. Le joueur laisse un mot ou passe : ni l'auto, ni Échap, ni un clic à côté ne répondent pour lui. Une lignée plus ancienne le voit à sa prochaine retraite, sauf si elle l'a déjà vu après un titre, comme avant la 1.5.1.
+
+Dans les réglages, « Signaler un souci » copie la version, l'appareil et la durée de jeu, à coller dans un commentaire. Rien n'est envoyé tout seul.
 
 ## Les nouveautés
 
@@ -204,8 +206,9 @@ Demandé par le directeur créatif : un onglet, et des sponsors à débloquer se
 Demandé par le directeur créatif pour que la lignée finisse par se gérer presque seule.
 
 - Disponible dès la première carrière, demandé par le directeur créatif après les premiers essais : ses testeurs ne trouvaient pas l'auto. Un bouton « Combats auto » sous l'affiche du camp, sur tous les onglets, rouge à l'arrêt, jaune en marche, et une roue crantée pour les réglages. Il se présente de lui-même après deux combats livrés à la main.
-- Version simple jusqu'à la deuxième retraite : il combat, et attend quand rien ne passe la barre. Version complète ensuite : il peut finir l'entraînement d'abord, et va travailler faute de combat. Une annonce fête chaque étape, une seule fois.
-- Le joueur fixe les chances minimales, de 20 à 95 %. L'auto prend un titre d'abord, sinon la plus grosse bourse parmi les affiches qui passent la barre. Si aucune ne passe, la version complète part en mission chez Lapoigne, demandé par le directeur créatif : le jeu avance alors sans le joueur.
+- Avant la deuxième retraite, il combat, et attend quand rien ne passe la barre. Ensuite, il peut finir l'entraînement d'abord. À la quatrième, il achète le matériel et va travailler faute de combat. Une annonce fête chaque étape, une seule fois.
+- Le joueur fixe les chances minimales, de 20 à 95 %. L'auto prend un titre d'abord, sinon la plus grosse bourse parmi les affiches qui passent la barre. Si aucune ne passe et que l'achat auto est activé, il part en mission chez Lapoigne : le jeu avance alors sans le joueur. Le travail ne va jamais sans les achats, demandé par le directeur créatif : sinon l'auto enchaîne les missions sans devenir plus fort.
+- Quand il attend, le bouton dit « Auto en attente », et le camp dit pourquoi : la barre, les meilleures chances du moment, et quoi faire.
 - Entre deux combats : 15 vraies secondes au moins, et le temps de récupérer. Le résumé du combat se referme seul au bout de 8 secondes.
 - « S'entraîner d'abord », après deux retraites, fait attendre que toutes les stats soient au plafond. Sans cela, l'auto combat dès qu'il a récupéré et la carrière plafonne : c'est le vrai choix du mode.
 - Après quatre retraites, il peut aussi acheter le matériel, toujours le moins cher.

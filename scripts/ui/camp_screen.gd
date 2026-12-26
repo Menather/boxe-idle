@@ -393,12 +393,25 @@ func _build_auto(row: HBoxContainer) -> void:
 ## Ce que prépare le mode auto, avec les chances du moment.
 func _auto_plan() -> String:
 	var offer: Dictionary = career.auto.pick(career)
-	if offer.is_empty() and not AutoMode.full_unlocked(career):
-		return Lang.t("aucun combat à %d %%. Entraîne-toi, travaille ou baisse la barre.") % career.auto.chance
+	if offer.is_empty() and not career.auto.works(career):
+		return (Lang.t("l'entraînement, puis il attendra, aucun combat à %d %%.") if career.auto.is_training(career) else Lang.t("aucun combat à %d %% pour l'instant.")) % career.auto.chance
 	if offer.is_empty():
 		return (Lang.t("l'entraînement, puis au travail, aucune affiche à %d %%.") if career.auto.is_training(career) else Lang.t("au travail, aucune affiche à %d %%.")) % career.auto.chance
 	var foe: Boxer = offer.boxer
 	return Lang.t("%s%s (%d %%)") % [Lang.t("l'entraînement, puis ") if career.auto.is_training(career) else "", foe.first_name if offer.fair else foe.full_name(), roundi(offer.chance * 100.0)]
+
+
+## Pourquoi l'auto ne fait rien, puis ce que le joueur peut y faire.
+func _auto_excuse() -> String:
+	var auto: AutoMode = career.auto
+	if career.offers.any(auto.accepts):
+		return Lang.t("Seule une légende passe ta barre de %d %%. Elle se boxe à la main : à toi !") % auto.chance
+	var way: String = Lang.t("Achète, travaille ou baisse ta barre.")
+	if AutoMode.buying_unlocked(career):
+		way = Lang.t("Active l'achat auto : il ira travailler.")
+	elif not career.all_capped():
+		way = Lang.t("Entraîne-toi : tes chances montent.")
+	return Lang.t("Ta barre est à %d %%, le meilleur combat à %d %%.") % [auto.chance, AutoMode.best_chance(career)] + Phone.pick("\n", " ") + way
 
 
 ## Du nouveau derrière un onglet : il passe au jaune.
@@ -572,6 +585,7 @@ func _process(delta: float) -> void:
 	var improving: int = career.improving_stat()
 	var auto: bool = career.auto.on
 	_auto.running = auto
+	_auto.stuck = career.auto.is_stuck(career)
 	var working: bool = career.shift > 0.0
 	if _view.visible:
 		_rest = maxf(0.0, _rest - delta)
@@ -587,6 +601,9 @@ func _process(delta: float) -> void:
 		_caption.text = Lang.t("La vieille salle")
 		_caption_text.text = _gym_text()
 	_recovery_bar.visible = working or career.recovery > 0.0
+	# Sur PC, l'explication de l'auto prend deux lignes : la légende lui laisse la place.
+	if not Phone.on:
+		_caption_text.visible = not _auto.stuck or _recovery_bar.visible
 	if working:
 		_recovery_bar.max_value = career.shift_length
 		_recovery_bar.value = career.shift_length - career.shift
@@ -599,7 +616,9 @@ func _process(delta: float) -> void:
 			Lang.t("Auto : %s") % _auto_plan() if auto else _recovering_lines[player.fights() % _recovering_lines.size()]]
 	else:
 		_recovery_bar.max_value = 100.0
-		if auto:
+		if career.auto.is_stuck(career):
+			_status.text = _auto_excuse()
+		elif auto:
 			_status.text = Lang.t("Auto%s : %s") % [Lang.t(" dans %d s") % ceili(career.auto.wait) if career.auto.wait > 0.0 and career.auto.is_coming(career) else "", _auto_plan()]
 		elif improving < 0:
 			_status.text = Lang.t("Plafond atteint partout. Il faut du matériel, donc de l'argent : combats ou travaille.")

@@ -34,9 +34,14 @@ func _fill(column: VBoxContainer) -> void:
 	var travel: Button = Poster.button(Lang.t("Changer d'appareil ou garder une copie"), func() -> void: get_tree().call_group("main", "open_saves"))
 	travel.custom_minimum_size.y = 52
 	column.add_child(travel)
-	var close: Button = Poster.button(Lang.t("Fermer"), queue_free, true)
-	close.custom_minimum_size.y = 52
-	column.add_child(close)
+	var foot: HBoxContainer = HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 10)
+	column.add_child(foot)
+	for b: Button in [Poster.button(Lang.t("Signaler un souci"), func() -> void: get_tree().call_group("main", "open_trouble")),
+			Poster.button(Lang.t("Fermer"), queue_free, true)]:
+		b.custom_minimum_size.y = 52
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		foot.add_child(b)
 
 
 ## Le jeu refait l'écran dans l'autre langue, puis rouvre ce panneau.

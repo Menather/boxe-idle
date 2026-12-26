@@ -94,6 +94,8 @@ func _on_window_resized() -> void:
 		_open_report(panel.report)
 	elif panel is WordPanel:
 		open_word()
+	elif panel is TroublePanel:
+		open_trouble()
 	elif panel is WhatsNew:
 		open_news(panel.entries)
 	elif panel is SharePanel:
@@ -236,9 +238,6 @@ func show_camp(notice: String = "", bout: Dictionary = {}, report: Dictionary = 
 		_open_report(report)
 		return
 	_announce_unlock()
-	# Le mot de Rocco, au retour d'une victoire, dès que la lignée a un titre.
-	if bout.get("won", false) and not _has_modal() and WordPanel.is_due(career):
-		open_word()
 
 
 ## Retour au camp après une absence : quelques mots, ou le bilan complet si elle a duré.
@@ -314,8 +313,16 @@ func show_farewell() -> void:
 	farewell.colors = colors
 	farewell.look = _end_look
 	farewell.summary = _end
-	farewell.next_requested.connect(func() -> void: show_create())
+	farewell.next_requested.connect(_after_farewell)
 	_show(farewell)
+
+
+## Une carrière entière derrière lui : le joueur a de quoi donner son avis, une seule fois.
+func _after_farewell() -> void:
+	if WordPanel.is_due():
+		open_word()
+	else:
+		show_create()
 
 
 # --- Langue ------------------------------------------------------------------
@@ -362,7 +369,7 @@ func _reprint() -> void:
 ## Réglages, ouverts par leur bouton ou par Échap.
 func toggle_settings() -> void:
 	if _has_modal():
-		_modal.queue_free()
+		_modal.dismiss()
 		return
 	_open(SettingsPanel.new())
 
@@ -375,11 +382,17 @@ func open_auto_settings(news: String = "") -> void:
 	_open(panel)
 
 
-## Rocco propose de laisser un avis sur la page du jeu.
+## Rocco propose de laisser un avis sur la page du jeu, puis passe au boxeur suivant.
 func open_word() -> void:
 	var panel: WordPanel = WordPanel.new()
-	if career != null and career.auto.on:
-		panel.auto_close = Data.balance.auto.summary_seconds
+	panel.answered.connect(func() -> void: show_create())
+	_open(panel)
+
+
+## Ce qu'il faut savoir pour comprendre un souci, à copier.
+func open_trouble() -> void:
+	var panel: TroublePanel = TroublePanel.new()
+	panel.career = career
 	_open(panel)
 
 

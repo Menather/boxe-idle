@@ -17,10 +17,18 @@ static func _page() -> JavaScriptObject:
 
 
 static func give(code: String) -> void:
-	_page().give(JSON.stringify({"title": Lang.t("Ton code"), "first": Lang.t("Copier"), "close": Lang.t("Fermer"),
-		"text": Lang.t("Copie-le en entier et envoie-le-toi, par message ou par courriel."),
-		"done": Lang.t("Copié ! Colle-le dans le jeu, sur l'autre appareil."),
-		"failed": Lang.t("Ton navigateur refuse la copie : sélectionne tout le texte et copie-le à la main.")}), code)
+	_copy(code, Lang.t("Ton code"), Lang.t("Copie-le en entier et envoie-le-toi, par message ou par courriel."),
+		Lang.t("Copié ! Colle-le dans le jeu, sur l'autre appareil."))
+
+
+static func give_note(note: String) -> void:
+	_copy(note, Lang.t("Signaler un souci"), Lang.t("Copie ces lignes, puis colle-les dans un commentaire sur la page du jeu."),
+		Lang.t("Copié ! Colle-le dans un commentaire, et raconte ce qui s'est passé."))
+
+
+static func _copy(what: String, title: String, text: String, done: String) -> void:
+	_page().give(JSON.stringify({"title": title, "first": Lang.t("Copier"), "close": Lang.t("Fermer"), "text": text, "done": done,
+		"failed": Lang.t("Ton navigateur refuse la copie : sélectionne tout le texte et copie-le à la main.")}), what)
 
 
 ## Le code collé arrive à main.receive_code, même si l'écran a changé entre-temps.

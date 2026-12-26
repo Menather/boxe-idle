@@ -137,7 +137,7 @@ func _run() -> void:
 	main.retire()
 	await _shot("retraite")
 	# L'élève, après douze retraites : le cas où les nombres sont les plus longs.
-	main.screen.next_requested.emit()
+	main.show_create()
 	await _shot("creation_prestige")
 	var past: Array = main._lineage
 	for prestige: int in [1, 12]:

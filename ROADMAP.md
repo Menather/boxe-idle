@@ -140,6 +140,14 @@ Déjà simulés mais pas encore visibles : quatre autres stats, paliers 3 à 6, 
 
 Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 
+## Version 1.5.1 : les retours
+
+- [x] L'auto ne travaille qu'avec l'achat auto, à la quatrième retraite
+- [x] L'auto dit pourquoi il attend
+- [x] La demande d'avis à la première retraite, une seule fois
+- [x] « Signaler un souci » dans les réglages
+- [x] Nouvelles répliques autour du ring, noms de boxeurs de chaque pays
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

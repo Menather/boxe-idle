@@ -1,5 +1,18 @@
 [
 	{
+		"hello": "Quick visit, kid. I swept the floor and went over my notes. Gisèle supervised.",
+		"points": [
+			{"title": "Auto mode minds its pay", "text": "It hauled fridges all day, and the money slept under the mattress. Now it only goes to work if it does your shopping too: after four retirements."},
+			{"title": "Names from everywhere", "text": "My address book fit on a receipt. I called every country back, one by one. New boxers now have names from back home."},
+			{"title": "More chatter at ringside", "text": "The crowd, the commentators and the trainers kept telling the same jokes. I bought them a book. Secondhand: the ending is missing."}
+		],
+		"small": [
+			"When auto mode waits, it says why, and what you can do about it.",
+			"\"Report a problem\", in the settings, copies what we need to help.",
+			"The review request comes at your first retirement, only once."
+		]
+	},
+	{
 		"hello": "Sit down, kid. This'll take a while. The gym has changed. Not the leak, the leak is vintage.",
 		"points": [
 			{"title": "I'm at ringside", "text": "I used to watch you fight from the snack bar. They asked me to move up. Mid-fight, just tell me: careful, normal or knockout. I do the yelling. It's my only talent."},
@@ -12,7 +25,7 @@
 		"small": [
 			"The crowd gives you a nickname, based on how you win or lose.",
 			"The game no longer freezes in the browser after a long session.",
-			"After a first title, a link lets you leave a review of the game.",
+			"A link lets you leave a review of the game.",
 			"What's new shows up here with every update."
 		]
 	}

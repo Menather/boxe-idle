@@ -1,7 +1,7 @@
 class_name AutoMode
 extends RefCounted
 ## Mode auto : enchaîne combats et travail, et plus tard les achats, à la place du joueur. Réglages
-## (combats dès la première carrière, version complète et achats après des retraites)
+## (combats dès la première carrière, entraînement d'abord, puis achats et travail après des retraites)
 ## gardés d'un boxeur à l'autre ; nombres dans balance.json > auto. Une seconde est ici une
 ## vraie seconde : ni le rythme de la lignée ni la vitesse de test ne la raccourcissent.
 
@@ -19,18 +19,24 @@ var wait: float = 0.0
 var _shop_wait: float = 0.0
 
 
-## Version complète : finir l'entraînement d'abord, et travailler faute de combat. Avant,
-## l'auto ne sait que combattre, et attend quand aucune affiche ne passe la barre.
-static func full_unlocked(career: Career) -> bool:
-	return career.prestige() >= int(Data.balance.auto.full_from_prestige)
+## Finir l'entraînement avant de combattre.
+static func patience_unlocked(career: Career) -> bool:
+	return career.prestige() >= int(Data.balance.auto.train_from_prestige)
 
 
+## Acheter le matériel, et travailler faute de combat : l'un ne va pas sans l'autre.
 static func buying_unlocked(career: Career) -> bool:
 	return career.prestige() >= int(Data.balance.auto.buy_from_prestige)
 
 
 func is_buying(career: Career) -> bool:
-	return on and buying and buying_unlocked(career)
+	return on and works(career)
+
+
+## Il ne part travailler que s'il dépense aussi : sinon il enchaînerait les missions pour rien,
+## sans jamais devenir plus fort.
+func works(career: Career) -> bool:
+	return buying and buying_unlocked(career)
 
 
 func launch() -> void:
@@ -60,13 +66,17 @@ func accepts(offer: Dictionary) -> bool:
 	return roundi(offer.chance * 100.0) >= chance
 
 
+## Une légende se bat à la main : son point faible demande de changer de consigne.
+func takes(offer: Dictionary) -> bool:
+	return accepts(offer) and not Specials.is_legend(offer)
+
+
 ## Le combat que l'auto choisirait : un titre d'abord, puis la plus grosse bourse. Vide si
 ## aucune affiche ne passe la barre.
 func pick(career: Career) -> Dictionary:
 	var best: Dictionary = {}
 	for offer in career.offers:
-		# Une légende se bat à la main : son point faible demande de changer de consigne.
-		if not accepts(offer) or Specials.is_legend(offer):
+		if not takes(offer):
 			continue
 		var title: bool = offer.belt >= 0
 		if best.is_empty() or (title and best.belt < 0) or (title == (best.belt >= 0) and offer.purse > best.purse):
@@ -76,12 +86,26 @@ func pick(career: Career) -> Dictionary:
 
 ## Vrai quand le combat attend la fin de l'entraînement.
 func is_training(career: Career) -> bool:
-	return patient and full_unlocked(career) and not career.all_capped()
+	return patient and patience_unlocked(career) and not career.all_capped()
 
 
 ## Vrai si un combat ou une mission partira dès la fin du compte à rebours.
 func is_coming(career: Career) -> bool:
-	return not is_training(career) and (full_unlocked(career) or not pick(career).is_empty())
+	return not is_training(career) and (works(career) or not pick(career).is_empty())
+
+
+## Vrai quand l'auto n'a rien à faire et que seul le joueur peut le débloquer.
+func is_stuck(career: Career) -> bool:
+	return on and not is_training(career) and not works(career) and pick(career).is_empty()
+
+
+## Les meilleures chances du moment, en pour cent, sans compter les légendes.
+static func best_chance(career: Career) -> int:
+	var best: int = 0
+	for offer in career.offers:
+		if not Specials.is_legend(offer):
+			best = maxi(best, roundi(offer.chance * 100.0))
+	return best
 
 
 ## Fait passer le temps du camp. Renvoie le combat à lancer, ou un dictionnaire vide.
@@ -94,7 +118,7 @@ func next_fight(career: Career, seconds: float) -> Dictionary:
 
 ## Vrai quand aucune affiche ne passe la barre : autant gagner sa vie en attendant mieux.
 func should_work(career: Career) -> bool:
-	return on and full_unlocked(career) and _is_ready(career) and pick(career).is_empty()
+	return on and works(career) and _is_ready(career) and pick(career).is_empty()
 
 
 func _is_ready(career: Career) -> bool:
@@ -113,22 +137,22 @@ func shop(career: Career, seconds: float) -> int:
 	return stat if stat >= 0 and career.buy(stat) else -1
 
 
-## Étape atteinte, en retraites : 0 pour les combats, puis la version complète, puis les achats.
+## Étape atteinte, en retraites : 0 pour les combats, puis l'entraînement d'abord, puis les achats et le travail.
 ## -1 tant que le joueur n'a pas livré ses premiers combats à la main.
 func step(career: Career) -> int:
 	if buying_unlocked(career):
 		return int(Data.balance.auto.buy_from_prestige)
-	if full_unlocked(career):
-		return int(Data.balance.auto.full_from_prestige)
+	if patience_unlocked(career):
+		return int(Data.balance.auto.train_from_prestige)
 	return 0 if career.prestige() > 0 or career.player.fights() >= int(Data.balance.auto.intro_after_fights) else -1
 
 
-## Ce qu'il faut annoncer au joueur : « fights », « full », « buy », ou rien.
+## Ce qu'il faut annoncer au joueur : « fights », « train », « buy », ou rien.
 func news(career: Career) -> String:
 	var reached: int = step(career)
 	if reached <= told:
 		return ""
-	return "fights" if reached == 0 else ("buy" if buying_unlocked(career) else "full")
+	return "fights" if reached == 0 else ("buy" if buying_unlocked(career) else "train")
 
 
 func to_dict() -> Dictionary:

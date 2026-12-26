@@ -36,8 +36,12 @@ func _run() -> void:
 	main.career.auto.launch()
 	main.career.auto.chance = 95
 	await _shot("simple_attend")
+	main.career.gear.fill(0)
+	for i in Boxer.STAT_COUNT:
+		main.career.player.stats[i] = main.career.stat_cap(i)
+	await _shot("simple_attend_au_plafond")
 	_become(main.career.world, 2)
-	await _shot("annonce_combats")
+	await _shot("annonce_entrainement")
 	main._modal.queue_free()
 	var career: Career = main.career
 	await _shot("arret")
@@ -75,6 +79,17 @@ func _run() -> void:
 	await _shot("cartes")
 	_become(main.career.world, 4)
 	await _shot("annonce_achats")
+	main._modal.queue_free()
+	main.career.auto.launch()
+	main.career.auto.chance = 95
+	await _shot("attend_les_achats")
+	main.career.offers[0] = Specials.offer(main.career, Specials.foes("legend")[0])
+	main.career.offers[0].chance = 0.99
+	await _shot("attend_une_legende")
+	main.toggle_settings()
+	await _shot("reglages_du_jeu")
+	main.open_trouble()
+	await _shot("souci")
 	DirAccess.remove_absolute(SaveGame.path)
 	quit()
 
