@@ -83,6 +83,9 @@ class SplashArt extends Control:
 	## Sans page web autour : le texte du chargement est imprimé sur l'affiche.
 	var standalone: bool = false
 	var icon: bool = false
+	## Le petit coup du gant, dans le repère de l'affiche : zéro partout, sauf dans tools/film_cover.gd.
+	var jab: Vector2 = Vector2.ZERO
+	var jab_turn: float = 0.0
 
 	func _init() -> void:
 		material = Press.material()
@@ -184,12 +187,19 @@ class SplashArt extends Control:
 
 	# --- Lui -------------------------------------------------------------------------
 
+	## Le bras suit le gant, de plus en plus en approchant du poignet.
+	func _reach(points: PackedVector2Array) -> PackedVector2Array:
+		if jab != Vector2.ZERO:
+			for i in points.size():
+				points[i] += jab * smoothstep(540.0, 750.0, points[i].x)
+		return points
+
 	func _boxer() -> void:
 		_post(440.0)
 		var skin: Color = colors.paper
 		var torso: PackedVector2Array = _smooth([318, 352, 306, 388, 262, 408, 226, 432, 206, 470, 212, 520, 232, 570, 244, 622, 246, 720, 474, 720, 478, 640, 500, 580, 530, 520, 552, 470, 546, 424, 506, 402, 462, 388, 436, 360])
 		var left: PackedVector2Array = _smooth([290, 412, 256, 409, 214, 420, 182, 446, 160, 478, 150, 510, 154, 566, 188, 560, 224, 532, 252, 480])
-		var right: PackedVector2Array = _smooth([478, 394, 520, 394, 560, 408, 590, 436, 624, 470, 668, 484, 716, 488, 772, 512, 768, 580, 716, 584, 664, 574, 610, 556, 566, 536, 524, 520, 486, 470])
+		var right: PackedVector2Array = _reach(_smooth([478, 394, 520, 394, 560, 408, 590, 436, 624, 470, 668, 484, 716, 488, 772, 512, 768, 580, 716, 584, 664, 574, 610, 556, 566, 536, 524, 520, 486, 470]))
 		var cuff: PackedVector2Array = _smooth([758, 504, 780, 506, 802, 516, 806, 550, 794, 588, 772, 588, 752, 580, 760, 542], 4)
 		var glove: PackedVector2Array = _smooth([796, 512, 836, 514, 872, 540, 894, 584, 896, 630, 876, 668, 838, 684, 802, 672, 784, 640, 784, 600, 788, 552])
 		var hair: PackedVector2Array = _smooth([326, 380, 312, 352, 304, 322, 284, 306, 270, 280, 276, 250, 300, 232, 336, 224, 372, 228, 398, 214, 436, 212, 460, 226, 462, 248, 446, 262, 424, 266, 410, 272, 402, 292, 396, 306, 380, 308, 378, 334, 384, 352, 372, 376, 350, 386])
@@ -197,9 +207,13 @@ class SplashArt extends Control:
 		var towel: PackedVector2Array = _smooth([382, 398, 420, 388, 462, 388, 474, 396, 446, 420, 430, 462, 424, 520, 418, 590, 410, 634, 392, 632, 376, 644, 352, 640, 330, 622, 304, 624, 272, 612, 276, 566, 288, 500, 308, 446, 344, 412])
 		# L'autre main pend de l'autre côté : le même gant, en miroir et un peu plus loin.
 		var mirror: Transform2D = Transform2D(Vector2(-0.88, 0), Vector2(0, 0.88), Vector2(834, 46))
+		var near: Transform2D = Transform2D.IDENTITY
+		if jab != Vector2.ZERO:
+			var wrist: Vector2 = Vector2(765, 545)
+			near = Transform2D(jab_turn, wrist + jab) * Transform2D(0.0, -wrist)
 		# Le halo jaune qui le détache de l'affiche, d'une seule pièce.
 		var aura: PackedVector2Array = torso
-		for part: PackedVector2Array in [left, right, head, hair, cuff, glove, mirror * cuff, mirror * glove]:
+		for part: PackedVector2Array in [left, right, head, hair, near * cuff, near * glove, mirror * cuff, mirror * glove]:
 			aura = Press.union(aura, part)
 		for q: PackedVector2Array in Geometry2D.offset_polygon(aura, 17.0, Geometry2D.JOIN_ROUND):
 			if not Geometry2D.is_polygon_clockwise(q):
@@ -216,8 +230,8 @@ class SplashArt extends Control:
 				[470, 470, 492, 492, 496, 520, 482, 548, 486, 520, 482, 496], [476, 420, 500, 440, 512, 468, 500, 452, 484, 436], [238, 600, 262, 616, 282, 640, 260, 628, 242, 620]]:
 			Press.flat(self, _smooth(line, 4), ink)
 		Press.flat(self, _smooth([528, 430, 556, 452, 572, 486, 604, 508, 570, 500, 552, 470], 4), ink)
-		Press.flat(self, _smooth([640, 508, 680, 524, 730, 528, 684, 536, 646, 524], 4), ink)
-		for q: PackedVector2Array in Geometry2D.intersect_polygons(right, _smooth([480, 470, 560, 500, 640, 536, 760, 548, 780, 600, 640, 600, 480, 560])):
+		Press.flat(self, _reach(_smooth([640, 508, 680, 524, 730, 528, 684, 536, 646, 524], 4)), ink)
+		for q: PackedVector2Array in Geometry2D.intersect_polygons(right, _reach(_smooth([480, 470, 560, 500, 640, 536, 760, 548, 780, 600, 640, 600, 480, 560]))):
 			Press.fill(self, q, Press.dots(colors.main, 0.42))
 		# Le deltoïde, puis le creux de l'aisselle.
 		Press.flat(self, _smooth([494, 404, 482, 432, 488, 468, 508, 500, 540, 526, 504, 508, 478, 474, 474, 430], 4), ink)
@@ -227,7 +241,7 @@ class SplashArt extends Control:
 		for q: PackedVector2Array in Geometry2D.intersect_polygons(towel, _smooth([270, 590, 430, 604, 430, 616, 270, 602], 1)):
 			Press.flat(self, q, colors.main)
 		_face(head, hair)
-		_hand(Transform2D.IDENTITY, cuff, glove)
+		_hand(near, cuff, glove)
 		_hand(mirror, cuff, glove)
 
 	func _hand(f: Transform2D, cuff: PackedVector2Array, glove: PackedVector2Array) -> void:

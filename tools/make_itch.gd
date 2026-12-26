@@ -81,6 +81,8 @@ func _tile() -> Image:
 ## La même affiche, recadrée, sans les bandeaux du chargement.
 class ItchArt extends "res://tools/make_splash.gd".SplashArt:
 	var banner: bool = false
+	## Les rayons tournent dans tools/film_cover.gd.
+	var spin: float = 0.0
 	## Zone montrée, dans le repère de l'affiche.
 	var view: Rect2
 
@@ -88,7 +90,7 @@ class ItchArt extends "res://tools/make_splash.gd".SplashArt:
 		var k: Vector2 = Vector2.ONE * 720.0 / FRAME.y
 		draw_set_transform(Vector2.ZERO, 0.0, k)
 		draw_rect(view.grow(20), colors.main)
-		Press.rays(self, Vector2(800 if banner else 640, 560), 15, Press.dots(colors.second, 0.62), 0.12, 1700.0)
+		Press.rays(self, Vector2(800 if banner else 640, 560), 15, Press.dots(colors.second, 0.62), 0.12 + spin, 1700.0)
 		if not banner:
 			# Le format presque carré rapproche la ceinture du boxeur.
 			draw_set_transform(Vector2(-420, 0) * k, 0.0, k)
