@@ -25,6 +25,8 @@ var _lineage: Array = []
 var _ear: Ear = Ear.new()
 ## Panneau ouvert par-dessus l'écran : réglages du son ou du mode auto.
 var _modal: Modal
+## La demande d'avis, au-dessus de tout : elle reste d'un écran à l'autre, et le jeu tourne derrière.
+var _word: WordPanel
 var _auto: AutoMode
 ## Dernière carrière terminée, voir Career.retire(), et son boxeur.
 var _end: Dictionary = {}
@@ -82,6 +84,8 @@ func _on_window_resized() -> void:
 		_reprint()
 		if drawn != "":
 			screen.suggest(drawn)
+	if is_instance_valid(_word):
+		open_word()
 	if panel == null:
 		return
 	if panel is SettingsPanel:
@@ -92,8 +96,6 @@ func _on_window_resized() -> void:
 		open_saves()
 	elif panel is AwayPanel:
 		_open_report(panel.report)
-	elif panel is WordPanel:
-		open_word()
 	elif panel is TroublePanel:
 		open_trouble()
 	elif panel is WhatsNew:
@@ -112,6 +114,7 @@ func _show(next: Control) -> void:
 		_modal.queue_free()
 	screen = next
 	add_child(screen)
+	_raise_word()
 	print("SCREEN ", next.get_script().get_global_name())
 
 
@@ -238,6 +241,8 @@ func show_camp(notice: String = "", bout: Dictionary = {}, report: Dictionary = 
 		_open_report(report)
 		return
 	_announce_unlock()
+	if not is_instance_valid(_word) and WordPanel.is_due(career, bout):
+		open_word()
 
 
 ## Retour au camp après une absence : quelques mots, ou le bilan complet si elle a duré.
@@ -265,7 +270,7 @@ func start_fight(offer: Dictionary) -> void:
 	if career.auto.on:
 		fight.auto_close = Data.balance.auto.summary_seconds
 	fight.settled.connect(save, CONNECT_ONE_SHOT)
-	fight.closed.connect(func() -> void: show_camp(_after_fight(known), {"won": fight.outcome.won, "wounds": fight.marks()}), CONNECT_ONE_SHOT)
+	fight.closed.connect(func() -> void: show_camp(_after_fight(known), {"won": fight.outcome.won, "ko": fight.outcome.result.method == "ko", "wounds": fight.marks()}), CONNECT_ONE_SHOT)
 	save()
 	_show(fight)
 
@@ -313,16 +318,8 @@ func show_farewell() -> void:
 	farewell.colors = colors
 	farewell.look = _end_look
 	farewell.summary = _end
-	farewell.next_requested.connect(_after_farewell)
+	farewell.next_requested.connect(func() -> void: show_create())
 	_show(farewell)
-
-
-## Une carrière entière derrière lui : le joueur a de quoi donner son avis, une seule fois.
-func _after_farewell() -> void:
-	if WordPanel.is_due():
-		open_word()
-	else:
-		show_create()
 
 
 # --- Langue ------------------------------------------------------------------
@@ -368,6 +365,8 @@ func _reprint() -> void:
 
 ## Réglages, ouverts par leur bouton ou par Échap.
 func toggle_settings() -> void:
+	if is_instance_valid(_word):
+		return
 	if _has_modal():
 		_modal.dismiss()
 		return
@@ -382,11 +381,19 @@ func open_auto_settings(news: String = "") -> void:
 	_open(panel)
 
 
-## Rocco propose de laisser un avis sur la page du jeu, puis passe au boxeur suivant.
+## Rocco propose de laisser un avis sur la page du jeu.
 func open_word() -> void:
-	var panel: WordPanel = WordPanel.new()
-	panel.answered.connect(func() -> void: show_create())
-	_open(panel)
+	if is_instance_valid(_word):
+		_word.queue_free()
+	_word = WordPanel.new()
+	_word.colors = colors
+	add_child(_word)
+
+
+## Ce qui s'ouvre après la demande d'avis passe dessous.
+func _raise_word() -> void:
+	if is_instance_valid(_word):
+		move_child(_word, -1)
 
 
 ## Ce qu'il faut savoir pour comprendre un souci, à copier.
@@ -463,6 +470,7 @@ func _open(panel: Modal) -> void:
 	_modal = panel
 	_modal.colors = colors
 	add_child(_modal)
+	_raise_word()
 
 
 ## L'auto se présente après les premiers combats, puis à chaque étape : une seule fois.
@@ -495,7 +503,7 @@ func _remember_camp() -> void:
 
 func _process(delta: float) -> void:
 	# Les réglages se lisent au propre, même par-dessus une affiche.
-	var area: Rect2 = Rect2() if is_instance_valid(_modal) else screen.picture()
+	var area: Rect2 = Rect2() if is_instance_valid(_modal) or is_instance_valid(_word) else screen.picture()
 	_print.set_shader_parameter("lines", size.y)
 	_print.set_shader_parameter("picture", Vector4(area.position.x / size.x, area.position.y / size.y, area.end.x / size.x, area.end.y / size.y))
 	Sound.mood(Ear.mood_of(screen), Sound.data.fight.music_db if screen is FightScreen else 0.0)
@@ -510,6 +518,9 @@ func _process(delta: float) -> void:
 	var now: float = Time.get_unix_time_from_system()
 	var gap: float = now - _last_seen
 	_last_seen = now
+	# En veille, personne ne joue.
+	if gap <= SLEEP_GAP:
+		career.played += delta
 	if screen is StoryScreen:
 		return
 	if not screen is CampScreen:

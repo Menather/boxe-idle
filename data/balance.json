@@ -6,7 +6,8 @@
     "retire_forced_age": 38,
     "offline_max_hours": 12,
     "report_after_seconds": 300,
-    "autosave_seconds": 20
+    "autosave_seconds": 20,
+    "word_after_seconds": 900
   },
   "stats": {
     "ids": ["force", "vitesse", "endurance", "defense", "technique", "encaissement"],

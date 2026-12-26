@@ -56,6 +56,8 @@ var journal: Array = []
 var told: Dictionary = {}
 ## Trophées gagnés par ce boxeur pour la lignée : id, week, age.
 var trophies: Array = []
+## Vraies secondes passées avec ce boxeur, jeu ouvert. Comptées depuis la 1.5.1.
+var played: float = 0.0
 ## Combats et missions terminés.
 var steps: int = 0
 ## Façons de gagner et de perdre, en nombre de combats : clés de WAYS. Elles font les surnoms.
@@ -116,6 +118,11 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 		new_world.report("debut_heir", b, null, {"n": int(career.age()), "b": past[-1].name})
 	Life.award(career)
 	return career
+
+
+## Temps de jeu cumulé de toute la lignée, en vraies secondes.
+func time_played() -> float:
+	return lineage.reduce(func(sum: float, entry: Dictionary) -> float: return sum + entry.get("played", 0.0), played)
 
 
 ## Nombre de boxeurs déjà partis à la retraite dans la lignée.
@@ -1097,7 +1104,7 @@ func retire() -> Dictionary:
 		"from": player.birth_week + int(_time.start_age * _time.weeks_per_year), "to": world.week,
 		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self),
 		"merit": best_merit, "bonus": merit_bonus(), "places": nation_places(),
-		"nickname": nickname, "legends": legends, "secrets": secrets}
+		"nickname": nickname, "legends": legends, "secrets": secrets, "played": played}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
 	# Une carrière qui ne mérite rien ne lègue rien, ni bonus ni expérience d'entraîneur.
@@ -1117,7 +1124,7 @@ func to_dict() -> Dictionary:
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
 		"ways": ways, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from,
-		"deal": deal, "courted": courted,
+		"deal": deal, "courted": courted, "played": played,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
@@ -1205,6 +1212,7 @@ static func from_dict(d: Dictionary) -> Career:
 	# Avant les paliers : les titres et les meilleurs rangs, pour qui a déjà gagné un combat.
 	career.best_merit = d.get("merit", merit_of({"titles": d.titles, "best_nation": d.best_nation, "best_world": d.best_world}) if career.player.wins > 0 else 0)
 	career.steps = d.get("steps", 0)
+	career.played = d.get("played", 0.0)
 	career.arrival = d.get("arrival", false)
 	# Absents des sauvegardes d'avant les surnoms et les légendes.
 	career.ways = d.get("ways", {})

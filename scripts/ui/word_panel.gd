@@ -1,10 +1,8 @@
 class_name WordPanel
 extends Modal
-## Le mot de Rocco à la première retraite : dire ce qu'on pense du jeu, sur sa page.
-## Il attend une réponse, que rien ne donne à la place du joueur. Une seule fois par appareil,
+## Le mot de Rocco après une victoire par K.-O. : dire ce qu'on pense du jeu, sur sa page.
+## Il attend une réponse, que rien ne donne à la place du joueur, et le jeu continue derrière. Une seule fois par appareil,
 ## même d'une partie à l'autre, donc noté hors de la sauvegarde.
-
-signal answered
 
 const FILE: String = "user://mot_de_rocco.txt"
 
@@ -12,9 +10,11 @@ const FILE: String = "user://mot_de_rocco.txt"
 static var path: String
 
 
-## Rocco n'a encore rien demandé. Avant la 1.5.1, il le faisait après un titre : cela compte aussi.
-static func is_due() -> bool:
-	return not FileAccess.file_exists(_file())
+## Première victoire par K.-O. une fois le temps de jeu atteint. Avant la 1.5.1, Rocco parlait
+## après un titre : cela compte aussi.
+static func is_due(career: Career, bout: Dictionary) -> bool:
+	return bout.get("won", false) and bout.get("ko", false) and career.time_played() >= Data.balance.time.word_after_seconds \
+		and not FileAccess.file_exists(_file())
 
 
 static func _file() -> String:
@@ -61,7 +61,6 @@ func _answer() -> void:
 		file.store_string("1")
 		file.close()
 	queue_free()
-	answered.emit()
 
 
 func _visit() -> void:
