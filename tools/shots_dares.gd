@@ -86,6 +86,11 @@ func _tour(name_: String, world: World) -> void:
 	main.screen.announce("")
 	career.auto.session.folded = true
 	await _shot("seance_pliee")
+	# La fin de carrière ajoute le bouton de retraite sous les stats.
+	career.auto.pause()
+	world.week += 52 * 17
+	main.show_camp()
+	await _shot("retraite")
 	main.queue_free()
 	await process_frame
 
