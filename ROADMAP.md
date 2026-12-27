@@ -164,7 +164,7 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [ ] Trois défis de carrière dès le début, puis d'autres
 - [x] Dix trophées secrets, avec les indices de Rocco et leur place sur l'affiche à partager
 - [ ] Bilan de séance du mode auto
-- [ ] Carnet des rencontres
+- [x] Carnet des rencontres
 
 Ensuite, peut-être : Steam, puis Android.
 

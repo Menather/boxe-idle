@@ -8,6 +8,8 @@ var full: bool = false
 var facing: float = 1.0
 var gloves: bool = true
 var pose_name: String = ""
+## Pas encore rencontré : tout à l'encre, seule la silhouette se devine.
+var shadow: bool = false
 ## Portée de la ceinture portée à la taille, en pied seulement.
 var belt: String = ""
 ## Pays du drapeau brandi avec la pose « flag ».
@@ -78,7 +80,12 @@ func _draw_boxer() -> void:
 	else:
 		var s: float = size.y / 124.0
 		p.merge({"gf": Vector2(70, -150), "gb": Vector2(30, -140)}, true)
-		Figure.draw(_boxer, Vector2(size.x * 0.5 - 28 * s * facing, size.y * 0.5 + 276 * s), s, facing, p, look, colors, gloves)
+		var at: Vector2 = Vector2(size.x * 0.5 - 28 * s * facing, size.y * 0.5 + 276 * s)
+		if shadow:
+			for part: Dictionary in Figure.build(at, s, facing, p, look, gloves).parts:
+				Press.flat(_boxer, part.poly, colors.ink)
+		else:
+			Figure.draw(_boxer, at, s, facing, p, look, colors, gloves)
 	_boxer.draw_rect(Rect2(Vector2.ZERO, size), colors.ink, false, 5.0 if full else 4.0)
 
 

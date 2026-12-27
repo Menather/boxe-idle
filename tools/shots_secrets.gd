@@ -1,5 +1,5 @@
 extends SceneTree
-## Trophées secrets : objets, pages de l'onglet, salle, cartes, entraîneur endormi, caresse et affiche,
+## Trophées secrets et carnet des rencontres : objets, pages de l'onglet, salle, cartes, entraîneur endormi, caresse et affiche,
 ## sur PC et téléphone :
 ## xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_secrets.gd -- dossier --lang=fr
 
@@ -65,6 +65,9 @@ func _run() -> void:
 		await _shot(shape + "_vitrine")
 		main.screen._body.get_child(0).select(TrophyTab.SECRETS)
 		await _shot(shape + "_secrets")
+		main.career.visits = {"ours": [1, 2], "facteur": [0, 1], "mamie": [1, 3]}
+		main.screen._body.get_child(0).select(TrophyTab.GUESTS)
+		await _shot(shape + "_visites")
 		main.queue_free()
 		await process_frame
 	var entry: Dictionary = TrophyTab.family(career)[0].merged({"titles": {"nation": 1, "continent": 0, "world": 0}}, true)

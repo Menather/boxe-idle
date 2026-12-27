@@ -6,8 +6,9 @@ const TROPHIES: int = 0
 const FAMILY: int = 1
 const DIARY: int = 2
 const SECRETS: int = 3
+const GUESTS: int = 4
 ## Ordre des pages à l'écran.
-const ORDER: Array[int] = [TROPHIES, SECRETS, FAMILY, DIARY]
+const ORDER: Array[int] = [TROPHIES, SECRETS, GUESTS, FAMILY, DIARY]
 
 var career: Career
 var colors: Poster
@@ -55,7 +56,7 @@ func _build() -> void:
 	var page: int = kept.get("page", TROPHIES)
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
-	var labels: Array[String] = [Lang.t("Vitrine"), Lang.t("Lignée"), Lang.t("Carnet"), Lang.t("Secrets")]
+	var labels: Array[String] = [Lang.t("Vitrine"), Lang.t("Lignée"), Lang.t("Carnet"), Lang.t("Secrets"), Lang.t("Visites")]
 	for i in ORDER:
 		var b: Button = Poster.button(labels[i], select.bind(i))
 		b.toggle_mode = true
@@ -63,11 +64,19 @@ func _build() -> void:
 		b.add_theme_font_size_override("font_size", 19)
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(b)
+		if Phone.on:
+			b.add_theme_font_size_override("font_size", 17)
+			for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+				var style: StyleBox = b.get_theme_stylebox(state).duplicate()
+				style.content_margin_left = 4
+				style.content_margin_right = 4
+				b.add_theme_stylebox_override(state, style)
 	match page:
 		TROPHIES: _build_trophies()
 		FAMILY: _build_family()
 		DIARY: _build_diary()
 		SECRETS: _build_secrets()
+		GUESTS: _build_guests()
 
 
 func _list() -> VBoxContainer:
@@ -101,6 +110,50 @@ func _build_secrets() -> void:
 		for trophy: Dictionary in Data.hidden.trophies:
 			if won.has(trophy.id) == got:
 				list.add_child(_trophy_row(trophy, won[trophy.id]) if got else _secret_row(trophy))
+
+
+## Le carnet des rencontres : galas et légendes croisés, une silhouette pour les autres.
+func _build_guests() -> void:
+	var visits: Dictionary = Specials.visits(career)
+	var all: Array = Specials.foes("gala") + Specials.foes("legend")
+	add_child(Poster.title(Lang.t("%d / %d rencontres") % [visits.size(), all.size()], 27))
+	add_child(Poster.text(Lang.t("Gisèle note tous ceux qui passent la porte. Même le facteur."), 15, true))
+	var list: VBoxContainer = _list()
+	for foe: Dictionary in all:
+		list.add_child(_guest_card(foe, visits.get(foe.id, [])))
+
+
+## tally : victoires et défaites, vide si personne de la lignée ne l'a croisé.
+func _guest_card(foe: Dictionary, tally: Array) -> PanelContainer:
+	var known: bool = not tally.is_empty()
+	var legend: bool = foe.has("weak")
+	var panel: PanelContainer = PanelContainer.new()
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	panel.add_child(row)
+	var face: Portrait = Portrait.create(colors, Specials.look(foe), false, -1.0)
+	face.shadow = not known
+	face.custom_minimum_size = Vector2(74, 88)
+	face.size_flags_vertical = SIZE_SHRINK_BEGIN
+	row.add_child(face)
+	var column: VBoxContainer = VBoxContainer.new()
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 1)
+	row.add_child(column)
+	column.add_child(Poster.title(Lang.t("Adversaire de légende") if legend else Lang.t("Combat de gala"), 17, colors.main))
+	column.add_child(Poster.title(foe.name if known else "???", 24))
+	if not known:
+		column.add_child(Poster.text(Lang.t("Une légende ne se dérange que pour un nom connu.") if legend else Lang.t("Passera un soir de gala. Ou pas."), 14, true))
+		return panel
+	column.add_child(Poster.text(Lang.cap(foe.title), 14, true))
+	if tally[0] + tally[1] > 0:
+		column.add_child(Poster.title(Lang.t("Toi %d, %s %d") % [tally[0], foe.name, tally[1]], 17))
+	var said: Array = foe["won" if tally[0] > 0 else "lost"].lines
+	column.add_child(Poster.text(Lang.t("« %s »") % said[(tally[0] + tally[1]) % said.size()], 14, true))
+	if legend:
+		column.add_child(Poster.text(foe.weak.text if career.knows_weakness(foe.id) else Lang.t("Point faible : à découvrir avec les consignes du coin."), 14, true))
+	return panel
 
 
 func _secret_row(trophy: Dictionary) -> HBoxContainer:

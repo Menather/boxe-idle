@@ -522,5 +522,11 @@
   "Secrets": "Secrets",
   "%d / %d secrets": "%d / %d secrets",
   "secrets": "secrets",
-  "Rocco sait des choses. Il ne donne que des indices.": "Rocco knows things. All you get is hints."
+  "Rocco sait des choses. Il ne donne que des indices.": "Rocco knows things. All you get is hints.",
+  "Visites": "Visitors",
+  "%d / %d rencontres": "%d / %d met",
+  "Gisèle note tous ceux qui passent la porte. Même le facteur.": "Gisèle writes down everyone who walks in. Even the mailman.",
+  "Une légende ne se dérange que pour un nom connu.": "Legends only show up for a big name.",
+  "Passera un soir de gala. Ou pas.": "Might drop by on a gala night. Might not.",
+  "Toi %d, %s %d": "You %d, %s %d"
 }
