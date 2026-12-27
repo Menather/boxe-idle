@@ -3,6 +3,7 @@ extends SceneTree
 ## godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=equilibre [presse] [auto=60]
 ## strategie : equilibre, farm, risque, travail, usine, moyen ou expert. presse : combat sans attendre le plafond.
 ## auto : chances minimales du mode auto, qui joue dès qu'il est débloqué (0 : jamais). rang : il préfère le mieux classé au mieux payé.
+## provoque : le joueur provoque un boxeur dès que possible (calls, accepted).
 ## lost : ceintures perdues par abandon.
 ## consigne : careful, normal, knockout ou malin, donnée à tous les combats.
 ## sponsor : « mieux » (le plus rentable) ou un nom de data/sponsors.json ; sans lui, aucun contrat. primes : leur part des bourses.
@@ -18,6 +19,7 @@ func _initialize() -> void:
 	var sponsor: String = ""
 	var patient: bool = true
 	var climbing: bool = false
+	var provoking: bool = false
 	for arg in Lang.args():
 		if arg.begins_with("strategie="):
 			strategy = arg.get_slice("=", 1)
@@ -25,11 +27,13 @@ func _initialize() -> void:
 			order = arg.get_slice("=", 1)
 		elif arg == "rang":
 			climbing = true
+		elif arg == "provoque":
+			provoking = true
 		elif arg.begins_with("sponsor="):
 			sponsor = arg.get_slice("=", 1)
 		elif "." in arg.get_slice("=", 0):
 			var path: PackedStringArray = arg.get_slice("=", 0).split(".")
-			var node: Variant = Data.equipment if path[0] == "equipment" else Data.balance[path[0]]
+			var node: Variant = {"equipment": Data.equipment, "callouts": Callouts.data}.get(path[0], Data.balance.get(path[0]))
 			for key in path.slice(1, -1):
 				node = node[key]
 			node[path[-1]] = JSON.parse_string(arg.get_slice("=", 1))
@@ -58,6 +62,7 @@ func _initialize() -> void:
 			bot.order = order
 			bot.sponsor = sponsor
 			bot.climbing = climbing
+			bot.provoking = provoking
 			bot.auto_chance = int(o.auto)
 			var m: Dictionary = bot.play_career(career)
 			var end: Dictionary = career.retire()

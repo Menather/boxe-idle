@@ -1,0 +1,62 @@
+{
+	"every_weeks": 10,
+	"stands_weeks": 20,
+	"most": 0.9,
+	"belt": 0.5,
+	"weaker": [
+		4,
+		24
+	],
+	"stronger": [
+		6,
+		40
+	],
+	"stronger_least": 0.1,
+	"fame_reach": 90,
+	"unknown_share": 0.6,
+	"mood_under": 0.6,
+	"refusals": {
+		"weak": [
+			"Reviens quand tes gants seront à ta taille.",
+			"J'allais dire oui, mais mon assurance a ri.",
+			"Je ne boxe pas les spectateurs.",
+			"Commence par battre mon sac. Il est blessé.",
+			"J'ai demandé ton palmarès. On m'a tendu un ticket de caisse."
+		],
+		"strong": [
+			"Ah, c'est bête, j'ai piscine. Toute l'année.",
+			"J'ai vu ton dernier combat. Depuis, je suis fleuriste.",
+			"Mon médecin m'interdit les gants. Et toi.",
+			"Allô ? Allô ? Je passe sous un tunnel. J'habite dans ce tunnel.",
+			"Je te déclare vainqueur. Voilà, c'est fait, bonne journée."
+		],
+		"unknown": [
+			"Qui ça ? Non, mais vraiment, qui ?",
+			"J'ai demandé autour de moi. Même l'annuaire hésite.",
+			"Mon agent t'a cherché. Il a trouvé un plombier.",
+			"Pour une photo, c'est au guichet, comme tout le monde.",
+			"Fais-toi un nom, puis épelle-le à ma secrétaire."
+		],
+		"champion": [
+			"Ma ceinture tient mon pantalon. Je ne peux rien risquer.",
+			"Remettre ma ceinture en jeu ? Je viens de la cirer.",
+			"Le champion est absent. Signé : le champion.",
+			"Fais la queue. Elle commence dans la ville d'à côté.",
+			"Ma ceinture et moi, on est bien, là. On regarde la télé."
+		],
+		"any": [
+			"Mon coach dit non. Mon coach, c'est ma mère.",
+			"Pas ce mois-ci : mon chat fait ses dents.",
+			"J'ai tiré à pile ou face. La pièce a eu peur.",
+			"Je voulais dire oui. Mes genoux ont voté contre.",
+			"Je suis très pris. J'ai un puzzle en cours."
+		]
+	},
+	"accepts": [
+		"D'accord. Mais je choisis la musique.",
+		"Enfin quelqu'un qui demande poliment !",
+		"J'accepte. Préviens ton dentiste.",
+		"Oui ! Je n'avais rien de prévu, à part gagner.",
+		"Marché conclu. J'apporte les gants, toi la glace."
+	]
+}

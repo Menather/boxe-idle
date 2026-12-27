@@ -111,6 +111,8 @@ func _on_window_resized() -> void:
 		open_auto_settings(panel.news)
 	elif panel is DaresPanel:
 		open_dares()
+	elif panel is CalloutPanel:
+		open_callout(panel.foe, panel.answer)
 	elif panel is SavePanel:
 		_open(panel.again())
 	elif panel is NewCareerPanel:
@@ -433,6 +435,21 @@ func open_dares() -> void:
 	var panel: DaresPanel = DaresPanel.new()
 	panel.career = career
 	_open(panel)
+
+
+## Provoquer un boxeur, depuis l'onglet Classement.
+func open_callout(foe: Boxer, answer: Dictionary = {}) -> void:
+	var panel: CalloutPanel = CalloutPanel.new()
+	panel.career = career
+	panel.foe = foe
+	panel.answer = answer
+	_open(panel)
+
+
+## Le combat qu'on vient d'obtenir.
+func show_fights() -> void:
+	if screen is CampScreen:
+		screen.show_tab(1)
 
 
 ## Rocco propose de laisser un avis sur la page du jeu, ou de sauvegarder.

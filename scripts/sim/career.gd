@@ -90,6 +90,9 @@ var courted: Dictionary = {}
 ## Défis de carrière : open (à l'affiche) et done (relevés), voir Dares.
 var dares: Dictionary = {"open": [], "done": []}
 
+## Semaine de la dernière provocation, -1 avant la première, voir Callouts.
+var call_week: int = -1
+
 var _c: Dictionary = Data.balance.career
 var _time: Dictionary = Data.balance.time
 
@@ -443,10 +446,13 @@ func buy(stat: int) -> bool:
 ## classement à peu près égal, un combat difficile mais jouable, et le rival ou une affiche
 ## libre. Un combat accessible s'ajoute quand aucun des autres ne l'est.
 func refresh_offers() -> void:
+	var called: Dictionary = Callouts.pending(self)
 	offers.clear()
 	_retire_rivals()
 	_add_title_offers()
 	var used: Array = offers.map(func(o: Dictionary) -> int: return o.boxer.id)
+	if Callouts.stands(self, called):
+		used.append(called.boxer.id)
 	var circuit: Array[Boxer] = _opponent_pool()
 	# Dans un classement plus long, les mêmes écarts de niveau couvrent plus de places.
 	var spread: float = maxf(1.0, circuit.size() / float(_c.offer_pool[_circuit_scope()]))
@@ -470,6 +476,7 @@ func refresh_offers() -> void:
 		var slot: Array = _c.offer_places[world.rng.randi() % _c.offer_places.size()]
 		_offer_to(_neighbor(circuit, slot[0], slot[1], spread, used), used)
 	offers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.chance > b.chance)
+	Callouts.carry(self, called)
 	# Hors du monde et en plus des autres, en tête de liste.
 	for foe: Dictionary in [Specials.gala_now(self), Specials.legend_now(self)]:
 		if not foe.is_empty():
@@ -892,6 +899,7 @@ func settle() -> Dictionary:
 	var is_title: bool = offer.belt >= 0
 	var was_rival: bool = is_rival(foe.id)
 	var payback: bool = met.has(foe.id) and met[foe.id].ko and not met[foe.id].won
+	Callouts.close(self, foe)
 	var held: int = player.belt
 	var sponsored: bool = not deal.is_empty()
 	var funds: float = money
@@ -1200,7 +1208,7 @@ func to_dict() -> Dictionary:
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
 		"ways": ways, "feats": feats, "nickname": nickname, "legends": legends, "visits": visits, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
-		"deal": deal, "courted": courted, "dares": dares, "played": played, "timed": timed,
+		"deal": deal, "courted": courted, "dares": dares, "call_week": call_week, "played": played, "timed": timed,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
@@ -1302,6 +1310,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.secrets = d.get("secrets", {})
 	career.legend_from = d.get("legend_from", 0)
 	career.auto = AutoMode.from_dict(d.get("auto", {}))
+	career.call_week = d.get("call_week", -1)
 	career.deal = d.get("deal", {})
 	career.courted = d.get("courted", {})
 	Sponsors.scout(career)

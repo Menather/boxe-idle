@@ -23,6 +23,8 @@ var climbing: bool = false
 var order: String = "normal"
 ## Sponsor : aucun si vide, « mieux » pour le plus rentable, sinon toujours celui de ce nom.
 var sponsor: String = ""
+## Provoque un boxeur dès que possible : la ceinture la plus prenable, sinon celui qui fait le plus grimper.
+var provoking: bool = false
 ## Part des combats où chaque condition est remplie, à peu près, pour choisir au mieux.
 const LUCK: Dictionary = {"canvas": 0.35, "hurt": 0.5, "safe": 0.25, "points": 0.85, "ko": 0.15, "risk": 0.2, "won": 0.6, "turn": 0.5}
 var career: Career
@@ -48,6 +50,7 @@ func play_step() -> void:
 		_choose_training()
 		career.live(STEP_SECONDS)
 		seconds += STEP_SECONDS
+	_provoke()
 	var offer: Dictionary = _choose_offer()
 	if offer.is_empty():
 		career.work()
@@ -70,6 +73,31 @@ func _sign() -> void:
 				top = worth
 				best = s.id
 	Sponsors.sign(career, best)
+
+
+## Le meilleur joueur possible : il connaît les chances de tous les boxeurs du classement.
+func _provoke() -> void:
+	if not provoking or Callouts.weeks_left(career) > 0 or not Callouts.pending(career).is_empty():
+		return
+	var best: Boxer = null
+	var top: float = 0.0
+	for foe: Boxer in career.world.ranking:
+		if foe.is_player or (foe.points < career.player.points and Callouts.stake(career, foe) < 0):
+			continue
+		var win: float = Callouts.win_chance(career, foe)
+		var odds: float = 1.0 / (1.0 + pow(10.0, (foe.points - career.player.points) / Data.balance.ranking.scale))
+		var worth: float = win * 10.0 if Callouts.stake(career, foe) >= 0 and win >= 0.2 else win - odds
+		if worth <= 0.0:
+			continue
+		worth *= Callouts.chance(career, foe)
+		if worth > top and Callouts.obstacle(career, foe) == "":
+			top = worth
+			best = foe
+	if best == null:
+		return
+	var answer: Dictionary = Callouts.call_out(career, best)
+	_measures.calls = _measures.get("calls", 0) + 1
+	_measures.accepted = _measures.get("accepted", 0) + int(answer.accepted)
 
 
 func _order(offer: Dictionary) -> String:
@@ -176,6 +204,10 @@ func _choose_offer() -> Dictionary:
 	# Matériel au complet : l'argent ne sert plus à rien, seul le rang compte.
 	if strategy != "moyen" and score > 0.0 and _next_buy() < 0:
 		score = -INF
+	# Il a demandé ce combat : il y va.
+	var called: Dictionary = Callouts.pending(career)
+	if not called.is_empty():
+		return called
 	for offer in career.offers:
 		var value: float = (offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)) / maxf(1.0, offer.weeks)
 		if strategy == "expert":

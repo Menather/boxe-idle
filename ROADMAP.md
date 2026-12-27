@@ -165,6 +165,7 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [x] Dix trophées secrets, avec les indices de Rocco et leur place sur l'affiche à partager
 - [x] Bilan de séance du mode auto, dans un coin
 - [x] Carnet des rencontres
+- [x] Provoquer un boxeur du classement, champions compris
 - [x] Sous Windows, l'accueil signale une version sortie sur itch.io
 
 ## Guide en ligne

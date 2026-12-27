@@ -4,7 +4,8 @@
 		"hello": "Il y a du nouveau à la salle. J'ai promis de ne rien dire. J'ai tenu une minute.",
 		"points": [
 			{"title": "Mes défis", "text": "J'en ai épinglé trois au camp. Tu en relèves un, tu as ta récompense, j'en épingle un autre. J'ai beaucoup de punaises."},
-			{"title": "Dix trophées secrets", "text": "J'en ai caché dix, et j'ai oublié où. Il me reste des indices, dans Trophées, Secrets. Demande aussi à Gisèle, mais avec la main."}
+			{"title": "Dix trophées secrets", "text": "J'en ai caché dix, et j'ai oublié où. Il me reste des indices, dans Trophées, Secrets. Demande aussi à Gisèle, mais avec la main."},
+			{"title": "Provoque qui tu veux", "text": "J'ai retrouvé l'annuaire des boxeurs. Dans Classement, touche un nom et je l'appelle, champion compris. S'il refuse, au moins, on rigole."}
 		],
 		"small": [
 			"L'affiche à partager montre tes trois secrets les plus rares.",

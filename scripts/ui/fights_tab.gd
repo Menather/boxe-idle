@@ -137,7 +137,7 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 	var card: VBoxContainer = VBoxContainer.new()
 	card.add_theme_constant_override("separation", 6)
 	panel.add_child(card)
-	if career.bill(offer) != "":
+	if career.bill(offer) != "" or offer.has("called"):
 		card.add_child(_billing(offer))
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -234,7 +234,10 @@ func _billing(offer: Dictionary) -> Control:
 	strip.add_theme_stylebox_override("panel", Poster.box(colors.ink, colors.ink, 0, 10))
 	var line: HBoxContainer = HBoxContainer.new()
 	strip.add_child(line)
-	var name_: Label = Poster.title(career.bill(offer), 24, colors.paper)
+	var words: String = career.bill(offer)
+	if offer.has("called"):
+		words = Lang.t("%s, il attend %s") % [words if words != "" else Lang.t("Tu l'as provoqué"), Poster.span(offer.called - career.world.week)]
+	var name_: Label = Poster.title(words, 24, colors.paper)
 	name_.size_flags_horizontal = SIZE_EXPAND_FILL
 	Poster.fit(name_, 16)
 	line.add_child(name_)

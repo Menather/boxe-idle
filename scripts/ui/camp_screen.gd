@@ -600,7 +600,7 @@ func _signature() -> Variant:
 	match tab:
 		0: return [career.gear.duplicate(), career.training, career.can_retire(), Dares.shown(career).map(func(o: Dictionary) -> String: return o.id)]
 		1: return [career.offers.map(func(o: Dictionary) -> int: return o.boxer.id), career.can_fight(), career.world.week, career.shifts]
-		2: return career.world.week
+		2: return [career.world.week, career.call_week]
 		SPONSORS: return SponsorsTab.signature(career)
 		TROPHIES: return [career.trophies.size(), career.journal.size(), career.player.fights()]
 	return [career.world.news.size(), career.world.news[-1] if not career.world.news.is_empty() else null]
