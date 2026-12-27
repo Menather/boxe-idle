@@ -1,7 +1,7 @@
 {
 	"volumes": {"music": 0.8, "effects": 0.8, "training": 0.8},
-	"labels": {"music": "Musique", "effects": "Bruitages", "training": "Entraînement"},
-	"tests": {"music": "promotion", "effects": "cloche", "training": "sac"},
+	"labels": {"music": "Musique", "effects": "Effets sonores"},
+	"tests": {"music": "promotion", "effects": "cloche"},
 	"voices": 14,
 	"fade_seconds": 1.4,
 	"settle_seconds": 2.5,

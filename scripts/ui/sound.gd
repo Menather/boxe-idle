@@ -7,6 +7,8 @@ extends Node
 ## Musique et foule sont demandées à chaque image : dès qu'on ne les demande plus, elles s'éteignent.
 
 const BUSES: Array[String] = ["music", "effects", "training"]
+## Les curseurs des réglages. Celui des effets règle aussi les bruits d'entraînement.
+const KNOBS: Array[String] = ["music", "effects"]
 
 static var data: Dictionary = Data._load("sounds")
 static var path: String = "user://reglages.cfg"
@@ -228,7 +230,15 @@ func _change(next: String, from: float) -> void:
 
 func set_volume(bus: String, value: float) -> void:
 	volumes[bus] = clampf(value, 0.0, 1.0)
+	if bus == "effects":
+		volumes.training = volumes.effects
 	_apply()
+
+
+## Ce que montre un curseur. Qui avait deux réglages différents avant la 1.6 les garde tant qu'il n'y
+## touche pas : on montre le plus fort, pour que tout à gauche coupe vraiment tout.
+func knob(bus: String) -> float:
+	return maxf(volumes.effects, volumes.training) if bus == "effects" else volumes[bus]
 
 
 func set_muted(on: bool) -> void:
