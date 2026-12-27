@@ -1934,7 +1934,7 @@ func test_entraineur() -> void:
 	for i in 4:
 		await process_frame
 	var bed: Rect2 = view.corner.spot_of_sleeper()
-	_click(view, view.turtle.position - Vector2(0, 260))
+	_click(view, Vector2(bed.end.x + 200.0, bed.position.y))
 	_check(not view.corner.is_asleep() and career.feats.get("woken", 0) == 0, "cliquer ailleurs le réveille, sans plus")
 	view.corner.tick(CornerScene.data.times.sleep + 1.0)
 	_click(view, bed.get_center())
