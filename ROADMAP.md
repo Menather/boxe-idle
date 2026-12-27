@@ -170,7 +170,7 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 ## Guide en ligne
 
 - [x] Guide en français et en anglais, chiffres tirés des données du jeu
-- [ ] Mise en ligne, après l'accord du directeur créatif
+- [x] Mise en ligne, après l'accord du directeur créatif
 
 Ensuite, peut-être : Steam, puis Android.
 
