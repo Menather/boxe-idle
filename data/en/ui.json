@@ -544,5 +544,7 @@
   "Gisèle note tous ceux qui passent la porte. Même le facteur.": "Gisèle writes down everyone who walks in. Even the mailman.",
   "Une légende ne se dérange que pour un nom connu.": "Legends only show up for a big name.",
   "Passera un soir de gala. Ou pas.": "Might drop by on a gala night. Might not.",
-  "Toi %d, %s %d": "You %d, %s %d"
+  "Toi %d, %s %d": "You %d, %s %d",
+  "Télécharger la version %s": "Download version %s",
+  "Une mise à jour est sortie sur itch.io. Ta carrière reste en place.": "There's an update out on itch.io. Your career stays right where it is."
 }
