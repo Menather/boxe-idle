@@ -110,6 +110,7 @@ Demandé par le directeur créatif : des combats pour rire, et des boss parodiqu
 - Trois légendes, à battre une fois par carrière, dans l'ordre et selon la popularité : Mamie Castagne (gloire locale), le Baron Brushing (espoir national), le Professeur Équerre (vedette nationale).
 - Une légende laisse environ 20 % de chances, mais elle a un point faible, à trouver avec les consignes du coin. Leur pique et l'entraîneur mettent sur la piste. Une fois touché, on passe à 75 % ; trouvé au bout de vingt secondes, à 55 %.
 - Le point faible trouvé est noté sur l'affiche, et transmis aux élèves.
+- Le carnet des rencontres (Trophées, Visites) : chacun de ceux que la lignée a affrontés, avec le score et son mot, premier gala compris. Les autres sont des silhouettes.
 - Le mode auto ne prend jamais une légende : elle se bat à la main.
 
 ## Surnom gagné

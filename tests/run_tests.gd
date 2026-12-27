@@ -1873,6 +1873,28 @@ func test_secrets() -> void:
 	_check(wide.is_empty(), "les noms tiennent sur l'affiche %s" % [wide])
 
 
+## Le carnet des rencontres : chaque combat spécial, pour toute la lignée.
+func test_visites() -> void:
+	var career: Career = Career.start(_world(72, 60), _identity())
+	_check(Specials.visits(career).is_empty(), "personne au départ")
+	for winner in [0, 1, 0]:
+		career.recovery = 0.0
+		career.enter(Specials.offer(career, Specials.find("ours")), false)
+		career.bout.result.winner = winner
+		career.settle()
+	_check(career.visits == {"ours": [2, 1]}, "l'ours, premier gala compris %s" % career.visits)
+	career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	var end: Dictionary = career.retire()
+	var heir: Career = Career.start(career.world, _identity(), end.coach, [_ancestor().merged({"legends": ["mamie"], "secrets": {"mamie": true, "baron": true}})] + end.lineage)
+	_check(Specials.visits(heir) == {"mamie": [1, 0], "baron": [0, 0], "ours": [2, 1]}, "toute la lignée, même d'avant la 1.6 %s" % Specials.visits(heir))
+	var tab: TrophyTab = TrophyTab.create(heir, Poster.palette(), {"page": TrophyTab.GUESTS})
+	root.add_child(tab)
+	await process_frame
+	var faces: Array = tab.find_children("*", "Portrait", true, false)
+	_check(faces.size() == 6 and faces.filter(func(p: Portrait) -> bool: return p.shadow).size() == 3, "trois portraits, trois silhouettes")
+	tab.free()
+
+
 ## La presse : les ceintures toujours, un rival seulement entre gens connus.
 func test_conference_de_presse() -> void:
 	var known: float = Data.press.rival_fame

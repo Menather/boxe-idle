@@ -74,6 +74,8 @@ var nickname: String = ""
 ## Légendes battues dans cette carrière (ids), points faibles trouvés (id -> true), et nombre
 ## de combats et de missions à partir duquel la suivante peut se montrer.
 var legends: Array = []
+## Galas et légendes croisés sur le ring : id -> [victoires, défaites], voir Specials.visits.
+var visits: Dictionary = {}
 var secrets: Dictionary = {}
 var legend_from: int = 0
 ## Le premier gala, gratuit, est passé : les autres suivent leur calendrier (Specials.gala_now).
@@ -898,6 +900,9 @@ func settle() -> Dictionary:
 	var found: bool = result.exposed > 0 and not knows_weakness(special.id)
 	_note_ways(offer, result)
 	feats.row_shifts = 0
+	if offer.has("special"):
+		var tally: Array = visits.get_or_add(offer.special, [0, 0])
+		tally[0 if won else 1] += 1
 	if offer.fair:
 		player.last_opponent = -1
 	else:
@@ -1163,7 +1168,7 @@ func retire() -> Dictionary:
 		"from": player.birth_week + int(_time.start_age * _time.weeks_per_year), "to": world.week,
 		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self),
 		"merit": best_merit, "bonus": merit_bonus(), "places": nation_places(),
-		"nickname": nickname, "legends": legends, "secrets": secrets, "played": played, "timed": timed}
+		"nickname": nickname, "legends": legends, "visits": visits, "secrets": secrets, "played": played, "timed": timed}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
 	# Une carrière qui ne mérite rien ne lègue rien, ni bonus ni expérience d'entraîneur.
@@ -1182,7 +1187,7 @@ func to_dict() -> Dictionary:
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
-		"ways": ways, "feats": feats, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
+		"ways": ways, "feats": feats, "nickname": nickname, "legends": legends, "visits": visits, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
 		"deal": deal, "courted": courted, "played": played, "timed": timed,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
@@ -1281,6 +1286,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.feats = d.get("feats", {})
 	career.nickname = d.get("nickname", "")
 	career.legends = d.get("legends", [])
+	career.visits = d.get("visits", {})
 	career.secrets = d.get("secrets", {})
 	career.legend_from = d.get("legend_from", 0)
 	career.auto = AutoMode.from_dict(d.get("auto", {}))
