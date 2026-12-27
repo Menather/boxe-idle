@@ -319,6 +319,8 @@ window.pageSheet = (function () {
 		keep(json, content, name) {
 			const words = JSON.parse(json);
 			open(words);
+			/* Sans accents : certains navigateurs jettent le nom entier. */
+			name = name.normalize('NFD').replace(/[^\x20-\x7e]/g, '');
 			const file = new File([content], name, { type: 'text/plain' });
 			link = URL.createObjectURL(file);
 			first.onclick = () => {

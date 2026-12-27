@@ -19,6 +19,7 @@ var erased: bool = false
 
 var _column: VBoxContainer
 var _said: Label
+var _dialog: FileDialog
 
 
 ## Le même panneau, quand l'écran se remet en page.
@@ -137,9 +138,10 @@ func _browse(mode: FileDialog.FileMode, action: Callable) -> void:
 	else:
 		dialog.title = Lang.t("Ouvrir un fichier")
 	dialog.file_selected.connect(action)
-	dialog.visibility_changed.connect(func() -> void:
-		if not dialog.visible:
-			dialog.queue_free())
+	# Pas libérée quand elle se cache : celle de Windows n'est jamais « visible » pour Godot.
+	if is_instance_valid(_dialog):
+		_dialog.queue_free()
+	_dialog = dialog
 	add_child(dialog)
 	dialog.popup_centered_ratio(0.8)
 

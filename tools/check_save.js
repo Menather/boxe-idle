@@ -37,7 +37,7 @@ const host = http.createServer((req, res) => {
     page.on('pageerror', (e) => v.errors.push(String(e)));
     v.wait = (ms) => page.waitForTimeout(ms);
     v.seen = async (text) => {
-      for (let i = 0; i < 600; i++) {
+      for (let i = 0; i < 300; i++) {
         if (v.logs.some((l) => l.includes(text))) return;
         await v.wait(100);
       }
@@ -89,7 +89,7 @@ const host = http.createServer((req, res) => {
     await v.wait(1500);
   };
   // Assez pour que la partie soit écrite sur le disque du navigateur.
-  const settle = (v) => v.wait(2500);
+  const settle = (v) => v.wait(7000);
   try {
     if (before) root = before;
     const pc = await visit({}, 'pc');
@@ -110,6 +110,8 @@ const host = http.createServer((req, res) => {
     check(!pc.logs.some((l) => l.includes('SCREEN')), 'un double clic sur « Nouvelle carrière » ne lance rien');
     await pc.load();
     await pc.click(1148, 622);
+    await pc.seen('PANEL NewCareerPanel');
+    await pc.wait(300);
     await pc.snap('confirmation');
     await pc.click(781, 520); // Garder ma carrière
     await pc.snap('gardee');
@@ -119,7 +121,9 @@ const host = http.createServer((req, res) => {
     await pc.snap('reprise');
 
     await pc.click(1230, 33); // Réglages
+    await pc.seen('PANEL SettingsPanel');
     await pc.click(640, 538); // Ma sauvegarde
+    await pc.seen('PANEL SavePanel');
     await pc.snap('panneau');
     await pc.click(482, 351); // Enregistrer un fichier
     check(await pc.bag(), 'la fiche du fichier s\'ouvre');
@@ -135,14 +139,18 @@ const host = http.createServer((req, res) => {
     // Une nouvelle carrière, puis l'ancienne récupérée, après rechargement.
     await pc.load();
     await pc.click(1148, 622);
+    await pc.seen('PANEL NewCareerPanel');
+    await pc.wait(300);
     pc.logs.length = 0;
     await pc.click(495, 520); // Recommencer à zéro
     await create(pc);
     await settle(pc);
     await pc.load();
     await pc.click(714, 534); // Réglages
+    await pc.seen('PANEL SettingsPanel');
     await pc.snap('reglages');
     await pc.click(781, 538); // Carrière effacée
+    await pc.seen('PANEL SavePanel');
     await pc.snap('effacee');
     await pc.press(522, 540, 610, 'SCREEN CampScreen'); // Remplacer
     await pc.snap('recuperee');
@@ -160,6 +168,7 @@ const host = http.createServer((req, res) => {
     const again = async (v, label, touch) => {
       const [x, y] = touch;
       await v.click(x, y);
+      await v.seen('PANEL SavePanel');
       await v.snap('vide');
       const size = v.page.viewportSize();
       const left = size.width === 1280 ? 482 : size.width * (size.width > size.height ? 0.4 : 0.5);
@@ -169,7 +178,7 @@ const host = http.createServer((req, res) => {
       await v.give(broken);
       await v.snap('abime');
       check(!(await v.bag()), `${label} : fichier abîmé lu, fiche refermée`);
-      await v.open(left, size.height * 0.3, size.height * 0.85);
+      await v.open(left, size.height * (size.width === 1280 ? 0.3 : 0.4), size.height * 0.85);
       await v.give(file);
       await v.snap('lu');
       await v.press(left, size.height * 0.4, size.height * 0.98, 'SCREEN CampScreen');
@@ -179,14 +188,13 @@ const host = http.createServer((req, res) => {
       check(v.logs.some((l) => l.includes('SAVE true')), `${label} : reprise, et toujours là après un rechargement`);
       check(!v.errors.length, `${label} : aucune erreur ${v.errors}`);
     };
-    await again(pc, 'après un cache vidé', [960, 578]);
-    await again(await visit({}, 'autre'), 'dans un autre navigateur', [960, 578]);
-    for (const [device, x, y] of [['Pixel 7', 0.72, null], ['iPhone 13', 0.72, null]]) {
+    await Promise.all([again(pc, 'après un cache vidé', [960, 578]), (async () => again(await visit({}, 'autre'), 'dans un autre navigateur', [960, 578]))(),
+      ...['Pixel 7', 'iPhone 13'].map(async (device) => {
       const v = await visit({ ...devices[device], deviceScaleFactor: 1, locale: 'fr-FR' }, device.replace(/ /g, '_'));
       const size = v.page.viewportSize();
       await v.snap('accueil');
-      await again(v, device, [size.width * x, y || size.height - 82]);
-    }
+      await again(v, device, [size.width * 0.72, size.height - (device === 'Pixel 7' ? 62 : 84)]);
+    })]);
   } catch (e) {
     check(false, String(e.stack));
   }

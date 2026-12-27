@@ -516,6 +516,7 @@ func _open(panel: Modal) -> void:
 	_modal.colors = colors
 	add_child(_modal)
 	_raise_word()
+	print("PANEL ", panel.get_script().get_global_name())
 
 
 ## L'auto se présente après les premiers combats, puis à chaque étape : une seule fois.
