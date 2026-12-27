@@ -189,6 +189,17 @@ Demandé par le directeur créatif : l'entraîneur est toujours là, dans un coi
 - La lignée montre chaque ancien : portrait, pays, bilan, ceintures, grand rival, mot de la fin et carnet.
 - L'ancien boxeur reste présent : la gazette l'annonce dans le coin de son élève, et il a ses propres imprévus.
 
+## Défis de carrière
+
+Demandés par le directeur créatif pour donner envie de rester pendant les 30 premières minutes. Mécaniques validées par lui, textes écrits de son côté.
+
+- Trois défis à l'affiche dès le départ, dans l'onglet Camp. Un clic donne le commentaire de Rocco et la récompense. Un défi relevé laisse sa place au suivant possible.
+- Les trois premiers : changer de consigne pendant un combat, disputer le premier gala, gagner trois combats classés dont un par K.-O. Puis gagner avec un sponsor, gagner à moins de 50 % sans boxer prudent, monter en grade, gagner aux points, gagner dix places, gagner avec moins de 25 % de vie.
+- Chacun se relève une fois par carrière ; les deux premiers, une seule fois par lignée. Une partie d'avant reçoit ceux qu'elle peut encore relever.
+- Récompense : une paie de déménageur, un peu de popularité ou la récupération offerte. Jamais de stats.
+- Durées mesurées (`sim_dares.gd`, 44 débutants qui choisissent au hasard parmi les affiches jouables) : 2 à 6 min, 12 à 19 min, 34 à 39 min. Avec trois victoires quelconques, le troisième tombait en même temps que le gala, vers 15 min : seules les victoires classées comptent.
+- Le seuil de vie était prévu à 10 % : moins d'une victoire sur cent finit si bas, le défi restait bloqué. À 25 %, un débutant sur trois le réussit dans la première heure.
+
 ## Sponsors
 
 Demandé par le directeur créatif : un onglet, et des sponsors à débloquer selon les stats et la popularité.
@@ -212,6 +223,7 @@ Demandé par le directeur créatif pour que la lignée finisse par se gérer pre
 - Sa propre ceinture ne passe plus devant : il la défend quand le combat ou la mission d'après risquerait de la faire perdre par abandon, même sous la barre, même devant une autre ceinture. Demandé par le directeur créatif : les défenses paient mieux et tournaient en boucle. En simulation (18 carrières par réglage), aucune ceinture perdue par abandon, et « le mieux classé » atteint le titre mondial un à cinq ans plus tôt.
 - Quand il attend, le bouton dit « Auto en attente », et le camp dit pourquoi : la barre, les meilleures chances du moment, et quoi faire.
 - Entre deux combats : 15 vraies secondes au moins, et le temps de récupérer. Le résumé du combat se referme seul au bout de 8 secondes.
+- Bilan de séance, dans le coin de l'affiche : combats, victoires, missions, argent gagné et places au classement mondial depuis le lancement. Il ne bloque rien, se plie d'un clic (plié au départ sur téléphone), reste à lire quand l'auto s'arrête et s'efface quand le joueur reprend la main.
 - « S'entraîner d'abord », après deux retraites, fait attendre que toutes les stats soient au plafond. Sans cela, l'auto combat dès qu'il a récupéré et la carrière plafonne : c'est le vrai choix du mode.
 - Après quatre retraites, il peut aussi acheter le matériel, toujours le moins cher.
 - Il ne lance combats et missions que jeu ouvert. Les réglages passent d'un boxeur au suivant.

@@ -51,6 +51,8 @@ Godot 4.8, GDScript typé, rendu Compatibility. Textes en français et en anglai
 - Rivaux : le bilan est dans `Career.met`, les seuils et les répliques dans `data/rivals.json`. `World.followed` ne sert qu'à la gazette.
 - Gazette : `World.report(genre, a, b, mots)`, phrases dans `data/news.json`. Elle ne touche jamais au hasard du monde (`world.rng`).
 - Événements, étapes et trophées : `data/life.json`, règles dans `scripts/sim/life.gd`. Une condition (`when`) compare un fait de `Life.facts` à un minimum. Aucun choix demandé au joueur. Les `money` doivent s'annuler à peu près (contrôlé par les tests). Un nouveau `art` ou `shape` se dessine dans `scripts/ui/prop_art.gd`.
+- Défis de carrière : `Dares` (`scripts/sim/dares.gd`), tout dans `data/dares.json`, état dans `Career.dares` (`open`, `done`). L'ordre du fichier est celui où ils se présentent. Un nouveau fait s'ajoute dans `after_bout` ou `after_work`, une condition pour être proposé dans `_is_possible`. Textes fournis par le directeur créatif : nom 24 lettres, phrase 80, réussite 70 (`test_defis`). Y toucher impose `tools/sim_dares.gd` (les trois premiers vers 5, 15 et 30 minutes) et `tools/shots_dares.gd`.
+- Bilan de séance de l'auto : `AutoMode.session`, jamais sauvegardé, rempli par `note()` dans `settle()` et `_end_shift()`, dessiné par `AutoTally`.
 - La lignée est la liste des `entry` de `Career.retire()`. Les plus anciennes n'ont pas tous les champs : les lire par `TrophyTab.family` ou `Life.tally`.
 - Les longues listes (`RankingList`, `ReignList`) sont dessinées, et seulement les lignes visibles : jamais un nœud par boxeur.
 - Mode auto : règles dans `scripts/sim/auto_mode.gd`, nombres dans `auto` de `balance.json`. « S'entraîner d'abord » à partir de `train_from_prestige`, achats et travail ensemble à partir de `buy_from_prestige` : il ne travaille que si l'achat auto est activé (`works`), sinon il tournerait en rond. `climbing` : le mieux classé, sinon le mieux payé. Une défense n'est prise d'office que si `Career.longest_weeks` ou `work_weeks` atteint l'échéance ; `lost` de `sim_careers` (ceintures perdues par abandon) doit rester à 0, avec et sans `rang`. Quand il est bloqué (`is_stuck`), le camp dit pourquoi (`CampScreen._auto_excuse`). Il compte en vraies secondes (jamais multipliées par la vitesse de test) et ne tourne qu'au camp, sans panneau ouvert. Y toucher impose de relancer `sim_careers` avec `lignee=6 auto=60`, avec et sans `presse`.
@@ -85,6 +87,7 @@ godot --headless --path . --script res://tools/sim_world.gd -- 50 1    # monde :
 godot --headless --path . --script res://tools/sim_careers.gd -- mondes=2 graine=1 lignee=2 strategie=farm   # joueur automatique ; aussi equilibre, risque, travail, usine, moyen, expert, presse, et auto=60 (mode auto dès la première carrière)
 godot --headless --path . --script res://tools/sim_orders.gd -- 1500 # ce que change chaque consigne du coin, selon l'écart de niveau
 godot --headless --path . --script res://tools/sim_specials.gd -- 400  # galas et légendes : victoires selon le niveau et la consigne
+godot --headless --path . --script res://tools/sim_dares.gd -- graine=1  # durée des premiers défis pour un débutant ; une graine par processus, une minute chacune
 sh tools/release.sh                                                  # tout ce qui se publie : build/web (gh-pages), build/itch.zip, et deux zips Windows (joueurs, atelier)
 node tools/check_web.js build/web build/web.png                      # essai de l'export dans Chromium, atelier et page des joueurs
 node tools/check_phone.js build/web build/tel                        # l'export au doigt, dans un cadre comme sur itch.io : Android et iPhone simulés, debout et couchés
@@ -106,6 +109,7 @@ Galas, légendes et surnoms, planche, PC et téléphone (rapide) : `xvfb-run -a 
 Conférence de presse, mot de Rocco et nouveautés, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_press.gd -- build/shots --lang=fr`
 Bonus de retraite selon le palier (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_merit.gd -- build/shots [debout ou petit]`
 Sponsors, emblèmes, shorts et onglet, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_sponsors.gd -- build/shots --lang=fr`
+Défis de carrière et bilan de l'auto, PC et téléphone (rapide) : `xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_dares.gd -- build/shots [forme] --lang=fr`
 Mode auto et ses annonces : `xvfb-run -a godot --path . --script res://tools/shots_auto.gd -- build/shots`
 Dialogues d'arrivée, une image par réplique : `xvfb-run -a godot --path . --script res://tools/shots_story.gd -- build/shots [scène]`
 Fêtes de titre et drapeaux (rapide) : `xvfb-run -a godot --path . --script res://tools/shots_podium.gd -- build/shots`
