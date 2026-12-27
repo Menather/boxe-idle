@@ -1,0 +1,198 @@
+{
+	"fr": {
+		"title": "Guide du jeu",
+		"tab": "Guide de One Round at a Time",
+		"description": "Guide de One Round at a Time, jeu de carrière de boxeur : conseils pour débuter, stats, combats, titres, retraite, sponsors, légendes et questions fréquentes.",
+		"intro": "Tout ce qu'il faut savoir pour mener un inconnu jusqu'au titre mondial.",
+		"version": "À jour de la version {n}",
+		"play": "Jouer",
+		"contents": "Sommaire",
+		"other": "English",
+		"top": "Retour en haut",
+		"foot": "Une question sans réponse ici ? Pose-la en commentaire sur la page du jeu.",
+		"footlink": "La page du jeu",
+		"hero": "Un boxeur accoudé aux cordes regarde une ceinture de champion au loin.",
+		"stats": {
+			"head": ["Stat", "Ce qu'elle fait", "Chances avec 10 points de plus"],
+			"roles": {
+				"force": "Tes coups enlèvent plus de points de vie.",
+				"vitesse": "Tu attaques plus souvent. Elle aide aussi un peu à toucher et à esquiver.",
+				"endurance": "Tu te fatigues moins vite. La fatigue réduit la vitesse, la précision et la garde.",
+				"defense": "Moins de coups adverses te touchent.",
+				"technique": "Plus de tes coups touchent.",
+				"encaissement": "Chaque coup reçu t'enlève moins de points de vie."
+			}
+		},
+		"tiers": ["Palier", "Plafond de la stat", "Prix des niveaux", "Points gagnés par minute"],
+		"range": "{a} à {b}",
+		"gear": "Stat",
+		"decline": ["Stat", "Plafond perdu par an"],
+		"points": "{n} points",
+		"styles": ["Style", "Stats favorisées", "Gêne", "Est gêné par"],
+		"purses": {"head": "Popularité", "chance": "{n} de chances"},
+		"jobs": {"head": ["Grade", "Missions faites", "Paie maximale", "Durée réelle"], "time": "{m} min {s}"},
+		"titles": {
+			"head": ["Titre", "Rang demandé", "Niveau du champion", "Pactole", "Popularité garantie"],
+			"scopes": {"nation": "National", "continent": "Continental", "world": "Mondial"},
+			"rank": "{n} premiers", "level": "{a} à {b}", "purse": "{n} fois un combat à 50 %"
+		},
+		"generations": {
+			"head": ["Boxeur", "Plafond", "Rythme", "Objectif réaliste"],
+			"ordinal": ["1er", "2e", "3e", "4e", "5e", "6e"],
+			"goals": ["Titre national, difficile", "Titre national, puis le garder", "Titre continental", "Titre mondial, difficile", "Titre mondial, puis le garder", "Longs règnes mondiaux"]
+		},
+		"sponsors": {
+			"head": ["Sponsor", "S'intéresse à toi", "Ce qu'il apporte", "Condition ou contrainte"],
+			"when": {"wins": "Après ta première victoire", "fame": "Popularité : {n}", "stat": "{stat} à {n}"},
+			"gain": {"money": "+{n} de pactole", "rest": "Récupération {n} plus courte", "train": "Entraînement {n} plus rapide"},
+			"need": {
+				"canvas": "Paie si l'un des deux boxeurs va au tapis",
+				"hurt": "Agit si tu finis le combat sous {n} de tes points de vie",
+				"points": "Paie si le combat va jusqu'à la décision des juges",
+				"turn": "Paie un combat sur deux",
+				"ko": "Paie si tu gagnes avant la limite",
+				"safe": "Paie si tu finis au-dessus de {n} de tes points de vie",
+				"risk": "Paie si tu gagnes avec moins de {n} de chances",
+				"won": "Agit seulement après une victoire"
+			},
+			"cost": {
+				"rest": "Récupération {n} plus longue",
+				"stat": "{stat} : entraînement {n} plus lent",
+				"fame": "Tes victoires rapportent {n} de popularité en moins",
+				"weeks": "Chaque combat prend {n} semaine de plus"
+			}
+		},
+		"and": "et",
+		"legends": {
+			"from": "Popularité demandée : {n}",
+			"careful": "Donne la consigne « Prudent » et garde-la.",
+			"knockout": "Donne la consigne « K.-O. » et garde-la.",
+			"switch": "Change souvent de consigne. Chaque changement agit pendant environ {n} secondes."
+		},
+		"trophies": ["Trophée", "Comment le gagner"],
+		"nicknames": {
+			"head": ["Surnom", "Comment le gagner"],
+			"when": {
+				"kos_taken": "Être mis K.-O. {n} fois", "kos": "Gagner {n} fois par K.-O.", "points_won": "Gagner {n} fois aux points",
+				"points_lost": "Perdre {n} fois aux points", "comebacks": "Gagner {n} fois après être allé au tapis",
+				"fast_kos": "Gagner {n} fois par K.-O. au premier round", "late_kos": "Gagner {n} fois par K.-O. au dernier round",
+				"upsets": "Gagner {n} fois avec moins de {upset} de chances", "streak": "Gagner {n} combats de suite",
+				"loss_streak": "Perdre {n} combats de suite", "galas": "Gagner {n} galas", "legends": "Battre les {n} légendes dans une même carrière"
+			}
+		},
+		"dares": {
+			"head": ["Défi", "À faire", "Récompense"],
+			"reward": {"money": "La paie d'une mission de travail", "more": "{n} fois la paie d'une mission", "rest": "Récupération terminée tout de suite", "fame": "Un peu de popularité"}
+		},
+		"secrets": {
+			"secret_reveil": "Reste deux minutes sans rien toucher à l'entraînement, puis touche Rocco quand il s'est endormi.",
+			"secret_accueil": "Perds ton premier gala.",
+			"secret_girouette": "Change {switches} fois de consigne pendant un même combat.",
+			"secret_caresses": "Touche Gisèle la tortue {petted} fois.",
+			"secret_missions": "Fais {row_shifts} missions de travail de suite, sans combat entre elles.",
+			"secret_eclair": "Gagne par K.-O. en moins de {seconds} secondes de combat.",
+			"secret_politesse": "Gagne un combat avec moins de {health} de tes points de vie.",
+			"secret_sardines": "Va au bout des {engagement} combats du contrat des Sardines La Rescapée.",
+			"secret_absence": "Reviens dans le jeu après {away} heures d'absence.",
+			"secret_depart": "Prends ta retraite sans avoir gagné un seul titre."
+		}
+	},
+	"en": {
+		"title": "Game guide",
+		"tab": "One Round at a Time guide",
+		"description": "Guide to One Round at a Time, the boxing career game: getting started, stats, fights, titles, retirement, sponsors, legends and frequently asked questions.",
+		"intro": "Everything you need to take a nobody all the way to the world title.",
+		"version": "Up to date with version {n}",
+		"play": "Play",
+		"contents": "Contents",
+		"other": "Français",
+		"top": "Back to top",
+		"foot": "Can't find your answer here? Ask in a comment on the game's page.",
+		"footlink": "The game's page",
+		"hero": "A boxer leaning on the ropes looks at a champion's belt in the distance.",
+		"stats": {
+			"head": ["Stat", "What it does", "Odds with 10 more points"],
+			"roles": {
+				"force": "Your punches take away more health.",
+				"vitesse": "You attack more often. It also helps a little to land and dodge punches.",
+				"endurance": "You tire more slowly. Fatigue lowers speed, accuracy and guard.",
+				"defense": "Fewer of your opponent's punches land.",
+				"technique": "More of your punches land.",
+				"encaissement": "Each punch you take costs you less health."
+			}
+		},
+		"tiers": ["Tier", "Stat limit", "Price of the levels", "Points gained per minute"],
+		"range": "{a} to {b}",
+		"gear": "Stat",
+		"decline": ["Stat", "Limit lost per year"],
+		"points": "{n} points",
+		"styles": ["Style", "Favored stats", "Troubles", "Troubled by"],
+		"purses": {"head": "Popularity", "chance": "{n} odds"},
+		"jobs": {"head": ["Job rank", "Jobs done", "Maximum pay", "Real duration"], "time": "{m} min {s}"},
+		"titles": {
+			"head": ["Title", "Required rank", "Champion's level", "Payout", "Guaranteed popularity"],
+			"scopes": {"nation": "National", "continent": "Continental", "world": "World"},
+			"rank": "Top {n}", "level": "{a} to {b}", "purse": "{n} times a 50% fight"
+		},
+		"generations": {
+			"head": ["Boxer", "Limit", "Pace", "Realistic goal"],
+			"ordinal": ["1st", "2nd", "3rd", "4th", "5th", "6th"],
+			"goals": ["National title, hard", "National title, then keep it", "Continental title", "World title, hard", "World title, then keep it", "Long world reigns"]
+		},
+		"sponsors": {
+			"head": ["Sponsor", "Takes an interest", "What it brings", "Condition or drawback"],
+			"when": {"wins": "After your first win", "fame": "Popularity: {n}", "stat": "{stat} at {n}"},
+			"gain": {"money": "+{n} on payouts", "rest": "Recovery {n} shorter", "train": "Training {n} faster"},
+			"need": {
+				"canvas": "Pays if either boxer is knocked down",
+				"hurt": "Applies if you end the fight under {n} health",
+				"points": "Pays if the fight goes to the judges' decision",
+				"turn": "Pays every other fight",
+				"ko": "Pays if you win by stoppage",
+				"safe": "Pays if you finish with more than {n} health",
+				"risk": "Pays if you win with odds under {n}",
+				"won": "Applies only after a win"
+			},
+			"cost": {
+				"rest": "Recovery {n} longer",
+				"stat": "{stat}: training {n} slower",
+				"fame": "Your wins bring {n} less popularity",
+				"weeks": "Each fight takes {n} more week"
+			}
+		},
+		"and": "and",
+		"legends": {
+			"from": "Required popularity: {n}",
+			"careful": "Give the \"Careful\" order and stick to it.",
+			"knockout": "Give the \"KO\" order and stick to it.",
+			"switch": "Change corner orders often. Each change works for about {n} seconds."
+		},
+		"trophies": ["Trophy", "How to get it"],
+		"nicknames": {
+			"head": ["Nickname", "How to get it"],
+			"when": {
+				"kos_taken": "Get knocked out {n} times", "kos": "Win {n} times by KO", "points_won": "Win {n} times on points",
+				"points_lost": "Lose {n} times on points", "comebacks": "Win {n} times after being knocked down",
+				"fast_kos": "Win {n} times by KO in the first round", "late_kos": "Win {n} times by KO in the last round",
+				"upsets": "Win {n} times with odds under {upset}", "streak": "Win {n} fights in a row",
+				"loss_streak": "Lose {n} fights in a row", "galas": "Win {n} galas", "legends": "Beat all {n} legends in the same career"
+			}
+		},
+		"dares": {
+			"head": ["Challenge", "What to do", "Reward"],
+			"reward": {"money": "The pay of one work job", "more": "{n} times the pay of one job", "rest": "Recovery finished at once", "fame": "A little popularity"}
+		},
+		"secrets": {
+			"secret_reveil": "Leave the training screen alone for two minutes, then tap Rocco once he has fallen asleep.",
+			"secret_accueil": "Lose your first gala.",
+			"secret_girouette": "Change corner orders {switches} times in the same fight.",
+			"secret_caresses": "Tap Gisèle the turtle {petted} times.",
+			"secret_missions": "Do {row_shifts} work jobs in a row, with no fight in between.",
+			"secret_eclair": "Win by KO in under {seconds} seconds of fighting.",
+			"secret_politesse": "Win a fight with less than {health} health left.",
+			"secret_sardines": "See the Last One Out Sardines contract through all {engagement} fights.",
+			"secret_absence": "Come back to the game after {away} hours away.",
+			"secret_depart": "Retire without winning a single title."
+		}
+	}
+}

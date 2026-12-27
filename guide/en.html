@@ -1,0 +1,197 @@
+## start | Getting started | Start
+<p class="lead">You train a boxer, buy him gear and choose his fights. The rest plays on its own. Here is what to do in your first hour.</p>
+<ol class="steps">
+<li><h3>Pick a style you like</h3><p>Your style favors two stats: they train {{career.style_training_factor|x}} as fast and their gear costs {{career.style_gear_discount|%}} less. None of the four is better than the others. Your country does not change the difficulty either.</p></li>
+<li><h3>Train before you fight</h3><p>The fights on offer wait for you, and their payout does not change. Every point you gain in training raises your odds at no cost.</p></li>
+<li><h3>Buy the cheapest gear first</h3><p>A stat stops at the limit set by its gear. To get it moving again, buy the next level. Keep your six stats at about the same level: the first levels cost far less than the later ones.</p></li>
+<li><h3>Mix even fights and work</h3><p>A fight at around 50% odds pays much better than an easy one. If every fight is too hard or pays too little, a work job brings in a guaranteed sum.</p></li>
+<li><h3>Watch your ranking</h3><p>The goal of your first career is the national title. You must be among the top {{titles.contender_rank.nation}} contenders in your country to fight for it.</p></li>
+</ol>
+{{img entrainement | The Camp tab: the stat you are training, its limit and the price of the next gear.}}
+
+## stats | The six stats | Stats
+<p>For each stat, the last column gives your odds of beating an opponent identical to you, if you have 10 more points than him in that stat alone.</p>
+{{table stats}}
+<p>Only the gap matters: a 10-point lead counts as much for a beginner as for a champion.</p>
+<h3>How stats go up</h3>
+<ul>
+<li>You train one stat at a time. When it reaches its limit, training moves on to your weakest stat by itself.</li>
+<li>Training continues while you recover, at {{career.training_while_recovering|%}} of normal speed, and while you work, at {{career.work.training|%}}.</li>
+<li>It also continues while the game is closed, for up to {{time.offline_max_hours}} hours.</li>
+<li>Training does not age your boxer. Only fights and work move the calendar forward.</li>
+</ul>
+<h3>Gear</h3>
+<p>Each stat has six tiers of gear, with {{levels_per_tier}} levels each. Each level costs {{gear_growth|%1}} more than the one before. Fully equipping one stat costs about {{gear_total|€}}, or {{gear_total_favored|€}} if your style favors it.</p>
+{{table tiers}}
+<details><summary>Show all 36 pieces of gear</summary>{{table gear}}</details>
+<h3>Age</h3>
+<p>From age {{career.decline_age}}, your limits drop every year. Technique holds up best, speed falls the fastest.</p>
+{{table decline}}
+
+## styles | The four styles | Styles
+<p>Each style favors two stats. They start {{career.style_start_bonus}} points ahead, train {{career.style_training_factor|x}} as fast and cost {{career.style_gear_discount|%}} less to equip.</p>
+{{table styles}}
+<p>When your style troubles your opponent's, a 50% fight becomes {{style_odds|%}}. The other way around, it drops to {{style_odds_against|%}}. The odds shown in the game already include this.</p>
+{{img creation | You choose the style when you create the boxer, along with his country and colors.}}
+
+## fights | Fights | Fights
+<h3>The fights on offer</h3>
+<p>The Fights tab usually offers four. The list changes after every fight and every work job.</p>
+<ul>
+<li><b>An opponent at your level</b>: between {{career.offer_roles.even.0|%}} and {{career.offer_roles.even.1|%}} odds.</li>
+<li><b>A hard opponent</b>: between {{career.offer_roles.hard.0|%}} and {{career.offer_roles.hard.1|%}} odds.</li>
+<li><b>A neighbor in the rankings</b>: about {{career.offer_roles.rank_places}} places from you, whatever his level.</li>
+<li><b>A rival or another boxer</b> ranked near you.</li>
+<li><b>An accessible fight</b>, between {{career.offer_roles.easy.0|%}} and {{career.offer_roles.easy.1|%}}, if none of the others is.</li>
+</ul>
+<p>Title fights, galas and legends are added to this list.</p>
+{{img combats | Each fight shows your odds, the payout, what you get if you lose and how long it takes.}}
+<h3>The payout</h3>
+<p>It depends on two things: your popularity and the risk. Your level does not count. If you lose, you get {{career.purse_loss_factor|%}} of the sum. The table gives the payout of a ranked fight in euros, at the start of each popularity level; the game shows it in your country's currency.</p>
+{{table purses}}
+<p>Below {{career.purse_chance_range.0|%}} odds, the payout stops increasing.</p>
+<h3>Popularity</h3>
+<p>It goes up with every win, faster by KO or against a boxer better known than you. It moves toward what your place in the rankings is worth. A loss lowers it a little if you are better known than your rank. Training and working do not change it.</p>
+<h3>During the fight</h3>
+<p>The fight is automatic and lasts about a minute. You can change the corner order whenever you want, and only the rest of the fight changes.</p>
+<dl class="cards">
+<div><dt>Careful</dt><dd>Fewer punches thrown, fewer punches taken, almost no more KOs. Useful when you are ahead or to finish in good shape.</dd></div>
+<div><dt>Normal</dt><dd>The starting order. The odds you see are based on it.</dd></div>
+<div><dt>KO</dt><dd>Heavier punches and many more stoppages, but you tire faster and take more hits. Useful when you are behind.</dd></div>
+</dl>
+<p>Corner orders only move your odds by a few points. Against a legend, they matter much more.</p>
+{{img combat | The three corner orders are at the bottom left during the fight.}}
+<h3>After the fight</h3>
+<ul>
+<li>A ranked fight takes {{career.weeks_fight}} weeks on the calendar, a title fight {{career.weeks_title}}. The punches you take can add a few more weeks.</li>
+<li>Getting knocked out adds {{career.weeks_ko}} weeks and makes recovery longer.</li>
+<li>Recovery runs in real time: about one to four minutes for a first boxer, depending on the opponent's level and the punches you took.</li>
+</ul>
+<h3>Rivals</h3>
+<p>A boxer becomes your rival if he beat you or if you have fought him {{rivals.after_fights}} times. He shows up more often among the fights on offer. Rivalry changes neither the payout nor your odds. Once you are {{rivals.quit.lead}} wins ahead of him with at least {{rivals.quit.chance|%}} odds of beating him, he becomes a former rival and is no longer offered, except for a belt.</p>
+
+## work | Work | Work
+<p>A work job takes the place of a fight. It takes {{career.work.weeks}} weeks on the calendar and pays a guaranteed sum, with no injuries. It raises neither your ranking nor your popularity.</p>
+<p>The pay is higher than the payout of an easy fight and lower than that of a 50% fight. It grows with your popularity and your job rank, up to the maximum for that rank. Work helps most early in a career: once you are known, fights earn far more.</p>
+{{table jobs}}
+
+## titles | Titles | Titles
+<p>There are three belts to win: your country, your continent and the world. Once you are ranked high enough, the title fight appears in the Fights tab.</p>
+{{table titles}}
+<ul>
+<li><b>The required rank</b> leaves out boxers who are too strong for that belt and aim for the next one. The Rankings tab draws a line under the last contender.</li>
+<li><b>One belt at a time.</b> Winning a more prestigious belt frees the old one.</li>
+<li><b>Defend it within {{titles.player_defense_deadline}} weeks.</b> After that, you lose it without a fight. The countdown restarts with every successful defense.</li>
+<li><b>The champion has an edge</b>: at equal level, he wins {{holder_odds|%}} of the time. This also applies to you when you defend.</li>
+<li>A title fight lasts {{fight_engine.title_rounds}} rounds, against {{rounds_min}} to {{rounds_max}} for an ordinary fight.</li>
+</ul>
+{{img classement | The Rankings tab shows the champion, your place and how many places you are from the title.}}
+
+## retirement | Retirement and the family line | Retirement
+<p>You can retire from age {{time.retire_from_age}}. At {{time.retire_forced_age}}, you have to. Your boxer then becomes the trainer of the next one, who starts at {{time.start_age}} in the same world.</p>
+<h3>The bonus you pass on</h3>
+<p>It depends on the best milestone of the career, compared with your family record.</p>
+<dl class="cards">
+<div><dt>+{{career.heritage.merit.record|%}} to all stats</dt><dd>You beat the family record, or you are world champion.</dd></div>
+<div><dt>+{{career.heritage.merit.equal|%}} to all stats</dt><dd>You match the family record.</dd></div>
+<div><dt>No bonus</dt><dd>You do worse, or you reached no milestone.</dd></div>
+</dl>
+<p>The six milestones, from easiest to hardest:</p>
+<ol class="ladder">
+<li>Top {{career.heritage.merit.places}} in your country, or the top half of the rankings in a small country</li>
+<li>Champion of your country</li>
+<li>Top {{career.heritage.merit.places}} on your continent</li>
+<li>Champion of your continent</li>
+<li>Top {{career.heritage.merit.places}} in the world</li>
+<li>World champion</li>
+</ol>
+<p>You earn a milestone by winning a ranked fight or a title. Work, galas and legends do not count. The bonuses of the whole family line add up and raise the limits too: this is the only way to get a stat above 100.</p>
+<h3>What the next boxer keeps</h3>
+<ul>
+<li>The family line's stat bonus, the trophies, the Auto Fight settings and the weak spots already found.</li>
+<li>A faster pace with each generation for training, recovery and work, bonus or not.</li>
+<li>If you pass on a bonus: a little money, popularity and gear, and slightly higher limits.</li>
+</ul>
+<p>He does not keep your money, your gear or your ranking.</p>
+<h3>What each generation can aim for</h3>
+<p>The limit shown is that of the last gear, if every boxer passed on the maximum bonus.</p>
+{{table generations}}
+{{img retraite | The retirement screen sums up the career and the bonus passed on.}}
+
+## sponsors | Sponsors | Sponsors
+<p>A sponsor takes an interest once you meet its condition, and stays interested for the whole career. You sign in the Sponsors tab.</p>
+<ul>
+<li>One contract at a time, for at least {{sponsors.engagement}} ranked fights. After that, it goes on until you leave or sign elsewhere.</li>
+<li>The extra money is added to what you earn, even after a loss if the condition is met.</li>
+<li>Galas, legends and village fairs do not count.</li>
+<li>A sponsor never changes your stats or your odds of winning.</li>
+</ul>
+{{table sponsors}}
+
+## galas | Galas and legends | Galas
+<h3>Galas</h3>
+<p>These are unranked fights against {{gala_names}}. They pay well but give neither rank nor popularity.</p>
+<ul>
+<li>The first one comes after your first {{specials.gala.first.fights}} fights and waits until you take it. It is free: no weeks go by, there is no recovery, and a loss is not counted.</li>
+<li>The next ones come back about every {{specials.gala.every}} fights or jobs. They take {{specials.gala.weeks}} weeks.</li>
+</ul>
+<h3>Legends</h3>
+<p>Three very strong opponents, to beat once per career and in order. You start with about {{legend_odds|%}} odds. Each has a weak spot, which you find by trying corner orders during the fight. Once found, it stays on record for the whole family line.</p>
+<p>The first can appear after {{specials.legend.after}} fights or jobs, if you are well known enough. After fighting a legend, you must wait {{specials.legend.again}} fights or jobs for the next one.</p>
+<p class="note">The answers are hidden. Tap a legend to see the weak spot.</p>
+{{legends}}
+
+## auto | Auto Fight | Auto
+<p>The "Auto Fight" button, under the camp picture, picks and starts fights for you. It only works while the game is open. The gear wheel opens its settings.</p>
+<ul>
+<li><b>Minimum odds</b>: from {{auto.chance.min|n%}} to {{auto.chance.max|n%}}. Auto Fight turns down anything lower.</li>
+<li><b>Priority</b>: the best payout or the highest-ranked opponent. A new belt always comes first. Your own belt gets defended just before the deadline.</li>
+<li><b>Train first</b>, after {{auto.train_from_prestige}} retirements: it waits until all your stats are at their limit before fighting. This is slower, but you go much further.</li>
+<li><b>Auto purchases</b>, after {{auto.buy_from_prestige}} retirements: it buys the cheapest gear, and goes to work when no fight is suitable.</li>
+</ul>
+<p>Auto Fight leaves at least {{auto.pause_seconds}} seconds between two fights. It never changes the corner order and never takes on a legend.</p>
+<p>Before the second retirement, it fights as soon as your boxer has recovered, even if training is not finished. Pause it from time to time to let your stats go up.</p>
+{{img auto | The Auto Fight settings. Grayed-out options unlock with retirements.}}
+
+[[depuis 1.6.0]]
+<h3>The session summary</h3>
+<p>While Auto Fight is running, a small summary shows in a corner of the camp: fights, jobs, money earned and places gained since you started it.</p>
+
+## challenges | Career challenges | Challenges
+<p>Three challenges are shown in the Camp tab. When you complete one, you get its reward and another takes its place. Each can be completed once per career; the first two, only once for the whole family line.</p>
+{{table dares}}
+[[fin]]
+
+## trophies | Nicknames and trophies | Trophies
+<p>Trophies are won once for the whole family line. Nicknames depend on how you win or lose, and the last one earned is shown at the camp. Neither changes your stats.</p>
+<details><summary>Show the {{count_trophies}} trophies</summary>{{table trophies}}</details>
+<details><summary>Show how to earn the {{count_nicknames}} nicknames</summary>{{table nicknames}}</details>
+{{img trophees | The Trophies tab: the cabinet, the family line and each boxer's diary.}}
+[[depuis 1.6.0]]
+<h3>Secret trophies</h3>
+<p>There are {{count_secrets}}, under Trophies, Secrets. The game only gives a hint for each. Tap a hint to see the answer.</p>
+{{secrets}}
+<h3>Visitors</h3>
+<p>The Visitors page, under Trophies, lists the gala opponents and legends your family line has fought, with the score.</p>
+[[fin]]
+
+## questions | Frequently asked questions | Questions
+<div class="faq">
+<details open><summary>Where is my game saved?</summary><p>On your device. The game saves by itself. In a browser, clearing the site's data deletes the save: keep a copy.</p></details>
+<details><summary>How do I keep a copy or switch devices?</summary><p>Open Settings, then My save. "Save a file" creates a file to put away, "Copy my code" gives you text to paste into a message. On the other device, open the same panel and choose "Open a file" or "Paste a code". Everything carries over: boxer, money, family line and trophies.</p></details>
+<details><summary>Are the browser save and the Windows save linked?</summary><p>No, they are separate. Use a file or a code to move from one to the other.</p></details>
+<details><summary>I erased my career by mistake. Can I get it back?</summary><p>Yes, for the last career that was replaced. Go to Settings, then Erased career. This does not work if the browser's data was cleared.</p></details>
+<details><summary>What happens while the game is closed?</summary><p>Training, recovery and the current work job continue, for up to {{time.offline_max_hours}} hours. No fight starts.</p></details>
+<details><summary>Why has a stat stopped going up?</summary><p>It has reached the limit of its gear. Buy the next level in the Camp tab. After age {{career.decline_age}}, limits also drop with age.</p></details>
+<details><summary>Why did I lose my belt without a fight?</summary><p>It was not defended within {{titles.player_defense_deadline}} weeks. Every fight and every job uses up some of that time.</p></details>
+<details><summary>I am champion but not number 1. Is that normal?</summary><p>Yes. The rankings are based on points, not on the belt.</p></details>
+<details><summary>I can't become world champion. What should I do?</summary><p>With a first boxer, it is out of reach: his limits are too low. Aim for a higher title with each generation. The world title comes within reach around the fourth boxer.</p></details>
+<details><summary>How long does a career last?</summary><p>About 14 hours for the first one, training included, according to our simulations. The next ones get faster and faster. The first world title comes after about 35 hours of play.</p></details>
+<details><summary>What do the cards that appear at the camp do?</summary><p>They are random events, after about one fight or job in three. Their effect is small and already applied: a little money, popularity, recovery or training. There is no choice to make.</p></details>
+<details><summary>Does the game work on a phone?</summary><p>Yes, in the browser, upright or sideways.</p></details>
+<details><summary>How do I change the language or mute the sound?</summary><p>In Settings. On a computer, Esc opens the settings and M mutes the sound. You cannot change the language during a fight.</p></details>
+[[depuis 1.6.0]]
+<details><summary>How do I update the Windows version?</summary><p>The game tells you at launch when a newer version is out. Download it from the itch.io page and open it instead of the old one: your save stays in place. The browser version is always up to date.</p></details>
+[[fin]]
+<details><summary>I found a problem. Where do I report it?</summary><p>In Settings, "Report a problem" copies the useful details. Paste them into a comment on <a href="{{itch}}">the game's page</a>, along with what happened.</p></details>
+</div>

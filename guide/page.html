@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TAB@@</title>
+<meta name="description" content="@@DESCRIPTION@@">
+<meta name="theme-color" content="@@INK@@">
+<link rel="canonical" href="@@SITE@@@@HERE@@">
+<link rel="alternate" hreflang="en" href="@@SITE@@">
+<link rel="alternate" hreflang="fr" href="@@SITE@@fr/">
+<link rel="alternate" hreflang="x-default" href="@@SITE@@">
+<meta property="og:title" content="@@TAB@@">
+<meta property="og:description" content="@@DESCRIPTION@@">
+<meta property="og:image" content="@@SITE@@img/hero.webp">
+<link rel="icon" href="@@ROOT@@img/icon.png">
+<link rel="stylesheet" href="@@ROOT@@style.css?v=@@STAMP@@">
+</head>
+<body id="top">
+<header>
+	<div class="bar">
+		<a class="name" href="@@ITCH@@">One Round at a Time</a>
+		<a class="lang" href="@@OTHERHREF@@" hreflang="@@OTHERLANG@@" lang="@@OTHERLANG@@">@@OTHER@@</a>
+		<a class="play" href="@@ITCH@@">@@PLAY@@</a>
+	</div>
+	<div class="hero">
+		<img src="@@ROOT@@img/hero.webp" alt="@@HERO@@" width="1562" height="634">
+		<div class="words">
+			<h1>@@TITLE@@</h1>
+			<p>@@INTRO@@</p>
+			<p class="version">@@VERSION@@</p>
+		</div>
+	</div>
+</header>
+<div class="layout">
+<nav aria-label="@@CONTENTS@@"><p>@@CONTENTS@@</p><ul>
+@@NAV@@
+</ul></nav>
+<main>
+@@BODY@@
+</main>
+</div>
+<footer>
+	<p>@@FOOT@@</p>
+	<p><a href="@@ITCH@@">@@FOOTLINK@@</a> <a href="#top">@@TOP@@</a></p>
+</footer>
+<script>
+/* Le sommaire suit la lecture. Sans script, la page reste complète. */
+{
+	const links = new Map([...document.querySelectorAll('nav a')].map(a => [a.hash.slice(1), a]));
+	const seen = new Set();
+	const list = document.querySelector('nav ul');
+	const watch = new IntersectionObserver(entries => {
+		for (const e of entries) e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id);
+		const now = [...links.keys()].find(id => seen.has(id));
+		if (!now) return;
+		for (const [id, a] of links) id === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+		const a = links.get(now);
+		if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: a.offsetLeft - 16 });
+	}, { rootMargin: '-15% 0px -60% 0px' });
+	document.querySelectorAll('main > section').forEach(s => watch.observe(s));
+}
+</script>
+</body>
+</html>
