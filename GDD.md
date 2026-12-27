@@ -106,6 +106,7 @@ Un rival est un boxeur du monde qui a battu le joueur, ou qu'il a croisé deux f
 Demandé par le directeur créatif : des combats pour rire, et des boss parodiques. Ils s'ajoutent aux quatre affiches et ne comptent ni au classement, ni pour le mérite.
 
 - Un gala tous les six combats ou missions environ, chacun son tour : Biscotte l'ours du cirque, le Boxotron 3000, et Marcel, ton propre facteur. Bien payé, sans gloire.
+- Le premier gala arrive au troisième combat de chaque carrière (l'ours ou le facteur) et attend d'être disputé. Il est gratuit : ni semaines, ni récupération. Perdu, il est drôle, laisse une petite paie et ne compte nulle part.
 - Trois légendes, à battre une fois par carrière, dans l'ordre et selon la popularité : Mamie Castagne (gloire locale), le Baron Brushing (espoir national), le Professeur Équerre (vedette nationale).
 - Une légende laisse environ 20 % de chances, mais elle a un point faible, à trouver avec les consignes du coin. Leur pique et l'entraîneur mettent sur la piste. Une fois touché, on passe à 75 % ; trouvé au bout de vingt secondes, à 55 %.
 - Le point faible trouvé est noté sur l'affiche, et transmis aux élèves.

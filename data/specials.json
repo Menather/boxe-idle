@@ -2,6 +2,7 @@
 	"scale": {"full_level": 60, "least": 0.25},
 	"gala": {
 		"after": 6, "every": 6, "weeks": 5, "purse": 1.4, "loss": 0.3,
+		"first": {"fights": 2, "foes": ["ours", "facteur"]},
 		"foes": [
 			{
 				"id": "ours", "name": "Biscotte", "title": "l'ours du cirque voisin", "chance": 0.62, "fame": 45, "age": 9,
@@ -9,7 +10,8 @@
 				"look": {"guise": "bear", "hide": "8f4d2c", "hair": -1, "face": 0, "shorts": 2, "build": {"bulk": 1.32, "leg_bulk": 1.2, "chest": 1.24, "head": 1.22, "boot": 1.1}},
 				"before": {"lines": ["Grrr.", "Grrr ? Grrr.", "Snif. Snif. Miel ?"]},
 				"won": {"lines": ["Grrr. (Il demande une revanche, et du saumon.)", "Il t'a léché l'arcade. C'est du respect."]},
-				"lost": {"lines": ["Grrr ! (Il salue. On lui a appris.)", "Il t'a porté jusqu'au vestiaire. Dans sa gueule."]}
+				"lost": {"lines": ["Grrr ! (Il salue. On lui a appris.)", "Il t'a porté jusqu'au vestiaire. Dans sa gueule."]},
+				"first": {"verdict": "Gros câlin !", "text": "Il voulait juste te serrer dans ses bras. L'arbitre a compté dix, puis il a pleuré."}
 			},
 			{
 				"id": "robot", "name": "Boxotron 3000", "title": "le robot du concours Lépine", "chance": 0.5, "fame": 45, "age": 2,
@@ -25,7 +27,8 @@
 				"look": {"guise": "postman", "hair": 0, "face": 1, "shorts": 0, "tint": 1, "outfit": {"top": "main", "legs": "ink", "belly": 0.7}},
 				"before": {"lines": ["J'ai un recommandé pour ta mâchoire.", "Ton chien m'a mordu onze fois. Onze.", "Tu n'étais pas là. Moi, je suis repassé."]},
 				"won": {"lines": ["Ton courrier aura du retard. Longtemps.", "Je laisse un avis de passage."]},
-				"lost": {"lines": ["Signe ici. Et là. Et relève-toi.", "Colis remis en main propre."]}
+				"lost": {"lines": ["Signe ici. Et là. Et relève-toi.", "Colis remis en main propre."]},
+				"first": {"verdict": "Colis livré !", "text": "Il t'a plié, timbré et glissé dans ta propre boîte aux lettres. Sans abîmer l'enveloppe."}
 			}
 		]
 	},

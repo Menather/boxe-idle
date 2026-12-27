@@ -2213,6 +2213,7 @@ func test_speciaux() -> void:
 	career.player.stats.fill(50.0)
 	career.player.reputation = 95.0
 	career.world.refresh()
+	career.welcomed = true
 	var seen: Dictionary = {}
 	var galas: int = 0
 	for step in 120:
@@ -2283,6 +2284,53 @@ func test_speciaux() -> void:
 	for foe: Dictionary in Specials.foes("gala") + Specials.foes("legend"):
 		var skin: String = foe.look.get("hide", "paper")
 		_check(Color(Poster.inks.get(skin, skin)).h < 0.17, "%s en encres chaudes" % foe.name)
+
+
+## Le premier gala, vers le troisième combat : l'ours ou le facteur, sans rien à perdre.
+func test_premier_gala() -> void:
+	var met: Dictionary = {}
+	var beaten: Dictionary = {}
+	# Un seul monde, recopié : le faire vivre deux ans à chaque fois serait trop long.
+	var start: PackedByteArray = var_to_bytes(_world(33, 104).to_dict())
+	for n in 10:
+		var career: Career = Career.start(World.from_dict(bytes_to_var(start)), _identity().merged({"first_name": "Essai%d" % n}, true))
+		_check_quiet(Specials.gala_now(career).is_empty(), "pas de gala avant le premier combat")
+		for i in 2:
+			career.recovery = 0.0
+			career.fight(career.offers.filter(func(o: Dictionary) -> bool: return not o.fair)[0], false)
+		career.cards.clear()
+		var offer: Dictionary = career.offers.filter(func(o: Dictionary) -> bool: return o.has("special"))[0]
+		_check_quiet(offer.special in ["ours", "facteur"] and offer.free and offer.weeks == 0, "l'ours ou le facteur au troisième combat")
+		met[offer.special] = true
+		career.recovery = 0.0
+		career.enter(offer, false)
+		career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+		var before: Array = [career.world.week, career.player.fights(), career.player.points, career.player.reputation, career.player.streak]
+		var ways: Dictionary = career.ways.duplicate()
+		var money: float = career.money
+		var outcome: Dictionary = career.settle()
+		beaten[outcome.won] = true
+		_check_quiet(career.recovery == 0.0 and outcome.weeks == 0 and career.can_fight(), "ni récupération, ni semaines")
+		_check_quiet(before == [career.world.week, career.player.fights(), career.player.points, career.player.reputation, career.player.streak], "rien n'a bougé")
+		if not outcome.won:
+			_check_quiet(career.ways == ways and career.cards.is_empty(), "une défaite ne laisse pas de trace")
+			_check_quiet(career.money > money, "et paie un peu")
+		_check_quiet(career.welcomed and not career.offers.any(func(o: Dictionary) -> bool: return o.get("free", false)), "une seule fois")
+		career.steps = 6
+		while Specials.gala_now(career).is_empty():
+			career.steps += 1
+		_check_quiet(Specials.gala_now(career).id != offer.special, "le gala suivant change d'adversaire")
+		_check_quiet(Specials.offer(career, Specials.find("ours")).weeks > 0, "les suivants prennent du temps")
+	_check(met.size() == 2 and beaten.size() == 2, "premier gala : l'ours et le facteur, gagné et perdu")
+	var old: Career = Career.start(World.from_dict(bytes_to_var(start)), _identity())
+	var data: Dictionary = old.to_dict()
+	data.erase("welcomed")
+	data.steps = 3
+	_check(not Career.from_dict(data).welcomed, "un débutant de la 1.5.1 a encore droit au premier gala")
+	data = old.to_dict()
+	data.erase("welcomed")
+	data.steps = 40
+	_check(Career.from_dict(data).welcomed, "une vieille partie l'a dépassé")
 
 
 func _check_quiet(condition: bool, label: String) -> void:

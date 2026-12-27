@@ -31,7 +31,8 @@ static func step(career: Career, context: Dictionary) -> void:
 			quiet = false
 			break
 	award(career, known)
-	if quiet and career.steps > int(Data.life.first_after) and career.world.rng.randf() < Data.life.chance:
+	# Le premier gala ne coûte rien : pas d'imprévu non plus.
+	if quiet and not context.get("free", false) and career.steps > int(Data.life.first_after) and career.world.rng.randf() < Data.life.chance:
 		_surprise(career, known)
 
 

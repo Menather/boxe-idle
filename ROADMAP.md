@@ -150,6 +150,10 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [x] « Signaler un souci » dans les réglages
 - [x] Nouvelles répliques autour du ring, noms de boxeurs de chaque pays
 
+## Version 1.5.2 : garder sa partie
+
+- [x] Le premier gala, gratuit, dès le troisième combat
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant
