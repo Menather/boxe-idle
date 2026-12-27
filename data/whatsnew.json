@@ -5,7 +5,8 @@
 		"hello": "Un gamin a perdu toute sa carrière. J'en dors plus. Gisèle non plus, mais elle, c'est la salade.",
 		"points": [
 			{"title": "Ta carrière en fichier", "text": "J'ai acheté un coffre. Pas de clé, mais un coffre. Dans Réglages, Ma sauvegarde : un fichier à ranger, ou à ouvrir sur un autre appareil."},
-			{"title": "Une carrière effacée revient", "text": "J'ai fouillé la poubelle de la salle. Quinze bandages, un sandwich, et ta dernière carrière effacée. Elle t'attend dans les réglages."}
+			{"title": "Une carrière effacée revient", "text": "J'ai fouillé la poubelle de la salle. Quinze bandages, un sandwich, et ta dernière carrière effacée. Elle t'attend dans les réglages."},
+			{"title": "Un premier gala offert", "text": "Vers ton troisième combat, un ours ou ton facteur passe la porte. C'est cadeau : si tu perds, personne ne le note. Sauf Gisèle."}
 		],
 		"small": [
 			"« Nouvelle carrière » est plus petit, plus loin, et demande avant.",

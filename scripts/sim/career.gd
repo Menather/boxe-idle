@@ -71,6 +71,8 @@ var nickname: String = ""
 var legends: Array = []
 var secrets: Dictionary = {}
 var legend_from: int = 0
+## Le premier gala, gratuit, est passé : les autres suivent leur calendrier (Specials.gala_now).
+var welcomed: bool = false
 ## Le dialogue d'arrivée (Rocco, ou l'ancien boxeur) reste à voir.
 var arrival: bool = false
 ## Mode auto, transmis au boxeur suivant avec ses réglages.
@@ -905,12 +907,17 @@ func settle() -> Dictionary:
 	if knocked_out:
 		recovery += _c.recovery_ko
 		weeks += int(_c.weeks_ko)
+	if Specials.is_free(offer):
+		recovery = 0.0
+		weeks = 0
+		welcomed = true
 	recovery /= tempo(prestige())
 	weeks += Sponsors.after_bout(self, card, purse)
 	auto.rest()
 	_pass_weeks(weeks)
-	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won), "ko_won": int(ko and won), "ko_lost": int(knocked_out),
-		"underdog": 1.0 - offer.chance, "payback": int(payback)})
+	var harmless: bool = Specials.is_free(offer) and not won
+	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won and not harmless), "ko_won": int(ko and won), "ko_lost": int(knocked_out and not harmless),
+		"underdog": 1.0 - offer.chance, "payback": int(payback), "free": Specials.is_free(offer)})
 	refresh_offers()
 	live_offline(card.get("away", 0.0))
 	return card.merged({"won": won, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
@@ -925,6 +932,8 @@ func settle() -> Dictionary:
 func _note_ways(offer: Dictionary, r: FightEngine.Result) -> void:
 	var won: bool = r.winner == 0
 	var ko: bool = r.method != "points"
+	if Specials.is_free(offer) and not won:
+		return
 	var seen: Dictionary = {"kos_taken": ko and not won, "points_won": won and not ko, "points_lost": not won and not ko,
 		"fast_kos": won and ko and r.last_round == 1, "late_kos": won and ko and r.last_round == r.rounds,
 		"comebacks": won and r.knockdowns[0] > 0, "upsets": won and offer.chance < _c.upset_chance,
@@ -1136,7 +1145,7 @@ func to_dict() -> Dictionary:
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
-		"ways": ways, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from,
+		"ways": ways, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
 		"deal": deal, "courted": courted, "played": played, "timed": timed,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
@@ -1210,6 +1219,8 @@ static func from_dict(d: Dictionary) -> Career:
 	if career.world.guests_changed:
 		career.world.welcome_guests()
 	career._follow_rivals()
+	# Avant la 1.5.2 : les débutants ont encore droit au premier gala, les autres l'ont dépassé.
+	career.welcomed = d.get("welcomed", maxi(d.get("steps", 0), career.player.fights()) >= int(Data.specials.gala.after))
 	for packed: Dictionary in d.offers:
 		career.offers.append(_open_offer(career.world, packed))
 	# Avant la popularité, les bourses suivaient le niveau : les affiches sont refaites.

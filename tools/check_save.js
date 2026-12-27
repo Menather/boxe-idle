@@ -41,11 +41,12 @@ const host = http.createServer((req, res) => {
         if (v.logs.some((l) => l.includes(text))) return;
         await v.wait(100);
       }
+      await v.snap('bloque');
       throw new Error(`${name} : absent de la console : ${text}`);
     };
     v.click = async (x, y) => {
       if (options.hasTouch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y, { delay: 80 });
-      await v.wait(600);
+      await v.wait(800);
     };
     v.snap = (n) => page.screenshot({ path: `${shots}/sauve_${name}_${n}.png` });
     v.load = async () => {
@@ -54,6 +55,9 @@ const host = http.createServer((req, res) => {
       await v.seen('BOOT_OK');
       await v.wait(1200);
       v.frame = page.frames()[1];
+      // Dans le vide : le premier toucher réveille le son, et le jeu tousse un instant.
+      await v.click(8, 8);
+      await v.wait(1200);
     };
     v.bag = () => v.frame.evaluate(() => !bag.hidden);
     // Un bouton du jeu ouvre la fiche de la page : le chercher de haut en bas.
@@ -97,7 +101,7 @@ const host = http.createServer((req, res) => {
       await pc.load();
       check(pc.logs.some((l) => l.includes('SAVE true')), 'la partie de la version d\'avant est retrouvée');
       await pc.snap('nouveautes');
-      await pc.press(640, 480, 720, 'RIEN').catch(() => {}); // Compris, coach
+      await pc.click(640, 527); // Compris, coach
     } else await pc.load();
     await pc.snap('accueil');
     pc.logs.length = 0;
@@ -108,6 +112,7 @@ const host = http.createServer((req, res) => {
     await pc.click(1148, 622);
     await pc.snap('confirmation');
     await pc.click(781, 520); // Garder ma carrière
+    await pc.snap('gardee');
     await pc.click(927, 470); // Reprendre
     await pc.seen('SCREEN CampScreen');
     await pc.wait(800);

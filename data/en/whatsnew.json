@@ -3,7 +3,8 @@
 		"hello": "A kid lost his whole career. I can't sleep. Neither can Gisèle, but with her it's the lettuce.",
 		"points": [
 			{"title": "Your career in a file", "text": "I bought a safe. No key, but still, a safe. In Settings, My save: a file to put away, or to open on another device."},
-			{"title": "Erased careers come back", "text": "I went through the gym's trash. Fifteen hand wraps, one sandwich, and your last erased career. It's waiting in the settings."}
+			{"title": "Erased careers come back", "text": "I went through the gym's trash. Fifteen hand wraps, one sandwich, and your last erased career. It's waiting in the settings."},
+			{"title": "Your first gala is on me", "text": "Around your third fight, a bear or your mailman walks in. It's free: if you lose, nobody writes it down. Except Gisèle."}
 		],
 		"small": [
 			"\"New career\" is smaller, further away, and asks first.",

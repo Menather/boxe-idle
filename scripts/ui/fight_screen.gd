@@ -239,6 +239,8 @@ func _build_summary() -> void:
 	column.add_child(_verdict())
 	var how: String = {"ko": Lang.t("par K.-O. au round %d") % r.last_round, "tko": Lang.t("par arrêt de l'arbitre au round %d") % r.last_round, "points": Lang.t("aux points")}[r.method]
 	column.add_child(Poster.text((Lang.t("Contre %s, %s.") if not won else Lang.t("Face à %s, %s.")) % [outcome.offer.boxer.full_name(), how], 18, true))
+	if Specials.is_free(outcome.offer) and not won:
+		column.add_child(Poster.text(Specials.of(outcome.offer).first.text, 17, true))
 	column.add_child(Poster.title(Lang.t("Pourquoi"), 26))
 	for reason: String in outcome.reasons:
 		column.add_child(Poster.text("• " + reason, 17, true))
@@ -260,8 +262,12 @@ func _build_summary() -> void:
 	if doubt != "":
 		column.add_child(Poster.text(doubt, 16, true))
 	column.add_child(Poster.title(Lang.t("Pactole : %s") % career.cash(outcome.purse), 24))
-	column.add_child(Poster.title(Lang.t("%d semaines ont passé") % outcome.weeks, 24))
-	column.add_child(Poster.text(Lang.t("Récupération : %s. Tu as %d ans.") % [Poster.duration(career.recovery), int(career.age())], 17, true))
+	if Specials.is_free(outcome.offer):
+		column.add_child(Poster.title(Lang.t("Ça ne t'a rien coûté"), 24))
+		column.add_child(Poster.text(Lang.t("Pas une semaine de passée, pas un bleu à soigner. Tu peux remonter sur le ring."), 17, true))
+	else:
+		column.add_child(Poster.title(Lang.t("%d semaines ont passé") % outcome.weeks, 24))
+		column.add_child(Poster.text(Lang.t("Récupération : %s. Tu as %d ans.") % [Poster.duration(career.recovery), int(career.age())], 17, true))
 	var back: Button = Poster.button(Lang.t("Retour aux affiches"), func() -> void: closed.emit(), true)
 	back.custom_minimum_size.y = 56
 	if outcome.title in ["won", "kept"]:
@@ -295,6 +301,8 @@ func _share() -> void:
 ## Le mot de la fin, à la taille qui tient dans la colonne.
 func _verdict() -> Label:
 	var words: String = Lang.t("Victoire !") if outcome.won else Lang.t("Défaite")
+	if Specials.is_free(outcome.offer) and not outcome.won:
+		words = Specials.of(outcome.offer).first.verdict
 	if outcome.title != "":
 		var of: String = career.world.belts[outcome.offer.belt].of
 		words = {"won": Lang.t("Champion %s !"), "kept": Lang.t("Toujours champion %s !"), "lost": Lang.t("Titre %s perdu"), "missed": Lang.t("Le titre %s attendra")}[outcome.title] % of
@@ -328,7 +336,8 @@ func _stakes() -> Array[String]:
 		lines.append(Lang.t("Pas défendue à temps, la ceinture %s est repartie.") % outcome.expired)
 	if outcome.offer.has("special"):
 		var foe: Dictionary = Specials.of(outcome.offer)
-		lines.append(Lang.t("%s : « %s »") % [foe.name, outcome.reply])
+		if not Specials.is_free(outcome.offer) or outcome.won:
+			lines.append(Lang.t("%s : « %s »") % [foe.name, outcome.reply])
 		if outcome.found:
 			lines.append(Lang.t("Point faible trouvé ! %s") % foe.weak.text)
 		elif Specials.is_legend(outcome.offer) and not outcome.won and not career.knows_weakness(foe.id):
