@@ -706,7 +706,8 @@ func _build_camp() -> void:
 	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
 	panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	foot.add_child(panel)
-	var label: Label = Poster.title("", 21)
+	# Sur PC, écrit plus petit quand les défis prennent leur place : le plus souvent, une seule ligne.
+	var label: Label = Poster.title("", 21 if Phone.on or Dares.shown(career).is_empty() else 18)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	panel.add_child(label)
 	_live.append(func() -> void: label.text = _goal_text())
@@ -737,9 +738,9 @@ func _goal_text() -> String:
 ## Une stat par ligne : à gauche, la travailler ; à droite, acheter le matériel suivant.
 func _stat_row(stat: int) -> HBoxContainer:
 	var active: bool = career.training == stat
-	# Sur PC, les défis prennent un peu de hauteur à chaque stat.
+	# Sur PC, les défis prennent un peu de hauteur à chaque stat, et le bouton de retraite aussi.
 	var slim: bool = not Phone.on and not Dares.shown(career).is_empty()
-	var high: float = 62.0 if slim else Phone.pick(74.0, 70.0)
+	var high: float = (58.0 if career.can_retire() else 62.0) if slim else Phone.pick(74.0, 70.0)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var train: Button = Poster.button("", func() -> void:
@@ -758,7 +759,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 	column.offset_left = 22 if active else 13
 	column.offset_right = -13
 	column.offset_top = 3 if slim else 7
-	column.offset_bottom = -8 if slim else -10
+	column.offset_bottom = -7 if slim else -10
 	column.add_theme_constant_override("separation", 4)
 	column.mouse_filter = MOUSE_FILTER_IGNORE
 	train.add_child(column)
