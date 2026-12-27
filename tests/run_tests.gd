@@ -1637,6 +1637,13 @@ func _phone_tour(label: String) -> void:
 	root.add_child(main)
 	var wrong: Array = []
 	await _spill(main, "accueil", wrong)
+	UpdateCheck.newer = "9.10.12"
+	main.screen.show_update()
+	UpdateCheck.newer = ""
+	await _spill(main, "mise à jour", wrong)
+	main._open(UpdatePanel.new())
+	await _spill(main, "annonce de mise à jour", wrong)
+	main._modal.free()
 	main.toggle_settings()
 	await _spill(main, "réglages", wrong)
 	main.open_trouble()
@@ -2204,6 +2211,96 @@ func test_souci() -> void:
 	var said: String = TroublePanel.note(career)
 	_check(said.contains(ProjectSettings.get_setting("application/config/version")) and said.contains("boxeur n° 2") and said.contains("Jeu ouvert depuis"), "version, partie et durée")
 	_check(not said.contains("Essai") and not TroublePanel.note(null).contains("Partie"), "sans le nom du boxeur, et sans partie sur l'accueil")
+
+
+## Le jeu téléchargé signale une version sortie, et se tait dans tous les autres cas.
+func test_mise_a_jour() -> void:
+	var body: String = FileAccess.get_file_as_string("res://web/released.json")
+	var out: Variant = JSON.parse_string(body)
+	_check(out is Dictionary and out.has("windows") and out.values().all(func(v: Variant) -> bool: return UpdateCheck._numbers(str(v)).size() == 3), "web/released.json se lit")
+	var now: String = ProjectSettings.get_setting("application/config/version")
+	_check(UpdateCheck.read(body, "windows", now) == "", "la version sortie ne dépasse pas celle du dépôt")
+	var said: String = '{"windows": "1.10.0"}'
+	_check(UpdateCheck.read(said, "windows", "1.9.3") == "1.10.0", "1.10 vient après 1.9")
+	_check(UpdateCheck.read(said, "windows", "1.10.0") == "" and UpdateCheck.read(said, "windows", "1.10.1") == "", "à jour ou en avance : rien")
+	_check(UpdateCheck.read(said, "android", "1.0.0") == "", "rien pour un appareil absent du fichier")
+	var odd: Array = ["", "404: Not Found", "[]", "null", '{"windows": 2}', '{"windows": "2.0"}', '{"windows": "2.0.0 gratuit"}', '{"windows": null}']
+	_check(odd.all(func(text: String) -> bool: return UpdateCheck.read(text, "windows", "1.0.0") == ""), "une réponse bizarre ne dit rien")
+	_check(UpdateCheck.platform() == "", "ni l'éditeur ni les tests ne vont sur le réseau")
+	# Un petit serveur local, puis une adresse où personne ne répond.
+	var server: TCPServer = TCPServer.new()
+	server.listen(0, "127.0.0.1")
+	var port: int = server.get_local_port()
+	for case: Array in [["200 OK", "9.0.0"], ["404 Not Found", ""]]:
+		_check(await _ask_update(server, port, case[0]) == case[1], "réponse %s" % case[0])
+	server.stop()
+	_check(await _ask_update(null, port, "") == "", "hors ligne : rien")
+	UpdateCheck.newer = "9.0.0"
+	var title: TitleScreen = TitleScreen.new()
+	title.colors = Poster.palette()
+	root.add_child(title)
+	_check(title._foot.visible and title.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.contains("9.0.0")), "l'accueil propose de la télécharger")
+	title.free()
+	# La pop-up du lancement : après le mot de Rocco, une fois, à l'accueil comme au camp.
+	SaveGame.write(Career.start(_world(9, 60), _identity(), 0.0, []))
+	DirAccess.remove_absolute(WhatsNew.path)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 3:
+		await process_frame
+	_check(main._modal is WhatsNew, "le mot de Rocco passe d'abord")
+	WhatsNew.mark()
+	main._modal.dismiss()
+	for i in 3:
+		await process_frame
+	_check(main._modal is UpdatePanel, "puis la mise à jour")
+	main.show_title()
+	for i in 3:
+		await process_frame
+	_check(main._modal is UpdatePanel, "sans réponse, elle revient")
+	_press(main._modal, "Plus tard")
+	for i in 3:
+		await process_frame
+	main.show_title()
+	for i in 3:
+		await process_frame
+	_check(not main._has_modal() and main.screen._foot.get_child(0).text.contains("9.0.0"), "« Plus tard » la ferme pour de bon, le bouton reste")
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+	UpdateCheck.told = false
+	UpdateCheck.newer = ""
+
+
+func _ask_update(server: TCPServer, port: int, status: String) -> String:
+	UpdateCheck.newer = ""
+	# Lancé seul, ce test commence avant que l'arbre soit prêt.
+	await process_frame
+	var check: UpdateCheck = UpdateCheck.new()
+	root.add_child(check)
+	var done: Array = []
+	check.request_completed.connect(func(_r: int, _c: int, _h: PackedStringArray, _b: PackedByteArray) -> void: done.append(true))
+	check.fetch("http://127.0.0.1:%d/" % port, "windows")
+	var peer: StreamPeerTCP
+	var answered: bool = false
+	var until: int = Time.get_ticks_msec() + 15000
+	while done.is_empty() and Time.get_ticks_msec() < until:
+		await process_frame
+		if server != null and peer == null and server.is_connection_available():
+			peer = server.take_connection()
+		if peer != null and not answered:
+			peer.poll()
+			if peer.get_available_bytes() > 0:
+				peer.get_data(peer.get_available_bytes())
+				var body: String = '{"windows": "9.0.0"}'
+				peer.put_data(("HTTP/1.1 %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s" % [status, body.length(), body]).to_utf8_buffer())
+				answered = true
+	_check(not done.is_empty(), "la demande se termine")
+	await process_frame
+	check.free()
+	var newer: String = UpdateCheck.newer
+	UpdateCheck.newer = ""
+	return newer
 
 
 ## Rocco annonce chaque version, une fois, à qui avait déjà une partie.
@@ -2870,6 +2967,13 @@ func test_ecrans_anglais() -> void:
 	var main: Control = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _look(main, "titre")
+	UpdateCheck.newer = "9.10.12"
+	main.screen.show_update()
+	UpdateCheck.newer = ""
+	await _look(main, "mise à jour")
+	main._open(UpdatePanel.new())
+	await _look(main, "annonce de mise à jour")
+	main._modal.free()
 	main.toggle_settings()
 	await _look(main, "réglages")
 	main.open_trouble()

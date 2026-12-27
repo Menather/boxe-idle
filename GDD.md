@@ -136,6 +136,8 @@ Dans les réglages, « Signaler un souci » copie la version, l'appareil et la d
 
 À chaque nouvelle version, Rocco accueille les habitués avec un petit mot sur l'accueil : les grandes nouveautés, chacune avec sa petite histoire, puis les petites, une ligne simple chacune. Une fois par version. Un nouveau joueur ne le voit pas : pour lui, tout est neuf. Qui a manqué plusieurs versions les retrouve ensemble, les plus récentes d'abord.
 
+Le jeu téléchargé (Windows) signale à chaque lancement une version plus récente sortie sur itch.io : une pop-up propose de la télécharger ou d'attendre, puis un bouton reste à l'accueil. Rien ne s'affiche sans connexion, et rien n'est envoyé. La version web est toujours à jour.
+
 ## La gazette du ring
 
 - Une nouvelle à la une, avec portrait et gros titre : la plus forte des douze dernières semaines, et le joueur passe avant tout le monde. Dessous, les brèves par rubrique : toi et tes rivaux, les titres, le ring, les échos.

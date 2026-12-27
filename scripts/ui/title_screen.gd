@@ -8,6 +8,9 @@ signal intro_requested
 var colors: Poster
 var can_continue: bool = false
 var _hero: Portrait
+## La ligne du bas : « Nouvelle carrière » à droite, une mise à jour à gauche.
+var _foot: HBoxContainer
+var _version: Label
 
 
 func _ready() -> void:
@@ -57,15 +60,32 @@ func _ready() -> void:
 	else:
 		row.add_child(Poster.button(Lang.t("J'ai une sauvegarde"), func() -> void: get_tree().call_group("main", "open_saves")))
 	column.add_child(row)
+	_foot = HBoxContainer.new()
+	_foot.visible = can_continue
 	if can_continue:
 		# Petit et loin de « Reprendre » : c'est le bouton qui peut coûter une carrière.
 		column.add_child(_gap(Phone.pick(26, 22, 4)))
 		var again: Button = Poster.button(Lang.t("Nouvelle carrière"), func() -> void: new_requested.emit())
 		again.add_theme_font_size_override("font_size", 18)
-		again.size_flags_horizontal = SIZE_SHRINK_END
-		column.add_child(again)
+		again.size_flags_horizontal = SIZE_SHRINK_END | SIZE_EXPAND
+		_foot.add_child(again)
+	column.add_child(_foot)
 	column.add_child(_gap(Phone.pick(10, 0)))
-	column.add_child(Poster.text(Lang.t("Six stats, trois ceintures, des rivaux rancuniers. Version %s%s.") % [ProjectSettings.get_setting("application/config/version"), Lang.t(", atelier") if Data.workshop else ""], 15, true))
+	_version = Poster.text(Lang.t("Six stats, trois ceintures, des rivaux rancuniers. Version %s%s.") % [ProjectSettings.get_setting("application/config/version"), Lang.t(", atelier") if Data.workshop else ""], 15, true)
+	column.add_child(_version)
+
+	if UpdateCheck.newer != "":
+		show_update()
+
+
+## Une version plus récente est sortie : un bouton de plus, rien qui bloque ni qui bouge.
+func show_update() -> void:
+	var get_it: Button = Poster.button(Lang.t("Télécharger la version %s") % UpdateCheck.newer, func() -> void: PageSheet.visit("https://" + TitlePoster.ADDRESS))
+	get_it.add_theme_font_size_override("font_size", 18)
+	_foot.add_child(get_it)
+	_foot.move_child(get_it, 0)
+	_foot.visible = true
+	_version.text = Lang.t("Une mise à jour est sortie sur itch.io. Ta carrière reste en place.")
 
 
 func _gap(height: float) -> Control:
