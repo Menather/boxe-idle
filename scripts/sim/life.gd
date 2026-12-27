@@ -3,13 +3,17 @@ extends RefCounted
 ## La vie autour du ring : événements, étapes de carrière et trophées de la lignée. Tout est
 ## dans data/life.json. Rien ne demande un choix : une carte raconte, l'effet est déjà appliqué.
 ##
-## `when` compare des faits (voir facts) à un minimum ; toutes les conditions doivent tenir.
+## `when` compare des faits (voir facts) à un minimum, `below` à une valeur à ne pas atteindre ;
+## toutes les conditions doivent tenir.
 ## Effets : money en part d'une paie, fame et rest en multiplicateurs de la popularité et de la
 ## récupération, train en minutes d'entraînement offertes. Les argents s'annulent à peu près.
 
 ## Listes de life.json dont une ligne du carnet peut venir.
 const TOLD: Array[String] = ["milestones", "events", "nicknames"]
-const CONTEXT: Array[String] = ["fight", "work", "won", "lost", "ko_won", "ko_lost", "underdog", "payback"]
+const CONTEXT: Array[String] = ["fight", "work", "won", "lost", "ko_won", "ko_lost", "underdog", "payback",
+	"gala_lost", "switches", "health", "seconds", "retired"]
+## Hors d'un combat : ni à bout de forces, ni expédié.
+const UNFOUGHT: Dictionary = {"health": 1.0, "seconds": INF}
 
 
 ## Après un combat ou une mission : étapes, trophées, puis parfois un imprévu.
@@ -120,7 +124,7 @@ static func retell(career: Career) -> void:
 	_retell_lines(career.journal)
 	for card: Dictionary in career.cards:
 		if card.trophy:
-			var trophy: Dictionary = _entry(Data.life, ["trophies"], card.id)
+			var trophy: Dictionary = trophy_of(card.id)
 			if not trophy.is_empty():
 				card.merge({"title": trophy.name, "text": trophy_text(career, trophy)}, true)
 			continue
@@ -160,7 +164,28 @@ static func _entry(book: Dictionary, lists: Array[String], id: String) -> Dictio
 	return {}
 
 
-## Ce qu'il faut faire pour un trophée. {sum} : la somme demandée, en monnaie du pays.
+## Tous les trophées, les secrets à la fin.
+static func all_trophies() -> Array:
+	return Data.life.trophies + Data.hidden.trophies
+
+
+static func trophy_of(id: String) -> Dictionary:
+	return _entry({"all": all_trophies()}, ["all"], id)
+
+
+static func is_hidden(trophy: Dictionary) -> bool:
+	return trophy.has("hint")
+
+
+## Les trophées secrets que la lignée a trouvés, le plus rare d'abord.
+static func found(career: Career) -> Array:
+	var won: Dictionary = room(career)
+	var list: Array = Data.hidden.trophies.filter(func(t: Dictionary) -> bool: return won.has(t.id))
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.rare > b.rare)
+	return list
+
+
+## Ce qu'il faut faire pour un trophée ; un secret trouvé n'a que son mot. {sum} : la somme demandée, en monnaie du pays.
 static func trophy_text(career: Career, trophy: Dictionary) -> String:
 	return trophy.text.replace("{sum}", career.cash(trophy.when.get("money", 0.0)))
 
@@ -178,7 +203,7 @@ static func facts(career: Career, context: Dictionary = {}) -> Dictionary:
 	var b: Boxer = career.player
 	var known: Dictionary = {}
 	for key in CONTEXT:
-		known[key] = context.get(key, 0)
+		known[key] = context.get(key, UNFOUGHT.get(key, 0))
 	var best_reign: int = 0
 	var best_world_reign: int = 0
 	var reigns: Array[Dictionary] = career.world.history.filter(func(r: Dictionary) -> bool: return r.id == b.id)
@@ -206,6 +231,9 @@ static func facts(career: Career, context: Dictionary = {}) -> Dictionary:
 		"all_kos": b.kos + past_kos})
 	for way: String in Career.WAYS:
 		known[way] = career.ways.get(way, 0)
+	for feat: String in Career.FEATS:
+		known[feat] = career.feats.get(feat, 0)
+	known.sardines = int(career.deal.get("id", "") == "sardines" and career.deal.left <= 0)
 	var beaten: Dictionary = {}
 	for id: String in career.legends + career.lineage.reduce(func(all: Array, e: Dictionary) -> Array: return all + e.get("legends", []), []):
 		beaten[id] = true
@@ -219,6 +247,9 @@ static func facts(career: Career, context: Dictionary = {}) -> Dictionary:
 static func holds(entry: Dictionary, known: Dictionary) -> bool:
 	for key: String in entry.get("when", {}):
 		if known[key] < entry.when[key]:
+			return false
+	for key: String in entry.get("below", {}):
+		if known[key] >= entry.below[key]:
 			return false
 	return true
 
@@ -254,12 +285,26 @@ static func room(career: Career) -> Dictionary:
 ## Remet les trophées mérités, une seule fois par lignée.
 static func award(career: Career, known: Dictionary = facts(career), silent: bool = false) -> void:
 	var won: Dictionary = room(career)
-	for trophy: Dictionary in Data.life.trophies:
+	for trophy: Dictionary in all_trophies():
 		if won.has(trophy.id) or not holds(trophy, known):
 			continue
 		career.trophies.append({"id": trophy.id, "week": career.world.week, "age": int(career.age())})
 		if not silent:
-			_show(career, {"id": trophy.id, "art": trophy.shape, "title": trophy.name, "text": trophy_text(career, trophy), "effect": "", "trophy": true})
+			_show_trophy(career, trophy)
+
+
+static func _show_trophy(career: Career, trophy: Dictionary) -> void:
+	_show(career, {"id": trophy.id, "art": trophy.shape, "title": trophy.name, "text": trophy_text(career, trophy), "effect": "", "trophy": true, "hidden": is_hidden(trophy)})
+
+
+## Un secret gagné en raccrochant n'a plus de camp où s'afficher : l'élève trouve la carte.
+static func see_off(career: Career) -> void:
+	if career.lineage.is_empty():
+		return
+	for won: Dictionary in career.lineage[-1].get("trophies", []):
+		var trophy: Dictionary = trophy_of(won.id)
+		if trophy.get("when", {}).has("retired"):
+			_show_trophy(career, trophy)
 
 
 ## Carrière commencée avant tout ceci : le passé est rangé sans défilé de cartes.

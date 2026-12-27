@@ -1,5 +1,15 @@
 [
 	{
+		"version": "1.6.0",
+		"hello": "Il y a du nouveau à la salle. J'ai promis de ne rien dire. J'ai tenu une minute.",
+		"points": [
+			{"title": "Dix trophées secrets", "text": "J'en ai caché dix, et j'ai oublié où. Il me reste des indices, dans Trophées, Secrets. Demande aussi à Gisèle, mais avec la main."}
+		],
+		"small": [
+			"L'affiche à partager montre tes trois secrets les plus rares."
+		]
+	},
+	{
 		"version": "1.5.2",
 		"mark": "1.5.2 publique, sauvegardes",
 		"hello": "Un gamin a perdu toute sa carrière. J'en dors plus. Gisèle non plus, mais elle, c'est la salade.",

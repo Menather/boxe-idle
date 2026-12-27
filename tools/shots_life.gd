@@ -86,7 +86,7 @@ func _live(until: float) -> void:
 
 func _trophies(label: String) -> void:
 	main.screen.show_tab(4)
-	for page in 3:
+	for page in TrophyTab.ORDER:
 		main.screen._body.get_child(0).select(page)
 		await _shot("trophees_%s_%d" % [label, page])
 

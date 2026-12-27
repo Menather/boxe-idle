@@ -1,0 +1,14 @@
+{
+  "trophies": [
+    {"mark": "T1", "id": "secret_reveil", "shape": "sommeil", "rare": 2, "name": "Silence interrompu", "text": "Rocco vient de découvrir que dormir est un sport de contact.", "hint": "Le vieux champion récupère mieux quand personne ne le dérange.", "when": {"woken": 1}},
+    {"mark": "T2", "id": "secret_accueil", "shape": "pansement", "rare": 4, "name": "Une soirée mémorable", "text": "Le gala est terminé. Ton amour-propre est resté sur place.", "hint": "Parfois, le premier grand rendez-vous ne se passe pas comme prévu.", "when": {"gala_lost": 1}},
+    {"mark": "T3", "id": "secret_girouette", "shape": "megaphone", "rare": 3, "name": "Indécision chronique", "text": "Cinq changements de consigne. Rocco va finir par perdre le fil.", "hint": "Un bon plan, c'est bien. Cinq bons plans, c'est autre chose.", "when": {"switches": 5}},
+    {"mark": "T4", "id": "secret_caresses", "shape": "tortue", "rare": 1, "name": "Carapace d'amour", "text": "Gisèle ne ronronne pas. Mais elle n'a pas mordu.", "hint": "Certaines championnes apprécient les petites attentions.", "when": {"petted": 10}},
+    {"mark": "T5", "id": "secret_missions", "shape": "camion", "rare": 5, "name": "Carton plein", "text": "Cinq missions. Zéro combat. Tes poings sont en RTT.", "hint": "Chez Lapoigne, les bras travaillent même sans les gants.", "when": {"row_shifts": 5}},
+    {"mark": "T6", "id": "secret_eclair", "shape": "chrono", "rare": 10, "name": "Coup de théâtre", "text": "Le combat a duré moins longtemps que mon dernier café.", "hint": "Parfois, le plus dur, c'est de laisser l'adversaire commencer.", "when": {"ko_won": 1}, "below": {"seconds": 20}},
+    {"mark": "T7", "id": "secret_politesse", "shape": "glace", "rare": 9, "name": "Un dernier souffle", "text": "Il restait moins de 10 %. Même le destin retenait son souffle.", "hint": "La victoire se joue parfois sur un tout petit quelque chose.", "when": {"won": 1}, "below": {"health": 0.1}},
+    {"mark": "T8", "id": "secret_sardines", "shape": "boite", "rare": 6, "name": "Le fond de la boîte", "text": "Le contrat est terminé. L'odeur, elle, est toujours là.", "hint": "Les bonnes affaires ont parfois une date de péremption.", "when": {"sardines": 1}},
+    {"mark": "T9", "id": "secret_absence", "shape": "horloge", "rare": 7, "name": "Le grand retour", "text": "Te revoilà. Rocco avait déjà vendu ton casier.", "hint": "Même les champions ont parfois besoin de disparaître un moment.", "when": {"away": 12}},
+    {"mark": "T10", "id": "secret_depart", "shape": "valise", "rare": 8, "name": "Fin de carrière", "text": "Pas un seul titre. Mais une belle collection de cartons.", "hint": "On peut quitter le ring sans avoir décroché la lune.", "when": {"retired": 1}, "below": {"nation_titles": 1, "continent_titles": 1, "world_titles": 1}}
+  ]
+}

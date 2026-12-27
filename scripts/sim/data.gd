@@ -15,6 +15,8 @@ static var rivals: Dictionary = _load("rivals")
 static var press: Dictionary = _load("press")
 static var news: Dictionary = _load("news")
 static var life: Dictionary = _load("life")
+## Les trophées secrets : `mark` est leur repère, `rare` leur rang, 1 pour le plus courant.
+static var hidden: Dictionary = _load("hidden")
 static var specials: Dictionary = _load("specials")
 static var geography: Dictionary = _load("countries")
 static var currencies: Dictionary = _load("currencies")

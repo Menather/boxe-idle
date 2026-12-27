@@ -186,6 +186,9 @@ Demandé par le directeur créatif : l'entraîneur est toujours là, dans un coi
 
 - L'onglet Trophées remplace l'affiche du camp par la salle : les portraits de la lignée au mur, les trois ceintures, et 21 trophées en vitrine. Ce qui manque est une ombre tramée.
 - Un trophée se gagne une fois pour toute la lignée, porte le nom de celui qui l'a rapporté et n'a aucun effet sur le jeu.
+- Dix trophées secrets, en plus : « ??? » et un indice de Rocco tant qu'ils sont cachés, puis un nom et une phrase. Textes fournis par le directeur créatif. Quatre se trouvent dans la première heure : réveiller Rocco en le touchant pendant sa sieste (deux minutes sans rien faire), perdre le premier gala, changer cinq fois de consigne dans un combat, caresser Gisèle dix fois. Les autres : cinq missions de suite sans boxer, un K.-O. en moins de 20 secondes de combat, gagner avec moins de 10 % de points de vie, tenir le contrat des sardines jusqu'au bout, revenir après 12 heures, raccrocher sans aucun titre.
+- Mesuré sur 40 carrières et 2 600 victoires : aucun K.-O. avant 10 secondes et 3 victoires sous 5 % de vie. Les seuils sont donc à 20 secondes (28 fois, surtout en fin de lignée) et 10 % (16 fois).
+- L'affiche à partager montre les trois secrets les plus rares de la lignée et leur compte.
 - La lignée montre chaque ancien : portrait, pays, bilan, ceintures, grand rival, mot de la fin et carnet.
 - L'ancien boxeur reste présent : la gazette l'annonce dans le coin de son élève, et il a ses propres imprévus.
 
