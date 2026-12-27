@@ -1,0 +1,197 @@
+## debuter | Bien débuter | Débuter
+<p class="lead">Tu entraînes un boxeur, tu lui achètes du matériel et tu choisis ses combats. Le reste se joue tout seul. Voici quoi faire dans ta première heure.</p>
+<ol class="steps">
+<li><h3>Choisis un style qui te plaît</h3><p>Le style favorise deux stats : elles s'entraînent {{career.style_training_factor|x}} plus vite et leur matériel coûte {{career.style_gear_discount|%}} de moins. Aucun des quatre n'est meilleur que les autres. Le pays ne change pas la difficulté non plus.</p></li>
+<li><h3>Entraîne-toi avant de combattre</h3><p>Les combats proposés t'attendent, et leur pactole ne bouge pas. Chaque point gagné à l'entraînement augmente donc tes chances sans rien te coûter.</p></li>
+<li><h3>Achète le matériel le moins cher en premier</h3><p>Une stat s'arrête au plafond fixé par son matériel. Pour repartir, il faut acheter le niveau suivant. Garde tes six stats à peu près au même niveau : les premiers niveaux coûtent beaucoup moins cher que les suivants.</p></li>
+<li><h3>Mélange combats équilibrés et travail</h3><p>Un combat autour de 50 % de chances paie bien mieux qu'un combat facile. Si tous les combats sont trop durs ou trop mal payés, une mission de travail rapporte une somme sûre.</p></li>
+<li><h3>Regarde ton classement</h3><p>Le but de ta première carrière est le titre national. Il faut entrer dans les {{titles.contender_rank.nation}} premiers prétendants de ton pays pour avoir le droit de le jouer.</p></li>
+</ol>
+{{img entrainement | L'onglet Camp : la stat travaillée, son plafond et le prix du prochain matériel.}}
+
+## stats | Les six stats | Stats
+<p>Les chances indiquées sont celles de battre un adversaire identique à toi, si tu as 10 points de plus que lui dans cette seule stat.</p>
+{{table stats}}
+<p>Seuls les écarts comptent : 10 points d'avance pèsent autant pour un débutant que pour un champion.</p>
+<h3>Comment les stats montent</h3>
+<ul>
+<li>Tu travailles une stat à la fois. Quand elle atteint son plafond, l'entraînement passe seul à ta stat la plus faible.</li>
+<li>L'entraînement continue pendant la récupération, à {{career.training_while_recovering|%}} de la vitesse normale, et pendant le travail, à {{career.work.training|%}}.</li>
+<li>Il continue aussi quand le jeu est fermé, pendant {{time.offline_max_hours}} heures au maximum.</li>
+<li>S'entraîner ne fait pas vieillir ton boxeur. Seuls les combats et le travail font avancer le calendrier.</li>
+</ul>
+<h3>Le matériel</h3>
+<p>Chaque stat a six paliers de matériel, de {{levels_per_tier}} niveaux chacun. Chaque niveau coûte {{gear_growth|%1}} de plus que le précédent. Équiper une stat au complet revient à environ {{gear_total|€}}, ou {{gear_total_favored|€}} si ton style la favorise.</p>
+{{table tiers}}
+<details><summary>Voir les 36 équipements</summary>{{table gear}}</details>
+<h3>L'âge</h3>
+<p>À partir de {{career.decline_age}} ans, tes plafonds baissent chaque année. La technique résiste le mieux, la vitesse chute le plus vite.</p>
+{{table decline}}
+
+## styles | Les quatre styles | Styles
+<p>Chaque style favorise deux stats. Elles commencent avec {{career.style_start_bonus}} points d'avance, s'entraînent {{career.style_training_factor|x}} plus vite et coûtent {{career.style_gear_discount|%}} de moins à équiper.</p>
+{{table styles}}
+<p>Quand ton style gêne celui de l'adversaire, un combat à 50 % passe à {{style_odds|%}}. Dans l'autre sens, il tombe à {{style_odds_against|%}}. Les chances affichées en tiennent déjà compte.</p>
+{{img creation | Le style se choisit à la création du boxeur, avec le pays et les couleurs.}}
+
+## combats | Les combats | Combats
+<h3>Les combats proposés</h3>
+<p>L'onglet Combats en propose en général quatre. La liste change après chaque combat et chaque mission de travail.</p>
+<ul>
+<li><b>Un adversaire de ton niveau</b> : entre {{career.offer_roles.even.0|%}} et {{career.offer_roles.even.1|%}} de chances.</li>
+<li><b>Un adversaire difficile</b> : entre {{career.offer_roles.hard.0|%}} et {{career.offer_roles.hard.1|%}} de chances.</li>
+<li><b>Un voisin au classement</b> : à {{career.offer_roles.rank_places}} places de toi environ, quel que soit son niveau.</li>
+<li><b>Un rival ou un autre boxeur</b> de ton entourage au classement.</li>
+<li><b>Un combat accessible</b>, entre {{career.offer_roles.easy.0|%}} et {{career.offer_roles.easy.1|%}}, si aucun des autres ne l'est.</li>
+</ul>
+<p>Les combats de titre, les galas et les légendes s'ajoutent à cette liste.</p>
+{{img combats | Chaque combat affiche tes chances, le pactole, la somme reçue en cas de défaite et la durée.}}
+<h3>Le pactole</h3>
+<p>Il dépend de deux choses : ta popularité et le risque. Ton niveau ne compte pas. En cas de défaite, tu touches {{career.purse_loss_factor|%}} de la somme. Le tableau donne le pactole d'un combat classé, en euros, au début de chaque niveau de popularité ; le jeu l'affiche dans la monnaie de ton pays.</p>
+{{table purses}}
+<p>Sous {{career.purse_chance_range.0|%}} de chances, le pactole n'augmente plus.</p>
+<h3>La popularité</h3>
+<p>Elle monte à chaque victoire, plus vite par K.-O. ou contre un boxeur plus connu que toi. Elle se rapproche de ce que vaut ta place au classement. Une défaite la fait un peu baisser si tu es plus connu que ton rang. S'entraîner et travailler ne la changent pas.</p>
+<h3>Pendant le combat</h3>
+<p>Le combat est automatique et dure environ une minute. Tu peux changer la consigne quand tu veux, et seule la suite du combat change.</p>
+<dl class="cards">
+<div><dt>Prudent</dt><dd>Moins de coups donnés, moins de coups reçus, presque plus de K.-O. Utile quand tu mènes ou pour finir en bon état.</dd></div>
+<div><dt>Normal</dt><dd>La consigne de départ. C'est elle qui correspond aux chances affichées.</dd></div>
+<div><dt>K.-O.</dt><dd>Des coups plus lourds et bien plus d'arrêts avant la limite, mais tu te fatigues plus vite et tu en reçois davantage. Utile quand tu es mené.</dd></div>
+</dl>
+<p>Les consignes ne changent tes chances que de quelques points. Contre une légende, elles comptent beaucoup plus.</p>
+{{img combat | Les trois consignes sont en bas à gauche pendant le combat.}}
+<h3>Après le combat</h3>
+<ul>
+<li>Un combat classé prend {{career.weeks_fight}} semaines au calendrier, un combat de titre {{career.weeks_title}}. Les coups reçus ajoutent jusqu'à quelques semaines.</li>
+<li>Être mis K.-O. ajoute {{career.weeks_ko}} semaines et allonge la récupération.</li>
+<li>La récupération se compte en temps réel : une à quatre minutes environ pour un premier boxeur, selon le niveau de l'adversaire et les coups reçus.</li>
+</ul>
+<h3>Les rivaux</h3>
+<p>Un boxeur devient ton rival s'il t'a battu ou si tu l'as affronté {{rivals.after_fights}} fois. Il revient plus souvent dans les combats proposés. La rivalité ne change ni le pactole, ni tes chances. Quand tu as {{rivals.quit.lead}} victoires d'avance sur lui et au moins {{rivals.quit.chance|%}} de chances de le battre, il devient un ancien rival et n'est plus proposé, sauf pour une ceinture.</p>
+
+## travail | Le travail | Travail
+<p>Une mission de travail remplace un combat. Elle prend {{career.work.weeks}} semaines au calendrier et rapporte une somme sûre, sans blessure. Elle ne fait monter ni le classement, ni la popularité.</p>
+<p>La paie est plus élevée que le pactole d'un combat facile et plus basse que celui d'un combat à 50 %. Elle augmente avec ta popularité et ton grade, jusqu'au maximum du grade. Le travail aide surtout en début de carrière : une fois connu, les combats rapportent bien plus.</p>
+{{table jobs}}
+
+## titres | Les titres | Titres
+<p>Il y a trois ceintures à gagner : ton pays, ton continent et le monde. Quand tu es assez bien classé, le combat de titre apparaît dans l'onglet Combats.</p>
+{{table titles}}
+<ul>
+<li><b>Le rang demandé</b> se compte sans les boxeurs trop forts pour cette ceinture, qui visent la suivante. L'onglet Classement trace une ligne sous le dernier prétendant.</li>
+<li><b>Une seule ceinture à la fois.</b> Gagner une ceinture plus prestigieuse libère l'ancienne.</li>
+<li><b>Défends-la dans les {{titles.player_defense_deadline}} semaines.</b> Passé ce délai, tu la perds sans combattre. Le délai repart à chaque défense gagnée.</li>
+<li><b>Le tenant a un avantage</b> : à niveau égal, il gagne {{holder_odds|%}} du temps. Cela vaut aussi pour toi quand tu défends.</li>
+<li>Un combat de titre dure {{fight_engine.title_rounds}} rounds, contre {{rounds_min}} à {{rounds_max}} pour un combat ordinaire.</li>
+</ul>
+{{img classement | L'onglet Classement montre le champion, ta place et le nombre de places qui te séparent du titre.}}
+
+## retraite | La retraite et la lignée | Retraite
+<p>Tu peux prendre ta retraite à partir de {{time.retire_from_age}} ans. Elle est obligatoire à {{time.retire_forced_age}} ans. Ton boxeur devient alors l'entraîneur du suivant, qui commence à {{time.start_age}} ans dans le même monde.</p>
+<h3>Le bonus transmis</h3>
+<p>Il dépend du meilleur palier atteint pendant la carrière, comparé au record de ta lignée.</p>
+<dl class="cards">
+<div><dt>+{{career.heritage.merit.record|%}} à toutes les stats</dt><dd>Tu bats le record de la lignée, ou tu es champion du monde.</dd></div>
+<div><dt>+{{career.heritage.merit.equal|%}} à toutes les stats</dt><dd>Tu égales le record de la lignée.</dd></div>
+<div><dt>Aucun bonus</dt><dd>Tu fais moins bien, ou tu n'as atteint aucun palier.</dd></div>
+</dl>
+<p>Les six paliers, du plus facile au plus difficile :</p>
+<ol class="ladder">
+<li>Top {{career.heritage.merit.places}} de ton pays, ou la première moitié du classement dans un petit pays</li>
+<li>Champion de ton pays</li>
+<li>Top {{career.heritage.merit.places}} de ton continent</li>
+<li>Champion de ton continent</li>
+<li>Top {{career.heritage.merit.places}} mondial</li>
+<li>Champion du monde</li>
+</ol>
+<p>Un palier se valide en gagnant un combat classé ou un titre. Le travail, les galas et les légendes ne comptent pas. Les bonus de toute la lignée s'additionnent et augmentent aussi les plafonds : c'est le seul moyen de dépasser 100 dans une stat.</p>
+<h3>Ce que le suivant garde</h3>
+<ul>
+<li>Le bonus de stats de la lignée, les trophées, les réglages des combats auto et les points faibles déjà trouvés.</li>
+<li>Un rythme plus rapide à chaque génération pour l'entraînement, la récupération et le travail, bonus ou non.</li>
+<li>Si tu transmets un bonus : un peu d'argent, de popularité et de matériel, et des plafonds un peu plus hauts.</li>
+</ul>
+<p>Il ne garde ni ton argent, ni ton matériel, ni ta place au classement.</p>
+<h3>Ce que chaque génération peut viser</h3>
+<p>Le plafond indiqué est celui du dernier matériel, si chaque boxeur a transmis le bonus maximal.</p>
+{{table generations}}
+{{img retraite | L'écran de retraite résume la carrière et le bonus transmis.}}
+
+## sponsors | Les sponsors | Sponsors
+<p>Un sponsor s'intéresse à toi quand tu remplis sa condition, et il le reste toute la carrière. Tu signes dans l'onglet Sponsors.</p>
+<ul>
+<li>Un seul contrat à la fois, pour au moins {{sponsors.engagement}} combats classés. Ensuite, il continue jusqu'à ce que tu partes ou que tu signes ailleurs.</li>
+<li>Le supplément s'ajoute à la somme que tu touches, même après une défaite si la condition est remplie.</li>
+<li>Les galas, les légendes et les kermesses ne comptent pas.</li>
+<li>Un sponsor ne change jamais tes stats ni tes chances de victoire.</li>
+</ul>
+{{table sponsors}}
+
+## galas | Les galas et les légendes | Galas
+<h3>Les galas</h3>
+<p>Ce sont des combats hors classement contre {{gala_names}}. Ils paient bien, mais ne rapportent ni rang, ni popularité.</p>
+<ul>
+<li>Le premier arrive après tes {{specials.gala.first.fights}} premiers combats et t'attend jusqu'à ce que tu le disputes. Il est gratuit : pas de semaine passée, pas de récupération, et une défaite n'est pas comptée.</li>
+<li>Les suivants reviennent environ tous les {{specials.gala.every}} combats ou missions. Ils prennent {{specials.gala.weeks}} semaines.</li>
+</ul>
+<h3>Les légendes</h3>
+<p>Trois adversaires très forts, à battre une fois par carrière et dans l'ordre. Tu pars avec environ {{legend_odds|%}} de chances. Chacun a un point faible, que tu trouves en essayant les consignes pendant le combat. Une fois trouvé, il reste noté pour toute la lignée.</p>
+<p>La première peut apparaître après {{specials.legend.after}} combats ou missions, si tu es assez connu. Après un combat contre une légende, il faut attendre {{specials.legend.again}} combats ou missions pour la suivante.</p>
+<p class="note">Les réponses sont cachées. Touche une légende pour voir son point faible.</p>
+{{legends}}
+
+## auto | Les combats auto | Auto
+<p>Le bouton « Combats auto », sous l'image du camp, choisit et lance les combats à ta place. Il ne fonctionne que si le jeu est ouvert. La roue crantée ouvre ses réglages.</p>
+<ul>
+<li><b>Chances minimales</b> : de {{auto.chance.min|n%}} à {{auto.chance.max|n%}}. L'auto refuse les combats en dessous.</li>
+<li><b>Priorité</b> : le meilleur pactole ou l'adversaire le mieux classé. Une nouvelle ceinture passe toujours en premier. Ta propre ceinture est défendue juste avant la date limite.</li>
+<li><b>S'entraîner d'abord</b>, après {{auto.train_from_prestige}} retraites : l'auto attend que toutes tes stats soient au plafond avant de combattre. C'est plus lent, mais tu vas bien plus loin.</li>
+<li><b>Achat automatique</b>, après {{auto.buy_from_prestige}} retraites : l'auto achète le matériel le moins cher, et part travailler quand aucun combat ne convient.</li>
+</ul>
+<p>L'auto laisse au moins {{auto.pause_seconds}} secondes entre deux combats. Il ne change jamais de consigne et ne prend jamais une légende.</p>
+<p>Avant la deuxième retraite, il combat dès que ton boxeur a récupéré, même si l'entraînement n'est pas fini. Mets-le en pause de temps en temps pour laisser monter tes stats.</p>
+{{img auto | Les réglages des combats auto. Les options grisées se débloquent avec les retraites.}}
+
+[[depuis 1.6.0]]
+<h3>Le bilan de séance</h3>
+<p>Quand l'auto tourne, un petit bilan s'affiche dans un coin du camp : combats, missions, argent gagné et places prises depuis son lancement.</p>
+
+## defis | Les défis de carrière | Défis
+<p>Trois défis sont affichés dans l'onglet Camp. Quand tu en réussis un, tu reçois sa récompense et un autre prend sa place. Chacun se réussit une fois par carrière ; les deux premiers, une seule fois pour toute la lignée.</p>
+{{table dares}}
+[[fin]]
+
+## trophees | Les surnoms et les trophées | Trophées
+<p>Les trophées se gagnent une fois pour toute la lignée. Les surnoms se gagnent selon ta façon de gagner ou de perdre, et le dernier gagné est affiché au camp. Ni les uns, ni les autres ne changent tes stats.</p>
+<details><summary>Voir les {{count_trophies}} trophées</summary>{{table trophies}}</details>
+<details><summary>Voir comment gagner les {{count_nicknames}} surnoms</summary>{{table nicknames}}</details>
+{{img trophees | L'onglet Trophées : la vitrine, la lignée et le carnet de chaque boxeur.}}
+[[depuis 1.6.0]]
+<h3>Les trophées secrets</h3>
+<p>Il y en a {{count_secrets}}, dans Trophées, Secrets. Le jeu n'en donne qu'un indice. Touche un indice pour voir la réponse.</p>
+{{secrets}}
+<h3>Les visites</h3>
+<p>La page Visites, dans Trophées, garde la liste des galas et des légendes que ta lignée a affrontés, avec le score.</p>
+[[fin]]
+
+## questions | Questions fréquentes | Questions
+<div class="faq">
+<details open><summary>Où est enregistrée ma partie ?</summary><p>Sur ton appareil. Le jeu enregistre tout seul. Dans un navigateur, vider les données du site efface la partie : garde une copie.</p></details>
+<details><summary>Comment garder une copie ou changer d'appareil ?</summary><p>Ouvre Réglages, puis Ma sauvegarde. « Enregistrer un fichier » crée un fichier à ranger, « Copier mon code » donne un texte à coller dans un message. Sur l'autre appareil, ouvre le même panneau et choisis « Ouvrir un fichier » ou « Coller un code ». Tout est repris : boxeur, argent, lignée et trophées.</p></details>
+<details><summary>La partie du navigateur et celle de la version Windows sont-elles liées ?</summary><p>Non, elles sont séparées. Utilise un fichier ou un code pour passer de l'une à l'autre.</p></details>
+<details><summary>J'ai effacé ma carrière par erreur. Est-ce rattrapable ?</summary><p>Oui, pour la dernière carrière remplacée. Va dans Réglages, puis Carrière effacée. Cela ne marche pas si les données du navigateur ont été vidées.</p></details>
+<details><summary>Que se passe-t-il quand le jeu est fermé ?</summary><p>L'entraînement, la récupération et la mission de travail en cours continuent, pendant {{time.offline_max_hours}} heures au maximum. Aucun combat ne se lance.</p></details>
+<details><summary>Pourquoi une stat ne monte plus ?</summary><p>Elle a atteint le plafond de son matériel. Achète le niveau suivant dans l'onglet Camp. Après {{career.decline_age}} ans, l'âge baisse aussi les plafonds.</p></details>
+<details><summary>Pourquoi ai-je perdu ma ceinture sans combattre ?</summary><p>Elle n'a pas été défendue dans les {{titles.player_defense_deadline}} semaines. Chaque combat et chaque mission fait avancer ce délai.</p></details>
+<details><summary>Je suis champion, mais pas numéro 1. Est-ce normal ?</summary><p>Oui. Le classement se compte aux points, pas à la ceinture.</p></details>
+<details><summary>Je n'arrive pas à devenir champion du monde. Que faire ?</summary><p>Avec un premier boxeur, c'est hors d'atteinte : ses plafonds sont trop bas. Vise un titre plus haut à chaque génération. Le titre mondial devient accessible vers le quatrième boxeur.</p></details>
+<details><summary>Combien de temps dure une carrière ?</summary><p>Environ 14 heures pour la première, entraînement compris, d'après nos simulations. Les suivantes sont de plus en plus rapides. Le premier titre mondial arrive vers 35 heures de jeu.</p></details>
+<details><summary>Que font les cartes qui apparaissent au camp ?</summary><p>Ce sont des imprévus, après environ un combat ou une mission sur trois. Leur effet est petit et déjà appliqué : un peu d'argent, de popularité, de récupération ou d'entraînement. Il n'y a aucun choix à faire.</p></details>
+<details><summary>Le jeu marche-t-il sur téléphone ?</summary><p>Oui, dans le navigateur, debout ou couché.</p></details>
+<details><summary>Comment changer la langue ou couper le son ?</summary><p>Dans Réglages. Sur ordinateur, Échap ouvre les réglages et M coupe le son. La langue ne se change pas pendant un combat.</p></details>
+[[depuis 1.6.0]]
+<details><summary>Comment mettre à jour la version Windows ?</summary><p>Le jeu te prévient au lancement quand une version plus récente est sortie. Télécharge-la sur la page itch.io et ouvre-la à la place de l'ancienne : ta partie reste en place. La version du navigateur est toujours à jour.</p></details>
+[[fin]]
+<details><summary>J'ai trouvé un problème. Où le signaler ?</summary><p>Dans Réglages, « Signaler un souci » copie les informations utiles. Colle-les dans un commentaire sur <a href="{{itch}}">la page du jeu</a>, avec ce qui s'est passé.</p></details>
+</div>

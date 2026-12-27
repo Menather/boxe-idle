@@ -2908,6 +2908,54 @@ func test_speciaux() -> void:
 		_check(Color(Poster.inks.get(skin, skin)).h < 0.17, "%s en encres chaudes" % foe.name)
 
 
+## Le guide en ligne recalcule quelques nombres du jeu : ils doivent rester les mêmes. Et ses textes
+## doivent tenir avec les données du moment, dans les deux langues.
+func test_guide() -> void:
+	var tool: String = ProjectSettings.globalize_path("res://tools/make_guide.py")
+	var out: Array = []
+	_check(OS.execute("python3", [tool, "--numbers"], out) == 0, "guide : les nombres se calculent")
+	var said: Variant = JSON.parse_string(out[0]) if not out.is_empty() else null
+	if not said is Dictionary:
+		_check(false, "guide : nombres illisibles")
+		return
+	var career: Career = Career.start(_world(3), _identity())
+	var same: bool = true
+	for i in Data.balance.reputation.levels.size():
+		career.player.reputation = Data.balance.reputation.levels[i].from
+		for j in 3:
+			same = same and is_equal_approx(Career._round_money(career._popular_purse() * career._risk_factor([0.75, 0.5, 0.25][j])), said.purses[i][j])
+	_check(same, "guide : les pactoles sont ceux du jeu")
+	var own: int = range(Boxer.STAT_COUNT).filter(func(i: int) -> bool: return Career.favored(0, i))[0]
+	var other: int = range(Boxer.STAT_COUNT).filter(func(i: int) -> bool: return not Career.favored(0, i))[0]
+	for i in said.prices.size():
+		career.gear.fill(i)
+		same = same and is_equal_approx(career.upgrade_cost(other), said.prices[i]) and is_equal_approx(career.upgrade_cost(own), said.favored[i])
+	_check(same and said.prices.size() == Data.equipment.tiers.size() * int(Data.equipment.levels_per_tier) - 1, "guide : les prix du matériel sont ceux du jeu")
+	var past: Array = []
+	career.gear.fill(said.prices.size())
+	for i in said.limits.size():
+		career.lineage = past
+		career.coach_points = 99.0 if i > 0 else 0.0
+		same = same and is_equal_approx(career.stat_cap(0), said.limits[i])
+		past.append({"bonus": Data.balance.career.heritage.merit.record})
+	_check(same, "guide : les plafonds par génération sont ceux du jeu")
+	var a: Boxer = Boxer.new()
+	var b: Boxer = Boxer.new()
+	a.stats.fill(50.0)
+	b.stats.fill(50.0)
+	_check(is_equal_approx(FightFormula.win_chance(a, b, 0), said.holder), "guide : l'avantage du tenant est celui du jeu")
+	for i in Boxer.STAT_COUNT:
+		a.stats[i] = 60.0
+		same = same and is_equal_approx(FightFormula.win_chance(a, b), said.ten[i])
+		a.stats[i] = 50.0
+	a.style = 0
+	b.style = range(4).filter(func(i: int) -> bool: return Data.style_beats[0] == i)[0]
+	_check(same and is_equal_approx(FightFormula.win_chance(a, b), said.style), "guide : l'effet des stats et des styles est celui du jeu")
+	out.clear()
+	var version: String = ProjectSettings.get_setting("application/config/version")
+	_check(OS.execute("python3", [tool, OS.get_user_data_dir() + "/tests_guide", "--version", version], out, true) == 0, "guide : la page de la version %s se fabrique%s" % [version, "" if out.is_empty() or out[0].begins_with("GUIDE " + version) else " : " + out[0]])
+
+
 ## Le premier gala, vers le troisième combat : l'ours ou le facteur, sans rien à perdre.
 func test_premier_gala() -> void:
 	var met: Dictionary = {}

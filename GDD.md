@@ -138,6 +138,10 @@ Dans les réglages, « Signaler un souci » copie la version, l'appareil et la d
 
 Le jeu téléchargé (Windows) signale à chaque lancement une version plus récente sortie sur itch.io : une pop-up propose de la télécharger ou d'attendre, puis un bouton reste à l'accueil. Rien ne s'affiche sans connexion, et rien n'est envoyé. La version web est toujours à jour.
 
+## Le guide en ligne
+
+Une page à part, en français et en anglais, explique le jeu : bien débuter, stats, styles, combats, travail, titres, retraite, sponsors, galas, auto, trophées, questions. Elle s'adresse au joueur, en phrases claires, sans la voix de Rocco. Ses chiffres viennent des données du jeu, et elle décrit toujours la version sortie sur itch.io. Les secrets n'y sont que des indices ; la réponse demande un clic.
+
 ## La gazette du ring
 
 - Une nouvelle à la une, avec portrait et gros titre : la plus forte des douze dernières semaines, et le joueur passe avant tout le monde. Dessous, les brèves par rubrique : toi et tes rivaux, les titres, le ring, les échos.

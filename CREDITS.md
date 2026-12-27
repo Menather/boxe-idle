@@ -11,6 +11,7 @@
 | Drapeaux (`data/flags.json`) | Redessinés pour le jeu, simplifiés | Projet |
 | Prénoms et noms des boxeurs (`data/names.json`) | Choisis pays par pays pour le jeu, complétés par [popular-names-by-country-dataset](https://github.com/sigpwned/popular-names-by-country-dataset) (listes de Wikipédia, 2023) | CC0 |
 | | et par quelques listes de noms de [Faker](https://github.com/joke2k/faker) (dont France, États-Unis, Québec, Chili, Colombie, Kenya, Algérie) | MIT, © 2012 Daniele Faraglia |
+| Guide en ligne (`guide/`) | Textes écrits pour le jeu, images prises dans le jeu par `tools/shots_guide.gd` | Projet |
 | Surnoms, textes | Écrits pour le jeu | Projet |
 
 Le texte courant utilise la police par défaut de Godot, fournie avec le moteur. Godot Engine est sous licence MIT (godotengine.org/license).
