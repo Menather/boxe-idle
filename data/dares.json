@@ -1,0 +1,68 @@
+{
+	"shown": 3,
+	"list": [
+		{
+			"id": "consigne", "art": "horloge", "once": true, "needs": [{"when": {"switches": 1}, "times": 1}], "reward": {"rest": 1},
+			"goal": "Changer de consigne pendant un combat",
+			"name": "Changement de cap",
+			"line": "Rocco a un plan. Dommage, il vient de changer d'avis.",
+			"done": "Bien joué. Pour une fois, le chronomètre n'a pas servi d'oreiller."
+		},
+		{
+			"id": "gala", "art": "etoile", "once": true, "needs": [{"when": {"gala": 1}, "times": 1}], "reward": {"money": 1},
+			"goal": "Disputer ton premier gala",
+			"name": "Sous les projecteurs",
+			"line": "Le grand gala. Un ours ou un facteur. Ça promet.",
+			"done": "Premier gala terminé. Tu as survécu à la publicité."
+		},
+		{
+			"id": "serie", "art": "gant", "needs": [{"when": {"won": 1, "ranked": 1}, "times": 3}, {"when": {"ko_won": 1, "ranked": 1}, "times": 1, "label": "K.-O."}], "reward": {"fame": 3},
+			"goal": "3 victoires classées, dont 1 par K.-O.",
+			"name": "La série commence",
+			"line": "Trois victoires, dont un K.-O. Ça commence à sentir le sérieux.",
+			"done": "Trois victoires. J'arrête de te présenter comme mon stagiaire."
+		},
+		{
+			"id": "sponsor", "art": "photo", "needs": [{"when": {"won": 1, "sponsored": 1}, "times": 1}], "reward": {"money": 1},
+			"goal": "Gagner un combat avec un sponsor",
+			"name": "Publicité musclée",
+			"line": "Ton sponsor est sur le short. Essaie de ne pas le salir.",
+			"done": "Une victoire et de la publicité gratuite. Ton sponsor va adorer."
+		},
+		{
+			"id": "outsider", "art": "piece", "needs": [{"when": {"won": 1, "brave": 1}, "below": {"odds": 50}, "times": 1}], "reward": {"fame": 4},
+			"goal": "Gagner à moins de 50 %, sans boxer prudent",
+			"name": "Jusqu'au bout",
+			"line": "Moins d'une chance sur deux. Même les statistiques te déconseillent.",
+			"done": "Tu as gagné. Les probabilités viennent de rendre leur tablier."
+		},
+		{
+			"id": "grade", "art": "camion", "needs": [{"when": {"promoted": 1}, "times": 1}], "reward": {"money": 1},
+			"goal": "Monter en grade chez Lapoigne",
+			"name": "Bras de carrière",
+			"line": "Chez Lapoigne, même les cartons ont un plan de carrière.",
+			"done": "Un grade de plus. Tu es presque responsable du scotch."
+		},
+		{
+			"id": "points", "art": "lettre", "needs": [{"when": {"won": 1}, "below": {"ko_won": 1}, "times": 1}], "reward": {"rest": 1},
+			"goal": "Gagner un combat aux points",
+			"name": "Aux bons comptes",
+			"line": "Pas de K.-O. Cette fois, les juges ont fait leur travail.",
+			"done": "Victoire aux points. Pour une fois, quelqu'un a compté jusqu'au bout."
+		},
+		{
+			"id": "remontee", "art": "chaussure", "climb": 10, "room": 15, "reward": {"money": 1.5},
+			"goal": "Gagner 10 places au classement {place}",
+			"name": "Remontée fantastique",
+			"line": "Dix places gagnées. À ce rythme, tu vas dépasser mon fauteuil.",
+			"done": "Dix places de gagnées. Moi, j'ai mis dix ans à trouver ce banc."
+		},
+		{
+			"id": "fil", "art": "glace", "needs": [{"when": {"won": 1}, "below": {"health": 0.25}, "times": 1}], "reward": {"rest": 1},
+			"goal": "Gagner avec moins de 25 % de vie",
+			"name": "Sur le fil",
+			"line": "Moins de 25 % de vie. Même Gisèle trouve ça limite.",
+			"done": "Quelle victoire. J'ai failli appeler les pompes funèbres."
+		}
+	]
+}

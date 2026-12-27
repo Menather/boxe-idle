@@ -36,6 +36,8 @@ func _ready() -> void:
 	row.add_child(column)
 	if card.trophy:
 		column.add_child(Poster.title(Lang.t("Nouveau trophée"), 19, colors.main))
+	elif card.has("dare"):
+		column.add_child(Poster.title(Lang.t("Défi relevé"), 19, colors.main))
 	elif card.get("id", "").begins_with("surnom_"):
 		column.add_child(Poster.title(Lang.t("Nouveau surnom"), 19, colors.main))
 	var name_: Label = Poster.title(card.title, Phone.pick(27, 23))

@@ -262,6 +262,8 @@ func _build_summary() -> void:
 	if doubt != "":
 		column.add_child(Poster.text(doubt, 16, true))
 	column.add_child(Poster.title(Lang.t("Pactole : %s") % career.cash(outcome.purse), 24))
+	for dare: Dictionary in outcome.dares:
+		column.add_child(Poster.text(Lang.t("Défi relevé : %s. %s.") % [dare.title, dare.effect], 17, true))
 	if Specials.is_free(outcome.offer):
 		column.add_child(Poster.title(Lang.t("Ça ne t'a rien coûté"), 24))
 		column.add_child(Poster.text(Lang.t("Pas une semaine de passée, pas un bleu à soigner. Tu peux remonter sur le ring."), 17, true))

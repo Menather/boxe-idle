@@ -80,6 +80,8 @@ var auto: AutoMode = AutoMode.new()
 ## Contrat en cours et sponsors intéressés, voir Sponsors.
 var deal: Dictionary = {}
 var courted: Dictionary = {}
+## Défis de carrière : open (à l'affiche) et done (relevés), voir Dares.
+var dares: Dictionary = {"open": [], "done": []}
 
 var _c: Dictionary = Data.balance.career
 var _time: Dictionary = Data.balance.time
@@ -91,6 +93,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	if auto_ != null:
 		career.auto = auto_
 		career.auto.rest()
+		career.auto.clear_session()
 	career.world = new_world
 	career.coach_points = coach
 	career.lineage = past
@@ -122,6 +125,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	else:
 		new_world.report("debut_heir", b, null, {"n": int(career.age()), "b": past[-1].name})
 	Life.award(career)
+	Dares.deal(career)
 	return career
 
 
@@ -864,6 +868,9 @@ func settle() -> Dictionary:
 	var was_rival: bool = is_rival(foe.id)
 	var payback: bool = met.has(foe.id) and met[foe.id].ko and not met[foe.id].won
 	var held: int = player.belt
+	var sponsored: bool = not deal.is_empty()
+	var funds: float = money
+	auto.note_start(world.rank_world(player))
 	var before: int = world.rank_nation(player)
 	var world_before: int = world.rank_world(player)
 	var result: FightEngine.Result = card.result
@@ -914,17 +921,19 @@ func settle() -> Dictionary:
 	recovery /= tempo(prestige())
 	weeks += Sponsors.after_bout(self, card, purse)
 	auto.rest()
+	auto.note({"fights": 1, "wins": int(won), "money": money - funds})
 	_pass_weeks(weeks)
 	var harmless: bool = Specials.is_free(offer) and not won
 	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won and not harmless), "ko_won": int(ko and won), "ko_lost": int(knocked_out and not harmless),
 		"underdog": 1.0 - offer.chance, "payback": int(payback), "free": Specials.is_free(offer)})
+	var dared: Array = Dares.after_bout(self, card, sponsored)
 	refresh_offers()
 	live_offline(card.get("away", 0.0))
 	return card.merged({"won": won, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
 		"advice": reasons.advice, "rank_before": before, "rank_after": after,
 		"world_before": world_before, "world_after": world_after, "score": score(foe.id), "title": title, "given_up": given_up,
 		"expired": world.belts[now_held].of if now_held >= 0 and player.belt < 0 else "",
-		"new_rival": is_rival(foe.id) and not was_rival,
+		"dares": dared, "new_rival": is_rival(foe.id) and not was_rival,
 		"found": found, "reply": word if word != "" else _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)})
 
 
@@ -1016,8 +1025,11 @@ func _end_shift() -> void:
 	shifts += 1
 	money += shift_pay
 	auto.rest()
+	auto.note_start(world.rank_world(player))
+	auto.note({"shifts": 1, "money": shift_pay})
 	shift_ended.emit(shift_pay, job_index() > before)
 	Life.step(self, {"work": 1})
+	Dares.after_work(self, job_index() > before)
 
 
 # --- Mérite ------------------------------------------------------------------
@@ -1126,7 +1138,7 @@ func retire() -> Dictionary:
 		"from": player.birth_week + int(_time.start_age * _time.weeks_per_year), "to": world.week,
 		"journal": journal, "trophies": trophies, "farewell": Life.farewell(self),
 		"merit": best_merit, "bonus": merit_bonus(), "places": nation_places(),
-		"nickname": nickname, "legends": legends, "secrets": secrets, "played": played, "timed": timed}
+		"nickname": nickname, "legends": legends, "secrets": secrets, "played": played, "timed": timed, "dares": dares.done}
 	var past: Array = lineage.duplicate()
 	past.append(entry)
 	# Une carrière qui ne mérite rien ne lègue rien, ni bonus ni expérience d'entraîneur.
@@ -1146,7 +1158,7 @@ func to_dict() -> Dictionary:
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
 		"ways": ways, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
-		"deal": deal, "courted": courted, "played": played, "timed": timed,
+		"deal": deal, "courted": courted, "dares": dares, "played": played, "timed": timed,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
@@ -1249,6 +1261,8 @@ static func from_dict(d: Dictionary) -> Career:
 	career.deal = d.get("deal", {})
 	career.courted = d.get("courted", {})
 	Sponsors.scout(career)
+	career.dares = d.get("dares", career.dares)
+	Dares.deal(career)
 	if d.has("told"):
 		career.told = d.told
 	else:

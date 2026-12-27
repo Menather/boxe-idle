@@ -517,5 +517,21 @@
  "Temps de jeu inconnu": "Unknown playtime",
  "%d min": "%d min",
  "%s de jeu": "%s played",
- "Au moins %s de jeu": "At least %s played"
+ "Au moins %s de jeu": "At least %s played",
+ "Défi relevé": "Challenge complete",
+ "Défi relevé : %s. %s.": "Challenge complete: %s. %s.",
+ "Défis": "Challenges",
+ "Les défis de Rocco": "Rocco's Challenges",
+ "Les défis de Rocco. Touche pour les lire.": "Rocco's challenges. Tap to read them.",
+ "%d relevé%s": "%d challenge%s done",
+ "Un défi relevé laisse sa place au suivant. Rien ne presse.": "Finish one and the next takes its place. No rush.",
+ "Récompense : %s": "Reward: %s",
+ "Récupération offerte": "Free recovery",
+ "Popularité en hausse": "Popularity up",
+ "Séance auto : %s": "Auto session: %s",
+ "Ce que l'auto a fait depuis son lancement. Touche pour plier ou déplier.": "What auto has done since you started it. Tap to fold or unfold.",
+ "%d combat%s, %d gagné%s": "%d fight%s, %d win%s",
+ "%d mission%s": "%d job%s",
+ "Gagné : %s": "Earned: %s",
+ "%s%d place%s au mondial": "%s%d world place%s"
 }
