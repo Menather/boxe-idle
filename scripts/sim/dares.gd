@@ -84,7 +84,7 @@ static func after_bout(career: Career, card: Dictionary, sponsored: bool) -> Arr
 	var r: FightEngine.Result = card.result
 	var won: bool = r.winner == 0
 	return _step(career, {"won": int(won), "ranked": int(not card.offer.fair), "ko_won": int(won and r.method != "points"), "gala": int(card.offer.has("special") and not Specials.is_legend(card.offer)),
-		"switches": card.orders.size(), "brave": int(card.orders.all(func(o: Array) -> bool: return o[1] != "careful")),
+		"switches": Career._switches(card.orders), "brave": int(card.orders.all(func(o: Array) -> bool: return o[1] != "careful")),
 		"odds": roundi(card.offer.chance * 100.0), "health": r.health[0] / Data.balance.fight_engine.health, "sponsored": int(sponsored)})
 
 

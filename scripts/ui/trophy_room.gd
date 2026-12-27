@@ -4,7 +4,7 @@ extends Control
 ## au mur, les trois ceintures, puis la vitrine. Dessinée une fois, rien n'y bouge.
 
 const FRAMES: int = 6
-const SHELF: int = 7
+const SHELF: int = 9
 const SCOPES: Array[String] = ["nation", "continent", "world"]
 
 var career: Career
@@ -80,7 +80,8 @@ func _draw() -> void:
 			Press.fill(self, Press.box(at.x - 92, at.y - 11, 184, 24), Press.dots(colors.ink, 0.2))
 		_hints[Rect2(at - Vector2(95, 38), Vector2(190, 76))] = [Lang.t("Titre national : %s"), Lang.t("Titre continental : %s"), Lang.t("Titre mondial : %s")][i] % (
 			Lang.t("encore à gagner") if count == 0 else Lang.t("gagné %d fois") % count)
-	var rows: int = ceili(float(Data.life.trophies.size()) / SHELF)
+	var all: Array = Life.all_trophies()
+	var rows: int = ceili(float(all.size()) / SHELF)
 	var shelf_top: float = top + 10 + belts
 	var tall: float = (floor_ - 8 - shelf_top) / rows
 	var won: Dictionary = Life.room(career)
@@ -88,12 +89,14 @@ func _draw() -> void:
 		_plank(left + 10, shelf_top + r * tall, wide - 20)
 	_plank(left + 10, floor_ - 8, wide - 20)
 	var cell: float = (wide - 20) / SHELF
-	for i in Data.life.trophies.size():
-		var trophy: Dictionary = Data.life.trophies[i]
+	for i in all.size():
+		var trophy: Dictionary = all[i]
+		var got: bool = won.has(trophy.id)
+		var secret: bool = Life.is_hidden(trophy) and not got
 		var s: float = minf(0.94, (tall - 16) / 98.0)
 		var at: Vector2 = Vector2(left + 10 + cell * (i % SHELF + 0.5), shelf_top + (i / SHELF + 1) * tall - 47 * s)
-		PropArt.paint(self, trophy.shape, Transform2D(0.0, Vector2(s, s), 0.0, at), colors, not won.has(trophy.id))
-		_hints[Rect2(at - Vector2(cell, tall) * 0.5, Vector2(cell, tall))] = "%s\n%s" % [trophy.name, Life.trophy_text(career, trophy)]
+		PropArt.paint(self, "secret" if secret else trophy.shape, Transform2D(0.0, Vector2(s, s), 0.0, at), colors, not got)
+		_hints[Rect2(at - Vector2(cell, tall) * 0.5, Vector2(cell, tall))] = "%s\n%s" % ["???" if secret else trophy.name, Lang.t("« %s »") % trophy.hint if secret else Life.trophy_text(career, trophy)]
 
 
 func _plank(x: float, y: float, w: float) -> void:

@@ -533,5 +533,10 @@
  "%d combat%s, %d gagné%s": "%d fight%s, %d win%s",
  "%d mission%s": "%d job%s",
  "Gagné : %s": "Earned: %s",
- "%s%d place%s au mondial": "%s%d world place%s"
+ "%s%d place%s au mondial": "%s%d world place%s",
+  "Trophée secret": "Secret trophy",
+  "Secrets": "Secrets",
+  "%d / %d secrets": "%d / %d secrets",
+  "secrets": "secrets",
+  "Rocco sait des choses. Il ne donne que des indices.": "Rocco knows things. All you get is hints."
 }

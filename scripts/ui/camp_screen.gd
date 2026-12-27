@@ -174,6 +174,8 @@ func _make_view() -> void:
 		_rest = CornerScene.data.times.rest
 		_view.wounds = bout.wounds
 		_view.corner.say("won" if bout.won else "lost")
+	_view.coach_woken.connect(career.wake_coach)
+	_view.turtle_petted.connect(career.pet_turtle)
 	add_child(_view)
 
 

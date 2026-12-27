@@ -5,6 +5,9 @@ extends VBoxContainer
 const TROPHIES: int = 0
 const FAMILY: int = 1
 const DIARY: int = 2
+const SECRETS: int = 3
+## Ordre des pages à l'écran.
+const ORDER: Array[int] = [TROPHIES, SECRETS, FAMILY, DIARY]
 
 var career: Career
 var colors: Poster
@@ -52,8 +55,8 @@ func _build() -> void:
 	var page: int = kept.get("page", TROPHIES)
 	var row: HBoxContainer = HBoxContainer.new()
 	add_child(row)
-	var labels: Array[String] = [Lang.t("Vitrine"), Lang.t("Lignée"), Lang.t("Carnet")]
-	for i in labels.size():
+	var labels: Array[String] = [Lang.t("Vitrine"), Lang.t("Lignée"), Lang.t("Carnet"), Lang.t("Secrets")]
+	for i in ORDER:
 		var b: Button = Poster.button(labels[i], select.bind(i))
 		b.toggle_mode = true
 		b.set_pressed_no_signal(page == i)
@@ -64,6 +67,7 @@ func _build() -> void:
 		TROPHIES: _build_trophies()
 		FAMILY: _build_family()
 		DIARY: _build_diary()
+		SECRETS: _build_secrets()
 
 
 func _list() -> VBoxContainer:
@@ -75,7 +79,8 @@ func _list() -> VBoxContainer:
 func _build_trophies() -> void:
 	var won: Dictionary = Life.room(career)
 	var all: Array = Data.life.trophies
-	add_child(Poster.title((Lang.t("%d trophée sur %d") if Lang.s(won.size()) == "" else Lang.t("%d trophées sur %d")) % [won.size(), all.size()], 27))
+	var count: int = won.size() - Life.found(career).size()
+	add_child(Poster.title((Lang.t("%d trophée sur %d") if Lang.s(count) == "" else Lang.t("%d trophées sur %d")) % [count, all.size()], 27))
 	var list: VBoxContainer = _list()
 	# Les trophées gagnés d'abord, puis ce qui reste à faire.
 	for got: bool in [true, false]:
@@ -84,17 +89,39 @@ func _build_trophies() -> void:
 				list.add_child(_trophy_row(trophy, won.get(trophy.id, {})))
 
 
+## Les trophées secrets : trouvés, ou l'indice de Rocco.
+func _build_secrets() -> void:
+	var won: Dictionary = Life.room(career)
+	var count: int = Life.found(career).size()
+	add_child(Poster.title(Lang.t("%d / %d secrets") % [count, Data.hidden.trophies.size()], 27))
+	if count < Data.hidden.trophies.size():
+		add_child(Poster.text(Lang.t("Rocco sait des choses. Il ne donne que des indices."), 15, true))
+	var list: VBoxContainer = _list()
+	for got: bool in [true, false]:
+		for trophy: Dictionary in Data.hidden.trophies:
+			if won.has(trophy.id) == got:
+				list.add_child(_trophy_row(trophy, won[trophy.id]) if got else _secret_row(trophy))
+
+
+func _secret_row(trophy: Dictionary) -> HBoxContainer:
+	return _row("secret", "???", Lang.t("« %s »") % trophy.hint, {})
+
+
 func _trophy_row(trophy: Dictionary, winner: Dictionary) -> HBoxContainer:
+	return _row(trophy.shape, trophy.name, Life.trophy_text(career, trophy), winner)
+
+
+func _row(shape: String, head: String, words: String, winner: Dictionary) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	row.add_child(PropArt.create(colors, trophy.shape, Vector2(58, 58), winner.is_empty()))
+	row.add_child(PropArt.create(colors, shape, Vector2(58, 58), winner.is_empty()))
 	var column: VBoxContainer = VBoxContainer.new()
 	column.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 0)
 	row.add_child(column)
-	column.add_child(Poster.title(trophy.name, 23))
-	column.add_child(Poster.text(Life.trophy_text(career, trophy), 15, true))
+	column.add_child(Poster.title(head, 23))
+	column.add_child(Poster.text(words, 15, true))
 	if winner.is_empty():
 		column.modulate.a = 0.62
 	else:
@@ -155,7 +182,7 @@ func _ancestor_card(entry: Dictionary, place: int) -> PanelContainer:
 	if not entry.journal.is_empty():
 		right.add_child(Poster.button(Lang.t("Carnet"), select.bind(DIARY, place)))
 	if TitlePoster.best_title(entry.titles) != "":
-		right.add_child(Poster.button(Lang.t("Affiche"), func() -> void: get_tree().call_group("main", "share", TitlePoster.of_entry(entry, place))))
+		right.add_child(Poster.button(Lang.t("Affiche"), func() -> void: get_tree().call_group("main", "share", TitlePoster.of_entry(entry, place, Life.found(career)))))
 	return panel
 
 

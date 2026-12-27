@@ -35,7 +35,7 @@ var _next_at: float = 5.0
 var _joy_at: float = -100.0
 var _last_line: int = -1
 var _idle: float = 0.0
-var _head: Vector2
+var _head: Vector2 = Vector2.INF
 
 
 ## Ce qu'il dit selon sa carrière : « rocco », puis le plus haut titre de l'ancien.
@@ -55,7 +55,21 @@ func is_asleep() -> bool:
 	return _idle > data.times.sleep
 
 
-## Le joueur a bougé : l'entraîneur se réveille en sursaut.
+## Le joueur est là : l'entraîneur ne s'endort pas. Une fois endormi, il en faut plus.
+func stir() -> void:
+	if not is_asleep():
+		_idle = 0.0
+
+
+## Où le toucher pour le réveiller ; vide quand il n'est pas dessiné.
+func spot_of_sleeper() -> Rect2:
+	if not is_asleep() or _head == Vector2.INF:
+		return Rect2()
+	var s: float = place()[2]
+	return Rect2(_head + Vector2(-80, -80) * s, Vector2(170, 270) * s)
+
+
+## Le joueur a cliqué : l'entraîneur se réveille en sursaut.
 func wake() -> void:
 	var slept: bool = is_asleep()
 	_idle = 0.0

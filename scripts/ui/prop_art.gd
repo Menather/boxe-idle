@@ -3,6 +3,9 @@ extends Control
 ## Petits objets d'affiche : vignettes des événements et formes des trophées.
 ## Repère : origine au centre, environ 100 px de côté, y vers le bas.
 
+## Hauteur du point d'interrogation d'un secret.
+const LETTER: float = 104.0
+
 var colors: Poster
 var prop: String = ""
 ## Trophée pas encore gagné : une ombre tramée.
@@ -164,6 +167,53 @@ static func paint(ci: CanvasItem, prop_: String, f: Transform2D, colors: Poster,
 			flat.call(Press.ellipse(Vector2(0, 2), 27, 27), colors.paper)
 			flat.call(Press.box(-2.5, -20, 5, 24), colors.ink)
 			flat.call(Press.box(-2, 0, 18, 5), colors.main)
+		"secret":
+			var wide: float = Poster.FONT.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(LETTER)).x
+			ci.draw_set_transform_matrix(f)
+			ci.draw_string(Poster.FONT, Vector2(-wide * 0.5, LETTER * 0.36), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, int(LETTER), Color(colors.ink, 0.4))
+			ci.draw_set_transform_matrix(Transform2D.IDENTITY)
+		"sommeil":
+			form.call(Press.smooth([Vector2(-46, 14), Vector2(-40, -4), Vector2(0, 2), Vector2(40, -4), Vector2(46, 14), Vector2(42, 38), Vector2(0, 34), Vector2(-42, 38)]), colors.paper)
+			for z: Array in [[Vector2(-26, -14), 20.0], [Vector2(2, -28), 27.0], [Vector2(32, -30), 34.0]]:
+				var r: float = z[1] * 0.5
+				form.call(Transform2D(0.0, z[0]) * PackedVector2Array([Vector2(-r, -r), Vector2(r, -r), Vector2(r, -r * 0.45), Vector2(-r * 0.2, r * 0.45), Vector2(r, r * 0.45),
+					Vector2(r, r), Vector2(-r, r), Vector2(-r, r * 0.45), Vector2(r * 0.2, -r * 0.45), Vector2(-r, -r * 0.45)]), colors.second, 0.4)
+		"pansement":
+			for turn: float in [-0.75, 0.75]:
+				var strip: Transform2D = Transform2D(turn, Vector2.ZERO)
+				form.call(strip * Press.smooth([Vector2(-50, -13), Vector2(50, -13), Vector2(56, 0), Vector2(50, 13), Vector2(-50, 13), Vector2(-56, 0)]), colors.second, 0.6)
+				for x: float in [-40.0, -28.0, 28.0, 40.0]:
+					flat.call(strip * Press.ellipse(Vector2(x, 0), 2.6, 2.6, 0.0, 10), colors.ink)
+			form.call(Transform2D(0.75, Vector2.ZERO) * Press.box(-15, -13, 30, 26), colors.paper, 0.5)
+		"megaphone":
+			form.call([Vector2(-14, 8), Vector2(4, 8), Vector2(12, 42), Vector2(-4, 42)], colors.ink, 0.5)
+			form.call([Vector2(-30, -14), Vector2(26, -42), Vector2(26, 34), Vector2(-30, 12)], colors.second)
+			form.call(Press.box(-46, -14, 18, 27), colors.ink, 0.5)
+			form.call(Press.ellipse(Vector2(27, -4), 9, 39), colors.paper, 0.5)
+			for i in 3:
+				flat.call(Transform2D((i - 1) * 0.5, Vector2(34, -4)) * Press.box(8, -2.5, 15, 5), colors.ink)
+		"tortue":
+			if ghost_:
+				form.call(Press.ellipse(Vector2(0, 4), 44, 30), colors.paper)
+			else:
+				Turtle.draw(ci, colors, f * Vector2(-20, 32), 0.58 * f.get_scale().y, 0.4, -1.0)
+		"chrono":
+			form.call(Press.box(-7, -52, 14, 18), colors.ink, 0.5)
+			form.call(Transform2D(0.7, Vector2(30, -28)) * Press.box(-6, -7, 12, 14), colors.ink, 0.4)
+			form.call(Press.ellipse(Vector2(0, 6), 39, 39), colors.second)
+			flat.call(Press.ellipse(Vector2(0, 6), 29, 29), colors.paper)
+			for i in 12:
+				flat.call(Transform2D(TAU * i / 12.0, Vector2(0, 6)) * Press.box(22, -1.5, 5, 3), colors.ink)
+			flat.call([Vector2(0, 6), Vector2(0, -21), Vector2(16, -14)], colors.main)
+			flat.call(Press.ellipse(Vector2(0, 6), 5, 5, 0.0, 12), colors.ink)
+		"boite":
+			form.call(Press.smooth([Vector2(-50, 6), Vector2(-40, -10), Vector2(40, -10), Vector2(50, 6), Vector2(50, 26), Vector2(38, 40), Vector2(-38, 40), Vector2(-50, 26)]), colors.second)
+			flat.call(Press.smooth([Vector2(-42, 6), Vector2(-34, -4), Vector2(34, -4), Vector2(42, 6), Vector2(34, 15), Vector2(-34, 15)]), colors.ink)
+			for i in 3:
+				var at: Vector2 = Vector2(-22 + i * 22, 3)
+				form.call(Press.smooth([at + Vector2(0, -26), at + Vector2(9, -14), at + Vector2(7, 6), at + Vector2(-7, 6), at + Vector2(-9, -14)]), colors.paper, 0.4)
+				flat.call(Press.ellipse(at + Vector2(-2, -14), 2.6, 2.6, 0.0, 10), colors.ink)
+			form.call(Press.box(-50, -46, 100, 17), colors.main if not ghost_ else colors.ink, 0.5)
 		"valise":
 			form.call(_ring(Vector2(0, -24), 16, 9), colors.ink, 0.4)
 			form.call(Press.box(-46, -24, 92, 62), colors.second)
