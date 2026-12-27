@@ -127,7 +127,7 @@ const server = http.createServer((req, res) => {
     if (!logs.some((l) => l.includes('SAVE true'))) throw new Error('Partie perdue entre l\'atelier et la page des joueurs');
     await page.waitForTimeout(500);
     await snap('reprise');
-    await click(927, 450); // Reprendre la carrière
+    await click(927, 470); // Reprendre la carrière
     await waitLog('SCREEN CampScreen');
     await page.waitForTimeout(500);
     await snap('joueur');

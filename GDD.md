@@ -206,7 +206,7 @@ Demandé par le directeur créatif : un onglet, et des sponsors à débloquer se
 
 Demandé par le directeur créatif pour que la lignée finisse par se gérer presque seule.
 
-- Disponible dès la première carrière, demandé par le directeur créatif après les premiers essais : ses testeurs ne trouvaient pas l'auto. Un bouton « Combats auto » sous l'affiche du camp, sur tous les onglets, rouge à l'arrêt, jaune en marche, et une roue crantée pour les réglages. Il se présente de lui-même après deux combats livrés à la main.
+- Disponible dès la première carrière, demandé par le directeur créatif après les premiers essais : ses testeurs ne trouvaient pas l'auto. Un bouton « Combats auto : ON » ou « OFF » sous l'affiche du camp, sur tous les onglets, rouge à l'arrêt, jaune en marche, et une roue crantée pour les réglages. Il se présente de lui-même après deux combats livrés à la main.
 - Avant la deuxième retraite, il combat, et attend quand rien ne passe la barre. Ensuite, il peut finir l'entraînement d'abord. À la quatrième, il achète le matériel et va travailler faute de combat. Une annonce fête chaque étape, une seule fois.
 - Le joueur fixe les chances minimales, de 20 à 95 %. Parmi les affiches qui passent la barre, l'auto prend d'abord une nouvelle ceinture, sinon ce que le joueur a réglé : le meilleur pactole (au départ) ou l'adversaire le mieux classé. Si aucune ne passe et que l'achat auto est activé, il part en mission chez Lapoigne : le jeu avance alors sans le joueur. Le travail ne va jamais sans les achats, demandé par le directeur créatif : sinon l'auto enchaîne les missions sans devenir plus fort.
 - Sa propre ceinture ne passe plus devant : il la défend quand le combat ou la mission d'après risquerait de la faire perdre par abandon, même sous la barre, même devant une autre ceinture. Demandé par le directeur créatif : les défenses paient mieux et tournaient en boucle. En simulation (18 carrières par réglage), aucune ceinture perdue par abandon, et « le mieux classé » atteint le titre mondial un à cinq ans plus tôt.
@@ -278,14 +278,25 @@ Deux horloges :
 
 Après cinq minutes d'absence ou plus, un panneau « Pendant ton absence » raconte ce que l'entraînement a donné, stat par stat, la paie tombée, et ce qu'il reste à faire. L'entraîneur accueille le joueur d'un mot. Plus court, une ligne suffit. Quand l'auto tourne, le panneau se referme seul.
 
-## Changer d'appareil
+## Garder sa partie
 
-Une partie tient dans un code à copier (Réglages, Changer d'appareil), d'environ 55 000 lettres : assez court pour un message WhatsApp ou un courriel. Il sert aussi de copie de secours.
+Un joueur a perdu la sienne : rien ne doit plus effacer une carrière sans retour possible.
+
+- « Nouvelle carrière » est petit et loin de « Reprendre ». Une confirmation montre la carrière en cours ; son bouton n'est jamais là où était le premier, un double clic ne coûte donc rien. L'ancienne partie reste en place jusqu'à ce que le nouveau boxeur monte sur le ring, et « Retour » y ramène.
+- La dernière carrière remplacée, par une nouvelle ou par une sauvegarde reçue, se récupère dans Réglages, Carrière effacée. Celle d'ici prend alors sa place. Une carrière de moins de dix minutes et sans victoire n'en chasse pas une vraie.
+- Une fois par appareil, après une heure de jeu, Rocco rappelle de garder une copie, avec un bouton vers l'export.
+
+### Emporter sa partie
+
+Une partie tient dans un code à copier ou dans un fichier (Réglages, Ma sauvegarde), d'environ 55 000 lettres : assez court pour un message WhatsApp ou un courriel. Il sert aussi de copie de secours.
 
 - Tout ce qui est au joueur voyage à l'identique : boxeur, argent, matériel, lignée, carnets, trophées, rivaux, affiches, ceintures et places aux classements.
 - Pour tenir dans un message, les boxeurs jamais croisés perdent leur style, leur surnom et leur forme du moment, retirés au sort dans la même dizaine. Les ceintures des autres pays ne gardent que leur dernier règne, et la gazette ses quarante dernières nouvelles.
 - Un code abîmé ou incomplet est refusé, et rien n'est remplacé sans montrer les deux carrières et demander.
 - Le temps passé entre les deux appareils compte comme une absence.
+
+- Le fichier est un simple texte qui contient le code, avec son numéro de format. Les versions suivantes doivent toujours lire les anciens : `tests/saves/` en garde de chaque version publiée.
+- Avant de remplacer : nom, génération et temps de jeu des deux carrières. Avant la 1.5.2, le jeu ne chronométrait pas toute la lignée : il dit alors « au moins ».
 
 ## Affiche à partager
 

@@ -59,9 +59,9 @@ const host = http.createServer((req, res) => {
     await pc.page.waitForTimeout(800);
     await pc.click(1230, 33); // Réglages
     await pc.snap('reglages');
-    await pc.click(640, 542); // Changer d'appareil
+    await pc.click(640, 538); // Ma sauvegarde
     await pc.snap('code');
-    await pc.click(640, 342); // Copier mon code
+    await pc.click(781, 351); // Copier mon code
     check(await pc.frame.evaluate(() => !bag.hidden), 'la fiche du code s\'ouvre');
     const code = await pc.frame.locator('#bag textarea').inputValue();
     console.log(`  Code de ${code.length} lettres`);
@@ -87,10 +87,10 @@ const host = http.createServer((req, res) => {
     await mail.keyboard.press('Control+A');
     await mail.keyboard.press('Control+C');
     await phone.page.bringToFront();
-    await phone.click(945, 578); // J'ai un code
+    await phone.click(945, 578); // J'ai une sauvegarde
     await phone.snap('nouvel_appareil');
-    // Un seul bouton rouge dans le panneau : on le cherche de haut en bas.
-    for (let y = 300; y < 460 && await phone.frame.evaluate(() => bag.hidden); y += 25) await phone.click(640, y);
+    // À droite : coller un code ; à gauche, ouvrir un fichier.
+    for (let y = 300; y < 460 && await phone.frame.evaluate(() => bag.hidden); y += 25) await phone.click(781, y);
     check(await phone.frame.evaluate(() => !bag.hidden && document.activeElement.tagName === 'TEXTAREA'), 'la fiche où coller s\'ouvre');
     await phone.page.keyboard.press('Control+V');
     await phone.page.waitForTimeout(300);
@@ -100,7 +100,7 @@ const host = http.createServer((req, res) => {
     await phone.page.waitForTimeout(1500);
     await phone.snap('code_lu');
     phone.logs.length = 0;
-    for (let y = 340; y < 520 && !phone.logs.some((l) => l.includes('SCREEN')); y += 25) await phone.click(640, y);
+    for (let y = 340; y < 520 && !phone.logs.some((l) => l.includes('SCREEN')); y += 25) await phone.click(520, y);
     await phone.seen('SCREEN CampScreen');
     await phone.page.waitForTimeout(800);
     await phone.snap('reprise');
@@ -108,14 +108,14 @@ const host = http.createServer((req, res) => {
     // Une lignée qui a déjà un champion (tools/shots_share.gd) remplace la partie, puis son affiche.
     await phone.frame.evaluate((c) => { window.given = c; }, fs.readFileSync(`${shots}/code.txt`, 'utf8'));
     await phone.click(1230, 33); // Réglages
-    await phone.click(640, 542); // Changer d'appareil
-    await phone.click(640, 474); // Coller un code
+    await phone.click(640, 538); // Ma sauvegarde
+    await phone.click(781, 459); // Coller un code
     await phone.frame.evaluate(() => { document.querySelector('#bag textarea').value = given; });
     await phone.frame.locator('#bag button.first').click();
     await phone.page.waitForTimeout(1500);
     await phone.snap('remplacer');
     phone.logs.length = 0;
-    await phone.click(640, 521); // Remplacer par la partie du code
+    await phone.click(522, 568); // Remplacer ma carrière
     await phone.seen('SCREEN CampScreen');
     await phone.page.waitForTimeout(600);
     await phone.snap('remplacee');

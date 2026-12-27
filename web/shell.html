@@ -101,6 +101,7 @@ $GODOT_HEAD_INCLUDE
 		<p></p>
 		<img alt="" hidden>
 		<textarea autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-labelledby="bagtitle" hidden></textarea>
+		<input type="file" hidden>
 		<button type="button" class="first"></button>
 		<button type="button"></button>
 		<button type="button"></button>
@@ -124,7 +125,7 @@ const WORDS = {
 		old: 'Your browser is too old for this game. Update it or try another one.',
 		failed: 'Loading failed. Check your connection and reload the page.' },
 }[LANG];
-const TIPS = { fr: ["Entraîne-toi souvent : le jeu continue même fermé, douze heures au plus.","Une stat ne monte plus ? Achète du matériel, elle repartira.","Plus un combat est risqué, mieux il paie. Encore faut-il le gagner.","Une défaite ne rapporte presque rien. À part un œil au beurre noir.","Les affiches t'attendent. Entraîne-toi d'abord, le pactole ne bougera pas.","Plus un sou ? Les Déménagements Lapoigne embauchent toujours.","Le contreur gêne le cogneur, qui gêne le fonceur. Regarde les styles.","Le fonceur gêne le styliste, qui gêne le contreur. Regarde les styles.","Plus tu es connu, plus les pactoles grimpent. Pour ça, il faut gagner.","Le bouton « Combats auto », sous l'affiche du camp, boxe à ta place.","La roue crantée règle les chances minimales des combats auto.","Après deux retraites, l'auto peut finir ton entraînement avant de boxer.","Après quatre retraites, l'auto peut acheter le matériel et aller travailler.","Bats le record de ta lignée : ton élève aura +10 % partout. L'égaler : +5 %.","Pas champion du monde du premier coup ? Normal. Commence par ton pays.","Une ceinture se défend avant 40 semaines. Sinon, elle change de taille.","Un K.-O. encaissé, c'est huit semaines de repos en plus. Et des étoiles.","L'âge n'avance que si tu combats ou travailles. S'entraîner conserve.","On peut raccrocher les gants dès 34 ans. Le genou y pense depuis 28.","Dès 33 ans, tes plafonds baissent. Les escaliers, eux, montent.","Un boxeur qui t'a battu devient ton rival. Il s'en souvient. Toi aussi.","La touche M coupe le son. Échap ouvre les réglages. L'uppercut, c'est toi.","« Passer » saute le combat, pas les coups.","Gisèle la tortue a vu défiler tous les champions. Elle ne dit rien."], en: ["Train often: the game goes on even when closed, up to twelve hours.","A stat stopped climbing? Buy gear and it gets going again.","The riskier the fight, the better it pays. You still have to win it.","A loss earns next to nothing. Except a black eye.","The fights will wait. Train first, the payout won't change.","Flat broke? Gripwell Movers are always hiring.","The counter troubles the slugger, who troubles the swarmer. Check the styles.","The swarmer troubles the stylist, who troubles the counter. Check the styles.","The better known you are, the bigger the payouts. For that, you have to win.","The \"Auto mode\" button, under the camp poster, boxes for you.","The gear wheel sets the minimum odds for auto mode.","After two retirements, auto mode can finish your training before a fight.","After four retirements, auto mode can buy gear and go to work.","Beat your family's record: your student gets +10% to all. Match it: +5%.","Not world champion on the first try? Normal. Start with your country.","A belt must be defended within 40 weeks. After that, it changes waists.","Getting knocked out means eight extra weeks of rest. And stars.","You only age when you fight or work. Training keeps you fresh.","You can hang up the gloves from age 34. Your knee has wanted to since 28.","From age 33, your limits go down. The stairs, however, go up.","A boxer who beat you becomes your rival. He remembers. So do you.","M mutes the sound. Esc opens the settings. The uppercut is up to you.","\"Skip\" skips the fight, not the punches.","Gisèle the turtle has seen every champion come and go. She says nothing."] }[LANG];
+const TIPS = { fr: ["Entraîne-toi souvent : le jeu continue même fermé, douze heures au plus.","Une stat ne monte plus ? Achète du matériel, elle repartira.","Plus un combat est risqué, mieux il paie. Encore faut-il le gagner.","Une défaite ne rapporte presque rien. À part un œil au beurre noir.","Les affiches t'attendent. Entraîne-toi d'abord, le pactole ne bougera pas.","Plus un sou ? Les Déménagements Lapoigne embauchent toujours.","Le contreur gêne le cogneur, qui gêne le fonceur. Regarde les styles.","Le fonceur gêne le styliste, qui gêne le contreur. Regarde les styles.","Plus tu es connu, plus les pactoles grimpent. Pour ça, il faut gagner.","Le bouton « Combats auto », sous l'affiche du camp, boxe à ta place.","La roue crantée règle les chances minimales des combats auto.","Après deux retraites, l'auto peut finir ton entraînement avant de boxer.","Après quatre retraites, l'auto peut acheter le matériel et aller travailler.","Bats le record de ta lignée : ton élève aura +10 % partout. L'égaler : +5 %.","Pas champion du monde du premier coup ? Normal. Commence par ton pays.","Une ceinture se défend avant 40 semaines. Sinon, elle change de taille.","Un K.-O. encaissé, c'est huit semaines de repos en plus. Et des étoiles.","L'âge n'avance que si tu combats ou travailles. S'entraîner conserve.","On peut raccrocher les gants dès 34 ans. Le genou y pense depuis 28.","Dès 33 ans, tes plafonds baissent. Les escaliers, eux, montent.","Un boxeur qui t'a battu devient ton rival. Il s'en souvient. Toi aussi.","La touche M coupe le son. Échap ouvre les réglages. L'uppercut, c'est toi.","« Passer » saute le combat, pas les coups.","Gisèle la tortue a vu défiler tous les champions. Elle ne dit rien."], en: ["Train often: the game goes on even when closed, up to twelve hours.","A stat stopped climbing? Buy gear and it gets going again.","The riskier the fight, the better it pays. You still have to win it.","A loss earns next to nothing. Except a black eye.","The fights will wait. Train first, the payout won't change.","Flat broke? Gripwell Movers are always hiring.","The counter troubles the slugger, who troubles the swarmer. Check the styles.","The swarmer troubles the stylist, who troubles the counter. Check the styles.","The better known you are, the bigger the payouts. For that, you have to win.","The \"Auto Fight\" button, under the camp poster, boxes for you.","The gear wheel sets the minimum odds for Auto Fight.","After two retirements, auto mode can finish your training before a fight.","After four retirements, auto mode can buy gear and go to work.","Beat your family's record: your student gets +10% to all. Match it: +5%.","Not world champion on the first try? Normal. Start with your country.","A belt must be defended within 40 weeks. After that, it changes waists.","Getting knocked out means eight extra weeks of rest. And stars.","You only age when you fight or work. Training keeps you fresh.","You can hang up the gloves from age 34. Your knee has wanted to since 28.","From age 33, your limits go down. The stairs, however, go up.","A boxer who beat you becomes your rival. He remembers. So do you.","M mutes the sound. Esc opens the settings. The uppercut is up to you.","\"Skip\" skips the fight, not the punches.","Gisèle the turtle has seen every champion come and go. She says nothing."] }[LANG];
 document.documentElement.lang = LANG;
 const TIP_MS = 4500;
 /* Part de la barre pour le téléchargement ; le reste, c'est le moteur qui démarre. */
@@ -248,6 +249,7 @@ window.pageSheet = (function () {
 	const text = sheet.querySelector('p');
 	const image = sheet.querySelector('img');
 	const area = sheet.querySelector('textarea');
+	const picker = sheet.querySelector('input');
 	const [first, second, shut] = sheet.querySelectorAll('button');
 	let link = '';
 	function close() {
@@ -271,6 +273,12 @@ window.pageSheet = (function () {
 		area.readOnly = false;
 		first.onclick = second.onclick = null;
 		sheet.hidden = false;
+	}
+	function download(name) {
+		const a = document.createElement('a');
+		a.href = link;
+		a.download = name;
+		a.click();
 	}
 	shut.addEventListener('click', close);
 	form.addEventListener('submit', (e) => e.preventDefault());
@@ -307,6 +315,37 @@ window.pageSheet = (function () {
 			};
 			area.focus();
 		},
+		/* Donne la partie en fichier : l'enregistrer, ou l'envoyer à une autre application du téléphone. */
+		keep(json, content, name) {
+			const words = JSON.parse(json);
+			open(words);
+			/* Sans accents : certains navigateurs jettent le nom entier. */
+			name = name.normalize('NFD').replace(/[^\x20-\x7e]/g, '');
+			const file = new File([content], name, { type: 'text/plain' });
+			link = URL.createObjectURL(file);
+			first.onclick = () => {
+				download(name);
+				text.textContent = words.done;
+			};
+			const parcel = { files: [file] };
+			second.hidden = !(navigator.canShare && navigator.canShare(parcel));
+			second.onclick = () => navigator.share(parcel).catch((e) => { if (e.name !== 'AbortError') second.hidden = true; });
+		},
+		/* Demande un fichier, rendu en texte à tell. Sans filtre de type : certains téléphones grisent un .txt.
+		   Bien plus long qu'une sauvegarde, il n'en est pas une : inutile de le lire en entier. */
+		load(json, tell) {
+			open(JSON.parse(json));
+			first.onclick = () => {
+				picker.value = '';
+				picker.onchange = () => {
+					if (!picker.files.length) return;
+					const reader = new FileReader();
+					reader.onloadend = () => { close(); tell(typeof reader.result === 'string' ? reader.result : ''); };
+					reader.readAsText(picker.files[0].slice(0, 2000000));
+				};
+				picker.click();
+			};
+		},
 		/* Montre une image : la partager, l'enregistrer, ou appuyer longuement dessus. */
 		picture(json, base64, name) {
 			const words = JSON.parse(json);
@@ -318,12 +357,7 @@ window.pageSheet = (function () {
 			const parcel = { files: [file], text: words.message };
 			first.hidden = !(navigator.canShare && navigator.canShare(parcel));
 			first.onclick = () => navigator.share(parcel).catch((e) => { if (e.name !== 'AbortError') first.hidden = true; });
-			second.onclick = () => {
-				const a = document.createElement('a');
-				a.href = link;
-				a.download = name;
-				a.click();
-			};
+			second.onclick = () => download(name);
 		},
 		/* Ouvre une adresse, quand le navigateur l'a refusé au jeu. */
 		visit(json, url) {

@@ -22,6 +22,12 @@ static func _file() -> String:
 
 
 func _fill(column: VBoxContainer) -> void:
+	_speak(column, Lang.t("Dis-leur ce que t'en penses, gamin."), [Lang.t("Une note ou un commentaire sur la page du jeu, même pour râler. Rocco lit tout, et fait la lecture à Gisèle."), TitlePoster.ADDRESS],
+		[Poster.button(Lang.t("Laisser un mot"), _visit, true), Poster.button(Lang.t("Non merci"), _answer)])
+
+
+## Rocco, sa réplique, ce qu'elle veut dire et les réponses possibles.
+func _speak(column: VBoxContainer, said: String, notes: Array, answers: Array) -> void:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	column.add_child(row)
@@ -36,16 +42,15 @@ func _fill(column: VBoxContainer) -> void:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(words)
 	words.add_child(Poster.title(rocco.name, Phone.pick(25, 21), colors.main))
-	var line: Label = Poster.title(Lang.t("« %s »") % Lang.t("Dis-leur ce que t'en penses, gamin."), Phone.pick(34, 26))
+	var line: Label = Poster.title(Lang.t("« %s »") % said, Phone.pick(34, 26))
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(line)
-	column.add_child(Poster.text(Lang.t("Une note ou un commentaire sur la page du jeu, même pour râler. Rocco lit tout, et fait la lecture à Gisèle."), 17, true))
-	column.add_child(Poster.text(TitlePoster.ADDRESS, 16, true))
+	for i in notes.size():
+		column.add_child(Poster.text(notes[i], 17 if i == 0 else 16, true))
 	var foot: HBoxContainer = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 10)
 	column.add_child(foot)
-	var no: Button = Poster.button(Lang.t("Non merci"), _answer)
-	for b: Button in [Poster.button(Lang.t("Laisser un mot"), _visit, true), no]:
+	for b: Button in answers:
 		b.custom_minimum_size.y = 54
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		foot.add_child(b)
@@ -55,8 +60,13 @@ func dismiss() -> void:
 	pass
 
 
+## Où se note la réponse, pour ne plus jamais redemander.
+func _memo() -> String:
+	return _file()
+
+
 func _answer() -> void:
-	var file: FileAccess = FileAccess.open(_file(), FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(_memo(), FileAccess.WRITE)
 	if file != null:
 		file.store_string("1")
 		file.close()

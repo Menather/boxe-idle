@@ -13,6 +13,9 @@ func _initialize() -> void:
 	SaveGame.path = "user://tests.save"
 	Sound.path = "user://tests.cfg"
 	WordPanel.path = "user://tests.mot"
+	BackupWord.note = "user://tests.rappel"
+	if SaveGame.has_erased():
+		DirAccess.remove_absolute(SaveGame.erased_path())
 	WhatsNew.path = "user://tests.nouveautes"
 	# Les nouveautés, déjà lues : elles viendraient par-dessus l'accueil, sauf dans test_nouveautes.
 	WhatsNew.mark()
@@ -1548,7 +1551,20 @@ func _share_tour(main: Control, inspect: Callable) -> void:
 	SaveGame.write(main.career)
 	main.open_saves()
 	await inspect.call(main, "code")
-	for refusal in SavePanel.REFUSALS:
+	SaveGame.set_aside()
+	main.toggle_settings()
+	main.toggle_settings()
+	await inspect.call(main, "réglages, avec une carrière effacée")
+	main.open_erased()
+	await inspect.call(main, "carrière effacée")
+	main.ask_new_career()
+	await inspect.call(main, "nouvelle carrière")
+	main._modal.queue_free()
+	main.open_word(BackupWord.new())
+	await inspect.call(main, "rappel de sauvegarde")
+	main._word.free()
+	main.open_saves()
+	for refusal in SavePanel.REFUSALS + SavePanel.FILE_REFUSALS:
 		main._modal._show_choice(Lang.t(refusal))
 		await inspect.call(main, "refus")
 	main.receive_code(SaveGame.to_code())
@@ -1825,6 +1841,8 @@ func test_demande_d_avis() -> void:
 	career.arrival = false
 	career.auto.told = 9
 	career.auto.on = true
+	# Chronométrée : sinon la retraite de l'ancien appelle le rappel de sauvegarde.
+	career.timed = true
 	var knockout: Dictionary = {"won": true, "ko": true, "wounds": {}}
 	career.played = 390.0
 	main.show_camp("", knockout)
@@ -1932,7 +1950,7 @@ func test_nouveautes() -> void:
 	_check(main._modal is WhatsNew, "personne devant l'écran : il attend")
 	# Ce que notait chaque version d'avant. Les numéros 1.5.1 à 1.5.3 ont servi à des essais :
 	# celui qui les a vus doit voir la version sortie sous le même numéro.
-	for seen: String in ["1.5.0", "1.5.1", "1.5.3"]:
+	for seen: String in ["1.5.0", "1.5.1", "1.5.2", "1.5.3"]:
 		var tried: FileAccess = FileAccess.open(WhatsNew.path, FileAccess.WRITE)
 		tried.store_string(seen)
 		tried.close()
@@ -2056,7 +2074,7 @@ func test_changer_d_appareil() -> void:
 	_check(main._modal is SavePanel and main._modal._said.visible, "un mauvais code s'explique")
 	main.receive_code(code)
 	_check(SaveGame.read().career.player.first_name == "Ici" and main.career.player.first_name == "Ici", "coller ne remplace rien")
-	var accept: Array = main._modal.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Remplacer par la partie du code")
+	var accept: Array = main._modal.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Remplacer ma carrière")
 	accept[0].pressed.emit()
 	await process_frame
 	_check(main.career.player.first_name == "Loin" and main.career.money == 4321.0, "accepter la remplace")
@@ -2089,6 +2107,219 @@ func test_changer_d_appareil() -> void:
 	main.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(SaveGame.path)
+
+
+## Boutons d'un panneau ou d'un écran, par leur texte.
+func _press(from: Node, words: String) -> void:
+	from.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == words)[0].pressed.emit()
+
+
+## Les sauvegardes des versions publiées, écrites par ces versions, se lisent pour toujours.
+func test_anciennes_sauvegardes() -> void:
+	for version: String in ["1.4.0", "1.5.0", "1.5.1"]:
+		var found: Dictionary = SaveGame.from_code(FileAccess.get_file_as_string("res://tests/saves/%s.txt" % version))
+		_check(found.error == SaveCode.OK_ and found.career.player.full_name() == "Marcel Vieux" and found.career.prestige() == 1 and found.career.player.wins >= 12,
+			"un code de la %s se lit" % version)
+	var written: PackedByteArray = FileAccess.get_file_as_bytes("res://tests/saves/1.5.1.save.gz").decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+	var file: FileAccess = FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	file.store_buffer(written)
+	file.close()
+	file = FileAccess.open(SaveGame.path, FileAccess.READ)
+	var before: Dictionary = file.get_var()
+	file.close()
+	var career: Career = SaveGame.read().career
+	var after: Dictionary = career.to_dict()
+	var lost: Array = before.keys().filter(func(k: String) -> bool: return k != "saved_at" and JSON.stringify(before[k]) != JSON.stringify(after.get(k)))
+	_check(lost.is_empty(), "une partie de la 1.5.1 s'ouvre sans rien perdre %s" % [lost])
+	_check(not career.timed and SavePanel.playtime(career) == "Au moins 2 h 46 de jeu", "son temps de jeu est un minimum")
+	DirAccess.remove_absolute(SaveGame.path)
+
+
+func _career(first: String, world_seed: int, played: float) -> Career:
+	var career: Career = Career.start(_world(world_seed, 60), _identity().merged({"first_name": first}, true), 0.0, [])
+	career.arrival = false
+	career.auto.told = 9
+	career.played = played
+	return career
+
+
+## Nouvelle carrière : demander, ne rien effacer avant l'arrivée du nouveau, et pouvoir revenir.
+func test_carriere_effacee() -> void:
+	if SaveGame.has_erased():
+		DirAccess.remove_absolute(SaveGame.erased_path())
+	SaveGame.write(_career("Précieux", 71, 9000.0))
+	var kept: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	var shape: Vector2i = root.size
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(360, 640), Vector2i(412, 860), Vector2i(844, 390), Vector2i(667, 331)]:
+		Phone.forced = size.x != 1280
+		root.size = size
+		await process_frame
+		await process_frame
+		main.show_title()
+		await process_frame
+		await process_frame
+		var buttons: Array = main.screen.find_children("*", "Button", true, false)
+		var again: Button = buttons.filter(func(b: Button) -> bool: return b.text == "Nouvelle carrière")[0]
+		var resume: Button = buttons.filter(func(b: Button) -> bool: return b.text == "Reprendre la carrière")[0]
+		var place: Rect2 = again.get_global_rect()
+		var apart: bool = place.position.y - resume.get_global_rect().end.y > 40.0 and place.get_area() < resume.get_global_rect().get_area() * 0.6
+		again.pressed.emit()
+		await process_frame
+		await process_frame
+		var erase: Button = main._modal.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Recommencer à zéro")[0]
+		_check(apart and main._modal is NewCareerPanel and not erase.get_global_rect().grow(8.0).intersects(place), "%s : bouton petit, à l'écart, et la confirmation ailleurs" % size)
+		_press(main._modal, "Garder ma carrière")
+		await process_frame
+	Phone.forced = false
+	root.size = shape
+	await process_frame
+	await process_frame
+	_check(main.screen is TitleScreen and not main._has_modal() and FileAccess.get_file_as_bytes(SaveGame.path) == kept, "« Garder » n'efface rien")
+	main.ask_new_career()
+	main._modal.dismiss()
+	await process_frame
+	_check(main.screen is TitleScreen and FileAccess.get_file_as_bytes(SaveGame.path) == kept, "Échap ou un clic à côté non plus")
+	main.ask_new_career()
+	_press(main._modal, "Recommencer à zéro")
+	await process_frame
+	_check(main.screen is CreateScreen and FileAccess.get_file_as_bytes(SaveGame.path) == kept and not SaveGame.has_erased(), "à la création, l'ancienne est encore là")
+	_press(main.screen, "Retour")
+	await process_frame
+	_check(main.screen is TitleScreen and main.screen.can_continue, "et « Retour » y ramène")
+	main._world = _world(72, 60)
+	main.start_career(_identity().merged({"first_name": "Bébé"}, true))
+	await process_frame
+	_check(SaveGame.read().career.player.first_name == "Bébé" and FileAccess.get_file_as_bytes(SaveGame.erased_path()) == kept, "le nouveau commence, l'ancienne est gardée à l'identique")
+	main.show_title()
+	main._world = _world(73, 60)
+	main.career = null
+	main._lineage = []
+	main.start_career(_identity().merged({"first_name": "Second"}, true))
+	_check(SaveGame.read(SaveGame.erased_path()).career.player.first_name == "Précieux", "une carrière à peine commencée ne chasse pas la vraie")
+	main.career.arrival = false
+	main.show_camp()
+	main.toggle_settings()
+	_press(main._modal, "Carrière effacée")
+	await process_frame
+	_check(main._modal is SavePanel and main._modal.erased and SaveGame.read().career.player.first_name == "Second", "les réglages la montrent, sans rien changer")
+	_press(main._modal, "Annuler")
+	await process_frame
+	_check(not main._has_modal() and SaveGame.read().career.player.first_name == "Second", "« Annuler » non plus")
+	main.open_erased()
+	_press(main._modal, "Remplacer ma carrière")
+	await process_frame
+	_check(main.career.player.first_name == "Précieux" and main.career.time_played() >= 9000.0 and SaveGame.read().career.player.first_name == "Précieux", "elle se récupère")
+	_check(SaveGame.read(SaveGame.erased_path()).career.player.first_name == "Second", "et celle d'ici prend sa place")
+	# Une partie illisible : on repart de zéro, mais le fichier reste.
+	DirAccess.remove_absolute(SaveGame.erased_path())
+	var broken: FileAccess = FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	broken.store_var({"version": 1, "saved_at": 0.0})
+	broken.close()
+	main.load_career()
+	main._world = _world(74, 60)
+	main.start_career(_identity())
+	_check(SaveGame.has_erased(), "une partie illisible est mise de côté, pas écrasée")
+	main.open_erased()
+	_check(main._modal._said.text.contains("plus lisible"), "et la récupérer s'explique")
+	# Une retraite ne remplace pas une carrière : elle la continue.
+	DirAccess.remove_absolute(SaveGame.erased_path())
+	main.career.arrival = false
+	main.retire()
+	main.show_create()
+	_check(not main.screen.can_leave, "après une retraite, pas de retour en arrière")
+	main.start_career(_identity())
+	_check(not SaveGame.has_erased(), "et rien n'est effacé")
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+
+
+## Le fichier de sauvegarde : vérifié, résumé, accepté, et rien ne bouge s'il est abîmé.
+func test_fichier_de_sauvegarde() -> void:
+	if SaveGame.has_erased():
+		DirAccess.remove_absolute(SaveGame.erased_path())
+	SaveGame.write(_career("Loin", 75, 4000.0))
+	var content: String = SaveGame.to_file()
+	_check(content.contains("format %d" % SaveCode.FORMAT) and content.contains("ROUND%d-" % SaveCode.FORMAT), "le fichier dit son numéro de version")
+	_check(SaveGame.file_name().begins_with("one-round-at-a-time-loin-essai-20") and SaveGame.file_name().ends_with(".txt"), "et porte le nom du boxeur, %s" % SaveGame.file_name())
+	SaveGame.write(_career("Ici", 76, 4000.0))
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.load_career()
+	main.open_saves()
+	var path: String = "user://tests_copie.txt"
+	main._modal._write_file(path, content)
+	_check(main._modal._said.text.contains("Rangé ici") and FileAccess.get_file_as_string(path) == content, "enregistré")
+	var middle: int = content.length() / 2
+	var noise: PackedByteArray = []
+	for i in 5000:
+		noise.append((i * 7919) % 256)
+	var before: String = JSON.stringify([main.career.money, main.career.player.first_name])
+	var kept: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path)
+	for bad: Array in [["coupé", content.left(middle).to_utf8_buffer(), "abîmé"], ["une lettre changée", (content.left(middle) + ("A" if content[middle] != "A" else "B") + content.substr(middle + 1)).to_utf8_buffer(), "abîmé"],
+			["vide", PackedByteArray(), "pas une sauvegarde"], ["une image", noise, "pas une sauvegarde"], ["du futur", content.replace("ROUND%d-" % SaveCode.FORMAT, "ROUND9-").to_utf8_buffer(), "plus récente"]]:
+		var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+		file.store_buffer(bad[1])
+		file.close()
+		main._modal._read_file(path)
+		_check(main._modal._said.text.contains(bad[2]) and FileAccess.get_file_as_bytes(SaveGame.path) == kept and not SaveGame.has_erased()
+			and JSON.stringify([main.career.money, main.career.player.first_name]) == before, "fichier refusé, rien ne bouge : %s" % bad[0])
+	main._modal._write_file(path, content)
+	main._modal._read_file(path)
+	var said: String = " ".join(main._modal.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
+	_check(said.contains("Loin Essai") and said.contains("Génération 1. 1 h 06 de jeu.") and said.contains("Ici Essai"), "un résumé des deux carrières")
+	_check(FileAccess.get_file_as_bytes(SaveGame.path) == kept, "avant l'accord, rien n'est remplacé")
+	# Le panneau survit à la fin d'un combat, qui change d'écran.
+	main.show_camp()
+	await process_frame
+	_check(main._modal is SavePanel and main._has_modal(), "ni refermé par un changement d'écran")
+	_press(main._modal, "Remplacer ma carrière")
+	await process_frame
+	_check(main.career.player.first_name == "Loin" and SaveGame.read().career.player.first_name == "Loin", "accepté, il remplace")
+	_check(SaveGame.read(SaveGame.erased_path()).career.player.first_name == "Ici", "la partie remplacée est récupérable")
+	main.queue_free()
+	await process_frame
+	for file_path: String in [path, SaveGame.path, SaveGame.erased_path()]:
+		DirAccess.remove_absolute(file_path)
+
+
+## Rocco rappelle de sauvegarder après une heure, une seule fois, et mène droit à l'export.
+func test_rappel_de_sauvegarde() -> void:
+	if FileAccess.file_exists(BackupWord.note):
+		DirAccess.remove_absolute(BackupWord.note)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.career = _career("Jean", 77, 3590.0)
+	main.show_camp()
+	_check(main._word == null, "pas avant une heure")
+	main.career.played = 3601.0
+	main.show_camp()
+	_check(main._word is BackupWord, "après une heure, le rappel")
+	main.career.auto.on = true
+	main.show_camp()
+	_check(main._word is BackupWord and not main._has_modal(), "il reste, sans arrêter l'auto")
+	_press(main._word, "Sauvegarder")
+	await process_frame
+	_check(main._modal is SavePanel and not is_instance_valid(main._word), "son bouton ouvre l'export")
+	main._modal.queue_free()
+	await process_frame
+	main.show_camp()
+	_check(not is_instance_valid(main._word), "et plus jamais")
+	DirAccess.remove_absolute(BackupWord.note)
+	main.career.timed = false
+	main.career.played = 0.0
+	_check(not BackupWord.is_time(main.career), "une carrière d'avant, sans chronomètre : on ne sait pas")
+	main.career.lineage = [_ancestor()]
+	_check(BackupWord.is_time(main.career), "sauf après une retraite")
+	main.queue_free()
+	await process_frame
+	for path: String in [WordPanel.path, SaveGame.path]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 
 
 func test_affiche_de_champion() -> void:

@@ -29,7 +29,7 @@ static func create(palette: Poster, action: Callable) -> AutoButton:
 
 
 func _dress() -> void:
-	text = (Lang.t("Auto en attente") if stuck else Lang.t("Auto en marche")) if running else Lang.t("Combats auto")
+	text = (Lang.t("Auto en attente") if stuck else Lang.t("Combats auto : ON")) if running else Lang.t("Combats auto : OFF")
 	tooltip_text = Lang.t("Met les combats auto en pause.") if running else Lang.t("Ton entraîneur choisit et lance les combats à ta place.")
 	var ink: Color = colors.ink if running else colors.paper
 	for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:

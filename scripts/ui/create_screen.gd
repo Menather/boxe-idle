@@ -3,6 +3,8 @@ extends Control
 ## Création du boxeur. Le monde se simule en arrière-plan pendant ce temps.
 
 signal confirmed(identity: Dictionary)
+## Retour à l'accueil : la carrière d'avant n'a pas bougé.
+signal cancelled
 
 var colors: Poster
 ## Boxeurs déjà partis à la retraite dans la lignée.
@@ -36,6 +38,8 @@ var _start: Button
 var _continent_button: Button
 var _country_button: Button
 var _waiting: bool = false
+## Vrai quand une carrière attend encore à l'accueil.
+var can_leave: bool = false
 
 
 func _ready() -> void:
@@ -158,7 +162,17 @@ func _ready() -> void:
 	_cycler(form, Lang.t("Short"), "shorts", Poster.looks.shorts, _swatches("color", "colors"))
 	_start = Poster.button(Lang.t("Monter sur le ring"), _on_start, true)
 	_start.custom_minimum_size.y = 62
-	foot.add_child(_start)
+	if can_leave:
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		foot.add_child(row)
+		var back: Button = Poster.button(Lang.t("Retour"), func() -> void: cancelled.emit())
+		back.custom_minimum_size.x = Phone.pick(120, 92)
+		row.add_child(back)
+		_start.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(_start)
+	else:
+		foot.add_child(_start)
 	_refresh()
 
 

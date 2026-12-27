@@ -1,5 +1,5 @@
 extends SceneTree
-## Bilan au retour, code de sauvegarde et affiches de champion, sur PC et téléphone :
+## Bilan au retour, sauvegarde, carrière effacée, rappel de Rocco et affiches de champion, sur PC et téléphone :
 ## xvfb-run -a -s "-screen 0 1280x1280x24" godot --path . --script res://tools/shots_share.gd -- dossier
 
 const SHAPES: Dictionary = {"pc": Vector2i(1280, 720), "debout": Vector2i(360, 640), "couche": Vector2i(667, 331)}
@@ -12,6 +12,9 @@ func _initialize() -> void:
 		folder = Lang.args()[0]
 	DirAccess.make_dir_recursive_absolute(folder)
 	SaveGame.path = "user://captures_partage.save"
+	BackupWord.note = "user://captures_partage.rappel"
+	WhatsNew.path = "user://captures_partage.nouveautes"
+	WhatsNew.mark()
 	_run()
 
 
@@ -77,12 +80,28 @@ func _run() -> void:
 		await _shot(shape, "resume")
 		main.screen._share()
 		await _shot(shape, "affiche")
+		main._modal.queue_free()
+		SaveGame.set_aside()
+		main.show_title()
+		main.open_erased()
+		await _shot(shape, "effacee")
+		main._modal.queue_free()
+		main.toggle_settings()
+		await _shot(shape, "reglages_effacee")
+		main.ask_new_career()
+		await _shot(shape, "nouvelle")
+		main._modal.accepted.emit()
+		await _shot(shape, "creation")
+		main.show_camp()
+		main.open_word(BackupWord.new())
+		await _shot(shape, "rappel")
 		main.queue_free()
 		await process_frame
 	for scope: String in ["nation", "continent", "world"]:
 		var poster: TitlePoster = TitlePoster.of_entry(past[0].merged({"titles": {"nation": 1, "continent": int(scope != "nation"), "world": int(scope == "world")}}, true), 2)
 		(await poster.print_out(root)).save_jpg("%s/affiche_%s.jpg" % [folder, scope], TitlePoster.QUALITY)
-	DirAccess.remove_absolute(SaveGame.path)
+	for path: String in [SaveGame.path, SaveGame.erased_path()]:
+		DirAccess.remove_absolute(path)
 	quit()
 
 

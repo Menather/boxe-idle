@@ -152,6 +152,11 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 
 ## Version 1.5.2 : garder sa partie
 
+- [x] « Nouvelle carrière » plus petit, à l'écart, avec une vraie confirmation
+- [x] Dernière carrière effacée récupérable dans les réglages
+- [x] Rappel de sauvegarde de Rocco, une fois, après une heure de jeu
+- [x] « Combats auto : ON / OFF »
+- [x] Fichier de sauvegarde, à côté du code
 - [x] Le premier gala, gratuit, dès le troisième combat
 
 Ensuite, peut-être : Steam, puis Android.
