@@ -1973,6 +1973,15 @@ func test_sons() -> void:
 	sound.muted = false
 	sound._load_settings()
 	_check(is_equal_approx(sound.volumes.music, 0.3) and sound.volumes.effects == 0.0 and sound.muted, "les réglages sont gardés")
+	# Deux réglages d'avant la 1.6 : gardés, le curseur montre le plus fort, et le bouger règle les deux.
+	var older: ConfigFile = ConfigFile.new()
+	older.set_value("son", "effects", 0.0)
+	older.set_value("son", "training", 0.6)
+	older.save(Sound.path)
+	sound._load_settings()
+	_check(sound.volumes.effects == 0.0 and is_equal_approx(sound.volumes.training, 0.6) and is_equal_approx(sound.knob("effects"), 0.6), "deux réglages d'avant restent tels quels")
+	sound.set_volume("effects", 0.0)
+	_check(sound.knob("effects") == 0.0 and AudioServer.is_bus_mute(AudioServer.get_bus_index("training")), "un seul curseur coupe aussi l'entraînement")
 	sound.set_muted(false)
 	sound._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	var away: bool = AudioServer.is_bus_mute(0)

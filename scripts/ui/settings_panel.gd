@@ -9,7 +9,7 @@ var _background: Button
 ## Bouton « Réglages » à poser sur un écran.
 static func button() -> Button:
 	var b: Button = Poster.button(Lang.t("Réglages"), Callable())
-	b.tooltip_text = Lang.t("Langue, volumes de la musique et des bruitages (Échap). M coupe tout.")
+	b.tooltip_text = Lang.t("Langue, volumes de la musique et des effets sonores (Échap). M coupe tout.")
 	b.size_flags_vertical = SIZE_SHRINK_CENTER
 	b.pressed.connect(func() -> void: b.get_tree().call_group("main", "toggle_settings"))
 	return b
@@ -18,7 +18,7 @@ static func button() -> Button:
 func _fill(column: VBoxContainer) -> void:
 	column.add_child(Poster.title(Lang.t("Réglages"), Phone.pick(54, 40), colors.main))
 	_add_languages(column)
-	for bus in Sound.BUSES:
+	for bus in Sound.KNOBS:
 		column.add_child(_volume_row(bus))
 	var sound: Sound = Sound.node()
 	var toggles: BoxContainer = BoxContainer.new()
@@ -30,7 +30,7 @@ func _fill(column: VBoxContainer) -> void:
 	refresh()
 	# Sur un téléphone, ni Échap ni M.
 	if not Phone.on:
-		column.add_child(Poster.text(Lang.t("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
+		column.add_child(Poster.text(Lang.t("Effets sonores : combat, public, entraînement et boutons. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
 	var saves: HBoxContainer = HBoxContainer.new()
 	saves.add_theme_constant_override("separation", 10)
 	column.add_child(saves)
@@ -78,7 +78,7 @@ func _volume_row(bus: String) -> HBoxContainer:
 	var bar: VolumeBar = VolumeBar.new()
 	bar.colors = colors
 	bar.custom_minimum_size.x = Phone.pick(300.0, 230.0)
-	bar.value = Sound.node().volumes[bus]
+	bar.value = Sound.node().knob(bus)
 	bar.changed.connect(func(value: float) -> void: Sound.node().set_volume(bus, value))
 	# Un exemple au nouveau volume dès qu'on lâche.
 	bar.released.connect(func() -> void:

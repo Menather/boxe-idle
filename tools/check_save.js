@@ -122,7 +122,7 @@ const host = http.createServer((req, res) => {
 
     await pc.click(1230, 33); // Réglages
     await pc.seen('PANEL SettingsPanel');
-    await pc.click(640, 538); // Ma sauvegarde
+    await pc.click(640, 508); // Ma sauvegarde
     await pc.seen('PANEL SavePanel');
     await pc.snap('panneau');
     await pc.click(482, 351); // Enregistrer un fichier
@@ -149,7 +149,7 @@ const host = http.createServer((req, res) => {
     await pc.click(714, 534); // Réglages
     await pc.seen('PANEL SettingsPanel');
     await pc.snap('reglages');
-    await pc.click(781, 538); // Carrière effacée
+    await pc.click(781, 508); // Carrière effacée
     await pc.seen('PANEL SavePanel');
     await pc.snap('effacee');
     await pc.press(522, 540, 610, 'SCREEN CampScreen'); // Remplacer

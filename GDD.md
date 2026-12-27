@@ -28,7 +28,7 @@ Demandé par le directeur créatif, d'après son image : le boxeur de dos, accou
 - Au camp, où l'on reste des heures, les morceaux débloqués tournent, et chacun reprend où il s'était arrêté.
 - Chaque entraînement a ses bruits, calés sur le geste à l'image : la hache, la poule, le chien du facteur, le yack. Le piano livré par les déménageurs atterrit comme on le craint.
 - Les coups s'entendent selon leurs dégâts, l'arbitre compte au tapis, la foule gronde selon l'affluence. Devant deux inconnus, on entend quelqu'un tousser.
-- Trois volumes (musique, bruitages, entraînement), tout couper avec M, réglages avec Échap ou le bouton « Réglages ». En arrière-plan, le jeu se tait, sauf si on le lui demande.
+- Deux volumes (musique, effets sonores, entraînement compris), tout couper avec M, réglages avec Échap ou le bouton « Réglages ». En arrière-plan, le jeu se tait, sauf si on le lui demande.
 
 ## Boucle
 
