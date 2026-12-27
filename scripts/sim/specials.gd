@@ -120,3 +120,21 @@ static func look(foe: Dictionary) -> Dictionary:
 static func line(career: Career, foe: Dictionary, list: String) -> String:
 	var lines: Array = foe[list].lines
 	return lines[(career.steps / 3 + career.prestige()) % lines.size()]
+
+
+## Ce que la lignée a vécu avec chacun : id -> [victoires, défaites]. Avant la 1.6, seules les
+## légendes battues ou percées à jour ont laissé une trace.
+static func visits(career: Career) -> Dictionary:
+	var all: Dictionary = {}
+	for page: Dictionary in career.lineage + [{"visits": career.visits, "legends": career.legends, "secrets": career.secrets}]:
+		var seen: Dictionary = page.get("visits", {})
+		for id: String in seen:
+			var tally: Array = all.get_or_add(id, [0, 0])
+			tally[0] += seen[id][0]
+			tally[1] += seen[id][1]
+		for id: String in page.get("legends", []):
+			if not seen.has(id):
+				all.get_or_add(id, [0, 0])[0] += 1
+		for id: String in page.get("secrets", {}):
+			all.get_or_add(id, [0, 0])
+	return all

@@ -159,12 +159,12 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [x] Fichier de sauvegarde, à côté du code
 - [x] Le premier gala, gratuit, dès le troisième combat
 
-## Version 1.6 : donner envie de rester
+## Version 1.6.0 : donner envie de rester
 
 - [x] Trois défis de carrière dès le début, puis six autres
 - [x] Dix trophées secrets, avec les indices de Rocco et leur place sur l'affiche à partager
 - [x] Bilan de séance du mode auto, dans un coin
-- [ ] Carnet des rencontres
+- [x] Carnet des rencontres
 
 Ensuite, peut-être : Steam, puis Android.
 
