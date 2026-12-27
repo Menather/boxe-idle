@@ -56,6 +56,7 @@ func _ready() -> void:
 	_background.color = colors.paper
 	_print.set_shader_parameter("paper", colors.paper)
 	show_title()
+	_look_for_update()
 	_lift_curtain()
 	print("BOOT_OK")
 	print("LANG ", Lang.code)
@@ -66,6 +67,22 @@ func _lift_curtain() -> void:
 	if OS.has_feature("web"):
 		await RenderingServer.frame_post_draw
 		JavaScriptBridge.eval("window.gameReady && window.gameReady()")
+
+
+## Le jeu téléchargé demande s'il est à jour ; le joueur a pu quitter l'accueil avant la réponse.
+func _look_for_update() -> void:
+	var check: UpdateCheck = UpdateCheck.new()
+	check.found.connect(func() -> void:
+		if screen is TitleScreen:
+			screen.show_update())
+	add_child(check)
+	check.ask()
+
+
+## Après le mot de Rocco ou le bilan d'absence, jamais par-dessus, ni pendant un combat.
+func _announce_update() -> void:
+	if UpdateCheck.newer != "" and not UpdateCheck.told and (screen is TitleScreen or screen is CampScreen) and not _has_modal() and not is_instance_valid(_word):
+		_open(UpdatePanel.new())
 
 
 ## Téléphone tourné, ou fenêtre passée d'une forme à l'autre : tout se remet en page.
@@ -102,6 +119,8 @@ func _on_window_resized() -> void:
 		_open_report(panel.report)
 	elif panel is TroublePanel:
 		open_trouble()
+	elif panel is UpdatePanel:
+		_open(UpdatePanel.new())
 	elif panel is WhatsNew:
 		open_news(panel.entries)
 	elif panel is SharePanel:
@@ -557,6 +576,7 @@ func _remember_camp() -> void:
 # --- Temps -------------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	_announce_update()
 	# Les réglages se lisent au propre, même par-dessus une affiche.
 	var area: Rect2 = Rect2() if is_instance_valid(_modal) or is_instance_valid(_word) else screen.picture()
 	_print.set_shader_parameter("lines", size.y)

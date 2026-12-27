@@ -12,6 +12,8 @@ const MOST_BYTES: int = 4096
 
 ## La version à télécharger ; vide, rien à dire.
 static var newer: String = ""
+## Le joueur a répondu à UpdatePanel, au moins jusqu'au prochain lancement.
+static var told: bool = false
 static var _asked: bool = false
 
 
@@ -23,7 +25,7 @@ static func platform() -> String:
 	return ""
 
 
-## À appeler une fois dans l'arbre ; les lancements suivants de l'accueil ne redemandent rien.
+## À appeler une fois dans l'arbre ; la réponse sert jusqu'à la fermeture du jeu.
 func ask() -> void:
 	if _asked or platform() == "":
 		return

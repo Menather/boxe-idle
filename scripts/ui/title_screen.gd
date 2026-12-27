@@ -76,11 +76,6 @@ func _ready() -> void:
 
 	if UpdateCheck.newer != "":
 		show_update()
-	else:
-		var check: UpdateCheck = UpdateCheck.new()
-		check.found.connect(show_update)
-		add_child(check)
-		check.ask()
 
 
 ## Une version plus récente est sortie : un bouton de plus, rien qui bloque ni qui bouge.

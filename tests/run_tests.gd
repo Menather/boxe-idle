@@ -1641,6 +1641,9 @@ func _phone_tour(label: String) -> void:
 	main.screen.show_update()
 	UpdateCheck.newer = ""
 	await _spill(main, "mise à jour", wrong)
+	main._open(UpdatePanel.new())
+	await _spill(main, "annonce de mise à jour", wrong)
+	main._modal.free()
 	main.toggle_settings()
 	await _spill(main, "réglages", wrong)
 	main.open_trouble()
@@ -2238,6 +2241,34 @@ func test_mise_a_jour() -> void:
 	root.add_child(title)
 	_check(title._foot.visible and title.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text.contains("9.0.0")), "l'accueil propose de la télécharger")
 	title.free()
+	# La pop-up du lancement : après le mot de Rocco, une fois, à l'accueil comme au camp.
+	SaveGame.write(Career.start(_world(9, 60), _identity(), 0.0, []))
+	DirAccess.remove_absolute(WhatsNew.path)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	for i in 3:
+		await process_frame
+	_check(main._modal is WhatsNew, "le mot de Rocco passe d'abord")
+	WhatsNew.mark()
+	main._modal.dismiss()
+	for i in 3:
+		await process_frame
+	_check(main._modal is UpdatePanel, "puis la mise à jour")
+	main.show_title()
+	for i in 3:
+		await process_frame
+	_check(main._modal is UpdatePanel, "sans réponse, elle revient")
+	_press(main._modal, "Plus tard")
+	for i in 3:
+		await process_frame
+	main.show_title()
+	for i in 3:
+		await process_frame
+	_check(not main._has_modal() and main.screen._foot.get_child(0).text.contains("9.0.0"), "« Plus tard » la ferme pour de bon, le bouton reste")
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+	UpdateCheck.told = false
 	UpdateCheck.newer = ""
 
 
@@ -2940,6 +2971,9 @@ func test_ecrans_anglais() -> void:
 	main.screen.show_update()
 	UpdateCheck.newer = ""
 	await _look(main, "mise à jour")
+	main._open(UpdatePanel.new())
+	await _look(main, "annonce de mise à jour")
+	main._modal.free()
 	main.toggle_settings()
 	await _look(main, "réglages")
 	main.open_trouble()
