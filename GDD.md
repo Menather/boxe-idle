@@ -439,6 +439,27 @@ Mêmes niveaux pour tous ; l'écart de titres du contreur reste dans le hasard d
 
 Aucune voie unique ne suffit : il faut mêler travail, combats risqués et montée au classement.
 
+## Provoquer un boxeur
+
+Demandé par le directeur créatif pour la 1.6. Dans l'onglet Classement, toucher un boxeur ouvre son panneau : ses chances d'accepter et celles de le battre s'affichent avant de se décider. Tout est dans `data/callouts.json`.
+
+- La popularité aide toujours ; un écart de popularité pèse de plus en plus lourd. L'écart de niveau joue dans les deux sens : trop faible, 0 % ; trop fort, « j'ai piscine ».
+- Une provocation toutes les 10 semaines de jeu, acceptée ou non. Aucune limite de places au classement.
+- Les champions du pays, du continent et du monde remettent leur ceinture en jeu, sans rang exigé, mais seulement face à un boxeur de leur niveau.
+- Un combat accepté attend 20 semaines dans l'onglet Combats. L'auto ne provoque jamais, mais honore un combat obtenu qui passe sa barre.
+- Un refus a toujours sa réplique, selon la raison : trop faible, trop fort, trop peu connu, champion, ou sans raison.
+
+Mesures (`sim_careers` avec `provoque`, lignées de quatre). Le joueur automatique provoque dès que possible et connaît les chances de tous les boxeurs, mieux que n'importe quel joueur. Carrières ayant gagné le titre, joueurs `equilibre`, `expert` et `moyen` réunis :
+
+| Boxeur | Pays | Continent | Monde |
+| --- | --- | --- | --- |
+| 1er | 3 sur 8 | 0 | 0 |
+| 2e | 8 | 4 | 0 |
+| 3e | 8 | 6 | 0 |
+| 4e | 8 | 8 | 7 |
+
+L'échelle tient ; seul le titre continental du deuxième boxeur, presque impossible sans provoquer, devient jouable. Avec les premiers réglages (0,9 au lieu de 0,6, ceinture à 0,5), le titre mondial tombait dès la troisième génération dans 4 lignées sur 9.
+
 ## Pas maintenant
 
 Catégories de poids, multijoueur, 3D, gestion de salle.

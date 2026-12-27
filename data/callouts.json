@@ -1,8 +1,12 @@
 {
 	"every_weeks": 10,
 	"stands_weeks": 20,
-	"most": 0.9,
-	"belt": 0.5,
+	"most": 0.6,
+	"belt": 0.25,
+	"belt_weaker": [
+		0,
+		6
+	],
 	"weaker": [
 		4,
 		24
@@ -13,6 +17,7 @@
 	],
 	"stronger_least": 0.1,
 	"fame_reach": 90,
+	"fame_power": 2,
 	"unknown_share": 0.6,
 	"mood_under": 0.6,
 	"refusals": {

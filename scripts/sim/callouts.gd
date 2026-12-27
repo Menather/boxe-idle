@@ -23,16 +23,20 @@ static func stake(career: Career, foe: Boxer) -> int:
 static func _doubts(career: Career, foe: Boxer) -> Dictionary:
 	var gap: float = foe.level() - career.player.level()
 	var fame: float = maxf(0.0, foe.reputation - career.player.reputation)
-	return {"weak": 1.0 - clampf(inverse_lerp(data.weaker[0], data.weaker[1], gap), 0.0, 1.0),
+	# Un champion ne risque sa ceinture que face à quelqu'un de son niveau : une génération trop tôt, c'est non.
+	var reach: Array = data.belt_weaker if stake(career, foe) >= 0 else data.weaker
+	return {"weak": 1.0 - clampf(inverse_lerp(reach[0], reach[1], gap), 0.0, 1.0),
 		"strong": lerpf(1.0, data.stronger_least, clampf(inverse_lerp(data.stronger[0], data.stronger[1], -gap), 0.0, 1.0)),
-		"unknown": clampf(1.0 - fame / data.fame_reach, 0.0, 1.0)}
+		"unknown": pow(clampf(1.0 - fame / data.fame_reach, 0.0, 1.0), data.fame_power)}
 
 
-## Chances qu'il accepte, au centième comme à l'écran : zéro affiché veut dire zéro.
+## Chances qu'il accepte, au centième comme à l'écran : zéro affiché veut dire zéro, et la moindre
+## chance se voit.
 static func chance(career: Career, foe: Boxer) -> float:
 	var doubts: Dictionary = _doubts(career, foe)
 	var value: float = data.most * doubts.weak * doubts.strong * doubts.unknown * lerpf(data.unknown_share, 1.0, career.player.reputation / 100.0)
-	return snappedf(value * (data.belt if stake(career, foe) >= 0 else 1.0), 0.01)
+	value *= data.belt if stake(career, foe) >= 0 else 1.0
+	return maxf(0.01, snappedf(value, 0.01)) if value > 0.0 else 0.0
 
 
 ## Chances de le battre, sa ceinture comprise.

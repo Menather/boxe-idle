@@ -49,15 +49,15 @@ func _tour(name_: String, world: World) -> void:
 	career.cards.clear()
 	career.auto.told = 9
 	career.welcomed = true
-	# Quelques années de métier : solide au pays, pas encore prétendant.
-	career.player.stats.fill(68)
+	var holder: Boxer = world.by_id[world.belts[world.belts_for(career.player)[0]].holder]
+	# Quelques années de métier : presque du niveau du champion, pas encore prétendant.
+	career.player.stats.fill(holder.level() - 1.0)
 	career.gear.fill(17)
 	career.player.points = world.nation_ranking[0][11].points + 1.0
-	career.player.reputation = 42.0
+	career.player.reputation = 62.0
 	career.player.wins = 23
 	career.player.losses = 9
 	world.refresh()
-	var holder: Boxer = world.by_id[world.belts[world.belts_for(career.player)[0]].holder]
 	for foe: Boxer in [world.nation_ranking[0][3], world.nation_ranking[0][8]]:
 		career._note_meeting(foe, false, true, false)
 	career.refresh_offers()
