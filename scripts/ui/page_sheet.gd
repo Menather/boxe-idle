@@ -1,7 +1,7 @@
 class_name PageSheet
 extends RefCounted
 ## La fiche de la page web (`pageSheet`, web/shell.template.html) : copier ou coller un code,
-## partager une image. Un navigateur ne le permet que sur un vrai bouton de la page.
+## enregistrer ou ouvrir un fichier, partager une image. Un navigateur ne le permet que sur un vrai bouton de la page.
 
 ## Gardé ici : la page n'en tient qu'une référence, il disparaîtrait sinon.
 static var _callback: JavaScriptObject
@@ -19,6 +19,24 @@ static func _page() -> JavaScriptObject:
 static func give(code: String) -> void:
 	_copy(code, Lang.t("Ton code"), Lang.t("Copie-le en entier et envoie-le-toi, par message ou par courriel."),
 		Lang.t("Copié ! Colle-le dans le jeu, sur l'autre appareil."))
+
+
+## Faux aussi sur une page d'avant la 1.5.2 restée dans le cache.
+static func can_file() -> bool:
+	return is_there() and bool(JavaScriptBridge.eval("typeof pageSheet.keep === 'function'"))
+
+
+static func give_file(content: String, file: String) -> void:
+	_page().keep(JSON.stringify({"title": Lang.t("Ton fichier"), "first": Lang.t("Enregistrer"), "second": Lang.t("Partager"), "close": Lang.t("Fermer"),
+		"text": Lang.t("Garde-le hors du navigateur : dans tes documents, ou envoyé par courriel."),
+		"done": Lang.t("Enregistré, sans doute dans tes téléchargements. Vérifie qu'il y est.")}), content, file)
+
+
+## Le contenu du fichier choisi arrive à main.receive_file.
+static func take_file(main: Node) -> void:
+	_callback = JavaScriptBridge.create_callback(func(args: Array) -> void: main.receive_file(str(args[0])))
+	_page().load(JSON.stringify({"title": Lang.t("Ouvrir un fichier"), "first": Lang.t("Choisir le fichier"), "close": Lang.t("Annuler"),
+		"text": Lang.t("Choisis le fichier de sauvegarde. Rien n'est remplacé sans te demander.")}), _callback)
 
 
 static func give_note(note: String) -> void:

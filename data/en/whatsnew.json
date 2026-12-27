@@ -1,5 +1,17 @@
 [
 	{
+		"hello": "A kid lost his whole career. I can't sleep. Neither can Gisèle, but with her it's the lettuce.",
+		"points": [
+			{"title": "Your career in a file", "text": "I bought a safe. No key, but still, a safe. In Settings, My save: a file to put away, or to open on another device."},
+			{"title": "Erased careers come back", "text": "I went through the gym's trash. Fifteen hand wraps, one sandwich, and your last erased career. It's waiting in the settings."}
+		],
+		"small": [
+			"\"New career\" is smaller, further away, and asks first.",
+			"After an hour of play, Rocco reminds you once to back up.",
+			"The auto button now says \"Auto Fight: ON\" or \"OFF\"."
+		]
+	},
+	{
 		"hello": "Quick visit, kid. I swept the floor and went over my notes. Gisèle supervised.",
 		"points": [
 			{"title": "Auto mode minds its pay", "text": "It hauled fridges all day, and the money slept under the mattress. Now it only goes to work if it does your shopping too: after four retirements."},

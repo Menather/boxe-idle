@@ -7,7 +7,6 @@ signal intro_requested
 
 var colors: Poster
 var can_continue: bool = false
-var _new: Button
 var _hero: Portrait
 
 
@@ -40,9 +39,10 @@ func _ready() -> void:
 		var resume: Button = Poster.button(Lang.t("Reprendre la carrière"), func() -> void: continue_requested.emit(), true)
 		resume.custom_minimum_size.y = Phone.pick(64, 64, 54)
 		column.add_child(resume)
-	_new = Poster.button(Lang.t("Nouvelle carrière"), _on_new, not can_continue)
-	_new.custom_minimum_size.y = Phone.pick(64, 64, 54)
-	column.add_child(_new)
+	else:
+		var start: Button = Poster.button(Lang.t("Nouvelle carrière"), func() -> void: new_requested.emit(), true)
+		start.custom_minimum_size.y = Phone.pick(64, 64, 54)
+		column.add_child(start)
 	var sound: Button = SettingsPanel.button()
 	sound.custom_minimum_size.x = Phone.pick(150, 120)
 	var row: HBoxContainer = HBoxContainer.new()
@@ -55,19 +55,17 @@ func _ready() -> void:
 	if can_continue:
 		row.add_child(Poster.button(Lang.t("Revoir l'introduction"), func() -> void: intro_requested.emit()))
 	else:
-		row.add_child(Poster.button(Lang.t("J'ai un code"), func() -> void: get_tree().call_group("main", "open_saves")))
+		row.add_child(Poster.button(Lang.t("J'ai une sauvegarde"), func() -> void: get_tree().call_group("main", "open_saves")))
 	column.add_child(row)
+	if can_continue:
+		# Petit et loin de « Reprendre » : c'est le bouton qui peut coûter une carrière.
+		column.add_child(_gap(Phone.pick(26, 22, 4)))
+		var again: Button = Poster.button(Lang.t("Nouvelle carrière"), func() -> void: new_requested.emit())
+		again.add_theme_font_size_override("font_size", 18)
+		again.size_flags_horizontal = SIZE_SHRINK_END
+		column.add_child(again)
 	column.add_child(_gap(Phone.pick(10, 0)))
 	column.add_child(Poster.text(Lang.t("Six stats, trois ceintures, des rivaux rancuniers. Version %s%s.") % [ProjectSettings.get_setting("application/config/version"), Lang.t(", atelier") if Data.workshop else ""], 15, true))
-
-
-## Une carrière existante ne s'efface qu'au second clic.
-func _on_new() -> void:
-	if can_continue and not _new.has_meta("sure"):
-		_new.set_meta("sure", true)
-		_new.text = Lang.t("Effacer l'ancienne carrière ?")
-		return
-	new_requested.emit()
 
 
 func _gap(height: float) -> Control:

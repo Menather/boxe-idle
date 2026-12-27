@@ -85,7 +85,7 @@ func _on_window_resized() -> void:
 		if drawn != "":
 			screen.suggest(drawn)
 	if is_instance_valid(_word):
-		open_word()
+		open_word(_word.get_script().new())
 	if panel == null:
 		return
 	if panel is SettingsPanel:
@@ -93,7 +93,9 @@ func _on_window_resized() -> void:
 	elif panel is AutoPanel:
 		open_auto_settings(panel.news)
 	elif panel is SavePanel:
-		open_saves()
+		_open(panel.again())
+	elif panel is NewCareerPanel:
+		ask_new_career()
 	elif panel is AwayPanel:
 		_open_report(panel.report)
 	elif panel is TroublePanel:
@@ -110,10 +112,13 @@ func _on_window_resized() -> void:
 func _show(next: Control) -> void:
 	if screen != null:
 		screen.queue_free()
-	if is_instance_valid(_modal):
+	var stays: bool = _has_modal() and _modal is SavePanel
+	if is_instance_valid(_modal) and not stays:
 		_modal.queue_free()
 	screen = next
 	add_child(screen)
+	if stays:
+		move_child(_modal, -1)
 	_raise_word()
 	print("SCREEN ", next.get_script().get_global_name())
 
@@ -127,15 +132,29 @@ func show_title() -> void:
 	print("SAVE ", title.can_continue)
 	title.continue_requested.connect(load_career)
 	title.intro_requested.connect(replay_intro)
-	title.new_requested.connect(func() -> void:
-		_coach = 0.0
-		_lineage = []
-		_auto = null
-		_prepare_world()
-		show_create())
+	title.new_requested.connect(ask_new_career)
 	_show(title)
 	if WhatsNew.is_due():
 		open_news(WhatsNew.unseen())
+
+
+## Avec une carrière en cours, demander d'abord.
+func ask_new_career() -> void:
+	if not SaveGame.exists():
+		_new_career()
+		return
+	var panel: NewCareerPanel = NewCareerPanel.new()
+	panel.accepted.connect(_new_career, CONNECT_ONE_SHOT)
+	_open(panel)
+
+
+## La carrière enregistrée reste en place jusqu'à start_career.
+func _new_career(notice: String = "") -> void:
+	_coach = 0.0
+	_lineage = []
+	_auto = null
+	_prepare_world()
+	show_create(notice)
 
 
 func _prepare_world() -> void:
@@ -157,11 +176,16 @@ func show_create(notice: String = "", identity: Dictionary = {}, draft: String =
 		create.identity.country = maxi(0, _lineage[-1].get("country", 0))
 	create.identity.merge(identity, true)
 	create.draft = draft
+	create.can_leave = _lineage.is_empty() and SaveGame.exists()
+	create.cancelled.connect(show_title)
 	create.confirmed.connect(start_career)
 	_show(create)
 
 
 func start_career(identity: Dictionary) -> void:
+	# Sans lignée, une autre carrière va être remplacée : elle reste récupérable.
+	if _lineage.is_empty() and not SaveGame.set_aside():
+		push_error("Ancienne partie non gardée")
 	career = Career.start(_world, identity, _coach, _lineage, _auto)
 	_world = null
 	_tab = 0
@@ -174,11 +198,7 @@ func start_career(identity: Dictionary) -> void:
 func load_career() -> void:
 	var data: Dictionary = SaveGame.read()
 	if data.is_empty():
-		_coach = 0.0
-		_lineage = []
-		_auto = null
-		_prepare_world()
-		show_create(Lang.t("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais."))
+		_new_career(Lang.t("Les règles du jeu ont changé : ton ancienne carrière n'est plus lisible. On repart de zéro, comme les vrais."))
 		return
 	career = data.career
 	if career.arrival:
@@ -240,9 +260,15 @@ func show_camp(notice: String = "", bout: Dictionary = {}, report: Dictionary = 
 	if not report.is_empty():
 		_open_report(report)
 		return
-	_announce_unlock()
-	if not is_instance_valid(_word) and WordPanel.is_due(career, bout):
+	# Une sauvegarde en cours d'export ou d'import reste ouverte d'un écran à l'autre.
+	if not _has_modal():
+		_announce_unlock()
+	if is_instance_valid(_word):
+		return
+	if WordPanel.is_due(career, bout):
 		open_word()
+	elif BackupWord.is_time(career):
+		open_word(BackupWord.new())
 
 
 ## Retour au camp après une absence : quelques mots, ou le bilan complet si elle a duré.
@@ -381,11 +407,11 @@ func open_auto_settings(news: String = "") -> void:
 	_open(panel)
 
 
-## Rocco propose de laisser un avis sur la page du jeu.
-func open_word() -> void:
+## Rocco propose de laisser un avis sur la page du jeu, ou de sauvegarder.
+func open_word(word: WordPanel = WordPanel.new()) -> void:
 	if is_instance_valid(_word):
 		_word.queue_free()
-	_word = WordPanel.new()
+	_word = word
 	_word.colors = colors
 	add_child(_word)
 
@@ -428,6 +454,13 @@ func open_saves() -> void:
 	_open(SavePanel.new())
 
 
+## La dernière carrière effacée, à reprendre.
+func open_erased() -> void:
+	var panel: SavePanel = SavePanel.new()
+	panel.erased = true
+	_open(panel)
+
+
 ## Un code collé dans la page web : le panneau a pu se fermer entre-temps.
 func receive_code(code: String) -> void:
 	if not _has_modal() or not _modal is SavePanel:
@@ -435,15 +468,27 @@ func receive_code(code: String) -> void:
 	_modal.receive(code)
 
 
-## La partie d'un code, acceptée par le joueur, prend la place de celle d'ici.
-func adopt(found: Dictionary) -> void:
-	# D'abord oublier la partie en cours : elle ne doit plus rien enregistrer.
+func receive_file(content: String) -> void:
+	if not _has_modal() or not _modal is SavePanel:
+		open_saves()
+	_modal.receive(content, true)
+
+
+## Une partie reçue ou récupérée, acceptée par le joueur, prend la place de celle d'ici, qui
+## passe dans l'emplacement des parties effacées. Renvoie faux, sans rien changer, si
+## l'enregistrement est impossible.
+func adopt(found: Dictionary, recovered: bool = false) -> bool:
+	save()
+	if not SaveGame.set_aside(recovered) or not SaveGame.write(found.career, found.saved_at):
+		return false
+	# La partie d'avant ne doit plus rien enregistrer.
 	career = null
 	_world = null
 	_tab = 0
-	if not SaveGame.write(found.career, found.saved_at):
-		push_error("Partie non enregistrée")
+	if _has_modal():
+		_modal.queue_free()
 	load_career()
+	return true
 
 
 ## Imprime une affiche de champion et la propose au joueur.

@@ -31,9 +31,16 @@ func _fill(column: VBoxContainer) -> void:
 	# Sur un téléphone, ni Échap ni M.
 	if not Phone.on:
 		column.add_child(Poster.text(Lang.t("Bruitages : combat, public et boutons. Entraînement : les bruits de l'affiche du camp. Échap ouvre ce panneau partout, M coupe tout."), 15, true))
-	var travel: Button = Poster.button(Lang.t("Changer d'appareil ou garder une copie"), func() -> void: get_tree().call_group("main", "open_saves"))
-	travel.custom_minimum_size.y = 52
-	column.add_child(travel)
+	var saves: HBoxContainer = HBoxContainer.new()
+	saves.add_theme_constant_override("separation", 10)
+	column.add_child(saves)
+	var copies: Array = [Poster.button(Lang.t("Ma sauvegarde"), func() -> void: get_tree().call_group("main", "open_saves"))]
+	if SaveGame.has_erased():
+		copies.append(Poster.button(Lang.t("Carrière effacée"), func() -> void: get_tree().call_group("main", "open_erased")))
+	for b: Button in copies:
+		b.custom_minimum_size.y = 52
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		saves.add_child(b)
 	var foot: HBoxContainer = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 10)
 	column.add_child(foot)

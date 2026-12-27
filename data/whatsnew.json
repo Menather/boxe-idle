@@ -1,5 +1,19 @@
 [
 	{
+		"version": "1.5.2",
+		"mark": "1.5.2 publique, sauvegardes",
+		"hello": "Un gamin a perdu toute sa carrière. J'en dors plus. Gisèle non plus, mais elle, c'est la salade.",
+		"points": [
+			{"title": "Ta carrière en fichier", "text": "J'ai acheté un coffre. Pas de clé, mais un coffre. Dans Réglages, Ma sauvegarde : un fichier à ranger, ou à ouvrir sur un autre appareil."},
+			{"title": "Une carrière effacée revient", "text": "J'ai fouillé la poubelle de la salle. Quinze bandages, un sandwich, et ta dernière carrière effacée. Elle t'attend dans les réglages."}
+		],
+		"small": [
+			"« Nouvelle carrière » est plus petit, plus loin, et demande avant.",
+			"Après une heure de jeu, Rocco te rappelle une fois de sauvegarder.",
+			"Le bouton de l'auto dit maintenant « Combats auto : ON » ou « OFF »."
+		]
+	},
+	{
 		"version": "1.5.1",
 		"mark": "1.5.1 publique, auto",
 		"hello": "Petite visite, gamin. J'ai passé le balai et révisé mes fiches. Gisèle a surveillé.",
