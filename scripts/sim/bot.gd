@@ -177,7 +177,7 @@ func _choose_offer() -> Dictionary:
 	if strategy != "moyen" and score > 0.0 and _next_buy() < 0:
 		score = -INF
 	for offer in career.offers:
-		var value: float = (offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)) / offer.weeks
+		var value: float = (offer.purse * offer.chance + offer.purse_loss * (1.0 - offer.chance)) / maxf(1.0, offer.weeks)
 		if strategy == "expert":
 			value = _expert_value(offer)
 		elif strategy == "moyen":
@@ -189,7 +189,7 @@ func _choose_offer() -> Dictionary:
 		elif offer.fair:
 			value *= 0.7
 		elif strategy in ["equilibre", "travail"]:
-			value += _climb_value(offer) / offer.weeks
+			value += _climb_value(offer) / maxf(1.0, offer.weeks)
 		if strategy != "moyen" and offer.belt >= 0 and offer.chance >= 0.3:
 			value = 1e9 + offer.purse
 		if value > score:
@@ -207,7 +207,7 @@ func _expert_value(offer: Dictionary) -> float:
 	if offer.belt >= 0 and offer.holder != 0:
 		value += offer.purse * offer.chance
 	value += _climb_value(offer)
-	return value / (offer.weeks + c.weeks_ko * ko)
+	return value / maxf(1.0, offer.weeks + c.weeks_ko * ko)
 
 
 ## Le rang fait la popularité, qui fait les bourses : grimper vaut de l'argent.

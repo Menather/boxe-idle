@@ -31,6 +31,8 @@ static func is_legend(offer: Dictionary) -> bool:
 ## missions, chacun son tour. Ne touche pas au hasard du monde.
 static func gala_now(career: Career) -> Dictionary:
 	var g: Dictionary = Data.specials.gala
+	if not career.welcomed:
+		return _first(career)
 	if career.steps < int(g.after):
 		return {}
 	var salt: int = absi(hash([career.player.first_name, career.player.birth_week]))
@@ -38,6 +40,26 @@ static func gala_now(career: Career) -> Dictionary:
 	if career.steps % int(g.every) != absi(hash([salt, lap])) % int(g.every):
 		return {}
 	return g.foes[(salt + lap) % g.foes.size()]
+
+
+## Le premier gala d'une carrière, pour rire dès le début : gratuit, il attend d'être disputé.
+## Jamais le même que le gala suivant.
+static func _first(career: Career) -> Dictionary:
+	var g: Dictionary = Data.specials.gala
+	if career.player.fights() < int(g.first.fights) and career.steps < int(g.after):
+		return {}
+	var salt: int = absi(hash([career.player.first_name, career.player.birth_week]))
+	var next: Dictionary = g.foes[(salt + 1) % g.foes.size()]
+	for i in g.first.foes.size():
+		var id: String = g.first.foes[(salt + i) % g.first.foes.size()]
+		if id != next.id:
+			return find(id)
+	return {}
+
+
+## Vrai pour le premier gala : ni semaines, ni récupération, ni défaite au compteur.
+static func is_free(offer: Dictionary) -> bool:
+	return offer.get("free", false)
 
 
 ## La prochaine légende à battre, dès que le joueur est assez connu. Vide s'il n'y en a pas.
@@ -55,8 +77,9 @@ static func offer(career: Career, foe: Dictionary) -> Dictionary:
 	var rules: Dictionary = Data.specials["legend" if foe.has("weak") else "gala"]
 	var b: Boxer = _build(career, foe)
 	var purse: float = Career._round_money(career._popular_purse() * career._risk_factor(foe.chance) * rules.purse)
-	return {"boxer": b, "chance": FightFormula.win_chance(career.player, b), "belt": -1, "holder": -1, "fair": true, "special": foe.id,
-		"purse": purse, "purse_loss": Career._round_money(purse * rules.loss), "weeks": int(rules.weeks), "risk": career.risk_of(b), "rival": false}
+	var free: bool = not career.welcomed and foe.has("first")
+	return {"boxer": b, "free": free, "chance": FightFormula.win_chance(career.player, b), "belt": -1, "holder": -1, "fair": true, "special": foe.id,
+		"purse": purse, "purse_loss": Career._round_money(purse * rules.loss), "weeks": 0 if free else int(rules.weeks), "risk": career.risk_of(b), "rival": false}
 
 
 static func _build(career: Career, foe: Dictionary) -> Boxer:

@@ -5,7 +5,8 @@
 				"name": "Biscuit", "title": "the bear from the circus next door",
 				"before": {"lines": ["Grrr.", "Grrr? Grrr.", "Sniff. Sniff. Honey?"]},
 				"won": {"lines": ["Grrr. (He wants a rematch, and some salmon.)", "He licked your eyebrow. That's respect."]},
-				"lost": {"lines": ["Grrr! (He takes a bow. He was trained to.)", "He carried you to the locker room. In his mouth."]}
+				"lost": {"lines": ["Grrr! (He takes a bow. He was trained to.)", "He carried you to the locker room. In his mouth."]},
+				"first": {"verdict": "Bear hug!", "text": "He only wanted a cuddle. The referee counted to ten, then burst into tears."}
 			},
 			{
 				"name": "Boxotron 3000", "title": "the robot from the science fair",
@@ -17,7 +18,8 @@
 				"name": "Marvin", "title": "your very own mailman",
 				"before": {"lines": ["Special delivery for your jaw.", "Your dog bit me eleven times. Eleven.", "You weren't home. So I came back."]},
 				"won": {"lines": ["Your mail will be late. For years.", "I'll leave a missed delivery slip."]},
-				"lost": {"lines": ["Sign here. And there. And get up.", "Package delivered in person."]}
+				"lost": {"lines": ["Sign here. And there. And get up.", "Package delivered in person."]},
+				"first": {"verdict": "Delivered!", "text": "He folded you, stamped you and slipped you into your own mailbox. Not a single crease."}
 			}
 		]
 	},

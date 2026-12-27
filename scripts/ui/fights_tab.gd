@@ -177,7 +177,10 @@ func _offer_card(offer: Dictionary, ready_: bool) -> PanelContainer:
 		facts.text = Lang.t("Hors classement, à battre une fois") if special.has("weak") else Lang.t("Hors classement, pour rire")
 	Poster.fit(facts, 11)
 	middle.add_child(facts)
-	middle.add_child(Poster.text([Lang.t("Risque faible, %d semaines"), Lang.t("Risque moyen, %d semaines"), Lang.t("Risque élevé, %d semaines")][offer.risk] % offer.weeks, 14))
+	if Specials.is_free(offer):
+		middle.add_child(Poster.text(Lang.t("Rien à perdre, même battu"), 14, true))
+	else:
+		middle.add_child(Poster.text([Lang.t("Risque faible, %d semaines"), Lang.t("Risque moyen, %d semaines"), Lang.t("Risque élevé, %d semaines")][offer.risk] % offer.weeks, 14))
 	var words: String = career.taunt(b.id)
 	if not special.is_empty():
 		words = Specials.line(career, special, "before")
