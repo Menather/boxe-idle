@@ -170,13 +170,11 @@ static func progress(open: Dictionary) -> float:
 	return done / total
 
 
-## Où en est le défi : « 1 / 3 », ou « K.-O. 0 / 1 » quand il ne manque que cela. Vide s'il se fait d'un coup.
+## Où en est le défi : « 1 / 3 », ou « K.-O. 0 / 1 » quand il ne manque que cela.
 static func progress_text(open: Dictionary) -> String:
 	var dare: Dictionary = find(open.id)
 	if dare.has("climb"):
 		return "%d / %d" % [clampi(open.from - open.now, 0, int(dare.climb)), int(dare.climb)]
-	if dare.needs.size() == 1 and int(dare.needs[0].times) == 1:
-		return ""
 	for i in dare.needs.size():
 		if open.counts[i] < int(dare.needs[i].times):
 			return ("%s %d / %d" % [dare.needs[i].get("label", ""), open.counts[i], int(dare.needs[i].times)]).strip_edges()

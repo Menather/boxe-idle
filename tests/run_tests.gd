@@ -1462,6 +1462,33 @@ func test_defis() -> void:
 	var money: float = career.money
 	outcome = career.settle() if not career.bout.is_empty() else career.fight(career.offers[0], false)
 	_check(outcome.offer.has("special") and career.dares.done.has("gala") and career.money > money + outcome.purse, "le premier gala paie son défi")
+	# Au camp sur PC, titre et défis compris, tout tient, même avec un long nom de pays et la retraite en vue.
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.career = career
+	career.arrival = false
+	career.cards.clear()
+	var shape: Vector2i = root.size
+	root.size = Vector2i(1280, 720)
+	var home: int = career.player.country
+	var long: int = 0
+	for i in Data.countries.size():
+		if Data.countries[i].of.length() > Data.countries[long].of.length():
+			long = i
+	var weeks: int = career.world.week
+	for ripe in [false, true]:
+		career.player.country = long
+		career.world.week = weeks + (52 * 17 if ripe else 0)
+		main.show_camp()
+		for i in 3:
+			await process_frame
+		var body: Control = main.screen._body
+		_check(body.get_combined_minimum_size().y <= body.size.y and body.get_global_rect().end.y <= 720.0, "le camp tient sous les défis (%d sur %d, bas à %d, retraite %s)" % [body.get_combined_minimum_size().y, body.size.y, body.get_global_rect().end.y, career.can_retire()])
+	career.player.country = home
+	career.world.week = weeks
+	root.size = shape
+	main.queue_free()
 	# Chaque condition, une à une.
 	var facts: Dictionary = {"won": 1, "ko_won": 0, "gala": 0, "switches": 0, "brave": 1, "odds": 50, "health": 0.5, "sponsored": 0, "ranked": 1}
 	var alone: Callable = func(id: String, changes: Dictionary) -> bool:
