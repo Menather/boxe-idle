@@ -1047,8 +1047,8 @@ func test_vie() -> void:
 	var life: Dictionary = Data.life
 	var unknown: Array = []
 	var missing: String = ""
-	for entry: Dictionary in life.milestones + life.events + life.nicknames + life.trophies + life.farewells:
-		for key: String in entry.get("when", {}):
+	for entry: Dictionary in life.milestones + life.events + life.nicknames + Life.all_trophies() + life.farewells:
+		for key: String in entry.get("when", {}).keys() + entry.get("below", {}).keys():
 			if not known.has(key):
 				unknown.append(key)
 		for c: String in entry.get("title", entry.get("name", "")):
@@ -1133,7 +1133,7 @@ func test_ecrans() -> void:
 		main.screen.show_tab(i)
 		await process_frame
 	main.screen.show_tab(CampScreen.TROPHIES)
-	for page in 3:
+	for page in TrophyTab.ORDER:
 		main.screen._body.get_child(0).select(page)
 		await process_frame
 	Life._show(main.career, {"art": "coupe", "title": "Essai", "text": "Essai", "effect": "", "trophy": true})
@@ -1511,7 +1511,7 @@ func _phone_tour(label: String) -> void:
 		main.screen._body.get_child(0).select(scope, scope == 1)
 		await _spill(main, "classement %d" % scope, wrong)
 	main.screen.show_tab(4)
-	for page in 3:
+	for page in TrophyTab.ORDER:
 		main.screen._body.get_child(0).select(page)
 		await _spill(main, "trophées %d" % page, wrong)
 	main.screen.show_tab(0)
@@ -1760,7 +1760,23 @@ func test_entraineur() -> void:
 	view.corner.tick(CornerScene.data.times.sleep + 1.0)
 	_check(view.corner.is_asleep(), "le joueur parti, il s'endort")
 	view._input(InputEventMouseMotion.new())
-	_check(not view.corner.is_asleep() and view.corner.line_ in CornerScene.data.lines.wake, "et se réveille en sursaut")
+	_check(view.corner.is_asleep(), "bouger la souris ne suffit pas")
+	for i in 4:
+		await process_frame
+	var bed: Rect2 = view.corner.spot_of_sleeper()
+	_click(view, view.turtle.position - Vector2(0, 260))
+	_check(not view.corner.is_asleep() and career.feats.get("woken", 0) == 0, "cliquer ailleurs le réveille, sans plus")
+	view.corner.tick(CornerScene.data.times.sleep + 1.0)
+	_click(view, bed.get_center())
+	_check(career.feats.get("woken", 0) == 1 and Life.room(career).has("secret_reveil"), "le toucher en pleine sieste révèle un secret")
+	var woken: String = view.corner.line_
+	_click(view, bed.get_center())
+	_check(career.feats.get("woken", 0) == 1, "éveillé, il ne compte plus")
+	for i in 10:
+		_check(not Life.room(career).has("secret_caresses"), "caresse %d" % (i + 1))
+		_click(view, view.turtle.get_center())
+	_check(career.feats.get("petted", 0) == 10 and Life.room(career).has("secret_caresses"), "dix caresses à Gisèle")
+	_check(woken in CornerScene.data.lines.wake and view.corner.line_ in CornerScene.data.lines.wake, "et se réveille en sursaut")
 	for age in 7:
 		view.kin = range(age).map(func(_i: int) -> Dictionary: return look)
 		view._shown = ""
@@ -1769,6 +1785,92 @@ func test_entraineur() -> void:
 		await process_frame
 	camp.queue_free()
 	await process_frame
+
+
+## Un clic tel que Godot le distribue : d'abord à tous, puis au dessin visé.
+func _click(view: TrainingView, at: Vector2) -> void:
+	var press: InputEventMouseButton = InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	view._input(press)
+	view._gui_input(press)
+
+
+## Les trophées secrets : leur condition, l'affiche, et ce qui passe d'un boxeur à l'autre.
+func test_secrets() -> void:
+	var list: Array = Data.hidden.trophies
+	_check(list.size() == 10 and range(1, 11).all(func(n: int) -> bool: return list.any(func(t: Dictionary) -> bool: return t.rare == n)), "dix secrets, dix rangs de rareté")
+	var long: Array = []
+	for code in Lang.CODES:
+		for t: Dictionary in Data.read("hidden", code).trophies:
+			if t.name.length() > 24 or t.text.length() > 80 or t.hint.length() > 70:
+				long.append(t.name)
+	_check(long.is_empty(), "des textes courts %s" % [long])
+	var career: Career = Career.start(_world(72, 104), _identity())
+	var has: Callable = func(id: String) -> bool: return Life.room(career).has("secret_" + id)
+	_check(Life.found(career).is_empty(), "rien au départ")
+	var politeness: Dictionary = Life.trophy_of("secret_politesse").below
+	var flash: Dictionary = Life.trophy_of("secret_eclair").below
+	var near: Dictionary = {"fight": 1, "won": 1, "ko_won": 1, "health": politeness.health, "seconds": flash.seconds, "switches": 4}
+	var spent: Dictionary = {"health": politeness.health - 0.01}
+	var quick: Dictionary = {"seconds": flash.seconds - 0.1}
+	Life.step(career, near)
+	_check(Life.found(career).is_empty(), "à la limite, toujours rien")
+	Life.step(career, near.merged({"won": 0, "lost": 1, "ko_won": 0}, true).merged(spent, true).merged(quick, true))
+	_check(Life.found(career).is_empty(), "ni en perdant")
+	Life.step(career, near.merged(quick, true))
+	_check(has.call("eclair") and career.cards.any(func(c: Dictionary) -> bool: return c.get("hidden", false)), "un K.-O. éclair")
+	Life.step(career, near.merged({"ko_won": 0}, true).merged(spent, true))
+	_check(has.call("politesse"), "une victoire sur un fil")
+	_check(Career._switches([[1.0, "careful"], [2.0, "careful"], [3.0, "normal"], [4.0, "knockout"]]) == 3 and Career._switches([[1.0, "normal"]]) == 0, "les changements de consigne se comptent sans les répétitions")
+	career.offers.assign([Specials.offer(career, Specials.find("ours"))])
+	career.offers[0].free = true
+	career.enter(career.offers[0])
+	for i in 5:
+		career.order(["careful", "knockout"][i % 2], i * 0.5)
+	career.bout.result.winner = 1
+	career.settle()
+	_check(has.call("girouette") and has.call("accueil"), "cinq consignes, et le premier gala perdu")
+	for i in 5:
+		_check(not has.call("missions"), "mission %d" % (i + 1))
+		career.recovery = 0.0
+		career.work()
+		career.live(career.shift)
+	_check(has.call("missions"), "cinq missions de suite")
+	career.live_offline(11.9 * 3600.0)
+	_check(not has.call("absence"), "presque une nuit")
+	career.live_offline(12.0 * 3600.0)
+	_check(has.call("absence"), "une demi-journée d'absence")
+	career.deal = {"id": "sardines", "left": 1, "fights": 4, "earned": 0.0, "last": {}}
+	Life.award(career)
+	_check(not has.call("sardines"), "un contrat en cours")
+	career.deal.left = 0
+	Life.award(career)
+	_check(has.call("sardines"), "un contrat tenu")
+	var loaded: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	_check(loaded.feats == career.feats and Life.found(loaded).size() == 7, "tout est sauvegardé")
+	var ranks: Array = Life.found(career).map(func(t: Dictionary) -> int: return t.rare)
+	_check(range(1, ranks.size()).all(func(i: int) -> bool: return ranks[i] < ranks[i - 1]), "le plus rare d'abord")
+	Lang.use("en")
+	career.retell()
+	var told: Array = career.cards.filter(func(c: Dictionary) -> bool: return c.id == "secret_absence")
+	_check(told.size() == 1 and told[0].title == Life.trophy_of("secret_absence").name and told[0].title != Data.read("hidden", "fr").trophies[8].name, "la carte suit la langue")
+	Lang.use("fr")
+	var titled: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	titled.titles_won.nation = 1
+	_check(not titled.retire().entry.trophies.any(func(t: Dictionary) -> bool: return t.id == "secret_depart"), "raccrocher avec un titre ne révèle rien")
+	var end: Dictionary = career.retire()
+	var heir: Career = Career.start(career.world, _identity(), end.coach, end.lineage)
+	_check(end.entry.trophies[-1].id == "secret_depart" and heir.cards.any(func(c: Dictionary) -> bool: return c.id == "secret_depart"), "sans titre, l'élève trouve la carte")
+	_check(Life.found(heir).size() == 8 and heir.feats.is_empty(), "les secrets restent à la lignée, les compteurs non")
+	var wide: Array = []
+	for code in Lang.CODES:
+		for t: Dictionary in Data.read("hidden", code).trophies:
+			var rows: PackedStringArray = TitlePoster.secret_rows(t.name)
+			if rows.size() > 3 or Array(rows).any(func(row: String) -> bool: return Poster.FONT.get_string_size(row, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x > TitlePoster.SECRET_ROOM):
+				wide.append(t.name)
+	_check(wide.is_empty(), "les noms tiennent sur l'affiche %s" % [wide])
 
 
 ## La presse : les ceintures toujours, un rival seulement entre gens connus.
@@ -2387,7 +2489,7 @@ func test_langues() -> void:
 	_check(broken.is_empty(), "aucune phrase anglaise à trous %s" % [broken])
 	var missing: String = ""
 	for text: String in _strings([Data.life.events.map(func(e: Dictionary) -> String: return e.title), Data.life.milestones.map(func(e: Dictionary) -> String: return e.title),
-			Data.life.trophies.map(func(e: Dictionary) -> String: return e.name), Data.news.kinds.values().map(func(k: Dictionary) -> Array: return k.heads),
+			Life.all_trophies().map(func(e: Dictionary) -> String: return e.name), Data.news.kinds.values().map(func(k: Dictionary) -> Array: return k.heads),
 			Data.countries.map(func(c: Dictionary) -> String: return c.name), Data.equipment, Data.work, words.values()]):
 		for c in text:
 			if c not in "{}\n" and not Poster.FONT.has_char(c.unicode_at(0)) and c not in missing:
@@ -2544,7 +2646,7 @@ func test_premier_gala() -> void:
 		_check_quiet(career.recovery == 0.0 and outcome.weeks == 0 and career.can_fight(), "ni récupération, ni semaines")
 		_check_quiet(before == [career.world.week, career.player.fights(), career.player.points, career.player.reputation, career.player.streak], "rien n'a bougé")
 		if not outcome.won:
-			_check_quiet(career.ways == ways and career.cards.is_empty(), "une défaite ne laisse pas de trace")
+			_check_quiet(career.ways == ways and career.cards.all(func(c: Dictionary) -> bool: return c.id == "secret_accueil"), "une défaite ne laisse pas de trace, sauf un secret")
 			_check_quiet(career.money > money, "et paie un peu")
 		_check_quiet(career.welcomed and not career.offers.any(func(o: Dictionary) -> bool: return o.get("free", false)), "une seule fois")
 		career.steps = 6
@@ -2608,7 +2710,7 @@ func test_ecrans_anglais() -> void:
 			main.screen._body.get_child(0).select(scope, history == 1)
 			await _look(main, "classement %d %d" % [scope, history])
 	main.screen.show_tab(4)
-	for page in 3:
+	for page in TrophyTab.ORDER:
 		main.screen._body.get_child(0).select(page)
 		await _look(main, "trophées %d" % page)
 	# Chaque matériel et chaque métier, dans la légende et sur les boutons d'achat.
@@ -2747,7 +2849,7 @@ func _told(career: Career) -> Array:
 
 ## Compare un livre et son calque anglais : rien en trop, mêmes trous, et tout texte écrit
 ## pour être lu est traduit.
-const READ_KEYS: Array[String] = ["name", "text", "title", "of", "head", "heads", "lines", "label", "labels", "levels", "nicknames", "description", "clause", "miss"]
+const READ_KEYS: Array[String] = ["name", "text", "title", "of", "head", "heads", "lines", "label", "labels", "levels", "nicknames", "description", "clause", "miss", "hint"]
 
 func _compare(at: String, french: Variant, english: Variant, lost: Array[String]) -> void:
 	if french is Dictionary:

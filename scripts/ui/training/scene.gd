@@ -112,6 +112,7 @@ func hen(at: Vector2, s: float, facing: float, nod: float = 0.0, step: float = -
 ## Gisèle, tortue. at : sous ses pattes. rate : son appétit. facing : 1 vers la gauche.
 func gisele(at: Vector2, s: float, rate: float = 2.5, facing: float = 1.0) -> void:
 	Turtle.draw(fg, colors, at, s, absf(sin(clock * rate)), facing)
+	v.turtle = Rect2(at + Vector2(-60 if facing < 0.0 else -120, -66) * s, Vector2(180, 74) * s)
 
 
 # --- Outils de dessin --------------------------------------------------------

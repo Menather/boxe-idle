@@ -6,6 +6,12 @@ extends Control
 const AREA: Vector2i = Vector2i(1080, 1350)
 const HEAD: float = 214.0
 const FOOT: float = 300.0
+## Bandeau des trophées secrets, seulement si la lignée en a trouvé, et combien il en montre.
+const STRIP: float = 158.0
+const SHOWN: int = 3
+## Largeur et lettres d'un nom de secret.
+const SECRET_ROOM: float = 190.0
+const SECRET_LETTERS: int = 40
 const QUALITY: float = 0.9
 const ADDRESS: String = "menather.itch.io/one-round-at-a-time"
 
@@ -19,6 +25,8 @@ var who: String = ""
 var lines: Array[String] = []
 ## Deux lignes dans l'éclat, vide pour s'en passer.
 var stamp: Array[String] = []
+## Trophées secrets de la lignée, le plus rare d'abord, voir Life.found.
+var secrets: Array = []
 
 
 ## Après un combat de titre gagné. outcome : voir Career.fight.
@@ -33,13 +41,15 @@ static func of_fight(career: Career, outcome: Dictionary, look_: Dictionary) -> 
 	var result: FightEngine.Result = outcome.result
 	poster.lines = [Lang.t("Vainqueur de %s") % outcome.offer.boxer.full_name(), _facts(int(career.age()), career.player.record(), career.prestige())]
 	poster.stamp = [Lang.t("Aux points") if result.method == "points" else Lang.t("K.-O."), Lang.t("round %d") % result.last_round]
+	poster.secrets = Life.found(career)
 	return poster
 
 
 ## Un boxeur de la lignée, voir TrophyTab.family, sous son plus haut titre. place : à partir de 0.
-static func of_entry(entry: Dictionary, place: int) -> TitlePoster:
+static func of_entry(entry: Dictionary, place: int, found: Array = []) -> TitlePoster:
 	var poster: TitlePoster = TitlePoster.new()
 	poster.look = entry.look
+	poster.secrets = found
 	poster.country = maxi(0, entry.country)
 	poster.scope = best_title(entry.titles)
 	var belt: int = {"world": 0, "continent": 1 + Data.continent_of[poster.country], "nation": 1 + Data.continents.size() + poster.country}[poster.scope]
@@ -84,7 +94,7 @@ func _ready() -> void:
 	var hero: Portrait = Portrait.create(colors, look, true)
 	hero.celebrate(scope, Data.countries[country].id)
 	hero.position = Vector2(0, HEAD - 6)
-	hero.size = Vector2(AREA.x, AREA.y - HEAD - FOOT + 12)
+	hero.size = Vector2(AREA.x, AREA.y - HEAD - FOOT - strip() + 12)
 	hero.show_behind_parent = true
 	add_child(hero)
 
@@ -95,6 +105,8 @@ func _draw() -> void:
 		draw_rect(band, colors.ink)
 	draw_rect(Rect2(0, HEAD - 8, wide, 8), colors.paper)
 	draw_rect(Rect2(0, AREA.y - FOOT, wide, 8), colors.paper)
+	if not secrets.is_empty():
+		_draw_secrets()
 	_line(headline, HEAD * 0.5 - 4, 150, colors.second)
 	var y: float = AREA.y - FOOT
 	# Une seule ligne de faits laisse la place à un nom plus grand.
@@ -111,6 +123,35 @@ func _draw() -> void:
 		_line(stamp[0], -20, 100, colors.main, 0.0, 190.0)
 		_line(stamp[1], 48, 48, colors.ink, 0.0, 180.0)
 		draw_set_transform(Vector2.ZERO)
+
+
+## Hauteur prise par les secrets.
+func strip() -> float:
+	return 0.0 if secrets.is_empty() else STRIP
+
+
+## Un nom coupé en lignes, à côté de son objet.
+static func secret_rows(title: String) -> PackedStringArray:
+	return CornerScene.rows_of(title, SECRET_ROOM * CornerScene.LETTERS / SECRET_LETTERS)
+
+
+## Les plus rares, avec leur nom, et le compte de tous.
+func _draw_secrets() -> void:
+	var top: float = AREA.y - FOOT - STRIP
+	draw_rect(Rect2(0, top, AREA.x, STRIP), colors.paper)
+	draw_rect(Rect2(0, top, AREA.x, 8), colors.ink)
+	_line(str(secrets.size()), top + 62, 96, colors.main, 74.0, 110.0)
+	_line("/ %d" % Data.hidden.trophies.size(), top + 62, 48, colors.ink, 152.0, 80.0)
+	_line(Lang.t("secrets"), top + 124, 38, colors.ink, 108.0, 180.0)
+	var shown: Array = secrets.slice(0, SHOWN)
+	var step: float = (AREA.x - 216.0) / SHOWN
+	for i in shown.size():
+		var x: float = 216.0 + i * step
+		draw_rect(Rect2(x, top + 26, 4, STRIP - 44), colors.ink)
+		PropArt.paint(self, shown[i].shape, Transform2D(0.0, Vector2.ONE * 0.86, 0.0, Vector2(x + 64, top + 84)), colors)
+		var rows: PackedStringArray = secret_rows(shown[i].name)
+		for r in rows.size():
+			_line(rows[r], top + 84 + (r - (rows.size() - 1) * 0.5) * 42.0, SECRET_LETTERS, colors.ink, x + 200, SECRET_ROOM)
 
 
 ## Une ligne centrée, aussi grande que la place le permet. y : son milieu.
@@ -137,7 +178,7 @@ func print_out(host: Node) -> Image:
 	wear.set_shader_parameter("paper", colors.paper)
 	wear.set_shader_parameter("lines", 720.0)
 	# Les bandeaux se lisent au propre.
-	wear.set_shader_parameter("picture", Vector4(0, HEAD / AREA.y, 1, 1.0 - FOOT / AREA.y))
+	wear.set_shader_parameter("picture", Vector4(0, HEAD / AREA.y, 1, 1.0 - (FOOT + strip()) / AREA.y))
 	grain.material = wear
 	layer.add_child(grain)
 	view.add_child(layer)

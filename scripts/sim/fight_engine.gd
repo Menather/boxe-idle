@@ -34,6 +34,8 @@ class Result:
 	var cards: Array = [[0, 0], [0, 0], [0, 0]]
 	var events: Array[Dictionary] = []
 	var duration: float = 0.0
+	## Instant du dernier coup d'un K.-O., avant le compte ; la durée entière aux points.
+	var ended: float = 0.0
 	## Échanges joués alors que le point faible de b était touché.
 	var exposed: int = 0
 
@@ -145,6 +147,7 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 					if record:
 						r.events.append({"t": time + step * h / hits + 0.1, "type": "down", "who": foe, "up": stands and not stopped,
 							"health": health.duplicate(), "energy": energy.duplicate()})
+					r.ended = time + step * h / hits
 					time += c.count_seconds
 					if not stands or stopped:
 						r.winner = who
@@ -172,6 +175,7 @@ static func simulate(a: Boxer, b: Boxer, rounds: int, rng: RandomNumberGenerator
 	r.health = health
 	r.energy = energy
 	r.duration = time
+	r.ended = time
 	return r
 
 

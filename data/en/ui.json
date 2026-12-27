@@ -517,5 +517,10 @@
  "Temps de jeu inconnu": "Unknown playtime",
  "%d min": "%d min",
  "%s de jeu": "%s played",
- "Au moins %s de jeu": "At least %s played"
+ "Au moins %s de jeu": "At least %s played",
+  "Trophée secret": "Secret trophy",
+  "Secrets": "Secrets",
+  "%d / %d secrets": "%d / %d secrets",
+  "secrets": "secrets",
+  "Rocco sait des choses. Il ne donne que des indices.": "Rocco knows things. All you get is hints."
 }

@@ -14,6 +14,9 @@ const SAVE_VERSION: int = 2
 ## Paliers d'une carrière : dans les premiers, puis champion, de son pays, de son continent, du monde.
 const MERIT_TOP: int = 6
 const WAYS: Array[String] = ["kos_taken", "points_won", "points_lost", "fast_kos", "late_kos", "comebacks", "upsets", "galas"]
+## woken : l'entraîneur réveillé en pleine sieste. petted : caresses à la tortue. row_shifts :
+## missions de suite sans boxer. away : la plus longue absence, en heures.
+const FEATS: Array[String] = ["woken", "petted", "row_shifts", "away"]
 
 var world: World
 var player: Boxer
@@ -64,6 +67,8 @@ var timed: bool = false
 var steps: int = 0
 ## Façons de gagner et de perdre, en nombre de combats : clés de WAYS. Elles font les surnoms.
 var ways: Dictionary = {}
+## Ce que comptent les trophées secrets, voir FEATS.
+var feats: Dictionary = {}
 ## Dernier surnom gagné, id de life.json > nicknames, vide au début.
 var nickname: String = ""
 ## Légendes battues dans cette carrière (ids), points faibles trouvés (id -> true), et nombre
@@ -122,6 +127,7 @@ static func start(new_world: World, identity: Dictionary, coach: float = 0.0, pa
 	else:
 		new_world.report("debut_heir", b, null, {"n": int(career.age()), "b": past[-1].name})
 	Life.award(career)
+	Life.see_off(career)
 	return career
 
 
@@ -237,7 +243,24 @@ func all_capped() -> bool:
 
 
 func live_offline(seconds: float) -> void:
+	feats.away = maxf(feats.get("away", 0.0), seconds / 3600.0)
 	live(clampf(seconds, 0.0, _time.offline_max_hours * 3600.0))
+	Life.award(self)
+
+
+## Des gestes au camp, sans effet sur la carrière : ils ne comptent que pour les trophées secrets.
+func wake_coach() -> void:
+	_count("woken")
+	Life.award(self)
+
+
+func pet_turtle() -> void:
+	_count("petted")
+	Life.award(self)
+
+
+func _count(feat: String) -> void:
+	feats[feat] = feats.get(feat, 0) + 1
 
 
 ## Fait passer des semaines de calendrier : le monde combat, le corps vieillit.
@@ -874,6 +897,7 @@ func settle() -> Dictionary:
 	var word: String = Specials.line(self, special, "won" if won else "lost") if not special.is_empty() else ""
 	var found: bool = result.exposed > 0 and not knows_weakness(special.id)
 	_note_ways(offer, result)
+	feats.row_shifts = 0
 	if offer.fair:
 		player.last_opponent = -1
 	else:
@@ -917,7 +941,8 @@ func settle() -> Dictionary:
 	_pass_weeks(weeks)
 	var harmless: bool = Specials.is_free(offer) and not won
 	Life.step(self, {"fight": 1, "won": int(won), "lost": int(not won and not harmless), "ko_won": int(ko and won), "ko_lost": int(knocked_out and not harmless),
-		"underdog": 1.0 - offer.chance, "payback": int(payback), "free": Specials.is_free(offer)})
+		"underdog": 1.0 - offer.chance, "payback": int(payback), "free": Specials.is_free(offer),
+		"gala_lost": int(harmless), "switches": _switches(card.orders), "health": result.health[0] / Data.balance.fight_engine.health, "seconds": result.ended})
 	refresh_offers()
 	live_offline(card.get("away", 0.0))
 	return card.merged({"won": won, "purse": purse, "recovery": recovery, "weeks": weeks, "reasons": reasons.reasons,
@@ -926,6 +951,16 @@ func settle() -> Dictionary:
 		"expired": world.belts[now_held].of if now_held >= 0 and player.belt < 0 else "",
 		"new_rival": is_rival(foe.id) and not was_rival,
 		"found": found, "reply": word if word != "" else _reply(foe, won, was_rival), "quit": was_rival and is_former_rival(foe.id)})
+
+
+## Changements de consigne, sans compter celles qui répètent la précédente.
+static func _switches(orders: Array) -> int:
+	var count: int = 0
+	var last: String = "normal"
+	for given: Array in orders:
+		count += int(given[1] != last)
+		last = given[1]
+	return count
 
 
 ## Compte ce que ce combat dit du boxeur, et ce qu'il a appris d'une légende.
@@ -1014,6 +1049,7 @@ func _end_shift() -> void:
 	shift = 0.0
 	var before: int = job_index()
 	shifts += 1
+	_count("row_shifts")
 	money += shift_pay
 	auto.rest()
 	shift_ended.emit(shift_pay, job_index() > before)
@@ -1119,6 +1155,7 @@ func heritage_points() -> float:
 
 ## Retire le joueur du monde. La carrière suivante reprend ce monde et ces bonus.
 func retire() -> Dictionary:
+	Life.award(self, Life.facts(self, {"retired": 1}), true)
 	var entry: Dictionary = {"name": player.full_name(), "record": player.record(), "age": int(age()),
 		"titles": titles_won.duplicate(), "best_nation": best_nation_rank, "best_world": best_world_rank,
 		"nemesis": nemesis().duplicate(), "look": look, "country": player.country, "style": player.style,
@@ -1145,7 +1182,7 @@ func to_dict() -> Dictionary:
 		"best_nation": best_nation_rank, "best_world": best_world_rank, "peak": peak_level, "merit": best_merit, "coach": coach_points,
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
-		"ways": ways, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
+		"ways": ways, "feats": feats, "nickname": nickname, "legends": legends, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
 		"deal": deal, "courted": courted, "played": played, "timed": timed,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
@@ -1241,6 +1278,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.arrival = d.get("arrival", false)
 	# Absents des sauvegardes d'avant les surnoms et les légendes.
 	career.ways = d.get("ways", {})
+	career.feats = d.get("feats", {})
 	career.nickname = d.get("nickname", "")
 	career.legends = d.get("legends", [])
 	career.secrets = d.get("secrets", {})

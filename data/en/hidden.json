@@ -1,0 +1,14 @@
+{
+  "trophies": [
+    {"id": "secret_reveil", "name": "Rise and Grumble", "text": "Rocco just learned that sleep is a contact sport.", "hint": "The old champ recovers best when nobody bothers him."},
+    {"id": "secret_accueil", "name": "Rough Night", "text": "The big night is over. Your pride is still in the ring.", "hint": "Sometimes your first big night doesn't go as planned."},
+    {"id": "secret_girouette", "name": "Mixed Signals", "text": "Five corner orders. Rocco's going to lose his train of thought.", "hint": "One good plan is fine. Five is a different story."},
+    {"id": "secret_caresses", "name": "Shell Yeah", "text": "Gisèle doesn't purr. But at least she didn't bite.", "hint": "Some champions appreciate a little extra attention."},
+    {"id": "secret_missions", "name": "All Moved Out", "text": "Five jobs. No fights. Your fists are taking a vacation.", "hint": "At Gripwell Movers, your arms work without boxing gloves."},
+    {"id": "secret_eclair", "name": "Blink and Miss", "text": "That fight lasted less time than my last coffee break.", "hint": "Sometimes the trick is not letting your opponent get started."},
+    {"id": "secret_politesse", "name": "Not Quite Dead", "text": "Less than 10% left. Even fate was holding its breath.", "hint": "Sometimes victory comes down to the tiniest little bit."},
+    {"id": "secret_sardines", "name": "The Last Can", "text": "The contract is done. The smell, unfortunately, remains.", "hint": "Every good deal eventually runs out of something."},
+    {"id": "secret_absence", "name": "Back from the Dead", "text": "You were gone. Rocco had already sold your locker.", "hint": "Even champions need to disappear for a little while."},
+    {"id": "secret_depart", "name": "The Final Bell", "text": "Not a single title. But quite the collection of cardboard boxes.", "hint": "You can leave the ring without reaching for the moon."}
+  ]
+}

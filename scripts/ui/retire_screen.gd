@@ -53,7 +53,7 @@ func _ready() -> void:
 		column.add_child(Poster.text(Lang.t("Son grand rival : %s. Bilan : %d à %d.") % [foe.name, foe.fights - foe.losses, foe.losses], 18, true))
 	if not entry.trophies.is_empty():
 		var names: Array = entry.trophies.map(func(t: Dictionary) -> String:
-			return Data.life.trophies.filter(func(d: Dictionary) -> bool: return d.id == t.id)[0].name)
+			return Life.trophy_of(t.id).name)
 		var more: int = names.size() - TROPHIES_SHOWN
 		column.add_child(Poster.text(Lang.t("Dans la vitrine : %s%s.") % [", ".join(names.slice(-TROPHIES_SHOWN)), Lang.t(" et %d de plus") % more if more > 0 else ""], 18, true))
 	column.add_child(Poster.title(Lang.t("Prestige %d : %s à chaque stat") % [summary.prestige, Career.bonus_text(Career.lineage_bonus(summary.lineage))], Phone.pick(30, 26), colors.main))
