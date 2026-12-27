@@ -1427,6 +1427,138 @@ func test_ecrans_auto() -> void:
 	DirAccess.remove_absolute(SaveGame.path)
 
 
+## Les défis de carrière, demandés par le directeur créatif pour la 1.6.
+func test_defis() -> void:
+	var arts: Array = []
+	for code in Lang.CODES:
+		for dare: Dictionary in Data.read("dares", code).list:
+			if dare.name.length() > 24 or dare.line.length() > 80 or dare.done.length() > 70:
+				arts.append("%s %s" % [code, dare.name])
+	_check(arts.is_empty(), "noms, phrases et réussites tiennent sur un téléphone %s" % [arts])
+	var world: World = _world(61, 104)
+	var career: Career = Career.start(world, _identity())
+	var ids: Callable = func() -> Array: return Dares.shown(career).map(func(o: Dictionary) -> String: return o.id)
+	_check(ids.call() == ["consigne", "gala", "serie"], "trois défis dès le départ")
+	_check(Dares.shown(career).all(func(o: Dictionary) -> bool: return Dares.progress(o) == 0.0), "tous à zéro")
+	career.enter(career.offers[0], false)
+	career.settle()
+	_check("consigne" in ids.call(), "un combat sans consigne ne suffit pas")
+	career.recovery = 0.0
+	career.enter(career.offers[0], false)
+	career.order("knockout", 10.0, false)
+	career.cards.clear()
+	var outcome: Dictionary = career.settle()
+	_check(career.dares.done.has("consigne") and outcome.dares.size() >= 1 and career.recovery == 0.0, "changer de consigne relève le premier et offre la récupération")
+	_check(career.cards.any(func(c: Dictionary) -> bool: return c.has("dare") and c.effect == "Récupération offerte"), "une carte l'annonce")
+	_check(ids.call().size() == 3 and "consigne" not in ids.call(), "un autre prend sa place : %s" % [ids.call()])
+	Lang.use("en")
+	career.retell()
+	_check(career.cards.any(func(c: Dictionary) -> bool: return c.title == "Plan B" and c.effect == "Free recovery"), "la carte se lit en anglais")
+	Lang.use("fr")
+	career.retell()
+	# Le premier gala, gratuit : perdu ou gagné, il compte, et le défi paie.
+	career.steps = 6
+	career.refresh_offers()
+	var money: float = career.money
+	outcome = career.settle() if not career.bout.is_empty() else career.fight(career.offers[0], false)
+	_check(outcome.offer.has("special") and career.dares.done.has("gala") and career.money > money + outcome.purse, "le premier gala paie son défi")
+	# Chaque condition, une à une.
+	var facts: Dictionary = {"won": 1, "ko_won": 0, "gala": 0, "switches": 0, "brave": 1, "odds": 50, "health": 0.5, "sponsored": 0, "ranked": 1}
+	var alone: Callable = func(id: String, changes: Dictionary) -> bool:
+		career.dares.done.erase(id)
+		career.dares.open = [Dares._open(career, Dares.find(id))]
+		Dares._step(career, facts.merged(changes, true))
+		return career.dares.done.has(id)
+	_check(not alone.call("outsider", {}) and not alone.call("outsider", {"odds": 49, "brave": 0}) and alone.call("outsider", {"odds": 49}), "l'outsider : sous 50 %, sans prudence")
+	_check(not alone.call("points", {"ko_won": 1}) and not alone.call("points", {"won": 0}) and alone.call("points", {}), "aux points")
+	_check(not alone.call("fil", {}) and not alone.call("fil", {"health": 0.2, "won": 0}) and alone.call("fil", {"health": 0.2}), "sur le fil")
+	_check(not alone.call("sponsor", {}) and alone.call("sponsor", {"sponsored": 1}), "avec un sponsor")
+	_check(not alone.call("grade", {}) and alone.call("grade", {"promoted": 1}), "un grade de plus")
+	career.dares = {"open": [Dares._open(career, Dares.find("serie"))], "done": []}
+	for i in 3:
+		Dares._step(career, facts)
+	_check(Dares.progress_text(career.dares.open[0]) == "K.-O. 0 / 1", "trois victoires sans K.-O. : il en manque un")
+	Dares._step(career, facts.merged({"ko_won": 1, "ranked": 0}, true))
+	_check(career.dares.done.is_empty(), "celui d'une kermesse ne compte pas")
+	Dares._step(career, facts.merged({"ko_won": 1}, true))
+	_check(career.dares.done == ["serie"], "un vrai, et c'est gagné")
+	career.dares = {"open": [Dares._open(career, Dares.find("remontee"))], "done": ["points", "outsider"]}
+	var climb: Dictionary = career.dares.open[0]
+	_check(climb.from >= 15 and Dares.goal_text(career, climb) == "Gagner 10 places au classement de France", "la remontée part du rang au pays")
+	climb.from = climb.now + 10
+	Dares._step(career, {})
+	_check(career.dares.done.has("remontee"), "dix places, et c'est gagné")
+	# Rangés dans la sauvegarde, puis dans la lignée.
+	var loaded: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	_check(loaded.dares == career.dares, "les défis sont sauvegardés")
+	var old: Dictionary = bytes_to_var(var_to_bytes(career.to_dict()))
+	old.erase("dares")
+	loaded = Career.from_dict(old)
+	_check(Dares.shown(loaded).size() == 3 and not Dares.shown(loaded).any(func(o: Dictionary) -> bool: return o.id == "gala"), "une partie d'avant reçoit trois défis possibles")
+	career.dares.done.append_array(["consigne", "gala"])
+	var heir: Career = Career.start(world, _identity(), 0.0, career.retire().lineage)
+	var given: Array = Dares.shown(heir).map(func(o: Dictionary) -> String: return o.id)
+	_check(given.size() == 3 and "serie" in given and "consigne" not in given and "gala" not in given, "l'élève en a d'autres : %s" % [given])
+	heir.dares = {"open": [], "done": Dares.data.list.map(func(d: Dictionary) -> String: return d.id)}
+	Dares.deal(heir)
+	_check(Dares.shown(heir).is_empty(), "tous relevés, plus rien à l'affiche")
+
+
+## Le bilan de la séance auto : dans un coin, sans rien retenir.
+func test_seance_auto() -> void:
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.career = Career.start(_world(62, 60), _identity())
+	var career: Career = main.career
+	career.auto.told = 9
+	main.show_camp()
+	await process_frame
+	_check(not main.screen._tally.visible, "rien avant l'auto")
+	career.fight(career.offers[0], false)
+	_check(career.auto.session.is_empty(), "un combat à la main ne compte pas")
+	career.auto.launch()
+	career.auto.wait = 999.0
+	var money: float = career.money
+	career.recovery = 0.0
+	var won: int = int(career.fight(career.offers[-1], false).won)
+	var s: Dictionary = career.auto.session
+	_check(s.fights == 1 and s.wins == won and s.money > 0.0 and s.money <= career.money - money + 0.01 + 100.0, "l'auto note son combat")
+	career.recovery = 0.0
+	career.work()
+	career.live(career.shift)
+	_check(career.auto.session.shifts == 1, "et sa mission")
+	career.auto.wait = 999.0
+	await process_frame
+	var tally: AutoTally = main.screen._tally
+	_check(tally.visible and tally._bouts.text.contains("1 combat, ") and tally._bouts.text.contains("1 mission") and not main._has_modal(), "le bilan se pose dans le coin")
+	_check(main.screen._view.get_rect().encloses(tally.get_rect()) and main.screen.picture().position.y >= tally.get_rect().end.y, "sur l'affiche, au propre")
+	tally.pressed.emit()
+	await process_frame
+	_check(not tally._lines.visible and tally.visible, "un clic le plie")
+	main.screen.show_tab(CampScreen.TROPHIES)
+	await process_frame
+	_check(not tally.visible, "il laisse la place à la vitrine")
+	career.auto.pause()
+	main.screen.show_tab(0)
+	await process_frame
+	_check(tally.visible, "l'auto arrêté, le bilan reste à lire")
+	career.recovery = 0.0
+	career.fight(career.offers[0], false)
+	await process_frame
+	_check(not tally.visible, "jusqu'à ce que le joueur reprenne la main")
+	career.auto.launch()
+	career.recovery = 0.0
+	career.fight(career.offers[0], false)
+	var heir: Career = Career.start(career.world, _identity(), 0.0, career.retire().lineage, career.auto)
+	_check(heir.auto.session.is_empty(), "un nouveau boxeur repart d'une séance vide")
+	main.career = null
+	main.queue_free()
+	await process_frame
+	if SaveGame.exists():
+		DirAccess.remove_absolute(SaveGame.path)
+
+
 ## Sur téléphone, rien ne sort de l'écran par le côté, et chaque bouton se touche au doigt.
 func test_telephone() -> void:
 	var before: Vector2i = root.size
@@ -1523,6 +1655,17 @@ func _phone_tour(label: String) -> void:
 	main.open_auto_settings("train")
 	await _spill(main, "auto", wrong)
 	main._modal.queue_free()
+	for at in [0, 3, 6]:
+		career.dares.open = Dares.data.list.slice(at, at + 3).map(func(d: Dictionary) -> Dictionary: return Dares._open(career, d))
+		main.screen.show_tab(0)
+		await _spill(main, "défis %d" % at, wrong)
+		main.open_dares()
+		await _spill(main, "panneau des défis %d" % at, wrong)
+		main._modal.queue_free()
+	career.auto.session = {"fights": 142, "wins": 131, "shifts": 112, "money": 98765432.0, "from": 4000, "folded": false}
+	career.auto.lasted = 40000.0
+	await _spill(main, "séance auto", wrong)
+	career.auto.clear_session()
 	main.open_word()
 	await _spill(main, "mot de Rocco", wrong)
 	main._word.free()
@@ -2668,7 +2811,7 @@ func test_premier_gala() -> void:
 		_check_quiet(career.recovery == 0.0 and outcome.weeks == 0 and career.can_fight(), "ni récupération, ni semaines")
 		_check_quiet(before == [career.world.week, career.player.fights(), career.player.points, career.player.reputation, career.player.streak], "rien n'a bougé")
 		if not outcome.won:
-			_check_quiet(career.ways == ways and career.cards.all(func(c: Dictionary) -> bool: return c.id == "secret_accueil"), "une défaite ne laisse pas de trace, sauf un secret")
+			_check_quiet(career.ways == ways and career.cards.all(func(c: Dictionary) -> bool: return c.id == "secret_accueil" or c.has("dare")), "une défaite ne laisse pas de trace, sauf un secret et un défi")
 			_check_quiet(career.money > money, "et paie un peu")
 		_check_quiet(career.welcomed and not career.offers.any(func(o: Dictionary) -> bool: return o.get("free", false)), "une seule fois")
 		career.steps = 6
@@ -2735,6 +2878,16 @@ func test_ecrans_anglais() -> void:
 	for page in TrophyTab.ORDER:
 		main.screen._body.get_child(0).select(page)
 		await _look(main, "trophées %d" % page)
+	for at in [0, 3, 6]:
+		career.dares.open = Dares.data.list.slice(at, at + 3).map(func(d: Dictionary) -> Dictionary: return Dares._open(career, d))
+		main.screen.show_tab(0)
+		await _look(main, "défis %d" % at)
+		main.open_dares()
+		await _look(main, "panneau des défis %d" % at)
+		main._modal.queue_free()
+	career.auto.session = {"fights": 1, "wins": 0, "shifts": 2, "money": 98765432.0, "from": 4000, "folded": false}
+	await _look(main, "séance auto")
+	career.auto.clear_session()
 	# Chaque matériel et chaque métier, dans la légende et sur les boutons d'achat.
 	main.screen.show_tab(0)
 	for level in Data.equipment.tiers.size() * int(Data.equipment.levels_per_tier):
@@ -3153,7 +3306,7 @@ func test_coin_du_ring() -> void:
 	_check(fight._view.result == main.career.bout.result, "et le combat à l'écran la suit")
 	main.save()
 	main.load_career()
-	_check(main.screen is CampScreen and main.career.recovery > 0.0 and main.screen.notice != "", "fermer le jeu en plein combat ne l'annule pas : %s" % main.screen.notice)
+	_check(main.screen is CampScreen and main.career.steps == 1 and main.screen.notice != "", "fermer le jeu en plein combat ne l'annule pas : %s" % main.screen.notice)
 	main.queue_free()
 	await process_frame
 	DirAccess.remove_absolute(SaveGame.path)

@@ -92,6 +92,8 @@ func _on_window_resized() -> void:
 		_open(SettingsPanel.new())
 	elif panel is AutoPanel:
 		open_auto_settings(panel.news)
+	elif panel is DaresPanel:
+		open_dares()
 	elif panel is SavePanel:
 		_open(panel.again())
 	elif panel is NewCareerPanel:
@@ -407,6 +409,13 @@ func open_auto_settings(news: String = "") -> void:
 	_open(panel)
 
 
+## Les défis de Rocco, ouverts depuis le camp.
+func open_dares() -> void:
+	var panel: DaresPanel = DaresPanel.new()
+	panel.career = career
+	_open(panel)
+
+
 ## Rocco propose de laisser un avis sur la page du jeu, ou de sauvegarder.
 func open_word(word: WordPanel = WordPanel.new()) -> void:
 	if is_instance_valid(_word):
@@ -567,6 +576,8 @@ func _process(delta: float) -> void:
 	# En veille, personne ne joue.
 	if gap <= SLEEP_GAP:
 		career.played += delta
+		if career.auto.on:
+			career.auto.lasted += delta
 	if screen is StoryScreen:
 		return
 	if not screen is CampScreen:

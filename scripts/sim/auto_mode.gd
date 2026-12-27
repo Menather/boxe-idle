@@ -17,6 +17,12 @@ var climbing: bool = false
 var told: int = -1
 ## Secondes avant que l'auto ait le droit de lancer un combat.
 var wait: float = 0.0
+## Bilan depuis le dernier lancement : fights, wins, shifts, money, from (rang mondial
+## au départ), et folded, posé par AutoTally. Vide tant que rien n'est fini. Il s'efface quand le joueur reprend la main,
+## et n'est pas sauvegardé : une séance finit avec le jeu.
+var session: Dictionary = {}
+## Vraies secondes de la séance.
+var lasted: float = 0.0
 
 var _shop_wait: float = 0.0
 
@@ -43,12 +49,34 @@ func works(career: Career) -> bool:
 
 func launch() -> void:
 	on = true
+	clear_session()
 	told = maxi(told, 0)
 	wait = Data.balance.auto.launch_seconds
 
 
 func pause() -> void:
 	on = false
+
+
+## Avant de régler un combat ou une mission : la séance commence, ou s'efface si l'auto est arrêté.
+func note_start(rank: int) -> void:
+	if not on:
+		clear_session()
+	elif session.is_empty():
+		session = {"fights": 0, "wins": 0, "shifts": 0, "money": 0.0, "from": rank}
+
+
+func clear_session() -> void:
+	session = {}
+	lasted = 0.0
+
+
+## Ajoute à la séance ce que le combat ou la mission vient de donner.
+func note(gains: Dictionary) -> void:
+	if session.is_empty():
+		return
+	for key: String in gains:
+		session[key] += gains[key]
 
 
 ## Laisse au joueur le temps de dépenser ce qu'il vient de gagner.

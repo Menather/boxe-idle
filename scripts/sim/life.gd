@@ -90,9 +90,9 @@ static func say_effects(career: Career, effects: Array) -> String:
 			"money":
 				said.append(("+" if effect[1] > 0.0 else "-") + career.cash(absf(effect[1])))
 			"fame":
-				said.append(Lang.t("Popularité en légère hausse" if effect[1] > 1.0 else "Popularité en légère baisse"))
+				said.append(Lang.t("Popularité en hausse") if effect[1] >= 2.0 else Lang.t("Popularité en légère hausse" if effect[1] > 1.0 else "Popularité en légère baisse"))
 			"rest":
-				said.append(Lang.t("Récupération plus courte" if effect[1] < 1.0 else "Récupération plus longue"))
+				said.append(Lang.t("Récupération offerte") if effect[1] == 0.0 else Lang.t("Récupération plus courte" if effect[1] < 1.0 else "Récupération plus longue"))
 			"train":
 				said.append(Lang.t("%d minutes d'entraînement gagnées") % effect[1])
 	return ". ".join(said)
@@ -123,6 +123,9 @@ static func retell(career: Career) -> void:
 	retell_journals(career.lineage)
 	_retell_lines(career.journal)
 	for card: Dictionary in career.cards:
+		if card.has("dare"):
+			Dares.retell(career, card)
+			continue
 		if card.trophy:
 			var trophy: Dictionary = trophy_of(card.id)
 			if not trophy.is_empty():

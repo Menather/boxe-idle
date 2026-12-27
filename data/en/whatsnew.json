@@ -2,10 +2,12 @@
 	{
 		"hello": "There's something new at the gym. I promised to keep quiet. I lasted a minute.",
 		"points": [
+			{"title": "My challenges", "text": "I pinned three of them up at camp. Finish one, get your reward, and I pin up another. I own a lot of thumbtacks."},
 			{"title": "Ten secret trophies", "text": "I hid ten of them and forgot where. All I have left is hints, under Trophies, Secrets. You can ask Gisèle too, but use your hand."}
 		],
 		"small": [
 			"Your poster to share now shows your three rarest secrets.",
+			"While auto fights run, a small tally sits in a corner of the camp.",
 			"Trophies, Visitors: Gisèle writes down the galas and legends you met."
 		]
 	},

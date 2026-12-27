@@ -1,0 +1,13 @@
+{
+	"list": [
+		{"goal": "Change corner orders during a fight", "name": "Plan B", "line": "Rocco has a plan. Shame he just changed his mind.", "done": "Nice work. I almost stayed awake for the whole thing."},
+		{"goal": "Fight in your first gala", "name": "Big Night", "line": "The big show. A bear or a mailman. Should be interesting.", "done": "First big show done. You survived the entertainment."},
+		{"needs": [{}, {"label": "KO"}], "goal": "3 ranked wins, including 1 by KO", "name": "On a Roll", "line": "Three wins, one KO. Things are getting suspiciously serious.", "done": "Three wins. I'll have to stop calling you my intern."},
+		{"goal": "Win a fight with a sponsor", "name": "Sponsored Punch", "line": "Your sponsor's on your trunks. Try not to get blood on it.", "done": "A win and free advertising. That sponsor owes me a bonus."},
+		{"goal": "Win under 50% odds, never boxing careful", "name": "Against the Odds", "line": "Less than fifty-fifty. Even the odds are betting against you.", "done": "You won. The odds just handed in their resignation."},
+		{"goal": "Get promoted at Gripwell Movers", "name": "Moving Up", "line": "At Gripwell Movers, even the boxes have career plans.", "done": "One rank up. You're practically in charge of the tape now."},
+		{"goal": "Win a fight on points", "name": "By the Numbers", "line": "No KO this time. The judges actually earned their pay.", "done": "A points win. Somebody finally did the math."},
+		{"goal": "Climb 10 places {place}", "name": "Moving on Up", "line": "Ten places up. At this rate, you'll outrank my old chair.", "done": "Ten spots gained. Took me ten years to find that bench."},
+		{"goal": "Win with less than 25% health", "name": "Down to the Wire", "line": "Under 25% health. Even Gisèle thinks that's pushing it.", "done": "What a win. I nearly called the undertaker."}
+	]
+}

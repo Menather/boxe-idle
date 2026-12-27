@@ -59,6 +59,8 @@ var _phone_bar: Control
 var _places: Dictionary = {}
 var _side: VBoxContainer
 var _auto_gear: GearButton
+## Bilan de la séance auto, en haut à droite de l'affiche.
+var _tally: AutoTally
 var _recovering_lines: Array = Data._load("phrases").recovering
 
 
@@ -115,6 +117,7 @@ func _build() -> void:
 	_plate.offset_top = -CAPTION
 	_make_notice()
 	_notice.position = Vector2(36, 100)
+	_make_tally()
 
 	var side: VBoxContainer = VBoxContainer.new()
 	side.anchor_left = 0.56
@@ -243,6 +246,23 @@ func _make_notice() -> void:
 	announce(notice)
 
 
+func _make_tally() -> void:
+	_tally = AutoTally.create(career, colors)
+	add_child(_tally)
+
+
+## Dans le coin de l'affiche, sous l'annonce quand il y en a une.
+func _place_tally() -> void:
+	_tally.refresh()
+	if not _view.is_visible_in_tree():
+		_tally.visible = false
+		return
+	var art: Rect2 = Rect2(_view.position, _view.size * _view.scale)
+	_tally.position = art.position + Vector2(art.size.x - _tally.size.x - 10.0, 10.0)
+	if _notice.visible and _notice.get_rect().intersects(_tally.get_rect()):
+		_tally.position.y = _notice.position.y + _notice.size.y + 6.0
+
+
 func _make_tabs() -> HBoxContainer:
 	var tabs: HBoxContainer = HBoxContainer.new()
 	var group: ButtonGroup = ButtonGroup.new()
@@ -301,6 +321,7 @@ func _build_phone() -> void:
 	_make_plate()
 	_make_notice()
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_make_tally()
 	_side = VBoxContainer.new()
 	_side.add_theme_constant_override("separation", 8)
 	add_child(_side)
@@ -478,9 +499,17 @@ func picture() -> Rect2:
 		var art: Rect2 = Rect2(_view.position, _view.size * _view.scale)
 		if _card != null and _card.visible:
 			art.size.y = clampf(_card.position.y - art.position.y, 0.0, art.size.y)
-		return art
+		return _below_tally(art)
 	var bottom: float = _card.position.y if _card != null and _card.visible else _view.position.y + _view.size.y - CAPTION
-	return Rect2(_view.position, Vector2(_view.size.x, bottom - _view.position.y))
+	return _below_tally(Rect2(_view.position, Vector2(_view.size.x, bottom - _view.position.y)))
+
+
+## Le bilan de la séance se lit aussi : l'usure commence en dessous.
+func _below_tally(art: Rect2) -> Rect2:
+	if not _tally.visible:
+		return art
+	var top: float = minf(_tally.position.y + _tally.size.y, art.end.y)
+	return Rect2(art.position.x, top, art.size.x, art.end.y - top)
 
 
 func show_tab(index: int) -> void:
@@ -558,7 +587,7 @@ func _deal_card() -> void:
 	if Phone.on:
 		_card.minimum_size_changed.connect(_place_card)
 		_place_card()
-	Sound.play("trophee" if career.cards[0].trophy else "evenement")
+	Sound.play("trophee" if career.cards[0].trophy or career.cards[0].has("dare") else "evenement")
 
 
 func _clear_card() -> void:
@@ -569,7 +598,7 @@ func _clear_card() -> void:
 ## Ce qui, en changeant, oblige à reconstruire l'onglet.
 func _signature() -> Variant:
 	match tab:
-		0: return [career.gear.duplicate(), career.training, career.can_retire()]
+		0: return [career.gear.duplicate(), career.training, career.can_retire(), Dares.shown(career).map(func(o: Dictionary) -> String: return o.id)]
 		1: return [career.offers.map(func(o: Dictionary) -> int: return o.boxer.id), career.can_fight(), career.world.week, career.shifts]
 		2: return career.world.week
 		SPONSORS: return SponsorsTab.signature(career)
@@ -636,6 +665,7 @@ func _process(delta: float) -> void:
 		_caption.text = Lang.t("La salle des trophées")
 		_caption_text.text = Lang.t("Vitrine d'occasion. Le verre a déjà encaissé un crochet.") if won > 0 else Lang.t("Pour l'instant, on y range surtout la poussière.")
 	_deal_card()
+	_place_tally()
 	_announce_sponsors()
 	if Phone.tall:
 		_tab_buttons[0].text = Lang.t("Camp") if career.cards.is_empty() or tab == 0 else Lang.t("Camp (%d)") % career.cards.size()
@@ -663,6 +693,10 @@ func _build_camp() -> void:
 		_body.add_child(parts[0])
 		list = parts[1]
 		Phone.keep_scroll(parts[0], _places, "camp")
+	if not Dares.shown(career).is_empty():
+		var dares: DareStrip = DareStrip.create(career, colors)
+		list.add_child(dares)
+		_live.append(dares.refresh)
 	for stat in Boxer.STAT_COUNT:
 		list.add_child(_stat_row(stat))
 	var foot: BoxContainer = BoxContainer.new()
@@ -703,12 +737,15 @@ func _goal_text() -> String:
 ## Une stat par ligne : à gauche, la travailler ; à droite, acheter le matériel suivant.
 func _stat_row(stat: int) -> HBoxContainer:
 	var active: bool = career.training == stat
+	# Sur PC, les défis prennent un peu de hauteur à chaque stat.
+	var slim: bool = not Phone.on and not Dares.shown(career).is_empty()
+	var high: float = 62.0 if slim else Phone.pick(74.0, 70.0)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	var train: Button = Poster.button("", func() -> void:
 		career.train(stat)
 		_after_choice())
-	train.custom_minimum_size = Vector2(0, Phone.pick(74, 70))
+	train.custom_minimum_size = Vector2(0, high)
 	train.size_flags_horizontal = SIZE_EXPAND_FILL
 	train.tooltip_text = career.gear_name(stat)
 	train.disabled = active
@@ -720,8 +757,8 @@ func _stat_row(stat: int) -> HBoxContainer:
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	column.offset_left = 22 if active else 13
 	column.offset_right = -13
-	column.offset_top = 7
-	column.offset_bottom = -10
+	column.offset_top = 3 if slim else 7
+	column.offset_bottom = -8 if slim else -10
 	column.add_theme_constant_override("separation", 4)
 	column.mouse_filter = MOUSE_FILTER_IGNORE
 	train.add_child(column)
@@ -763,7 +800,7 @@ func _stat_row(stat: int) -> HBoxContainer:
 		if career.buy(stat):
 			career.train(stat)
 			_after_choice())
-	buy.custom_minimum_size = Phone.pick(Vector2(238, 74), Vector2(186, 70))
+	buy.custom_minimum_size = Vector2(Phone.pick(238, 186), high)
 	row.add_child(buy)
 	if cost < 0.0:
 		buy.text = Lang.t("Rien de mieux n'existe")
