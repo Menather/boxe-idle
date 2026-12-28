@@ -1,0 +1,178 @@
+<!-- La porte de la bêta, glissée dans la page de github.io par tools/lock_beta.py, jamais dans les zips.
+     Un frein, pas un coffre : le dépôt est public et les fichiers du jeu aussi. -->
+<style>
+body.gated #word, body.gated #bar, body.gated #tip { visibility: hidden; }
+#gate { position: fixed; inset: 0; background: @@INK@@b8; font-family: Affiche, sans-serif; touch-action: auto; display: flex; overflow: auto; }
+#gate[hidden], #gate [hidden] { display: none; }
+#gate form { box-sizing: border-box; width: min(620px, 100vw); margin: auto; padding: 16px 18px 18px; background: @@PAPER@@; color: @@INK@@;
+	border: 5px solid @@INK@@; display: flex; flex-wrap: wrap; gap: 10px; }
+#gate h1, #gate h2, #gate p, #gate label { flex: 1 0 100%; margin: 0; font-weight: normal; line-height: 1.1; }
+#gate h1 { font-size: 40px; color: @@MAIN@@; }
+#gate h2 { font-size: 26px; border-top: 3px solid @@INK@@; margin-top: 6px; padding-top: 12px; }
+#gate p { font: 17px/1.35 sans-serif; }
+#gate label { font-size: 22px; }
+#gate input, #gate button, #gate a { box-sizing: border-box; min-height: 50px; margin: 0; padding: 0 12px; border: 3px solid @@INK@@; border-radius: 0;
+	background: @@PAPER@@; color: @@INK@@; font: 22px Affiche, sans-serif; -webkit-appearance: none; appearance: none; }
+#gate input { flex: 3 1 140px; min-width: 0; user-select: text; -webkit-user-select: text; }
+#gate button, #gate a { flex: 1 1 200px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; cursor: pointer; }
+#gate button[type=submit] { flex: 1 1 90px; }
+#gate a { flex-basis: 100%; }
+#gate .first { background: @@MAIN@@; color: @@PAPER@@; }
+#gate button:disabled { opacity: .55; cursor: default; }
+#gate :focus-visible { outline: 3px solid @@MAIN@@; outline-offset: 2px; }
+#gate p.no { color: @@MAIN@@; font-weight: bold; }
+@media (max-width: 480px), (max-height: 500px) { #gate form { gap: 8px; padding: 12px 14px 14px; } #gate h1 { font-size: 32px; } #gate p { font-size: 16px; } }
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatetitle" hidden>
+	<form>
+		<h1 id="gatetitle"></h1>
+		<p id="gatetext"></p>
+		<label for="gatekey"></label>
+		<input id="gatekey" type="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go">
+		<button type="submit"></button>
+		<p id="gatesaid" class="no" role="alert" hidden></p>
+		<a class="first" href="https://menather.itch.io/one-round-at-a-time" target="_blank" rel="noopener"></a>
+		<h2 id="gatesave" hidden></h2>
+		<p id="gatehow" hidden></p>
+		<button type="button" id="gatetake" hidden></button>
+		<button type="button" id="gatefile" hidden></button>
+		<button type="button" id="gatecode" hidden></button>
+	</form>
+</div>
+<script>
+/* La page appelle betaGate.guard(start) au lieu de lancer le jeu : sans la clé, rien ne se télécharge. */
+window.betaGate = (function () {
+	/* Empreinte de la clé, jamais la clé (tools/lock_beta.py). La changer redemande la clé à tout le monde. */
+	const LOCK = '@@LOCK@@';
+	const SALT = 'one-round-at-a-time', ROUNDS = 300000;
+	const KEPT = 'one-round-beta';
+	const T = {
+		fr: { title: 'Ici, c\'est la bêta', text: 'Cette page sert à essayer les nouveautés avant leur sortie. Il faut une clé pour entrer : demande-la à Menather. La version pour tout le monde est sur itch.io, gratuite et sans clé.',
+			label: 'Ta clé', enter: 'Entrer', wrong: 'Ce n\'est pas la bonne clé.', broken: 'Ton navigateur ne sait pas vérifier la clé. Mets-le à jour ou essaies-en un autre.',
+			itch: 'Jouer sur itch.io', save: 'Ta carrière est toujours là', how: 'Emporte-la sur itch.io. Une fois là-bas : Réglages, Ma sauvegarde, puis Ouvrir un fichier ou Coller un code.',
+			take: 'Récupérer ma sauvegarde', wait: 'Un instant...', file: 'Enregistrer un fichier', code: 'Copier mon code',
+			old: 'Cette partie est trop ancienne pour être emportée.', failed: 'La sauvegarde n\'a pas pu être préparée. Vérifie ta connexion et recharge la page.',
+			sheetfile: { title: 'Ton fichier', first: 'Enregistrer', second: 'Partager', close: 'Fermer', text: 'Sur itch.io : Réglages, Ma sauvegarde, Ouvrir un fichier.',
+				done: 'Enregistré, sans doute dans tes téléchargements. Vérifie qu\'il y est.' },
+			sheetcode: { title: 'Ton code', first: 'Copier', close: 'Fermer', text: 'Copie-le en entier. Sur itch.io : Réglages, Ma sauvegarde, Coller un code.',
+				done: 'Copié ! Colle-le dans le jeu, sur itch.io.', failed: 'Ton navigateur refuse la copie : sélectionne tout le texte et copie-le à la main.' } },
+		en: { title: 'This is the beta', text: 'This page is for trying new features before they are released. You need a key to get in: ask Menather for one. The version for everyone is on itch.io, free and with no key.',
+			label: 'Your key', enter: 'Enter', wrong: 'That is not the right key.', broken: 'Your browser cannot check the key. Update it or try another one.',
+			itch: 'Play on itch.io', save: 'Your career is still here', how: 'Take it to itch.io. Once there: Settings, My save, then Open a file or Paste a code.',
+			take: 'Get my save', wait: 'One moment...', file: 'Save a file', code: 'Copy my code',
+			old: 'This game is too old to be moved.', failed: 'Your save could not be prepared. Check your connection and reload the page.',
+			sheetfile: { title: 'Your file', first: 'Save', second: 'Share', close: 'Close', text: 'On itch.io: Settings, My save, Open a file.',
+				done: 'Saved, probably in your downloads. Check that it is there.' },
+			sheetcode: { title: 'Your code', first: 'Copy', close: 'Close', text: 'Copy all of it. On itch.io: Settings, My save, Paste a code.',
+				done: 'Copied! Paste it into the game on itch.io.', failed: 'Your browser refuses to copy: select all the text and copy it by hand.' } },
+	}[LANG];
+	const get = (id) => document.getElementById(id);
+	const gate = get('gate'), input = get('gatekey'), said = get('gatesaid'), take = get('gatetake'), how = get('gatehow');
+	const enter = gate.querySelector('button[type=submit]');
+	let start = null, ran = false;
+
+	/* Majuscules, accents et espaces ne comptent pas. */
+	async function print(key) {
+		const plain = key.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toUpperCase();
+		const bytes = new TextEncoder();
+		const base = await crypto.subtle.importKey('raw', bytes.encode(plain), 'PBKDF2', false, ['deriveBits']);
+		const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes.encode(SALT), iterations: ROUNDS }, base, 256);
+		return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, '0')).join('');
+	}
+	function say(text) {
+		said.textContent = text;
+		said.hidden = !text;
+	}
+	function open() {
+		gate.hidden = true;
+		document.body.classList.remove('gated');
+		/* Le moteur a déjà servi à sortir la sauvegarde : il ne démarre pas deux fois. */
+		if (ran) location.reload();
+		else start();
+	}
+
+	/* La partie est dans la base du moteur. L'ouvrir ne doit pas la créer : une base vide, et le jeu ne saurait plus y écrire. */
+	function hasSave() {
+		return new Promise((tell) => {
+			let ask;
+			try { ask = indexedDB.open('/userfs'); } catch (e) { return tell(false); }
+			ask.onupgradeneeded = () => ask.transaction.abort();
+			ask.onerror = () => tell(false);
+			ask.onsuccess = () => {
+				const base = ask.result;
+				const end = (found) => { base.close(); tell(found); };
+				if (!base.objectStoreNames.contains('FILE_DATA')) return end(false);
+				const keys = base.transaction('FILE_DATA').objectStore('FILE_DATA').getAllKeys();
+				keys.onsuccess = () => end(keys.result.some((k) => String(k).endsWith('/carriere.save')));
+				keys.onerror = () => end(false);
+			};
+		});
+	}
+	function lose(text) {
+		take.hidden = true;
+		how.textContent = text;
+	}
+	/* Seul le jeu sait lire sa sauvegarde : il démarre le temps de la rendre (PageSheet.carry), sans rien montrer. */
+	take.addEventListener('click', () => {
+		take.disabled = true;
+		take.textContent = T.wait;
+		ran = true;
+		const args = GODOT_CONFIG.args.length ? GODOT_CONFIG.args : ['--'];
+		new Engine({ ...GODOT_CONFIG, focusCanvas: false, args: [...args, '--emporter'] }).startGame().catch((e) => { console.error(e); lose(T.failed); });
+	});
+
+	const form = gate.querySelector('form');
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (!input.value.trim()) return input.focus();
+		say('');
+		enter.disabled = true;
+		try {
+			const found = await print(input.value);
+			if (found === LOCK) {
+				try { localStorage.setItem(KEPT, found); } catch (x) { /* Stockage refusé : la clé sera redemandée. */ }
+				input.blur();
+				open();
+			} else {
+				say(T.wrong);
+				input.select();
+			}
+		} catch (x) {
+			console.error(x);
+			say(T.broken);
+		}
+		enter.disabled = false;
+	});
+
+	return {
+		guard(go) {
+			start = go;
+			let kept = '';
+			try { kept = localStorage.getItem(KEPT); } catch (e) { /* Stockage refusé : demander. */ }
+			if (kept === LOCK) return start();
+			get('gatetitle').textContent = T.title;
+			get('gatetext').textContent = T.text;
+			gate.querySelector('label').textContent = T.label;
+			enter.textContent = T.enter;
+			gate.querySelector('a').textContent = T.itch;
+			get('gatesave').textContent = T.save;
+			how.textContent = T.how;
+			take.textContent = T.take;
+			document.body.classList.add('gated');
+			gate.hidden = false;
+			hasSave().then((found) => { get('gatesave').hidden = how.hidden = take.hidden = !found; });
+		},
+		/* Appelée par le jeu ; code vide, partie illisible. */
+		carry(code, content, name) {
+			if (!code) return lose(T.old);
+			take.hidden = true;
+			const file = get('gatefile'), copy = get('gatecode');
+			file.textContent = T.file;
+			copy.textContent = T.code;
+			file.hidden = copy.hidden = false;
+			file.onclick = () => pageSheet.keep(JSON.stringify(T.sheetfile), content, name);
+			copy.onclick = () => pageSheet.give(JSON.stringify(T.sheetcode), code);
+		},
+	};
+}());
+</script>

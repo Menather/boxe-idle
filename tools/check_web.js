@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
 
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
-  const browser = await chromium.launch();
+  const browser = await require('./beta_pass')(await chromium.launch());
   const logs = [], errors = [];
   let code = 1;
   try {

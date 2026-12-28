@@ -320,6 +320,9 @@ Une partie tient dans un code à copier ou dans un fichier (Réglages, Ma sauveg
 - Le fichier est un simple texte qui contient le code, avec son numéro de format. Les versions suivantes doivent toujours lire les anciens : `tests/saves/` en garde de chaque version publiée.
 - Avant de remplacer : nom, génération et temps de jeu des deux carrières. Avant la 1.5.2, le jeu ne chronométrait pas toute la lignée : il dit alors « au moins ».
 
+github.io est la bêta : une clé, donnée par Menather, ouvre les nouveautés avant leur sortie sur itch.io. Sans
+clé, la page renvoie vers itch.io et rend au joueur la carrière qu'il avait commencée là, en fichier ou en code.
+
 ## Affiche à partager
 
 Après chaque ceinture gagnée ou gardée, une affiche du champion en 1080 × 1350 : le boxeur avec ses marques, son titre, sa victime, son bilan et l'adresse du jeu. Chaque champion de la lignée a la sienne dans l'onglet Trophées. Téléphone : menu de partage si le navigateur l'accepte, sinon enregistrer. Ordinateur : dossier Images.

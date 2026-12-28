@@ -35,6 +35,10 @@ var _end_look: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("main")
+	if PageSheet.is_carrying():
+		set_process(false)
+		PageSheet.carry()
+		return
 	Phone.fit(get_window())
 	get_window().size_changed.connect(_on_window_resized)
 	if DisplayServer.is_touchscreen_available():

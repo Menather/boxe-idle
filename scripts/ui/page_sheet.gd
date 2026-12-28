@@ -16,6 +16,16 @@ static func _page() -> JavaScriptObject:
 	return JavaScriptBridge.get_interface("pageSheet")
 
 
+## Sur github.io, sans la clé de la bêta : le jeu ne démarre que pour rendre la partie à la page (web/gate.html).
+static func is_carrying() -> bool:
+	return OS.has_feature("web") and "--emporter" in OS.get_cmdline_user_args()
+
+
+static func carry() -> void:
+	var code: String = SaveGame.to_code()
+	JavaScriptBridge.get_interface("betaGate").carry(code, SaveGame.to_file() if code != "" else "", SaveGame.file_name() if code != "" else "")
+
+
 static func give(code: String) -> void:
 	_copy(code, Lang.t("Ton code"), Lang.t("Copie-le en entier et envoie-le-toi, par message ou par courriel."),
 		Lang.t("Copié ! Colle-le dans le jeu, sur l'autre appareil."))
