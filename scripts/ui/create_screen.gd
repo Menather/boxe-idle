@@ -97,8 +97,13 @@ func _ready() -> void:
 	_name.max_length = 24
 	_name.text = draft if draft != "" else _random_name()
 	_own_name = draft != ""
-	_name.text_changed.connect(func(_t: String) -> void:
+	_name.text_changed.connect(func(typed: String) -> void:
 		_own_name = true
+		var tidy: String = Names.tidy(typed)
+		if tidy != typed:
+			var caret: int = _name.caret_column
+			_name.text = tidy
+			_name.caret_column = caret
 		_refresh())
 	var dice: Button = Poster.button(Lang.t("Au hasard"), func() -> void:
 		_name.text = _random_name()
