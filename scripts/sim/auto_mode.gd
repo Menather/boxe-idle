@@ -116,7 +116,7 @@ func pick(career: Career) -> Dictionary:
 	return best
 
 
-## Une nouvelle ceinture d'abord, puis l'affiche que le joueur préfère : la mieux payée, ou le
+## Le boxeur que le joueur a provoqué d'abord, une nouvelle ceinture, puis l'affiche que le joueur préfère : la mieux payée, ou le
 ## mieux classé. Sans classement (gala, kermesse), une affiche passe alors en dernier.
 func _favorite(career: Career) -> Dictionary:
 	var best: Dictionary = {}
@@ -125,7 +125,7 @@ func _favorite(career: Career) -> Dictionary:
 		if not takes(offer):
 			continue
 		var rank: int = -1000000 if offer.fair else -career.world.rank_world(offer.boxer)
-		var score: Array = [int(offer.belt >= 0 and offer.holder != 0), rank if climbing else 0, offer.purse]
+		var score: Array = [int(offer.has("called")), int(offer.belt >= 0 and offer.holder != 0), rank if climbing else 0, offer.purse]
 		if best.is_empty() or score > top:
 			best = offer
 			top = score

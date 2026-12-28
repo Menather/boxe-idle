@@ -922,6 +922,100 @@ func test_rivaux() -> void:
 	_check(career.nemesis().name == foe.full_name(), "le grand rival est connu à la retraite")
 
 
+## Provoquer un boxeur du classement, demandé par le directeur créatif pour la 1.6.
+func test_provocations() -> void:
+	var career: Career = Career.start(_world(63, 260), _identity())
+	var world: World = career.world
+	var me: Boxer = career.player
+	var champion: Boxer = world.by_id[world.belts[0].holder]
+	me.reputation = 0.0
+	_check(Callouts.chance(career, champion) == 0.0 and Callouts.call_out(career, champion).is_empty() and career.call_week < 0, "un débutant n'a aucune chance avec le champion du monde, et ne perd rien à regarder")
+	me.stats.fill(champion.level())
+	me.reputation = 20.0
+	var little: float = Callouts.chance(career, champion)
+	me.reputation = 80.0
+	_check(little > 0.0 and Callouts.chance(career, champion) > little, "fort et un peu connu, c'est possible ; plus connu, plus souvent (%.2f, %.2f)" % [little, Callouts.chance(career, champion)])
+	var free: Array = world.nation_ranking[0].filter(func(b: Boxer) -> bool: return not b.is_player and b.belt < 0 and not career.offers.any(func(o: Dictionary) -> bool: return o.boxer == b))
+	var foe: Boxer = free[0]
+	me.stats.fill(foe.level())
+	var even: float = Callouts.chance(career, foe)
+	me.stats.fill(foe.level() + 30.0)
+	_check(Callouts.chance(career, foe) < even and Callouts.chance(career, foe) > 0.0, "trop fort, il a piscine")
+	me.stats.fill(foe.level())
+	# Assez d'essais pour voir les deux réponses.
+	var yes: int = 0
+	var said: Dictionary = {}
+	for i in 200:
+		career.offers.assign(career.offers.filter(func(o: Dictionary) -> bool: return not o.has("called")))
+		career.call_week = -1
+		var answer: Dictionary = Callouts.call_out(career, foe)
+		yes += int(answer.accepted)
+		said[answer.accepted] = answer.line
+	_check(absf(yes / 200.0 - even) < 0.12 and said.size() == 2, "il accepte %d fois sur 200, annoncé %.2f : %s" % [yes, even, said])
+	career.offers.assign(career.offers.filter(func(o: Dictionary) -> bool: return not o.has("called")))
+	_check(Callouts.weeks_left(career) == int(Callouts.data.every_weeks) and Callouts.call_out(career, free[1]).is_empty(), "une seule provocation à la fois")
+	var belt: int = world.belts_for(me)[0]
+	var holder: Boxer = world.by_id[world.belts[belt].holder]
+	career.offers.assign(career.offers.filter(func(o: Dictionary) -> bool: return o.boxer != holder))
+	_check(Callouts.stake(career, holder) == belt, "le champion du pays remet sa ceinture en jeu")
+	var abroad: Boxer = world.by_id[world.belts[world.belts.size() - 1].holder]
+	_check(Callouts.stake(career, abroad) == -1 or abroad.belt == 0, "pas celui d'un autre pays")
+	Callouts._sign(career, holder, world.week + 20)
+	career.refresh_offers()
+	_check(career.offers.any(func(o: Dictionary) -> bool: return o.boxer == holder and o.belt == belt), "le combat accepté survit aux nouvelles affiches")
+	career.call_week = world.week
+	var back: Career = Career.from_dict(bytes_to_var(var_to_bytes(career.to_dict())))
+	_check(back.call_week == career.call_week and Callouts.pending(back).get("called", 0) == Callouts.pending(career).get("called", 0) and not Callouts.pending(back).is_empty(), "et à la sauvegarde")
+	career.auto.on = true
+	career.auto.chance = 20
+	Callouts.pending(career).chance = 0.5
+	_check(career.auto.pick(career) == Callouts.pending(career), "l'auto honore d'abord le combat accepté")
+	Callouts.pending(career).chance = 0.1
+	_check(career.auto.pick(career) != Callouts.pending(career), "mais pas sous sa barre")
+	career.auto.on = false
+	me.stats.fill(150.0)
+	var beaten: Dictionary = {}
+	for i in 5:
+		beaten = career.fight(Callouts.pending(career), false)
+		if beaten.won or Callouts.pending(career).is_empty():
+			break
+	_check(beaten.title == "won" and me.belt == belt and Callouts.pending(career).is_empty(), "gagné, la ceinture est prise et le contrat rempli")
+	_check(Callouts.stake(career, holder) == -1, "l'ancien champion n'a plus rien à mettre en jeu")
+	var other: Boxer = world.nation_ranking[0].filter(func(b: Boxer) -> bool: return not b.is_player and not career.offers.any(func(o: Dictionary) -> bool: return o.boxer == b))[0]
+	Callouts._sign(career, other, world.week + 1)
+	career._pass_weeks(1)
+	career.refresh_offers()
+	_check(Callouts.pending(career).is_empty(), "il n'attend pas toujours")
+	# Un appui sur une ligne ouvre le panneau, un glissement fait défiler.
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.career = career
+	career.arrival = false
+	career.call_week = -1
+	career.auto.told = 9
+	main.show_camp()
+	main.screen.show_tab(2)
+	await process_frame
+	await process_frame
+	var list: RankingList = main.screen.find_children("*", "RankingList", true, false)[0]
+	var row: int = 0 if not list.entries[0].is_player else 1
+	var at: Vector2 = Vector2(100, (row + 0.5) * RankingList.row_height())
+	for slip: float in [40.0, 0.0]:
+		for pressed: bool in [true, false]:
+			var click: InputEventMouseButton = InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			click.position = at + (Vector2.ZERO if pressed else Vector2(0, slip))
+			list._gui_input(click)
+		_check(main._has_modal() == (slip == 0.0), "glisser ne provoque personne" if slip > 0.0 else "toucher un nom ouvre le panneau")
+	_check(main._modal is CalloutPanel and main._modal.foe == list.entries[row], "le bon boxeur")
+	main.queue_free()
+	await process_frame
+	if SaveGame.exists():
+		DirAccess.remove_absolute(SaveGame.path)
+
+
 func test_partie_simulee() -> void:
 	var career: Career = Career.start(_world(41, 104), _identity())
 	var bot: Bot = Bot.new()
@@ -1705,6 +1799,7 @@ func _phone_tour(label: String) -> void:
 	for scope in 4:
 		main.screen._body.get_child(0).select(scope, scope == 1)
 		await _spill(main, "classement %d" % scope, wrong)
+	await _callout_tour(main, _spill.bind(wrong))
 	main.screen.show_tab(4)
 	for page in TrophyTab.ORDER:
 		main.screen._body.get_child(0).select(page)
@@ -1747,6 +1842,28 @@ func _phone_tour(label: String) -> void:
 	_check(wrong.is_empty(), "%s : tout tient dans la largeur %s" % [label, wrong.slice(0, 6)])
 	main.queue_free()
 	await process_frame
+
+
+## Provoquer : le panneau, toutes ses réponses et le combat obtenu.
+func _callout_tour(main: Control, inspect: Callable) -> void:
+	var career: Career = main.career
+	var foe: Boxer = career.world.by_id[career.world.belts[career.world.belts_for(career.player)[1]].holder]
+	main.open_callout(foe)
+	await inspect.call(main, "provoquer")
+	career.call_week = career.world.week
+	main.open_callout(foe)
+	await inspect.call(main, "provoquer trop tôt")
+	for lines: Array in [Callouts.data.accepts] + Callouts.data.refusals.values():
+		for line: String in lines:
+			main.open_callout(foe, {"accepted": lines == Callouts.data.accepts, "line": line})
+			await inspect.call(main, "réponse")
+	main._modal.free()
+	Callouts._sign(career, foe, career.world.week + 20)
+	for i in [2, 1]:
+		main.screen.show_tab(i)
+		await inspect.call(main, "combat accepté, onglet %d" % i)
+	career.offers.pop_front()
+	career.call_week = -1
 
 
 ## Bilan d'absence, code et affiche, passés à la même inspection que les autres écrans.
@@ -3151,6 +3268,7 @@ func test_ecrans_anglais() -> void:
 	main.open_word()
 	await _look(main, "mot de Rocco")
 	main._word.free()
+	await _callout_tour(main, _look)
 	await _share_tour(main, _look)
 	var plain: Array = career.offers.duplicate()
 	for foe: Dictionary in Specials.foes("gala") + Specials.foes("legend"):

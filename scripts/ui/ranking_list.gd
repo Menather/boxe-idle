@@ -3,6 +3,12 @@ extends Control
 ## Classement dessiné d'un bloc : des milliers de lignes sans créer de nœuds. Seules les
 ## lignes visibles dans le défilement sont imprimées.
 
+## Un boxeur touché, sauf le joueur.
+signal picked(boxer: Boxer)
+
+## Au-delà, le doigt fait défiler la liste au lieu de choisir.
+const SLIP: float = 10.0
+
 var colors: Poster
 var world: World
 var entries: Array = []
@@ -13,6 +19,11 @@ var rivals: Dictionary = {}
 var cut: int = 0
 ## Outil de test : stats du moment et fourchette à la place de l'âge, du bilan et des points.
 var detailed: bool = false
+## Les lignes se touchent.
+var pickable: bool = false
+
+var _pressed_at: Vector2 = Vector2.INF
+var _hovered: int = -1
 
 
 ## Hauteur d'une ligne : sur téléphone, le détail passe sous le nom.
@@ -31,6 +42,42 @@ func _ready() -> void:
 	if scroll != null:
 		scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: queue_redraw())
 		scroll.resized.connect(queue_redraw)
+
+
+## Un appui sans glisser choisit la ligne.
+func _gui_input(event: InputEvent) -> void:
+	if not pickable:
+		return
+	if event is InputEventMouseMotion:
+		_hover(_row_at(event.position))
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var at: Vector2 = get_global_transform() * event.position
+		if event.pressed:
+			_pressed_at = at
+			return
+		var row: int = _row_at(event.position)
+		var still: bool = at.distance_to(_pressed_at) < SLIP
+		_pressed_at = Vector2.INF
+		if still and row >= 0:
+			picked.emit(entries[row])
+
+
+## La ligne sous le doigt, -1 pour aucune ou pour celle du joueur.
+func _row_at(at: Vector2) -> int:
+	var row: int = int(at.y / row_height())
+	return row if at.y >= 0.0 and row < entries.size() and not entries[row].is_player else -1
+
+
+func _hover(row: int) -> void:
+	if row != _hovered and not Phone.on:
+		_hovered = row
+		mouse_default_cursor_shape = CURSOR_POINTING_HAND if row >= 0 else CURSOR_ARROW
+		queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT:
+		_hover(-1)
 
 
 func _draw() -> void:
@@ -52,7 +99,9 @@ func _stripe(i: int, y: float, mine: bool) -> Color:
 	if mine:
 		draw_rect(Rect2(0, y, size.x, row_height()), colors.main)
 		return colors.paper
-	if i % 2 == 1:
+	if i == _hovered:
+		draw_rect(Rect2(0, y, size.x, row_height()), colors.second)
+	elif i % 2 == 1:
 		draw_rect(Rect2(0, y, size.x, row_height()), Color(colors.second, 0.35))
 	return colors.ink
 

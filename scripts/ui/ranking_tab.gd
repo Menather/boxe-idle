@@ -95,6 +95,8 @@ func _build_belt(index: int) -> void:
 		stats.custom_minimum_size.x = 80
 		stats.size_flags_vertical = SIZE_SHRINK_CENTER
 		line.add_child(stats)
+	if not history and not detailed:
+		add_child(_callout_line())
 	if detailed:
 		add_child(_stats_header())
 	var list: RankingList = ReignList.new() if history else RankingList.new()
@@ -110,6 +112,9 @@ func _build_belt(index: int) -> void:
 		list.cut = world.title_cut(index)
 		for rival in career.rivals():
 			list.rivals[rival.id] = true
+		list.pickable = true
+		list.mouse_filter = MOUSE_FILTER_PASS
+		list.picked.connect(_provoke)
 		list.show_ranking(ranked)
 	scroll.add_child(list)
 	var start: float = kept.get("scroll", 0.0 if history else maxf(0.0, (rank - 6) * RankingList.row_height()))
@@ -120,11 +125,34 @@ func _build_belt(index: int) -> void:
 		scroll.get_v_scroll_bar().value_changed.connect(func(v: float) -> void: kept.scroll = v)
 
 
+func _provoke(foe: Boxer) -> void:
+	get_tree().call_group("main", "open_callout", foe)
+
+
+## Où en sont les provocations : comment faire, ou ce qu'il faut attendre.
+func _callout_line() -> Label:
+	var waiting: Dictionary = Callouts.pending(career)
+	var left: int = Callouts.weeks_left(career)
+	var words: String = Lang.t("Touche un boxeur pour le provoquer.")
+	if not waiting.is_empty():
+		words = Lang.t("%s attend ton combat.") % waiting.boxer.full_name()
+	elif left > 0:
+		words = Lang.t("Prochaine provocation dans %d semaine%s.") % [left, Lang.s(left)]
+	var line: Label = Poster.title(words, Phone.pick(20, 19), colors.main)
+	Poster.fit(line, 14)
+	return line
+
+
 func _champion_card(index: int) -> PanelContainer:
 	var world: World = career.world
 	var belt: Dictionary = world.belts[index]
 	var holder: Boxer = world.by_id.get(belt.holder)
 	var panel: PanelContainer = PanelContainer.new()
+	if holder != null and not holder.is_player:
+		panel.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+		panel.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+				_provoke(holder))
 	panel.add_theme_stylebox_override("panel", Poster.box(colors.second, colors.ink, 3, 12))
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -203,7 +231,7 @@ func _standing(index: int, rank: int) -> String:
 	if places == 0:
 		return place + Lang.t("Tu peux jouer le titre : l'affiche est dans Combats.")
 	return place + Lang.t("Encore %d place%s pour jouer le titre, au-dessus du trait.") % [places, Lang.s(places)] \
-		+ ("" if belt.scope == "world" else Lang.t(" Les stars, elles, visent plus haut."))
+		+ ("" if belt.scope == "world" or (Phone.on and not Phone.tall) else Lang.t(" Les stars, elles, visent plus haut."))
 
 
 func _record_line(reigns: Array[Dictionary]) -> String:
@@ -259,8 +287,10 @@ func _rival_card(b: Boxer) -> PanelContainer:
 	var status: String = Lang.t("%s, %d ans, n° %d %s") % [Data.styles[b.style].name, int(b.age(world.week)), world.rank_nation(b), Lang.among(Data.countries[b.country])]
 	if b.belt >= 0:
 		status = Lang.t("%s, %d ans") % [world.belts[b.belt].name, int(b.age(world.week))]
-	middle.add_child(_clipped(status))
-	middle.add_child(_clipped(Lang.t("Il y a %s : %s") % [Poster.span(world.week - tally.week, true), [[Lang.t("défaite aux points"), Lang.t("défaite avant la limite")], [Lang.t("victoire aux points"), Lang.t("victoire avant la limite")]][int(tally.won)][int(tally.ko)]]))
+	for fact: String in [status, Lang.t("Il y a %s : %s") % [Poster.span(world.week - tally.week, true), [[Lang.t("défaite aux points"), Lang.t("défaite avant la limite")], [Lang.t("victoire aux points"), Lang.t("victoire avant la limite")]][int(tally.won)][int(tally.ko)]]]:
+		var label: Label = Poster.text(fact, 14)
+		Poster.fit(label, 11)
+		middle.add_child(label)
 	var words: String = career.taunt(b.id)
 	if words != "":
 		middle.add_child(Poster.text(Lang.t("« %s »") % words, 15, true))
@@ -273,6 +303,9 @@ func _rival_card(b: Boxer) -> PanelContainer:
 	for label: Label in [Poster.title(Lang.t("%d à %d") % [s[0], s[1]], 36, colors.main), Poster.text(Lang.t("toi, puis lui"), 13)]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		right.add_child(label)
+	var go: Button = _toggle(Lang.t("Provoquer"), false, _provoke.bind(b))
+	go.toggle_mode = false
+	right.add_child(go)
 	return panel
 
 

@@ -1,0 +1,46 @@
+{
+	"refusals": {
+		"weak": [
+			"Come back when your gloves fit.",
+			"I was about to say yes, but my insurance laughed.",
+			"I don't box spectators.",
+			"Beat my punching bag first. It's injured.",
+			"I asked for your record. They handed me a grocery receipt."
+		],
+		"strong": [
+			"Oh, what a shame, I'm washing my hair. All year.",
+			"I saw your last fight. I've been a florist ever since.",
+			"My doctor says no gloves. And no you.",
+			"Hello? Hello? I'm going through a tunnel. I live in this tunnel.",
+			"I declare you the winner. There, all done, have a nice day."
+		],
+		"unknown": [
+			"Who? No, seriously, who?",
+			"I asked around. Even the phone book wasn't sure.",
+			"My agent looked you up. He found a plumber.",
+			"Photos are at the front desk, like everyone else.",
+			"Make a name for yourself, then spell it for my secretary."
+		],
+		"champion": [
+			"This belt holds up my pants. I can't take the risk.",
+			"Put my belt on the line? I just polished it.",
+			"The champion is out. Signed: the champion.",
+			"Get in line. It starts in the next town over.",
+			"My belt and I are fine right here. We're watching TV."
+		],
+		"any": [
+			"My coach says no. My coach is my mom.",
+			"Not this month: my cat is teething.",
+			"I flipped a coin. The coin got scared.",
+			"I wanted to say yes. My knees voted against it.",
+			"I'm very busy. I have a jigsaw puzzle going."
+		]
+	},
+	"accepts": [
+		"Deal. But I pick the music.",
+		"Finally, someone who asks nicely!",
+		"I accept. Warn your dentist.",
+		"Yes! I had nothing planned, except winning.",
+		"Deal. I'll bring the gloves, you bring the ice."
+	]
+}
