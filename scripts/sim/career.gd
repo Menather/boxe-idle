@@ -1260,6 +1260,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.peak_level = d.peak
 	career.coach_points = d.coach
 	career.lineage = d.lineage
+	career._mend_names()
 	if d.get("prototype", false):
 		career._open_all_stats()
 	# Un élève commencé avant le prestige reçoit son bonus tout de suite.
@@ -1318,6 +1319,17 @@ static func from_dict(d: Dictionary) -> Career:
 		career.bout.merge({"seed": left.seed, "orders": left.orders, "away": left.away}, true)
 		career._play_bout(false)
 	return career
+
+
+## Avant la 1.6, un nom se gardait comme il était tapé : le joueur, ses anciens, leurs règnes et leurs prix.
+func _mend_names() -> void:
+	var before: String = player.full_name()
+	# Prénom et nom ensemble : « JP Martin » n'est pas tout en majuscules.
+	if Names.mend(before) != before:
+		player.first_name = Names.tidy(player.first_name)
+		player.last_name = Names.tidy(player.last_name)
+	for entry: Dictionary in lineage + (world.history + world.awards).filter(func(row: Dictionary) -> bool: return row.get("player", false)):
+		entry.name = Names.mend(entry.name)
 
 
 ## Remet tout ce que la carrière garde d'écrit dans la langue du jeu, après Lang.use.

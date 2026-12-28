@@ -10,6 +10,30 @@ extends RefCounted
 static var _before: Dictionary = {}
 
 
+## Ce qui sépare deux mots d'un nom : la lettre qui suit prend une majuscule.
+const BREAKS: String = " -'’‘.\"(«"
+
+
+## Un nom tapé par le joueur, avec ses majuscules : « jean-paul O'NEIL mcgregor » devient
+## « Jean-Paul O'Neil McGregor ». Autant de lettres qu'avant, donc le curseur ne bouge pas.
+static func tidy(typed: String) -> String:
+	var out: String = ""
+	var start: int = 0
+	for i in typed.length():
+		var letter: String = typed[i]
+		if BREAKS.contains(letter):
+			start = i + 1
+		var capital: bool = i == start or (i == start + 2 and out.substr(start) == "Mc")
+		out += letter.to_upper() if capital else letter.to_lower()
+	return out
+
+
+## Pour une partie d'avant la 1.6 : le nom resté tout en minuscules ou tout en majuscules est
+## repris. Les autres ne bougent pas, un nom tiré au hasard garde son « van der ».
+static func mend(old: String) -> String:
+	return tidy(old) if old == old.to_lower() or old == old.to_upper() else old
+
+
 ## [prénom, nom] d'un boxeur de ce pays. worn : ce que portent déjà ses compatriotes, à éviter
 ## tant qu'il reste du choix. Tire deux nombres au hasard, jamais plus : le monde n'en dépend pas.
 static func draw(country: int, rng: RandomNumberGenerator, worn: Dictionary = {}) -> PackedStringArray:
