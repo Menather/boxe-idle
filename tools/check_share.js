@@ -59,7 +59,7 @@ const host = http.createServer((req, res) => {
     await pc.page.waitForTimeout(800);
     await pc.click(1230, 33); // Réglages
     await pc.snap('reglages');
-    await pc.click(640, 538); // Ma sauvegarde
+    await pc.click(640, 508); // Ma sauvegarde
     await pc.snap('code');
     await pc.click(781, 351); // Copier mon code
     check(await pc.frame.evaluate(() => !bag.hidden), 'la fiche du code s\'ouvre');
@@ -108,7 +108,7 @@ const host = http.createServer((req, res) => {
     // Une lignée qui a déjà un champion (tools/shots_share.gd) remplace la partie, puis son affiche.
     await phone.frame.evaluate((c) => { window.given = c; }, fs.readFileSync(`${shots}/code.txt`, 'utf8'));
     await phone.click(1230, 33); // Réglages
-    await phone.click(640, 538); // Ma sauvegarde
+    await phone.click(640, 508); // Ma sauvegarde
     await phone.click(781, 459); // Coller un code
     await phone.frame.evaluate(() => { document.querySelector('#bag textarea').value = given; });
     await phone.frame.locator('#bag button.first').click();
@@ -119,11 +119,12 @@ const host = http.createServer((req, res) => {
     await phone.seen('SCREEN CampScreen');
     await phone.page.waitForTimeout(600);
     await phone.snap('remplacee');
+    await phone.click(782, 500); // Je prends le risque : Rocco propose de sauvegarder
     // Au boulot : le bilan s'ouvre si le code a plus de cinq minutes, et sa hauteur dépend des progrès.
     // En x = 705, ces clics ne touchent rien au camp quand il n'y a pas de bilan.
     for (let y = 540; y <= 640; y += 20) await phone.click(705, y);
     await phone.click(1213, 101); // Trophées
-    await phone.click(998, 137); // Lignée
+    await phone.click(1103, 149); // Lignée
     await phone.snap('lignee');
     await phone.click(1213, 480); // Affiche du premier
     for (let i = 0; i < 40 && await phone.frame.evaluate(() => bag.hidden); i++) await phone.page.waitForTimeout(200);
