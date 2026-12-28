@@ -280,6 +280,35 @@ func test_noms() -> void:
 
 
 ## Une partie d'avant la 1.5.1 : personne ne change de nom, et ses anciens noms tiennent dans un code.
+func test_majuscules() -> void:
+	for pair: Array in [["jean dupont", "Jean Dupont"], ["JEAN DUPONT", "Jean Dupont"], ["jEaN-pAUL o'neil", "Jean-Paul O'Neil"],
+			["élodie D’ARTAGNAN", "Élodie D’Artagnan"], ["conor MCGREGOR", "Conor McGregor"], ["mc", "Mc"], ["  zoé  ", "  Zoé  "], ["", ""]]:
+		_check(Names.tidy(pair[0]) == pair[1], "« %s » devient « %s » : %s" % [pair[0], pair[1], Names.tidy(pair[0])])
+	var create: CreateScreen = CreateScreen.new()
+	create.colors = Poster.palette()
+	root.add_child(create)
+	await process_frame
+	create._name.text = ""
+	create._name.grab_focus()
+	for letter in "MARCEL o'neil":
+		create._name.insert_text_at_caret(letter)
+		create._name.text_changed.emit(create._name.text)
+	_check(create._name.text == "Marcel O'Neil" and create._poster_name.text == "Marcel O'Neil", "les majuscules se mettent pendant la frappe")
+	create._name.caret_column = 3
+	create._name.insert_text_at_caret("X")
+	create._name.text_changed.emit(create._name.text)
+	_check(create._name.text == "Marxcel O'Neil" and create._name.caret_column == 4, "corriger au milieu ne déplace pas le curseur")
+	create.free()
+	# Une partie d'avant : le joueur, ses anciens et leurs règnes.
+	var career: Career = Career.start(_world(3), _identity().merged({"first_name": "jean", "last_name": "essai"}, true), 0.0, [])
+	career.lineage = [{"name": "LE VIEUX"}, {"name": "Jan van der Berg"}]
+	career.world.history.append({"belt": 0, "id": -5, "name": "le vieux", "country": 0, "from": 0, "to": 1, "defenses": 0, "player": true})
+	var saved: Dictionary = career.to_dict().duplicate(true)
+	var again: Career = Career.from_dict(saved)
+	_check(again.player.full_name() == "Jean Essai" and again.lineage[0].name == "Le Vieux" and again.lineage[1].name == "Jan van der Berg"
+		and again.world.history[-1].name == "Le Vieux", "une partie d'avant prend ses majuscules, « van der » reste")
+
+
 func test_anciens_noms() -> void:
 	var career: Career = Career.start(_world(32, 60), _identity())
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
