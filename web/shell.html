@@ -393,7 +393,7 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		fail(WORDS.old);
 		return;
 	}
-	new Engine(GODOT_CONFIG).startGame({
+	const start = () => new Engine(GODOT_CONFIG).startGame({
 		onProgress(current, total) {
 			if (!(current > 0 && total > 0)) return;
 			const share = Math.min(1, current / total);
@@ -408,6 +408,8 @@ const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 		console.error(err);
 		fail(WORDS.failed);
 	});
+	/* Sur github.io, tools/lock_beta.py met ici la porte de la bêta. */
+	start();
 }());
 </script>
 </body>

@@ -173,6 +173,10 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [x] Guide en français et en anglais, chiffres tirés des données du jeu
 - [x] Mise en ligne, après l'accord du directeur créatif
 
+## Bêta sur github.io
+
+- [x] Page fermée par une clé, renvoi vers itch.io, sauvegarde à emporter
+
 Ensuite, peut-être : Steam, puis Android.
 
 ## Écarté pour l'instant

@@ -26,7 +26,7 @@ const server = http.createServer(async (req, res) => {
   fs.mkdirSync(shots, { recursive: true });
   await new Promise((ok) => server.listen(0, ok));
   const url = `http://localhost:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await require('./beta_pass')(await chromium.launch());
   let failures = 0;
   const check = (ok, label) => { console.log(`  [${ok ? 'ok' : 'ÉCHEC'}] ${label}`); if (!ok) failures++; };
   const orders = [];

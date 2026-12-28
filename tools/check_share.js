@@ -24,7 +24,7 @@ const host = http.createServer((req, res) => {
   fs.mkdirSync(shots, { recursive: true });
   await new Promise((ok) => game.listen(0, ok));
   await new Promise((ok) => host.listen(0, ok));
-  const browser = await chromium.launch();
+  const browser = await require('./beta_pass')(await chromium.launch());
   let failures = 0;
   const check = (ok, label) => { console.log(`  [${ok ? 'ok' : 'ÉCHEC'}] ${label}`); if (!ok) failures++; };
   const open = async () => {
