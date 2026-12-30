@@ -63,6 +63,8 @@ var trophies: Array = []
 var played: float = 0.0
 ## Vrai quand toute la lignée a été chronométrée ; avant la 1.5.2, played ne dit qu'un minimum.
 var timed: bool = false
+## Compte anonyme des étapes de la lignée : version, reached et sent. Vide, elle ne compte pas (StepCounter).
+var count: Dictionary = {}
 ## Combats et missions terminés.
 var steps: int = 0
 ## Façons de gagner et de perdre, en nombre de combats : clés de WAYS. Elles font les surnoms.
@@ -1208,7 +1210,7 @@ func to_dict() -> Dictionary:
 		"lineage": lineage, "popularity": true, "prestige": true, "roles": true, "offers": offers.map(_pack_offer),
 		"cards": cards, "journal": journal, "told": told, "trophies": trophies, "steps": steps, "auto": auto.to_dict(), "arrival": arrival,
 		"ways": ways, "feats": feats, "nickname": nickname, "legends": legends, "visits": visits, "secrets": secrets, "legend_from": legend_from, "welcomed": welcomed,
-		"deal": deal, "courted": courted, "dares": dares, "call_week": call_week, "played": played, "timed": timed,
+		"deal": deal, "courted": courted, "dares": dares, "call_week": call_week, "played": played, "timed": timed, "count": count,
 		"bout": {} if bout.is_empty() else {"offer": _pack_offer(bout.offer), "seed": bout.seed, "orders": bout.orders, "away": bout.get("away", 0.0)}}
 
 
@@ -1301,6 +1303,7 @@ static func from_dict(d: Dictionary) -> Career:
 	career.steps = d.get("steps", 0)
 	career.played = d.get("played", 0.0)
 	career.timed = d.get("timed", false)
+	career.count = d.get("count", {})
 	career.arrival = d.get("arrival", false)
 	# Absents des sauvegardes d'avant les surnoms et les légendes.
 	career.ways = d.get("ways", {})

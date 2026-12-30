@@ -17,6 +17,10 @@ Simulation de carrière de boxeur, semi-idle, 2D, en français et en anglais. Le
 
 Demandé par les premiers joueurs d'itch.io. Le même jeu, au doigt, debout ou couché : textes lisibles, gros boutons, listes qui défilent. Debout, le camp range ses onglets en bas de l'écran, et le boxeur garde le sien. L'écran suit le téléphone quand on le tourne, même en plein combat. Sur ordinateur, rien ne change. C'est la base de la future version Android.
 
+## Compter sans espionner
+
+Demandé par le directeur créatif pour savoir jusqu'où vont les joueurs : combien de parties commencent, puis atteignent le premier combat, 5, 15 et 30 minutes de jeu, le premier gala, le premier défi réussi et le premier titre. Une partie est toute une lignée, rangée sous la version où elle a commencé. Ni identifiant, ni cookie, ni adresse IP enregistrée, et un bouton pour refuser dans les réglages. La bêta n'est pas comptée. Si l'envoi échoue, le joueur ne voit rien.
+
 ## Écran de chargement
 
 Demandé par le directeur créatif, d'après son image : le boxeur de dos, accoudé aux cordes, regarde au loin la ceinture au bout de la route. Sur le web, une barre suit le vrai téléchargement et 24 conseils défilent, mélangés à chaque visite ; un clic passe au suivant. Sous Windows, le jeu démarre trop vite pour une barre : la même affiche, sans conseils.

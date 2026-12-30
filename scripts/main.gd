@@ -31,6 +31,9 @@ var _auto: AutoMode
 ## Dernière carrière terminée, voir Career.retire(), et son boxeur.
 var _end: Dictionary = {}
 var _end_look: Dictionary = {}
+## Le compte des étapes suit la lignée d'un boxeur à l'autre.
+var _counter: StepCounter = StepCounter.new()
+var _count: Dictionary = {}
 
 
 func _ready() -> void:
@@ -59,6 +62,8 @@ func _ready() -> void:
 	theme = colors.theme()
 	_background.color = colors.paper
 	_print.set_shader_parameter("paper", colors.paper)
+	add_child(_counter)
+	_counter.counted.connect(save)
 	show_title()
 	_look_for_update()
 	_lift_curtain()
@@ -214,6 +219,7 @@ func start_career(identity: Dictionary) -> void:
 	if _lineage.is_empty() and not SaveGame.set_aside():
 		push_error("Ancienne partie non gardée")
 	career = Career.start(_world, identity, _coach, _lineage, _auto)
+	career.count = StepCounter.open() if _lineage.is_empty() else _count
 	_world = null
 	_tab = 0
 	show_arrival()
@@ -352,8 +358,10 @@ func start_work() -> void:
 
 
 func retire() -> void:
+	_counter.follow(career, 0.0)
 	save()
 	var look: Dictionary = career.look
+	_count = career.count
 	var end: Dictionary = career.retire()
 	_coach = end.coach
 	_lineage = end.lineage
@@ -619,6 +627,7 @@ func _process(delta: float) -> void:
 		career.played += delta
 		if career.auto.on:
 			career.auto.lasted += delta
+	_counter.follow(career, delta)
 	if screen is StoryScreen:
 		return
 	if not screen is CampScreen:

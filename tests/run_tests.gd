@@ -2458,6 +2458,120 @@ func _ask_update(server: TCPServer, port: int, status: String) -> String:
 	return newer
 
 
+## Le compteur : quelles parties, quelles étapes, dans quel ordre, et le silence quand rien ne répond.
+func test_compteur() -> void:
+	var address: String = StepCounter.data.address
+	StepCounter.path = "user://tests.compteur"
+	StepCounter.refuse(false)
+	var worker: String = FileAccess.get_file_as_string("res://counter/worker.js")
+	_check(StepCounter.STEPS.all(func(id: String) -> bool: return worker.contains("'%s'" % id)), "le jeu et le compteur en ligne connaissent les mêmes étapes")
+	_check(address == "" or (address.begins_with("https://") and not address.ends_with("/")), "adresse vide ou bien écrite")
+	StepCounter.data.address = "http://127.0.0.1:1"
+	_check(StepCounter.open().is_empty(), "les outils et les tests ne comptent pas")
+	_check(["menather.github.io", "localhost", ""].all(StepCounter.is_beta) and not StepCounter.is_beta("html-classic.itch.zone"), "la bêta non plus, itch.io oui")
+	StepCounter.forced = true
+	StepCounter.data.address = ""
+	_check(StepCounter.open().is_empty(), "sans adresse, rien")
+	var server: TCPServer = TCPServer.new()
+	server.listen(0, "127.0.0.1")
+	StepCounter.data.address = "http://127.0.0.1:%d" % server.get_local_port()
+	var career: Career = Career.start(_world(9, 60), _identity(), 0.0, [])
+	var counter: StepCounter = StepCounter.new()
+	await process_frame
+	root.add_child(counter)
+	counter.follow(career, 0.0)
+	_check(career.count.is_empty() and not counter._busy, "une partie d'avant cette version ne compte pas")
+	var now: String = ProjectSettings.get_setting("application/config/version")
+	career.count = StepCounter.open()
+	_check(StepCounter.reached(career) == ["start"], "au départ, une seule étape")
+	var asked: Array = await _serve_steps(server, counter, career, "503 No", 1)
+	_check(asked == ["POST /%s/start HTTP/1.1" % now] and career.count.sent.is_empty() and counter._wait > 0.0, "refusé : l'étape reste à compter")
+	_check(await _serve_steps(server, counter, career, "204 No Content", 1, 0.3) == [], "sans insister tout de suite")
+	# Tout arrive pendant la coupure ; les étapes partent ensuite dans l'ordre.
+	career.steps = 1
+	career.played = 16.0 * 60.0
+	counter._wait = 0.0
+	asked = await _serve_steps(server, counter, career, "204 No Content", 4)
+	_check(asked.map(func(line: String) -> String: return line.get_slice(" ", 1).get_file()) == ["start", "fight", "min5", "min15"], "puis dans l'ordre %s" % [asked])
+	_check(career.count.sent == career.count.reached, "tout est compté")
+	career.shifts = 1
+	_check("fight" not in StepCounter.reached(career), "une mission n'est pas un combat")
+	career.welcomed = true
+	career.dares.done = ["ko"]
+	career.titles_won.nation = 1
+	career.played = 0.0
+	career.lineage = [_ancestor().merged({"played": 1800.0}, true)]
+	_check(StepCounter.reached(career) == ["start", "min5", "min15", "min30", "gala", "dare", "title"], "temps de la lignée, gala, défi, titre")
+	var saved: Career = Career.from_dict(career.to_dict())
+	_check(saved.count == career.count, "le compte est dans la sauvegarde")
+	server.stop()
+	counter._wait = 0.0
+	counter.follow(career, 0.0)
+	var until: int = Time.get_ticks_msec() + 15000
+	while counter._busy and Time.get_ticks_msec() < until:
+		await process_frame
+	_check(not counter._busy and counter._wait > 0.0 and career.count.sent.size() == 4, "hors ligne : rien ne casse, rien n'est perdu")
+	StepCounter.refuse(true)
+	counter.follow(career, 0.0)
+	_check(career.count.is_empty() and StepCounter.open().is_empty(), "refuser sort la partie du compte")
+	StepCounter.refuse(false)
+	_check(not StepCounter.open().is_empty(), "accepter de nouveau vaut pour la partie suivante")
+	counter.free()
+	await _count_in_main()
+	StepCounter.forced = false
+	StepCounter.data.address = address
+
+
+## Répond aux envois du compteur ; renvoie leur première ligne. Aucun autre en-tête ne doit parler du joueur.
+func _serve_steps(server: TCPServer, counter: StepCounter, career: Career, status: String, wanted: int, seconds: float = 15.0) -> Array:
+	var lines: Array = []
+	var until: int = Time.get_ticks_msec() + int(seconds * 1000)
+	while (lines.size() < wanted or counter._busy) and Time.get_ticks_msec() < until:
+		counter.follow(career, 0.0)
+		await process_frame
+		if server.is_connection_available():
+			var peer: StreamPeerTCP = server.take_connection()
+			while peer.get_available_bytes() == 0 and Time.get_ticks_msec() < until:
+				OS.delay_msec(5)
+				peer.poll()
+			var said: String = peer.get_utf8_string(peer.get_available_bytes())
+			_check(said.to_lower().contains("content-length: 0") and not said.to_lower().contains("cookie"), "un envoi vide")
+			lines.append(said.get_slice("\r\n", 0))
+			peer.put_data(("HTTP/1.1 %s\r\nContent-Length: 0\r\nConnection: close\r\n\r\n" % status).to_utf8_buffer())
+			for i in 5:
+				OS.delay_msec(2)
+				await process_frame
+	return lines
+
+
+## Dans le jeu : le compte s'ouvre avec la partie, suit la lignée, et se refuse dans les réglages.
+func _count_in_main() -> void:
+	StepCounter.data.address = "http://127.0.0.1:1"
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main._world = _world(9, 60)
+	main.start_career(_identity())
+	_check(main.career.count.reached == ["start"], "une nouvelle partie ouvre son compte")
+	main.career.played = 301.0
+	var count: Dictionary = main.career.count
+	main.retire()
+	_check("min5" in count.reached, "la dernière étape est notée avant la retraite")
+	main._world = main._world if main._world != null else _world(9, 60)
+	main.start_career(_identity())
+	_check(main.career.count == count and main.career.prestige() == 1, "l'élève continue le même compte")
+	main.toggle_settings()
+	main._modal._count.button_pressed = false
+	await process_frame
+	await process_frame
+	_check(StepCounter.is_refused() and main.career.count.is_empty(), "refusé d'un bouton")
+	main._modal._count.button_pressed = true
+	_check(not StepCounter.is_refused(), "et accepté de nouveau")
+	main.queue_free()
+	await process_frame
+	DirAccess.remove_absolute(SaveGame.path)
+
+
 ## Rocco annonce chaque version, une fois, à qui avait déjà une partie.
 func test_nouveautes() -> void:
 	var now: String = ProjectSettings.get_setting("application/config/version")

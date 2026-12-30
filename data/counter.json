@@ -1,0 +1,6 @@
+{
+	"address": "https://etapes.menather.workers.dev",
+	"minutes": {"min5": 5, "min15": 15, "min30": 30},
+	"wait_seconds": 10,
+	"retry_seconds": 300
+}
