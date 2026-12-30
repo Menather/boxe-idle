@@ -167,6 +167,7 @@ Essayée sur github.io sous les numéros 1.5.1 à 1.5.3, le 25 décembre 2026.
 - [x] Carnet des rencontres
 - [x] Provoquer un boxeur du classement, champions compris
 - [x] Sous Windows, l'accueil signale une version sortie sur itch.io
+- [ ] Compter les étapes des parties, sans savoir qui joue : écrit, reste à brancher sur Cloudflare
 
 ## Guide en ligne
 
