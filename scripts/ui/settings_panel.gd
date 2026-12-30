@@ -4,6 +4,8 @@ extends Modal
 
 var _mute: Button
 var _background: Button
+## Absent tant que le compteur n'a pas d'adresse.
+var _count: Button
 
 
 ## Bouton « Réglages » à poser sur un écran.
@@ -27,6 +29,9 @@ func _fill(column: VBoxContainer) -> void:
 	column.add_child(toggles)
 	_mute = _toggle(toggles, sound.muted, sound.set_muted)
 	_background = _toggle(toggles, sound.background, sound.set_background)
+	if StepCounter.exists():
+		_count = _toggle(column, not StepCounter.is_refused(), func(on: bool) -> void: StepCounter.refuse(not on))
+		column.add_child(Poster.text(Lang.t("Le jeu compte combien de parties atteignent chaque étape, comme le premier combat. Ni nom ni identifiant ne partent."), 15, true))
 	refresh()
 	# Sur un téléphone, ni Échap ni M.
 	if not Phone.on:
@@ -88,7 +93,7 @@ func _volume_row(bus: String) -> HBoxContainer:
 	return row
 
 
-func _toggle(row: BoxContainer, on: bool, action: Callable) -> Button:
+func _toggle(row: Container, on: bool, action: Callable) -> Button:
 	var b: Button = Poster.button("", Callable())
 	b.toggle_mode = true
 	b.button_pressed = on
@@ -105,3 +110,5 @@ func refresh() -> void:
 	_mute.set_pressed_no_signal(sound.muted)
 	_mute.text = Lang.t("Son coupé") if sound.muted else Lang.t("Tout couper")
 	_background.text = Lang.t("En arrière-plan : oui") if sound.background else Lang.t("En arrière-plan : non")
+	if _count != null:
+		_count.text = Lang.t("Compter mes parties : non") if StepCounter.is_refused() else Lang.t("Compter mes parties : oui")
